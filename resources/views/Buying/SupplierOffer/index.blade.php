@@ -424,6 +424,11 @@
             ? '/Buying/SupplierOffer/update' 
             : '/Buying/SupplierOffer/save';
 
+        if (action == "update") {
+            Swal.fire({ icon: 'error', title: 'Error', text: "Function update tahap development" });
+            return;
+        }
+
         let formData = new FormData();
         formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
         formData.append('tanggal', $('#tanggal').val());

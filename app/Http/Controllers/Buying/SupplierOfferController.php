@@ -23,6 +23,8 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 use App\Models\erp\supplieroffer;
 use App\Models\erp\supplierofferitem;
+use App\Models\erp\supplierofferitemdetail;
+
 use App\Models\erp\purchaseinquiry;
 
 use Illuminate\Support\Facades\Mail;
@@ -303,11 +305,10 @@ class SupplierOfferController extends Controller{
                     'Product' => $prodchinese,
                     'Qty'     => $qty,
                     'Unit'    => $unit,
-                    'Photo'   => !empty($photoFiles) ? json_encode($photoFiles) : null,
                     'LinkID'  => $LinkID,
                     'LinkOrd' => $LinkOrd,
                 ]);
-                $itemId = $item->ID;
+                $itemId = $item->IDM;
 
                 // ── Per detail row ───────────────────────────────────
                 foreach ($groups[$linkid] as $detailIdx => $rowIdx) {
@@ -372,85 +373,207 @@ class SupplierOfferController extends Controller{
         }
     }
 
-    public function update(Request $request){
-        $tanggal = $request->tanggal;
-        $catatan = $request->catatan;
-        $username = session('UserEntry');
+    public function update(Request $request) {
+        $tanggal            = $request->tanggal;
+        $catatan            = $request->catatan;
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
-        $cekData = FacadesDB::select("SELECT * FROM supplieroffer WHERE SW = ?",[$id_purchaseinquiry]);
-        if (!$cekData) {
-            return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+        $linkids    = $request->linkid   ?? [];
+        $currencies = $request->currency ?? [];
+        $prices     = $request->price    ?? [];
+        $suppliers  = $request->supplier ?? [];
+        $notes      = $request->note     ?? [];
+
+        $qtys                  = $request->qty                    ?? [];
+        $units                 = $request->unit                   ?? [];
+        $prodchinesenames      = $request->prodchinesename        ?? [];
+        $existingPhotosChinese = $request->existing_photo_chinese ?? [];
+        $existingDataJsons     = $request->existing_data_chinese_json ?? [];
+
+        // Kelompokkan index detail row berdasarkan linkid
+        $groups     = [];
+        $groupOrder = [];
+        foreach ($linkids as $i => $linkid) {
+            if (!isset($groups[$linkid])) {
+                $groups[$linkid] = [];
+                $groupOrder[]    = $linkid;
+            }
+            $groups[$linkid][] = $i;
         }
-        $cekData = $cekData[0];
-        $SW = $cekData->SW;
+
+        $pathPhoto = public_path('upload/SupplierOffer/Photo');
+        $pathData  = public_path('upload/SupplierOffer/Data');
+        if (!file_exists($pathPhoto)) mkdir($pathPhoto, 0755, true);
+        if (!file_exists($pathData))  mkdir($pathData,  0755, true);
+        $manager = new ImageManager(driver: new Driver());
 
         FacadesDB::beginTransaction();
         try {
-            $insertHeader = supplieroffer::where('ID', $cekData->ID)->update([
-                "TransDate" => $tanggal,
-                "Remarks" => $catatan,
+            $cekData = FacadesDB::selectOne(
+                "SELECT * FROM supplieroffer WHERE RefNo = ?",
+                [$id_purchaseinquiry]
+            );
+            if (!$cekData) {
+                return response()->json(['success' => false, 'message' => 'Data not found'], 404);
+            }
+            $headerId = $cekData->ID;
+
+            supplieroffer::where('ID', $headerId)->update([
+                'TransDate' => $tanggal,
+                'Remarks'   => $catatan,
             ]);
 
-            supplierofferitem::where('IDM', $cekData->ID)->delete();
-            $files = $request->file('gambar');
-            foreach ($request->no as $key => $value) {
-                $product_name   = $request->product_name[$key];
-                $qty            = $request->qty[$key];
-                $unit           = $request->unit[$key];
-                $ordinal        = $key + 1;
-                $note           = ($request->note[$key] == "") ? null : $request->note[$key];
-                $existingPhoto  = $request->existing_photo[$key] ?? null;
+            // Ambil item lama untuk keperluan hapus file
+            $existingItems = FacadesDB::select(
+                "SELECT ID, Photo FROM supplierofferitem WHERE IDM = ?",
+                [$headerId]
+            );
 
-                $file = $files[$key] ?? null;
+            // Kumpulkan semua detail lama per item ID
+            $existingDetailsMap = []; // itemId => [detail rows]
+            foreach ($existingItems as $ei) {
+                $existingDetailsMap[$ei->ID] = FacadesDB::select(
+                    "SELECT LinkOrd, Data FROM supplierofferitemdetail WHERE LinkID = ?",
+                    [$ei->ID]
+                );
+                // Hapus detail lama
+                FacadesDB::delete(
+                    "DELETE FROM supplierofferitemdetail WHERE LinkID = ?",
+                    [$ei->ID]
+                );
+            }
+            // Hapus item lama
+            supplierofferitem::where('IDM', $headerId)->delete();
 
-                if ($file && $file->isValid()) {
-                    // ada upload baru → proses gambar baru
-                    $imageName = $SW . '_' . $ordinal . '.jpg';
-                    $path      = public_path('upload/supplieroffer');
-                    $fullPath  = $path . '/' . $imageName;
+            foreach ($groupOrder as $itemIdx => $linkid) {
+                $parts       = explode('-', $linkid);
+                $LinkID      = (int)($parts[0] ?? 0);
+                $LinkOrd     = (int)($parts[1] ?? 0);
+                $itemOrdinal = $itemIdx + 1;
 
-                    // if (!file_exists($path)) {
-                    //     mkdir($path, 0755, true);
-                    // }
+                $qty         = $qtys[$itemIdx]             ?? null;
+                $unit        = $units[$itemIdx]            ?? null;
+                $prodchinese = $prodchinesenames[$itemIdx] ?? null;
 
-                    if (file_exists($fullPath)) {
-                        unlink($fullPath);
+                // ── Foto Chinese per item ────────────────────────────
+                $photoFiles      = [];
+                $existingPhotoJson = $existingPhotosChinese[$itemIdx] ?? null;
+                $newFiles          = $request->file('gambarchinese')[$itemIdx] ?? null;
+
+                $hasNewPhoto = false;
+                if ($newFiles) {
+                    if (!is_array($newFiles)) $newFiles = [$newFiles];
+                    foreach ($newFiles as $f) {
+                        if ($f && $f->isValid()) { $hasNewPhoto = true; break; }
                     }
-
-                    $manager = new ImageManager(driver: new Driver());
-                    $manager->decodePath($file->getRealPath())
-                        ->scaleDown(width: 1280, height: 1280)
-                        ->save($fullPath, quality: 85);
-                } else {
-                    // tidak ada upload baru → pakai foto lama
-                    $imageName = $existingPhoto;
                 }
 
-                supplierofferitem::create([
-                    "IDM"     => $cekData->ID,
-                    "Ordinal" => $ordinal,
-                    "Product" => $product_name,
-                    "Qty"     => $qty,
-                    "Unit"    => $unit,
-                    "Photo"   => $imageName,
-                    "Note"    => $note,
-                ]);
-            }
-        
-            FacadesDB::commit();
+                if ($hasNewPhoto) {
+                    // Hapus file lama dulu
+                    if ($existingPhotoJson) {
+                        $oldPhotos = json_decode($existingPhotoJson, true) ?? [];
+                        foreach ($oldPhotos as $oldFile) {
+                            $oldPath = $pathPhoto . '/' . $oldFile;
+                            if (file_exists($oldPath)) unlink($oldPath);
+                        }
+                    }
+                    // Simpan file baru
+                    foreach ($newFiles as $fi => $f) {
+                        if ($f && $f->isValid()) {
+                            $fname = $id_purchaseinquiry . '_cn_' . $itemOrdinal . '_' . ($fi + 1) . '.jpg';
+                            $manager->decodePath($f->getRealPath())
+                                ->scaleDown(width: 1280, height: 1280)
+                                ->save($pathPhoto . '/' . $fname, quality: 85);
+                            $photoFiles[] = $fname;
+                        }
+                    }
+                } else {
+                    // Tidak ada upload baru, pakai existing
+                    if ($existingPhotoJson) {
+                        $decoded    = json_decode($existingPhotoJson, true);
+                        $photoFiles = is_array($decoded) ? $decoded : [$existingPhotoJson];
+                    }
+                }
 
-            $data_send = ["id_purchaseinquiry" => $SW];
-            $data = $this->SetReturn(true, "Update Success", $data_send, null);
-            return response()->json($data, 200);
+                $item   = supplierofferitem::create([
+                    'IDM'     => $headerId,
+                    'Ordinal' => $itemOrdinal,
+                    'Product' => $prodchinese,
+                    'Qty'     => $qty,
+                    'Unit'    => $unit,
+                    'Photo'   => !empty($photoFiles) ? json_encode($photoFiles) : null,
+                    'LinkID'  => $LinkID,
+                    'LinkOrd' => $LinkOrd,
+                ]);
+                $itemId = $item->ID;
+
+                // ── Per detail row ───────────────────────────────────
+                foreach ($groups[$linkid] as $detailIdx => $rowIdx) {
+                    $currency = $currencies[$rowIdx] ?? null;
+                    $price    = $prices[$rowIdx]     ?? null;
+                    $supplier = $suppliers[$rowIdx]  ?? null;
+                    $note     = $notes[$rowIdx]      ?? null;
+
+                    // Cek apakah ada file baru untuk detail ini
+                    $dataFiles   = [];
+                    $detailFiles = $request->file('data_chinese_files')[$rowIdx] ?? [];
+                    if (!is_array($detailFiles)) $detailFiles = [$detailFiles];
+
+                    $hasNewData = false;
+                    foreach ($detailFiles as $df) {
+                        if ($df && $df->isValid()) { $hasNewData = true; break; }
+                    }
+
+                    if ($hasNewData) {
+                        // Hapus file lama dulu
+                        $existingDataJson = $existingDataJsons[$rowIdx] ?? null;
+                        if ($existingDataJson) {
+                            $oldFiles = json_decode($existingDataJson, true) ?? [];
+                            foreach ($oldFiles as $oldFile) {
+                                $oldPath = $pathData . '/' . $oldFile;
+                                if (file_exists($oldPath)) unlink($oldPath);
+                            }
+                        }
+                        // Simpan file baru
+                        foreach ($detailFiles as $df) {
+                            if ($df && $df->isValid()) {
+                                $ext   = $df->getClientOriginalExtension();
+                                $fname = $id_purchaseinquiry . '_data_'
+                                    . $itemOrdinal . '_' . ($detailIdx + 1)
+                                    . '_' . uniqid() . '.' . $ext;
+                                $df->move($pathData, $fname);
+                                $dataFiles[] = $fname;
+                            }
+                        }
+                    } else {
+                        // Tidak ada upload baru, pakai existing
+                        $existingDataJson = $existingDataJsons[$rowIdx] ?? null;
+                        if ($existingDataJson) {
+                            $decoded   = json_decode($existingDataJson, true);
+                            $dataFiles = is_array($decoded) ? $decoded : [];
+                        }
+                    }
+
+                    supplierofferitemdetail::create([
+                        'LinkID'   => $itemId,
+                        'LinkOrd'  => $detailIdx + 1,
+                        'Currency' => $currency,
+                        'Price'    => $price,
+                        'Supplier' => $supplier,
+                        'Note'     => $note,
+                        'Data'     => !empty($dataFiles) ? json_encode($dataFiles) : null,
+                    ]);
+                }
+            }
+
+            FacadesDB::commit();
+            return response()->json(['success' => true, 'message' => 'Updated successfully'], 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
-
-            $data = $this->SetReturn(false, "Update Failed", null, [["error" => $e->getMessage()]]);
-            return response()->json($data, 500);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
-    }    
+    }  
 
     public function print(Request $request){
         $id = $request->id;
