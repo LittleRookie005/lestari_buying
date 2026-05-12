@@ -1,0 +1,494 @@
+<?php
+
+namespace App\Http\Controllers\Buying;
+
+use App\Mail\GeneralMail;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
+// use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Validator;
+
+use Illuminate\Support\Facades\DB as FacadesDB;
+
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
+
+use App\Models\erp\purchaseinquiry;
+use App\Models\erp\purchaseinquiryitem;
+
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\Message;
+
+class PurchaseInquiryController extends Controller{
+    private function SetReturn($success,$message,$data,$error){
+        $data_return = [
+            "success"=>$success,
+            "message"=>$message,
+            "data"=>$data,
+            "error"=>$error
+        ];
+        return $data_return;
+    }
+
+    public function index(){
+        $tanggal = date('Y-m-d');
+
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+
+        return view('Buying.PurchaseInquiry.index',compact('tanggal','listuom','listcurrency'));
+    }
+
+    public function store(Request $request){
+        $tanggal = $request->tanggal;
+        $catatan = $request->catatan;
+        $username = session('UserEntry');
+
+        $getID = FacadesDB::select("
+        SELECT
+            CASE                
+            WHEN
+            MAX( SWOrdinal ) IS NULL THEN
+                '1' ELSE MAX( SWOrdinal )+ 1 
+                END AS ID,
+            DATE_FORMAT( '$tanggal', '%y' ) AS tahun,
+            LPad( MONTH ( '$tanggal' ), 2, '0' ) AS bulan,
+            CONCAT(
+                DATE_FORMAT( '$tanggal', '%y' ),
+                LPad( MONTH ( '$tanggal' ), 2, '0' ),
+            LPad( CASE WHEN MAX( SWOrdinal ) IS NULL THEN '1' ELSE MAX( SWOrdinal )+ 1 END, 3, '0' )) Counter1,
+            '$tanggal' tglNow 
+        FROM
+            purchaseinquiry 
+        WHERE
+            SWYear = DATE_FORMAT( '$tanggal', '%y' ) 
+            AND SWMonth = MONTH (
+            '$tanggal')
+        ");
+
+        $SW = $getID[0]->Counter1;
+        $SWOrdinal = $getID[0]->ID;
+        $SWYear = $getID[0]->tahun;
+        $SWMonth = date("n", strtotime($tanggal));
+
+        FacadesDB::beginTransaction();
+        try {
+            $insertHeader = purchaseinquiry::create([
+                "UserName" => $username,
+                "SW" => $SW,
+                "TransDate" => $tanggal,
+                "Remarks" => $catatan,
+                "Status" => "Draft",
+                "SWYear" => $SWYear,
+                "SWMonth" => $SWMonth,
+                "SWOrdinal" => $SWOrdinal,
+            ]);
+            $id_purchaseinquiry = $insertHeader->ID;
+
+            foreach ($request->no as $key => $value) {
+                $product_name = $request->product_name[$key];
+                $qty = $request->qty[$key];
+                $unit = $request->unit[$key];
+                $ordinal = $key+1;
+
+                if ($request->note[$key] == "") {
+                    $note = null;
+                }else{
+                    $note = $request->note[$key];
+                } 
+                
+                $imageName = null;
+                $file = $request->file('gambar')[$key] ?? null;
+                if ($file && $file->isValid()) {
+                    $imageName = $SW . '_' . $ordinal . '.jpg';
+                    $path      = public_path('upload/PurchaseInquiry/Photo');
+                    $fullPath  = $path . '/' . $imageName;
+
+                    if (!file_exists($path)) mkdir($path, 0755, true);
+
+                    if (file_exists($fullPath)) {
+                        unlink($fullPath);
+                    }
+
+                    $manager = new ImageManager(driver: new Driver());
+                    $manager->decodePath($file->getRealPath())
+                        ->scaleDown(width: 1280, height: 1280)
+                        ->save($fullPath, quality: 85);
+                }    
+                
+                $attachmentNames = [];
+                $attachments = $request->file('data_files')[$key] ?? [];
+                foreach ($attachments as $i => $file) {
+                    if ($file && $file->isValid()) {
+                        $fileName = $SW . '_att_' . $ordinal . '_' . ($i + 1) . '.' . $file->getClientOriginalExtension();
+                        $path     = public_path('upload/PurchaseInquiry/Data');
+                        if (!file_exists($path)) mkdir($path, 0755, true);
+                        $file->move($path, $fileName);
+                        $attachmentNames[] = $fileName;
+                    }
+                }
+ 
+                $dataJson = count($attachmentNames) > 0 ? json_encode($attachmentNames) : null;                
+
+                $insertItems = purchaseinquiryitem::create([
+                    "IDM" => $id_purchaseinquiry,
+                    "Ordinal" => $ordinal,
+                    "Product" => $product_name,
+                    "Qty" => $qty,
+                    "Unit" => $unit,
+                    "Photo" => $imageName,
+                    "Note" => $note,
+                    "Data" => $dataJson
+                ]);
+            }
+
+            $data_send = ["id_purchaseinquiry" => $SW];
+        
+            FacadesDB::commit();
+
+            $data = $this->SetReturn(True, "Insert Success", $data_send, null);
+            return response()->json($data, 200);
+
+        } catch (Exception $e) {
+            FacadesDB::rollBack();
+
+            $errorMessages[] = ["error"=>$e->getMessage()];
+
+            $data = $this->SetReturn(false, "Insert Failed", null, $errorMessages);
+            return response()->json($data, 500);
+        }
+    }
+
+    public function update(Request $request){
+        $tanggal = $request->tanggal;
+        $catatan = $request->catatan;
+        $username = session('UserEntry');
+        $id_purchaseinquiry = $request->id_purchaseinquiry;
+
+        $cekData = FacadesDB::select("SELECT * FROM purchaseinquiry WHERE SW = ?",[$id_purchaseinquiry]);
+        if (!$cekData) {
+            return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+        }
+        $cekData = $cekData[0];
+        $SW = $cekData->SW;
+
+        FacadesDB::beginTransaction();
+        try {
+            $insertHeader = purchaseinquiry::where('ID', $cekData->ID)->update([
+                "TransDate" => $tanggal,
+                "Remarks" => $catatan,
+            ]);
+
+            purchaseinquiryitem::where('IDM', $cekData->ID)->delete();
+            $files = $request->file('gambar');
+            foreach ($request->no as $key => $value) {
+                $product_name   = $request->product_name[$key];
+                $qty            = $request->qty[$key];
+                $unit           = $request->unit[$key];
+                $ordinal        = $key + 1;
+                $note           = ($request->note[$key] == "") ? null : $request->note[$key];
+                $existingPhoto  = $request->existing_photo[$key] ?? null;
+
+                $file = $files[$key] ?? null;
+
+                $file = $request->file('gambar.' . $key) ?? null;
+
+                if ($file && $file->isValid()) {
+                    $imageName = $SW . '_' . $ordinal . '.jpg';
+                    $path      = public_path('upload/PurchaseInquiry/Photo');
+                    $fullPath  = $path . '/' . $imageName;
+
+                    if (file_exists($fullPath)) unlink($fullPath);
+
+                    $manager = new ImageManager(driver: new Driver());
+                    $manager->decodePath($file->getRealPath())
+                        ->scaleDown(width: 1280, height: 1280)
+                        ->save($fullPath, quality: 85);
+                } else {
+                    // tidak ada upload baru → pakai foto lama
+                    $imageName = $existingPhoto;
+                }
+
+                // baca attachment dengan dot notation
+                $attachments = $request->file('data_files.' . $key) ?? [];
+                $hasNewFiles = !empty($attachments) && collect($attachments)
+                    ->filter(fn($f) => $f && $f->isValid())->count() > 0;
+
+                if ($hasNewFiles) {
+                    $existingData = json_decode($request->input('existing_data_json')[$key] ?? '[]', true) ?? [];
+
+                    foreach ($existingData as $oldFile) {
+                        $oldPath = public_path('upload/PurchaseInquiry/Data/' . $oldFile);
+                        if (file_exists($oldPath)) unlink($oldPath);
+                    }
+
+                    $attachmentNames = [];
+                    foreach ($attachments as $i => $file) {
+                        if ($file && $file->isValid()) {
+                            $fileName = $SW . '_att_' . $ordinal . '_' . ($i + 1) . '.' . $file->getClientOriginalExtension();
+                            $path     = public_path('upload/PurchaseInquiry/Data');
+                            if (!file_exists($path)) mkdir($path, 0755, true);
+                            $file->move($path, $fileName);
+                            $attachmentNames[] = $fileName;
+                        }
+                    }
+                    $dataJson = count($attachmentNames) > 0 ? json_encode($attachmentNames) : null;
+
+                } else {
+                    // tidak ada file baru → pakai data lama
+                    $raw = $request->input('existing_data_json')[$key] ?? null;
+                    $dataJson = ($raw === '' || $raw === null) ? null : $raw;
+                }              
+
+                purchaseinquiryitem::create([
+                    "IDM"     => $cekData->ID,
+                    "Ordinal" => $ordinal,
+                    "Product" => $product_name,
+                    "Qty"     => $qty,
+                    "Unit"    => $unit,
+                    "Photo"   => $imageName,
+                    "Note"    => $note,
+                    "Data" => $dataJson
+                ]);
+            }
+        
+            FacadesDB::commit();
+
+            $data_send = ["id_purchaseinquiry" => $SW];
+            $data = $this->SetReturn(true, "Update Success", $data_send, null);
+            return response()->json($data, 200);
+
+        } catch (Exception $e) {
+            FacadesDB::rollBack();
+
+            $data = $this->SetReturn(false, "Update Failed", null, [["error" => $e->getMessage()]]);
+            return response()->json($data, 500);
+        }
+    }    
+
+    public function show(Request $request){
+        $idcari = $request->idcari;
+
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+
+        $getHeader = FacadesDB::select("SELECT * FROM `purchaseinquiry` WHERE SW = ?",[$idcari]);
+
+        if (!$getHeader) {
+            $data = $this->SetReturn(false, "Data Not Found", null, null);
+            return response()->json($data, 404);
+        }
+        $Header = $getHeader[0];
+
+        // $items = FacadesDB::select("
+        // SELECT
+        //     A.*,
+        //     B.SW UOM
+        // FROM
+        //     `purchaseinquiryitem` A
+        //     JOIN unit B ON A.Unit = B.ID
+        // WHERE
+        //     A.IDM = ?
+        // ",[$Header->ID]);
+
+        $items = FacadesDB::select("
+        SELECT
+            A.Photo,
+            A.Qty,
+            A.Unit,
+            B.SW UOM,
+            A.Product,
+            C.Product ProdChinese,
+            A.IDM,
+            A.Ordinal,
+            A.Data,
+            C.IDM idSupplierOffer,
+            C.Ordinal OrdSupOffer
+        FROM
+            `purchaseinquiryitem` A
+            LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
+            JOIN unit B ON A.Unit = B.ID
+        WHERE
+            A.IDM = ?
+        ",[$Header->ID]);
+
+        foreach ($items as $key => $value) {
+            $getDetail = FacadesDB::select("
+                SELECT
+                    A.Ordinal,
+                    A.Supplier,
+                    A.Photo PhotoChinese,
+                    A.Currency,
+                    A.Price,
+                    A.Note,
+                    A.Data DataChinese,
+                    A.LinkID,
+                    A.LinkOrd,
+                    B.SW Kurs
+                FROM
+                    `supplierofferitemdetail` A
+                    JOIN unit B ON A.Currency = B.ID
+                WHERE
+                    LinkID = '$value->idSupplierOffer'
+                    AND LinkOrd = '$value->OrdSupOffer'
+            ");
+
+            if ($getDetail) {
+                $items[$key]->Detail = $getDetail;
+            }else{
+                $items[$key]->Detail = [];
+            }
+        }        
+
+        $returnHTML = view('Buying.PurchaseInquiry.show',compact('items','listuom','listcurrency'))->render();
+
+        $data_return = [
+            'html' => $returnHTML,
+            'header' => $Header,
+        ];
+
+        $data = $this->SetReturn(true, "Success", $data_return, null);
+        return response()->json($data, 200);
+    }
+
+    public function print(Request $request){
+        $id = $request->id;
+
+        $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?",[$id]);
+
+        if (!$getHeader) {
+            $data = $this->SetReturn(false, "Data Not Found", null, null);
+            return response()->json($data, 404);
+        }
+        $Header = $getHeader[0];
+
+        $items = FacadesDB::select("
+        SELECT
+            A.*,
+            B.SW UOM
+        FROM
+            `purchaseinquiryitem` A
+            JOIN unit B ON A.Unit = B.ID
+        WHERE
+            A.IDM = ?
+        ",[$Header->ID]);
+
+        return view('Buying.PurchaseInquiry.print',compact('Header','items'));
+    }
+
+    // public function submit(Request $request){
+    //     $id_purchaseinquiry = $request->id_purchaseinquiry;
+    //     $email_tujuan       = "izzifajrin05@gmail.com";
+
+    //     $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?",[$id_purchaseinquiry]);
+    //     if (!$getHeader) {
+    //         return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+    //     }
+    //     $getHeader = $getHeader[0];
+    //     $SW = $getHeader->SW;
+
+    //     $items = FacadesDB::select("
+    //     SELECT
+    //         A.*,
+    //         B.SW UOM
+    //     FROM
+    //         `purchaseinquiryitem` A
+    //         JOIN unit B ON A.Unit = B.ID
+    //     WHERE
+    //         A.IDM = ?
+    //     ",[$getHeader->ID]);        
+
+    //     FacadesDB::beginTransaction();
+    //     try {
+
+    //         $update_status = purchaseinquiry::where('ID', $getHeader->ID)->update([
+    //             "Status" => "Sent",
+    //         ]);
+
+    //         Mail::send('Buying.PurchaseInquiry.mail', ['header' => $getHeader, 'items' => $items], function(Message $message) use ($email_tujuan, $getHeader) {
+    //             $message->to($email_tujuan)
+    //                     ->subject('Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate);
+    //         });
+
+    //         FacadesDB::commit();
+
+    //         $data_send = ["id_purchaseinquiry" => $SW];
+    //         $data = $this->SetReturn(true, "Update Success", $data_send, null);
+    //         return response()->json($data, 200);
+
+    //     } catch (Exception $e) {
+    //         FacadesDB::rollBack();
+
+    //         $data = $this->SetReturn(false, "Update Failed", null, [["error" => $e->getMessage()]]);
+    //         return response()->json($data, 500);
+    //     }
+    // }   
+    
+    public function submit(Request $request){
+        $id_purchaseinquiry = $request->id_purchaseinquiry;
+        // $email_tujuan       = "izzifajrin05@gmail.com";
+        $email_tujuan       = $request->email_tujuan;
+
+        $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?", [$id_purchaseinquiry]);
+        if (!$getHeader) {
+            return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+        }
+        $getHeader = $getHeader[0];
+        $SW = $getHeader->SW;
+
+        $items = FacadesDB::select("
+            SELECT A.*, B.SW UOM
+            FROM purchaseinquiryitem A
+            JOIN unit B ON A.Unit = B.ID
+            WHERE A.IDM = ?
+        ", [$getHeader->ID]);
+
+        // siapkan images
+        $images = [];
+        foreach ($items as $item) {
+            if ($item->Photo) {
+                $path = public_path('upload/PurchaseInquiry/Photo/' . $item->Photo);
+                if (file_exists($path)) {
+                    $images[$item->Photo] = $path;
+                }
+            }
+        }
+
+        FacadesDB::beginTransaction();
+        try {
+            purchaseinquiry::where('ID', $getHeader->ID)->update([
+                "Status" => "Sent",
+            ]);
+
+            $data = [
+                'header' => $getHeader,
+                'items'  => $items,
+                'images' => $images,
+            ];
+
+            $subject = 'Request for Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
+
+            Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.PurchaseInquiry.mail'));
+
+            FacadesDB::commit();
+
+            $data_send = ["id_purchaseinquiry" => $SW];
+            $result = $this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, $data_send, null);
+            return response()->json($result, 200);
+
+        } catch (Exception $e) {
+            FacadesDB::rollBack();
+
+            $result = $this->SetReturn(false, "Submit Failed", null, [["error" => $e->getMessage()]]);
+            return response()->json($result, 500);
+        }
+    }    
+}

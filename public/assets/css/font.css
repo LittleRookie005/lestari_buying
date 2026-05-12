@@ -1,0 +1,156 @@
+/* ===============================
+   PUBLIC SANS - LOCAL (OFFLINE)
+   =============================== */
+
+/* Thin 100 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100;
+  src: url('./public-sans/PublicSans-Thin.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Thin Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 100;
+  src: url('./public-sans/PublicSans-ThinItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ExtraLight 200 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 200;
+  src: url('./public-sans/PublicSans-ExtraLight.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ExtraLight Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 200;
+  src: url('./public-sans/PublicSans-ExtraLightItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Light 300 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 300;
+  src: url('./public-sans/PublicSans-Light.woff') format('woff');
+  font-display: swap;
+}
+
+/* Regular 400 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./public-sans/PublicSans-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Italic 400 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 400;
+  src: url('./public-sans/PublicSans-Italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Medium 500 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./public-sans/PublicSans-Medium.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Medium Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 500;
+  src: url('./public-sans/PublicSans-MediumItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* SemiBold 600 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./public-sans/PublicSans-SemiBold.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* SemiBold Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 600;
+  src: url('./public-sans/PublicSans-SemiBoldItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Bold 700 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./public-sans/PublicSans-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Bold Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 700;
+  src: url('./public-sans/PublicSans-BoldItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ExtraBold 800 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 800;
+  src: url('./public-sans/PublicSans-ExtraBold.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ExtraBold Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 800;
+  src: url('./public-sans/PublicSans-ExtraBoldItalic.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Black 900 */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 900;
+  src: url('./public-sans/PublicSans-Black.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Black Italic */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 900;
+  src: url('./public-sans/PublicSans-BlackItalic.woff2') format('woff2');
+  font-display: swap;
+}
