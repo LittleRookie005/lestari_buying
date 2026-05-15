@@ -30,18 +30,33 @@
                 </a>
 
                 <ul class="menu-sub">
-                    <li class="menu-item">
-                        <a href="/Buying/PurchaseInquiry" class="menu-link">
-                            <i class="menu-icon tf-icons ti ti-message-question"></i>
-                            <div>Purchase Information</div>
-                        </a>
-                    </li>
-                    <li class="menu-item">
-                        <a href="/Buying/SupplierOffer" class="menu-link">
-                            <i class="menu-icon tf-icons ti ti-report-money"></i>
-                            <div>Supplier Offer</div>
-                        </a>
-                    </li>                    
+                    @if (session('LevelUser') == "Supplier")
+                        <li class="menu-item">
+                            <a href="/Buying/SupplierOffer" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-report-money"></i>
+                                <div>Supplier Offer</div>
+                            </a>
+                        </li>
+                    @else                
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseInquiry" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-message-question"></i>
+                                <div>Purchase Information</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/SupplierOffer" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-report-money"></i>
+                                <div>Supplier Offer</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/RequestForQuotation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-file-invoice"></i>
+                                <div>Request for Quotation</div>
+                            </a>
+                        </li>                        
+                    @endif
                 </ul>
             </li>
 

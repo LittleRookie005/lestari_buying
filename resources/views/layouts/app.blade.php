@@ -1,3 +1,10 @@
+@php
+    if (session('LevelUser') == "Supplier") {
+        $judul = $title;
+    }else{
+        $judul = "LMS | " . $title;
+    }
+@endphp
 <!DOCTYPE html>
 
 <html lang="en" class="light-style layout-menu-fixed layout-wide" dir="ltr"
@@ -13,8 +20,8 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    {{-- <title>LMS DEV</title> --}}
-    <title>LMS | {{ $title }} </title>
+    {{-- <title>LMS | {{ $title }} </title> --}}
+    <title>{{ $judul }} </title>
     <meta name="description" content="LMS">
     <meta name="keywords" content="LMS ">
 

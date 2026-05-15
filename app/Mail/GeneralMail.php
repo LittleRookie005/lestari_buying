@@ -3,8 +3,6 @@ namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class GeneralMail extends Mailable
@@ -22,16 +20,21 @@ class GeneralMail extends Mailable
         $this->customView    = $view;
     }
 
-    public function envelope(): Envelope
+    public function build()
     {
-        return new Envelope(subject: $this->customSubject);
-    }
+        $mail = $this->view($this->customView)
+                     ->subject($this->customSubject)
+                     ->with([
+                         'data'    => $this->data,
+                         'subject' => $this->customSubject,
+                     ]);
 
-    public function content(): Content
-    {
-        return new Content(
-            view: $this->customView,
-            with: $this->data,
-        );
+        foreach ($this->data['_attach_files'] ?? [] as $f) {
+            if (file_exists($f['path'])) {
+                $mail->attach($f['path'], ['as' => $f['name']]);
+            }
+        }
+
+        return $mail;
     }
 }

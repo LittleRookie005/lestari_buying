@@ -42,7 +42,7 @@
                                 <span class="app-brand-logo demo">
                                     <img src="{{ asset('assets/images/favicon.png') }}" width="32" height="22" alt="logo">
                                 </span>
-                                <span class="app-brand-text demo text-body fw-bold ms-1">PT. Lestari Mulia Sentosa</span>
+                                <span id="company-name" class="app-brand-text demo text-body fw-bold ms-1">PT. Lestari Mulia Sentosa</span>
                             </a>
                         </div>
                         <!-- /Logo -->
@@ -117,6 +117,16 @@
         <!-- Page JS -->
         {{-- <script src="../../assets/js/pages-auth.js"></script> --}}
         <script>
+            // $('#username').on('blur', function () {
+            //     let username = $(this).val().trim().toLowerCase();
+
+            //     if (username === 'cinyie') {
+            //         $('#company-name').text('Cinyie Jewellry Equipment Indonesia PT');
+            //     } else {
+            //         $('#company-name').text('PT. Lestari Mulia Sentosa');
+            //     }
+            // });
+
             $('#formAuthentication').on('submit', function (e) {
                 e.preventDefault();
                 proses();

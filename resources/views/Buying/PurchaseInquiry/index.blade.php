@@ -113,6 +113,157 @@
         });
     }
 
+    $(document).on('change', '.gambar', function (e) {
+
+        let input = this;
+        let files = input.files;
+        
+        // ambil id preview sesuai nomor iteration
+        let previewId = '#preview_' + $(input).attr('id');
+
+        // kosongkan preview lama
+        $(previewId).html('');
+
+        if (files.length <= 0) {
+            $(previewId).addClass('d-none');
+            return;
+        }
+
+        if (files.length > 0) {
+
+            $(previewId).removeClass('d-none');
+            Array.from(files).forEach(file => {
+
+                // hanya image
+                if (!file.type.startsWith('image/')) return;
+
+                let reader = new FileReader();
+                reader.onload = function (event) {
+                    let html = `
+                        <div style="position:relative;">
+                            <a href="${event.target.result}" data-lightbox="image-${input}">
+                                <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
+                            </a>
+                        </div>
+                    `;
+
+                    $(previewId).append(html);
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+    });   
+    
+    $(document).on('change', '.data', function () {
+
+        let input = this;
+        let files = input.files;
+
+        let previewId = '#preview_' + $(input).attr('id');
+
+        $(previewId).html('');
+        if (files.length <= 0) {
+            $(previewId).addClass('d-none');
+            return;
+        }
+
+        if (files.length > 0) {
+            $(previewId).removeClass('d-none');
+
+            Array.from(files).forEach(file => {
+
+                let ext = file.name.split('.').pop().toLowerCase();
+
+                // IMAGE
+                if (file.type.startsWith('image/')) {
+
+                    let reader = new FileReader();
+
+                    reader.onload = function (event) {
+
+                        let html = `
+                            <div style="position:relative;">
+                                <a href="${event.target.result}" data-lightbox="image-${input}">
+                                    <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
+                                </a>
+                            </div>
+                        `;
+
+                        $(previewId).append(html);
+                    };
+
+                    reader.readAsDataURL(file);
+
+                } 
+                
+                // FILE NON IMAGE
+                else {
+
+                    let icon = 'fa-file';
+                    let color = '#6c757d';
+
+                    switch(ext) {
+
+                        case 'pdf':
+                            icon = 'fa-file-pdf';
+                            color = '#dc3545';
+                            break;
+
+                        case 'doc':
+                        case 'docx':
+                            icon = 'fa-file-word';
+                            color = '#0d6efd';
+                            break;
+
+                        case 'xls':
+                        case 'xlsx':
+                            icon = 'fa-file-excel';
+                            color = '#198754';
+                            break;
+
+                        case 'zip':
+                        case 'rar':
+                            icon = 'fa-file-zipper';
+                            color = '#fd7e14';
+                            break;
+                    }
+
+                    let html = `
+                        <div style="
+                            width:80px;
+                            height:80px;
+                            border:1px solid #dee2e6;
+                            border-radius:6px;
+                            background:#f8f9fa;
+                            display:flex;
+                            flex-direction:column;
+                            align-items:center;
+                            justify-content:center;
+                            gap:4px;
+                            padding:4px;
+                        ">
+                            <i class="fa-solid ${icon}" 
+                            style="font-size:28px;color:${color};">
+                            </i>
+
+                            <span style="
+                                font-size:9px;
+                                color:#6c757d;
+                                text-align:center;
+                                word-break:break-word;
+                            ">
+                                ${ext.toUpperCase()}
+                            </span>
+                        </div>
+                    `;
+
+                    $(previewId).append(html);
+                }
+            });
+        }
+    });      
+
     let dataUom = @json($listuom);   
     let dataCurrency = @json($listcurrency);   
 
@@ -141,7 +292,11 @@
         let cell1 =
             '<td class="m-0 p-0"> <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" style="color: black;" data-style="border" name="no[]" readonly="" value="'+rowCount+'"></td>';
         let cell2 =
-            '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_'+rowCount+'" accept="image/*"></td>';
+            `<td class="m-0 p-0">
+                <input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_${rowCount}" accept="image/*">
+                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center d-none" id="preview_gambar_${rowCount}">
+                </div>
+            </td>`;
         let cell3 =
             '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 gambar_chinese" name="gambar_chinese[]" type="file" id="gambar_chinese_'+rowCount+'" accept="image/*" disabled></td>';            
         let cell4 =
@@ -167,7 +322,11 @@
         let cell11 =
             '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" style="color: black;" data-style="border" name="note[]" value="" id="note_'+rowCount+'"></td>';
         let cell12 =
-            '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_'+rowCount+'" multiple></td>';         
+            `<td class="m-0 p-0">
+                <input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_${rowCount}" multiple>
+                <div id="preview_data_${rowCount}" class="d-flex flex-wrap gap-1 p-1 justify-content-center d-none"></div>
+            </td>
+            `;         
         let cell13 =
             '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" id="data_chinese_'+rowCount+'" multiple disabled></td>';         
         let cell14 =
@@ -459,10 +618,10 @@
             let td = $(this).find('.photo-cell');
             let existingPhoto = td.find('input[name="existing_photo[]"]').val() ?? '';
 
-            td.html(
-                '<input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_' + rowIndex + '" accept="image/*">' +
-                '<input type="hidden" name="existing_photo[]" value="' + existingPhoto + '">'
-                // (existingPhoto ? '<small class="text-muted ms-1"><i class="fas fa-image"></i> ' + existingPhoto + '</small>' : '')
+            td.html(`
+                <input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_${rowIndex}" accept="image/*">
+                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center d-none" id="preview_gambar_${rowIndex}">
+                <input type="hidden" name="existing_photo[]" value="${existingPhoto}">`
             );
             rowIndex++;
         });
@@ -474,9 +633,11 @@
             console.log('existing data:', existingDataJson); // cek ini
             
             let rowIdx = $(this).index();
-            td.html(
-                '<input type="hidden" name="existing_data_json[]" value=\'' + existingDataJson + '\'>' +
-                '<input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_' + rowIdx + '" multiple>'
+            td.html(`
+                <input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_${rowIdx}" multiple>
+                <input type="hidden" name="existing_data_json[]" value='${existingDataJson}'>
+                <div id="preview_data_${rowIdx}" class="d-flex flex-wrap gap-1 p-1 justify-content-center d-none"></div>
+                `
             );
         });
 

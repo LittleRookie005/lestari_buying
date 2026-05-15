@@ -1,213 +1,421 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>PI - {{ $Header->SW }}</title>
-        <style>
-            body {
-                font-family: 'Segoe UI', Tahoma, sans-serif;
-                font-size: 12px;
-                color: #2b2b2b;
-                margin: 0;
-            }
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Offer Summary - {{ $Header->SW ?? '' }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-            .container {
-                width: 100%;
-                padding: 0;
-                box-sizing: border-box;
-            }
+        @page {
+            size: A4 landscape;
+            margin: 10mm 12mm;
+        }
 
-            /* HEADER */
-            .header {
-                display: table;
-                width: 100%;
-                border-bottom: 2px solid #444;
-            }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-size: 9pt;
+            color: #1a1a2e;
+            background: #fff;
+            line-height: 1.4;
+        }
 
-            .header > div {
-                display: table-cell;
-                vertical-align: top;
-            }
+        /* ── Document Header ── */
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #1a237e;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .company-name {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #1a237e;
+            letter-spacing: 0.3px;
+        }
+        .company-sub {
+            font-size: 7.5pt;
+            color: #666;
+            margin-top: 3px;
+        }
+        .doc-title {
+            font-size: 15pt;
+            font-weight: 700;
+            color: #283593;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: right;
+        }
+        .doc-title-cn {
+            font-size: 9pt;
+            color: #7986cb;
+            margin-top: 2px;
+            text-align: right;
+        }
 
+        /* ── Info Grid ── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: #f5f7ff;
+            border: 1px solid #c5cae9;
+            border-radius: 4px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+        }
+        .info-label {
+            font-size: 6.5pt;
+            font-weight: 700;
+            color: #7986cb;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 2px;
+        }
+        .info-value {
+            font-size: 9pt;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .info-item.full { grid-column: span 4; }
 
-            .company {
-                font-size: 18px;
-                font-weight: bold;
-            }
+        /* ── Status Badge ── */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 3px;
+            font-size: 8pt;
+            font-weight: 700;
+        }
+        .status-sent    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .status-draft   { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+        .status-default { background: #e8eaf6; color: #283593; border: 1px solid #c5cae9; }
 
-            .doc-title {
-                text-align: right;
-            }
+        /* ── Table ── */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+            margin-bottom: 12px;
+        }
+        .items-table thead tr {
+            background: #283593;
+            color: #fff;
+        }
+        .items-table thead th {
+            padding: 6px 5px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 7.5pt;
+            border: 1px solid #1a237e;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .items-table thead th .th-cn {
+            display: block;
+            font-size: 6.5pt;
+            font-weight: 400;
+            color: rgba(255,255,255,0.65);
+            margin-top: 1px;
+        }
+        .items-table tbody tr { border-bottom: 1px solid #e8eaf0; }
+        .items-table tbody tr.group-start td { border-top: 2px solid #7986cb; }
+        .items-table tbody tr:nth-child(even) { background: #f8f9ff; }
+        .items-table tbody td {
+            padding: 5px 5px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #e0e3ef;
+            color: #37474f;
+        }
+        .items-table tbody td.td-left { text-align: left; }
+        .items-table tbody td.td-no {
+            font-weight: 700;
+            color: #283593;
+            font-size: 9pt;
+        }
 
-            .doc-title h2 {
-                margin: 0;
-                letter-spacing: 1px;
-            }
+        /* ── Photo ── */
+        .photo-cell { width: 72px; min-width: 72px; }
+        .photo-cell img {
+            width: 62px; height: 62px;
+            object-fit: cover;
+            border-radius: 3px;
+            border: 1px solid #dee2e6;
+            display: block;
+            margin: 0 auto;
+        }
+        .no-photo-box {
+            width: 62px; height: 62px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            border: 1px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 6pt;
+            color: #bbb;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .chinese-photos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            justify-content: center;
+        }
+        .chinese-photos img {
+            width: 42px; height: 42px;
+            object-fit: cover;
+            border-radius: 3px;
+            border: 1px solid #dee2e6;
+        }
 
-            .doc-title small {
-                color: #777;
-            }
+        /* ── Badge Currency ── */
+        .badge-currency {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #283593;
+            border-radius: 3px;
+            padding: 1px 6px;
+            font-size: 7.5pt;
+            font-weight: 700;
+            border: 1px solid #c5cae9;
+        }
 
-            /* INFO GRID */
-            .info-grid {
-                margin-top: 15px;
-                display: flex;
-                justify-content: space-between;
-            }
+        /* ── Price ── */
+        .price-val { font-weight: 700; color: #1a237e; }
 
-            .info-box {
-                width: 48%;
-                border: 1px solid #ddd;
-                padding: 10px;
-                border-radius: 6px;
-            }
+        /* ── Footer ── */
+        .doc-footer {
+            border-top: 1px solid #c5cae9;
+            padding-top: 8px;
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .signature-block { text-align: center; width: 150px; }
+        .signature-line {
+            border-bottom: 1px solid #555;
+            margin-bottom: 4px;
+            height: 44px;
+        }
+        .signature-label { font-size: 7pt; color: #666; }
+        .print-info { font-size: 7pt; color: #999; text-align: right; }
 
-            .info-box table {
-                width: 100%;
-            }
+        /* ── Print ── */
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
 
-            .info-box td {
-                padding: 4px;
-            }
+<div class="paper">
 
-            .label {
-                color: #666;
-                width: 120px;
-            }
+    {{-- ── DOCUMENT HEADER ── --}}
+    <div class="doc-header">
+        <div>
+            <div class="company-name">PT. Cinyie Jewellry Equipment Indonesia</div>
+            <div class="company-sub">Purchasing Department &nbsp;·&nbsp; Buying Division</div>
+        </div>
+        <div>
+            <div class="doc-title">Supplier Offer Summary</div>
+            <div class="doc-title-cn">供应商报价汇总</div>
+        </div>
+    </div>
 
-            /* TABLE */
-            .table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 20px;
-            }
-
-            .table th {
-                background: #7267f0;
-                color: white;
-                padding: 8px;
-                font-weight: 500;
-            }
-
-            .table td {
-                border-bottom: 1px solid #ddd;
-                padding: 8px;
-            }
-
-            .table tr:nth-child(even) {
-                background: #f9f9ff;
-            }
-
-            .text-left {
-                text-align: left;
-            }
-
-            .text-center {
-                text-align: center;
-            }
-
-            img {
-                max-width: 120px;
-                border-radius: 4px;
-            }
-
-            /* FOOTER */
-            .footer {
-                margin-top: 40px;
-                display: flex;
-                justify-content: center; /* ⬅️ ini kunci biar ke tengah */
-                gap: 80px; /* jarak antar tanda tangan */
-            }
-
-            .sign-box {
-                width: 200px; /* fix width biar rapi */
-                text-align: center;
-            }
-
-            .sign-line {
-                margin-top: 60px;
-                border-top: 1px solid #333;
-                padding-top: 5px;
-            }
-        </style>
-    </head>
-    <body onload="window.print()">
-        <div class="container">
-            <!-- HEADER -->
-            <div class="header">
-                <div>
-                    <div class="company">PT. Lestari Mulia Sentosa</div>
-                    <small>Purchasing Department</small>
-                </div>
-                <div class="doc-title">
-                    <h2>Purchase Information</h2>
-                    <small>RFI ID: {{ $Header->Code }}</small>
-                </div>
-            </div>
-            <!-- INFO -->
-            <div class="info-grid">
-                <div class="info-box">
-                    <table>
-                        <tr>
-                            <td class="label">Date</td>
-                            <td>: {{ $Header->TransDate }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Requested By</td>
-                            <td>: {{ $Header->UserName }}</td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="info-box">
-                    <table>
-                        <tr>
-                            <td class="label">Remarks</td>
-                            <td>: {{ $Header->Remarks }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <!-- ITEM TABLE -->
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th width="5%">No</th>
-                        <th width="25%">Product</th>
-                        <th width="15%">Photo</th>
-                        <th width="10%">Qty</th>
-                        <th width="10%">UOM</th>
-                        <th width="35%">Note</th>
-                    </tr>
-                </thead>
-                <tbody> 
-                    @foreach ($items as $item) 
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td class="text-left">{{ $item->Product }}</td>
-                        <td class="text-center">
-                            <img src="{{ asset('/upload/PurchaseInquiry/' . $item->Photo) }}">
-                        </td>
-                        <td class="text-center">{{ $item->Qty }}</td>
-                        <td class="text-center">{{ $item->UOM }}</td>
-                        <td class="text-left">{{ $item->Note }}</td>
-                    </tr> 
-                    @endforeach 
-                </tbody>
-            </table>
-            <!-- SIGNATURE -->
-            <div class="footer">
-                <div class="sign-box"> Prepared By <div class="sign-line">{{ $Header->UserName }}</div>
-                </div>
-                {{-- <div class="sign-box"> Checked By <div class="sign-line"></div>
-                </div> --}}
-                <div class="sign-box"> Approved By <div class="sign-line"></div>
-                </div>
+    {{-- ── INFO GRID ── --}}
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">Document No. · 单据号</div>
+            <div class="info-value">{{ $Header->SW ?? '-' }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Trans Date · 交易日期</div>
+            <div class="info-value">
+                {{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}
             </div>
         </div>
-    </body>
-{{-- <script>
-    window.onload = function(){
-        window.print();
-    }
-</script> --}}
+        <div class="info-item">
+            <div class="info-label">Ref. No (PI) · 参考号</div>
+            <div class="info-value">{{ $Header->RefNo ?? $Header->Code ?? '-' }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Status · 状态</div>
+            <div class="info-value">
+                @php
+                    $status    = $Header->Status ?? '-';
+                    $statusCls = match(strtolower($status)) {
+                        'sent'  => 'status-sent',
+                        'draft' => 'status-draft',
+                        default => 'status-default',
+                    };
+                @endphp
+                <span class="status-badge {{ $statusCls }}">{{ $status }}</span>
+            </div>
+        </div>
+        @if(!empty($Header->Remarks))
+        <div class="info-item full">
+            <div class="info-label">Remarks · 备注</div>
+            <div class="info-value" style="font-weight:400;">{{ $Header->Remarks }}</div>
+        </div>
+        @endif
+    </div>
+
+    {{-- ── ITEMS TABLE ── --}}
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width:3%">No.</th>
+                <th class="photo-cell">Photo PI<span class="th-cn">请购图片</span></th>
+                <th class="photo-cell">Photo Supplier<span class="th-cn">供应商图片</span></th>
+                <th style="min-width:90px;">Product Name<span class="th-cn">英文名称</span></th>
+                <th style="min-width:80px;">Chinese Name<span class="th-cn">中文名称</span></th>
+                <th style="width:5%">Qty<span class="th-cn">数量</span></th>
+                <th style="width:5%">UOM<span class="th-cn">单位</span></th>
+                <th style="width:6%">Currency<span class="th-cn">货币</span></th>
+                <th style="width:9%">Price<span class="th-cn">单价</span></th>
+                <th style="min-width:80px;">Supplier<span class="th-cn">供应商</span></th>
+                <th style="min-width:80px;">Note<span class="th-cn">说明</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @php $no = 0; @endphp
+            @foreach ($items as $item)
+                @php
+                    $details     = $item->Detail ?? [];
+                    $detailCount = count($details) > 0 ? count($details) : 1;
+                    $no++;
+                @endphp
+
+                @if(count($details) > 0)
+                    @foreach ($details as $di => $detail)
+                    <tr class="{{ $di === 0 ? 'group-start' : '' }}">
+
+                        {{-- NO --}}
+                        @if($di === 0)
+                        <td class="td-no" rowspan="{{ $detailCount }}">{{ $no }}</td>
+                        @endif
+
+                        {{-- Photo PI --}}
+                        @if($di === 0)
+                        <td class="photo-cell" rowspan="{{ $detailCount }}">
+                            @if($item->Photo)
+                                <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}"
+                                     onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                            @else
+                                <div class="no-photo-box">No<br>Photo</div>
+                            @endif
+                        </td>
+                        @endif
+
+                        {{-- Photo Supplier --}}
+                        <td class="photo-cell">
+                            @php
+                                $chinesePhotos = json_decode($detail->PhotoChinese ?? '[]', true);
+                                if (!is_array($chinesePhotos)) {
+                                    $chinesePhotos = $detail->PhotoChinese ? [$detail->PhotoChinese] : [];
+                                }
+                            @endphp
+                            @if(count($chinesePhotos) > 0)
+                                <div class="chinese-photos">
+                                    @foreach($chinesePhotos as $photo)
+                                        <img src="{{ asset('/upload/SupplierOffer/Photo/' . $photo) }}"
+                                             onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="no-photo-box">No<br>Photo</div>
+                            @endif
+                        </td>
+
+                        {{-- Product Name --}}
+                        @if($di === 0)
+                        <td class="td-left" rowspan="{{ $detailCount }}">{{ $item->Product ?? '-' }}</td>
+                        @endif
+
+                        {{-- Chinese Name --}}
+                        @if($di === 0)
+                        <td class="td-left" rowspan="{{ $detailCount }}">{{ $item->ProdChinese ?? '-' }}</td>
+                        @endif
+
+                        {{-- Qty --}}
+                        @if($di === 0)
+                        <td rowspan="{{ $detailCount }}">{{ $item->Qty ?? '-' }}</td>
+                        @endif
+
+                        {{-- UOM --}}
+                        @if($di === 0)
+                        <td rowspan="{{ $detailCount }}">{{ $item->UOM ?? '-' }}</td>
+                        @endif
+
+                        {{-- Currency --}}
+                        <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
+
+                        {{-- Price --}}
+                        <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
+
+                        {{-- Supplier --}}
+                        <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
+
+                        {{-- Note --}}
+                        <td class="td-left">{{ $detail->Note ?? '-' }}</td>
+
+                    </tr>
+                    @endforeach
+
+                @else
+                <tr class="group-start">
+                    <td class="td-no">{{ $no }}</td>
+                    <td class="photo-cell">
+                        @if($item->Photo)
+                            <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}"
+                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                        @else
+                            <div class="no-photo-box">No<br>Photo</div>
+                        @endif
+                    </td>
+                    <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
+                    <td class="td-left">{{ $item->Product ?? '-' }}</td>
+                    <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
+                    <td>{{ $item->Qty ?? '-' }}</td>
+                    <td>{{ $item->UOM ?? '-' }}</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+                @endif
+
+            @endforeach
+        </tbody>
+    </table>
+
+    {{-- ── SIGNATURE & FOOTER ── --}}
+    <div class="doc-footer">
+        <div style="display:flex; gap:50px;">
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-label">Prepared By · 制单人</div>
+            </div>
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-label">Approved By · 批准人</div>
+            </div>
+        </div>
+        <div class="print-info">
+            <div>Printed: {{ now()->format('d M Y, H:i') }} WIB</div>
+            <div style="margin-top:3px;">PT. Cinyie Jewellry Equipment Indonesia</div>
+            <div style="margin-top:2px;color:#c5cae9;font-size:6.5pt;">{{ $Header->SW ?? '' }}</div>
+        </div>
+    </div>
+
+</div>
+</body>
 </html>

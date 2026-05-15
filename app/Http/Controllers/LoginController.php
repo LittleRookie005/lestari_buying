@@ -50,14 +50,18 @@ class LoginController extends Controller
 
             $request->session()->put('LevelUser', $res);
             $request->session()->put('iduser', $iduser);
-            // $request->session()->put('location', $lokasi);
-            // $request->session()->put('iddept', $deptid);
             $request->session()->put('UserEntry', $username);
             $request->session()->put('fullname', $fullname);
-            // $request->session()->put('hostfoto', 'http://192.168.1.25');
-            // $request->session()->put('hostbarcode', 'http://192.168.3.25');
-            // $request->session()->put('hostserver', 'http://192.168.3.25');
-            // $request->session()->put('hostfoto2', 'http://192.168.1.25');
+
+            if ($res == "Supplier") {
+                $company_name = "Cinyie Jewellry Equipment Indonesia PT";
+                $logo = "favicon_supplier.png";
+            }else{
+                $company_name = "Lestari Mulia Sentosa";
+                $logo = "favicon.png";
+            }
+            $request->session()->put('Company', $company_name);
+            $request->session()->put('Logo', $logo);
 
             if ($request->prev && !str_contains($request->prev, "gantipswd")) {
                 $prev = $request->prev;

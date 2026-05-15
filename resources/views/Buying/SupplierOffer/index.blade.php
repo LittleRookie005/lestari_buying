@@ -124,6 +124,7 @@
 
     #tabel1 th, #tabel1 td {
         white-space: nowrap;
+        border: 1px solid black;
     }
 
     .btn-addrow, .btn-delrow {
@@ -136,13 +137,13 @@
     }    
 
     #tabel1 th:nth-child(1), #tabel1 td:nth-child(1) { min-width: 10px; }
-    #tabel1 th:nth-child(2), #tabel1 td:nth-child(2) { min-width: 300px; }
+    #tabel1 th:nth-child(2), #tabel1 td:nth-child(2) { min-width: 30px; }
     #tabel1 th:nth-child(3), #tabel1 td:nth-child(3) { min-width: 300px; }
     #tabel1 th:nth-child(4), #tabel1 td:nth-child(4) { min-width: 300px; }
     #tabel1 th:nth-child(5), #tabel1 td:nth-child(5) { min-width: 300px; }
     #tabel1 th:nth-child(6), #tabel1 td:nth-child(6) { min-width: 100px; }
     #tabel1 th:nth-child(7), #tabel1 td:nth-child(7) { min-width: 10px; }
-    #tabel1 th:nth-child(8), #tabel1 td:nth-child(8) { min-width: 30px; }
+    #tabel1 th:nth-child(8), #tabel1 td:nth-child(8) { min-width: 10px; }
     #tabel1 th:nth-child(9), #tabel1 td:nth-child(9) { min-width: 200px; }
     #tabel1 th:nth-child(10), #tabel1 td:nth-child(10) { min-width: 300px; }
     #tabel1 th:nth-child(10), #tabel1 td:nth-child(11) { min-width: 300px; }
@@ -224,6 +225,156 @@
         });
     }
 
+    $(document).on('change', '.gambarchinese', function (e) {
+
+        let input = this;
+        let files = input.files;
+        
+        // ambil id preview sesuai nomor iteration
+        let previewId = '#preview_' + $(input).attr('id');
+
+        // kosongkan preview lama
+        $(previewId).html('');
+
+        if (files.length <= 0) {
+            $(previewId).addClass('d-none');
+            return;
+        }        
+
+        if (files.length > 0) {
+            $(previewId).removeClass('d-none');
+            Array.from(files).forEach(file => {
+
+                // hanya image
+                if (!file.type.startsWith('image/')) return;
+
+                let reader = new FileReader();
+                reader.onload = function (event) {
+                    let html = `
+                        <div style="position:relative;">
+                            <a href="${event.target.result}" data-lightbox="image-${input}">
+                                <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
+                            </a>
+                        </div>
+                    `;
+
+                    $(previewId).append(html);
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+    });    
+
+    $(document).on('change', '.data_chinese', function () {
+
+        let input = this;
+        let files = input.files;
+
+        let previewId = '#preview_' + $(input).attr('id');
+
+        $(previewId).html('');
+
+        if (files.length <= 0) {
+            $(previewId).addClass('d-none');
+            return;
+        }        
+
+        if (files.length > 0) {
+            $(previewId).removeClass('d-none');
+            Array.from(files).forEach(file => {
+
+                let ext = file.name.split('.').pop().toLowerCase();
+
+                // IMAGE
+                if (file.type.startsWith('image/')) {
+
+                    let reader = new FileReader();
+
+                    reader.onload = function (event) {
+
+                        let html = `
+                            <div style="position:relative;">
+                                <a href="${event.target.result}" data-lightbox="image-${input}">
+                                    <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
+                                </a>
+                            </div>
+                        `;
+
+                        $(previewId).append(html);
+                    };
+
+                    reader.readAsDataURL(file);
+
+                } 
+                
+                // FILE NON IMAGE
+                else {
+
+                    let icon = 'fa-file';
+                    let color = '#6c757d';
+
+                    switch(ext) {
+
+                        case 'pdf':
+                            icon = 'fa-file-pdf';
+                            color = '#dc3545';
+                            break;
+
+                        case 'doc':
+                        case 'docx':
+                            icon = 'fa-file-word';
+                            color = '#0d6efd';
+                            break;
+
+                        case 'xls':
+                        case 'xlsx':
+                            icon = 'fa-file-excel';
+                            color = '#198754';
+                            break;
+
+                        case 'zip':
+                        case 'rar':
+                            icon = 'fa-file-zipper';
+                            color = '#fd7e14';
+                            break;
+                    }
+
+                    let html = `
+                        <div style="
+                            width:80px;
+                            height:80px;
+                            border:1px solid #dee2e6;
+                            border-radius:6px;
+                            background:#f8f9fa;
+                            display:flex;
+                            flex-direction:column;
+                            align-items:center;
+                            justify-content:center;
+                            gap:4px;
+                            padding:4px;
+                        ">
+                            <i class="fa-solid ${icon}" 
+                            style="font-size:28px;color:${color};">
+                            </i>
+
+                            <span style="
+                                font-size:9px;
+                                color:#6c757d;
+                                text-align:center;
+                                word-break:break-word;
+                            ">
+                                ${ext.toUpperCase()}
+                            </span>
+                        </div>
+                    `;
+
+                    $(previewId).append(html);
+                }
+            });
+        }
+    });  
+
     function klikProses(id_purchaseinquiry){
 
         data = {
@@ -268,6 +419,7 @@
                         $('#btnUbah').prop('disabled', false);
                     }else{
                         $('#btnUbah').prop('disabled', true);
+                        $('#btnCetak').prop('disabled', false);
                     }
 
                     $('#status').val(data.data.header.StatusOffer);
@@ -281,6 +433,11 @@
                     $('.currency').selectpicker('destroy')
                     $('.currency').selectpicker()
                     $("input[name='note[]']").prop('disabled', true)
+                    $("input[name='prodchinesename[]']").prop('disabled', true)
+                    $("input[name='price[]']").prop('disabled', true)
+                    $("input[name='supplier[]']").prop('disabled', true)
+                    $("input[name='data_chinese[]']").prop('disabled', true)
+                    $("input[name='gambarchinese[]']").prop('disabled', true)
 
                     $rows.each(function() {
                         $(this).find('.btn-delrow').prop('disabled', true);
@@ -291,7 +448,7 @@
                     $('#tanggal').val(tanggal);
                     $('#action').val('simpan');
 
-                    $('.currency').attr("disabled", false)
+                    $('.currency').removeAttr("disabled");
                     // $('.currency').selectpicker('destroy')
                     $('.currency').selectpicker(); 
 
@@ -341,93 +498,54 @@
         });
     }
 
-    // function klikSimpan() {
-    //     let formData = new FormData();
-
-    //     // append field biasa
-    //     formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
-    //     formData.append('tanggal', $('#tanggal').val());
-    //     formData.append('catatan', $('#catatan').val());
-    //     formData.append('id_purchaseinquiry', $('#id_purchaseinquiry').val());
-
-    //     // append field dari tabel
-    //     $("input[name='no[]']").each(function() { formData.append('no[]', $(this).val()); });
-    //     $("input[name='product_name[]']").each(function() { formData.append('product_name[]', $(this).val()); });
-    //     $("input[name='qty[]']").each(function() { formData.append('qty[]', $(this).val()); });
-    //     $("select[name='unit[]']").each(function() { formData.append('unit[]', $(this).val()); });
-    //     $("input[name='note[]']").each(function() { formData.append('note[]', $(this).val()); });
-    //     $("input[name='linkid[]']").each(function() { formData.append('linkid[]', $(this).val()); });
-    //     $("input[name='price[]']").each(function() { formData.append('price[]', $(this).val()); });
-    //     $("input[name='prodchinesename[]']").each(function() { formData.append('prodchinesename[]', $(this).val()); });
-
-    //     // append files dari dropzone per baris
-    //     // document.querySelectorAll('.dz-item').forEach(function(el, index) {
-    //     //     if (el.dropzone) {
-    //     //         let files = el.dropzone.files;
-    //     //         files.forEach(function(file) {
-    //     //             formData.append('attachments[' + index + '][]', file);
-    //     //         });
-    //     //     }
-    //     // });
-
-    //     // append gambar chinese per baris
-    //     // $("input[name='gambarchinese[]']").each(function(i) {
-    //     //     if (this.files[0]) {
-    //     //         formData.append('gambarchinese[]', this.files[0]);
-    //     //     } else {
-    //     //         formData.append('gambarchinese[]', '');
-    //     //     }
-    //     // });
-
-    //     formData.delete('gambarchinese[]');
-    //     formData.delete('data_chinese[]');
-
-    //     $("input[name='gambarchinese[]']").each(function(i) {
-    //         let files = this.files;
-    //         if (files.length > 0 && files[0].size > 0) {
-    //             formData.append('gambarchinese[' + i + ']', files[0]);
-    //         }
-    //         // kalau kosong tidak append → controller pakai existing_photo
-    //     });
-
-    //     $("input[name='data_chinese[]']").each(function(i) {
-    //         let files = this.files;
-    //         for (let j = 0; j < files.length; j++) {
-    //             formData.append('data_chinese_files[' + i + '][]', files[j]);
-    //         }
-    //     });        
-
-    //     $.ajax({
-    //         type: 'POST',
-    //         url: '/Buying/SupplierOffer/save',
-    //         data: formData,
-    //         processData: false,
-    //         contentType: false,
-    //         beforeSend: function() { showBlockUI(); },
-    //         complete: function() { hideBlockUI(); },
-    //         success: function(data) {
-    //             $('#btnPosting').prop('disabled', false);
-    //             $('#btnSimpan').prop('disabled', true);
-    //             $('#btnUbah').prop('disabled', false);                    
-
-    //             Swal.fire({ icon: 'success', title: 'Success', text: data.message });
-    //         },
-    //         error: function(xhr) {
-    //             Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON.message });
-    //         }
-    //     });
-    // }
-
     function klikSimpan() {
         const action = $('#action').val();
-        const url = action === 'update' 
-            ? '/Buying/SupplierOffer/update' 
-            : '/Buying/SupplierOffer/save';
+        const url = action === 'update' ? '/Buying/SupplierOffer/update' : '/Buying/SupplierOffer/save';
 
-        if (action == "update") {
-            Swal.fire({ icon: 'error', title: 'Error', text: "Function update tahap development" });
+        // ── Validasi wajib isi ─────────────────────────────────────
+        const errors = [];
+
+        // prodchinesename — per item
+        $("input[name='prodchinesename[]']").each(function(i) {
+            if ($(this).val().trim() === '') {
+                errors.push(`Chinese Name is required · 中文名称 必须填写`);
+            }
+        });
+
+        // currency
+        $("select[name='currency[]']").each(function(i) {
+            if (!$(this).val()) {
+                errors.push(`Currency must be selected · 货币 必须选择`);
+            }
+        });
+
+        // price
+        $("input[name='price[]']").each(function(i) {
+            if ($(this).val().trim() === '') {
+                errors.push(`Unit Price is required · 单价 必须填写`);
+            }
+        });
+
+        // supplier
+        $("input[name='supplier[]']").each(function(i) {
+            if ($(this).val().trim() === '') {
+                errors.push(`Supplier is required · 供应商 必须填写`);
+            }
+        });
+
+        if (errors.length > 0) {
+            // Deduplicate errors (karena loop per row bisa push pesan sama berkali-kali)
+            const uniqueErrors = [...new Set(errors)];
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Incomplete Data · 数据不完整',
+                html: '<ul style="text-align:left; margin:0; padding-left:20px;">'
+                    + uniqueErrors.map(e => `<li>${e}</li>`).join('')
+                    + '</ul>',
+            });
             return;
-        }
+        }      
 
         let formData = new FormData();
         formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
@@ -484,7 +602,8 @@
                 $('#btnPosting').prop('disabled', false);
                 $('#btnSimpan').prop('disabled', true);
                 $('#btnUbah').prop('disabled', false);
-                Swal.fire({ icon: 'success', title: 'Success', text: data.message });
+                let id_purchaseinquiry = $('#id_purchaseinquiry').val();
+                Swal.fire({ icon: 'success', title: 'Success', text: data.message }).then(() => { klikProses(id_purchaseinquiry); });
             },
             error: function(xhr) {
                 Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON?.message ?? 'Server Error' });
@@ -509,45 +628,46 @@
         $('#newrow').prop('disabled', false);
 
         // ganti photo cell jadi input file
-        let rowIndex = 1;
-        // $('#tabel1 tbody tr').each(function() {
-        //     let td = $(this).find('.photo-cell-chinese');
-        //     let existingPhoto = td.find('input[name="existing_photo_chinese[]"]').val() ?? '';
+        let rowIndex = 1;     
 
-        //     td.html(
-        //         '<input class="form-control form-control-sm fs-6 w-100 gambarchinese" name="gambarchinese[]" type="file" id="gambarchinese_' + rowIndex + '" accept="image/*" multiple>' +
-        //         '<input type="hidden" name="existing_photo_chinese[]" value="' + existingPhoto + '">'
-        //     );
-        //     rowIndex++;
-        // });
-
-        // Di klikUbah, ganti bagian photo-cell-chinese:
         $('#tabel1 tbody tr').each(function() {
-            let td = $(this).find('.photo-cell-chinese');
-            if (td.length === 0) return; // skip baris yang tidak punya photo-cell-chinese
+            let rowIdx = $(this).index() + 1;
+
+            let linkid = $(this).find('input[name="linkid[]"]').val();
+            let baris_td = linkid.split("-")[1];       
             
+            let td = $(this).find('.photo-cell-chinese');
+            if (td.length === 0) return;
+
             let existingPhoto = td.find('input[name="existing_photo_chinese[]"]').val() ?? '';
-            td.html(
-                '<input class="form-control form-control-sm fs-6 w-100 gambarchinese" name="gambarchinese[]" type="file" accept="image/*" multiple>' +
-                '<input type="hidden" name="existing_photo_chinese[]" value="' + existingPhoto + '">'
+            td.html(`
+                <input class="form-control form-control-sm fs-6 w-100 gambarchinese" name="gambarchinese[]" type="file" accept="image/*" id="gambarchinese_${baris_td}_${rowIdx}" multiple>
+                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center" id="preview_gambarchinese_${baris_td}_${rowIdx}">
+                </div>
+                <input type="hidden" name="existing_photo_chinese[]" value='${existingPhoto}'>`
             );
-        });        
+        });      
 
         $('#tabel1 tbody tr').each(function() {
             let td = $(this).find('.data-cell-chinese');
             let existingDataJson = td.find('input[name="existing_data_chinese_json[]"]').val() ?? '';
+
+            let linkid = $(this).find('input[name="linkid[]"]').val();
+            let baris_td = linkid.split("-")[1];   
             
-            let rowIdx = $(this).index();
+            let rowIdx = $(this).index() + 1;
             td.html(
-                '<input type="hidden" name="existing_data_chinese_json[]" value=\'' + existingDataJson + '\'>' +
-                '<input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" id="data_chinese_' + rowIdx + '" multiple>'
+                `<input type="hidden" name="existing_data_chinese_json[]" value='${existingDataJson}'>
+                <input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" id="data_chinese_${baris_td}_${rowIdx}" multiple>
+                <div id="preview_data_chinese_${baris_td}_${rowIdx}" class="d-flex flex-wrap gap-1 p-1 justify-content-center"></div>`
             );
         });
 
         $('.delete').removeAttr("disabled");
-        $('.unit').removeAttr("disabled");
-        $('.unit').selectpicker('destroy');
-        $('.unit').selectpicker();
+
+        $('.currency').removeAttr("disabled");
+        $('.currency').selectpicker('destroy');
+        $('.currency').selectpicker();
 
         const $rows = $('#tabel1 tbody tr').filter(function() {
             return String($(this).find('input[name="linkid[]"]').val());
@@ -558,9 +678,10 @@
             $(this).find('.btn-addrow').prop('disabled', false);
         }); 
 
-        // $("input[name='product_name[]']").prop('readonly', false)
-        // $("input[name='qty[]']").prop('readonly', false)
-        $("input[name='note[]']").prop('readonly', false)
+        $("input[name='note[]']").prop('disabled', false)
+        $("input[name='prodchinesename[]']").prop('disabled', false)
+        $("input[name='price[]']").prop('disabled', false)
+        $("input[name='supplier[]']").prop('disabled', false)
     }
 
     function addDetailRow(btn) {
@@ -570,17 +691,19 @@
         const prodChinese = $btn.data('prodchinese');
         const qty         = $btn.data('qty');
         const unitVal     = $btn.data('unit');
+        
+        const baris_td = linkid.split("-")[1];
 
         const $allSameRows = $('#tabel1 tbody tr').filter(function() {
             return String($(this).find('input[name="linkid[]"]').val()) === linkid;
         });
-
+        console.log($allSameRows.length+1);
+        
         if ($allSameRows.length >= 3) {
             Swal.fire({ icon: 'warning', title: 'Maksimal 3 penawaran per produk', timer: 1500, showConfirmButton: false });
             return;
         }
 
-        // Build currency options
         let currencyOptions = '<option value=""></option>';
         $('#tabel1 tbody tr').first().find('select[name="currency[]"] option').each(function() {
             if ($(this).val() !== '') {
@@ -588,12 +711,18 @@
             }
         });
 
-        const $lastOfGroup = $allSameRows.last();
+        const $lastOfGroup  = $allSameRows.last();
         const $firstOfGroup = $allSameRows.first();
-        const newCount = $allSameRows.length + 1;   
+        const newCount      = $allSameRows.length + 1;
 
         const newRow = `
         <tr class="baris" data-group="${linkid}">
+            <td class="m-0 p-0 align-middle photo-cell-chinese text-center" data-col="photo-chinese">
+                <input class="form-control form-control-sm fs-6 w-100 gambarchinese" name="gambarchinese[]" id="gambarchinese_${baris_td}_${newCount}" type="file" accept="image/*" multiple>
+                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center" id="preview_gambarchinese_${baris_td}_${newCount}">
+                </div>
+                <input type="hidden" name="existing_photo_chinese[]" value=''>
+            </td>
             <td class="m-0 p-0 text-center align-middle">
                 <select class="selectpicker w-100 currency" name="currency[]" data-container="body" data-style="btn-default">
                     ${currencyOptions}
@@ -608,21 +737,20 @@
             <td class="m-0 p-0 align-middle">
                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
             </td>
-            <td class="m-0 p-0 align-middle" style="text-align:center;">
-                <input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" multiple>
+            <td class="m-0 p-0 align-middle data-cell-chinese" style="text-align:center;">
+                <input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" id="data_chinese_${baris_td}_${newCount}" multiple>
+                <div id="preview_data_chinese_${baris_td}_${newCount}" class="d-flex flex-wrap gap-1 p-1 justify-content-center"></div>
                 <input type="hidden" name="existing_data_chinese_json[]" value="">
             </td>
-            <td class="m-0 p-0 d-none">
-                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center linkid" name="linkid[]" value="${linkid}">
-            </td>
             <td class="m-0 p-0 text-center align-middle">
+                <input type="hidden" name="linkid[]" value="${linkid}">
                 <div class="d-flex gap-1 justify-content-center">
                     <button type="button" class="btn btn-sm btn-danger btn-delrow" onclick="deleteDetailRow(this)" title="Remove">
                         <i class="fa-solid fa-minus"></i>
                     </button>
                     <button type="button" class="btn btn-sm btn-success btn-addrow" onclick="addDetailRow(this)"
                         data-linkid="${linkid}" data-product="${product}" data-prodchinese="${prodChinese}"
-                        data-qty="${qty}" data-unit="${unitVal}" title="Add supplier offer">
+                        data-qty="${qty}" data-unit="${unitVal}">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
@@ -631,16 +759,19 @@
 
         $lastOfGroup.after(newRow);
 
-        // Update rowspan
+        // ── Update rowspan ─────────────────────────────────────────
+        // photo-chinese TIDAK ikut rowspan (per-detail-row)
+        // rowspanCols index: 0=no, 1=photo, 2=photo-chinese(SKIP), 3=product-name,
+        //                    4=product-chinese-name, 5=qty, 6=uom, 11=attachment
         const hasRowspan = $firstOfGroup.find('td[rowspan]').length > 0;
         if (hasRowspan) {
             $firstOfGroup.find('td[rowspan]').each(function() {
                 $(this).attr('rowspan', newCount);
             });
         } else {
-            const rowspanCols = [0, 1, 2, 3, 4, 5, 6, 11];
+            const rowspanIdx = [0, 1, 3, 4, 5, 6, 11]; // skip index 2 (photo-chinese)
             $firstOfGroup.find('td').each(function(i) {
-                if (rowspanCols.includes(i)) {
+                if (rowspanIdx.includes(i)) {
                     $(this).attr('rowspan', newCount);
                 }
             });
@@ -648,7 +779,7 @@
 
         $lastOfGroup.next('tr').find('.currency').selectpicker();
         updateGroupButtons(linkid);
-    }
+    }    
 
     function updateGroupButtons(linkid) {
         const $rows = $('#tabel1 tbody tr').filter(function() {
@@ -661,9 +792,9 @@
             $(this).find('.btn-addrow').prop('disabled', count >= 3);
         });
     }    
-
+    
     function deleteDetailRow(btn) {
-        const $row = $(btn).closest('tr');
+        const $row   = $(btn).closest('tr');
         const linkid = String($row.find('input[name="linkid[]"]').val());
 
         const $allSameRows = $('#tabel1 tbody tr').filter(function() {
@@ -675,34 +806,90 @@
             return;
         }
 
-        const isFirstRow = $row.is($allSameRows.first());
+        const isFirstRow  = $row.is($allSameRows.first());
         const remainCount = $allSameRows.length - 1;
 
         if (isFirstRow) {
-            const $nextRow = $allSameRows.eq(1);
+            const $nextRow  = $allSameRows.eq(1);
             const nextRowEl = $nextRow[0];
 
-            const rowspanCols = ['no', 'photo', 'photo-chinese', 'product-name', 'product-chinese-name', 'qty', 'uom'];
-            const currencyTd = nextRowEl.children[0];
+            const photoChinese = nextRowEl.querySelector('[data-col="photo-chinese"]');
 
-            rowspanCols.forEach(function(col) {
-                const cell = Array.from($row[0].children).find(td => td.dataset.col === col);
+            // ==============================
+            // STEP 1
+            // pindahkan NO + PHOTO
+            // ==============================
+            ['no', 'photo'].forEach(function(col) {
+
+                const cell = Array.from($row[0].children)
+                    .find(td => td.dataset.col === col);
+
                 if (cell) {
-                    remainCount <= 1 ? cell.removeAttribute('rowspan') : cell.setAttribute('rowspan', remainCount);
-                    nextRowEl.insertBefore(cell, currencyTd);
+
+                    remainCount <= 1
+                        ? cell.removeAttribute('rowspan')
+                        : cell.setAttribute('rowspan', remainCount);
+
+                    nextRowEl.insertBefore(cell, photoChinese);
                 }
             });
 
-            const attPI = Array.from($row[0].children).find(td => td.classList.contains('data-cell'));
-            if (attPI) {
-                remainCount <= 1 ? attPI.removeAttribute('rowspan') : attPI.setAttribute('rowspan', remainCount);
-                const targetTd = nextRowEl.children[11];
-                if (targetTd) {
-                    nextRowEl.insertBefore(attPI, targetTd);
-                } else {
-                    nextRowEl.appendChild(attPI);
+            // ==============================
+            // STEP 2
+            // setelah photo chinese
+            // insert product cols
+            // ==============================
+
+            let insertPoint = photoChinese.nextSibling;
+
+            [
+                'product-name',
+                'product-chinese-name',
+                'qty',
+                'uom'
+            ].forEach(function(col) {
+
+                const cell = Array.from($row[0].children)
+                    .find(td => td.dataset.col === col);
+
+                if (cell) {
+
+                    remainCount <= 1
+                        ? cell.removeAttribute('rowspan')
+                        : cell.setAttribute('rowspan', remainCount);
+
+                    if (insertPoint) {
+                        nextRowEl.insertBefore(cell, insertPoint);
+                    } else {
+                        nextRowEl.appendChild(cell);
+                    }
+
+                    // update posisi insert berikutnya
+                    insertPoint = cell.nextSibling;
                 }
-            }
+            });            
+
+            // ==============================
+            // STEP 3
+            // attachment PI sebelum
+            // attachment supplier
+            // ==============================
+            const attPI = Array.from($row[0].children)
+                .find(td => td.classList.contains('data-cell'));
+
+            if (attPI) {
+
+                remainCount <= 1
+                    ? attPI.removeAttribute('rowspan')
+                    : attPI.setAttribute('rowspan', remainCount);
+
+                const attSupplier = nextRowEl.querySelector('.data-cell-chinese');
+
+                attSupplier
+                    ? nextRowEl.insertBefore(attPI, attSupplier)
+                    : nextRowEl.appendChild(attPI);
+            }            
+   
         } else {
             const $firstOfGroup = $allSameRows.first();
             $firstOfGroup.find('td[rowspan]').each(function() {
@@ -711,7 +898,67 @@
         }
 
         $row.remove();
-        updateGroupButtons(linkid); // <-- hanya ini, tidak ada lagi blok "tambah tombol +"
+        updateGroupButtons(linkid);
+    }    
+
+    function klikPosting(){
+        let id_purchaseinquiry = $('#id_purchaseinquiry').val();
+
+        if (id_purchaseinquiry == '' || id_purchaseinquiry == null) {
+            Swal.fire({ icon: 'error', title: 'Oops...', text: 'Data tidak ditemukan.' });
+            return;
+        }     
+
+        Swal.fire({
+            title: 'Submit Purchase Inquiry',
+            html:
+                '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Supplier">',
+            showCancelButton: true,
+            confirmButtonText: 'Submit & Kirim Email',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#6d5fd5',  // warna ungu seperti di gambar
+            cancelButtonColor: '#6c757d',   // warna abu-abu untuk Batal
+            buttonsStyling: true,
+            preConfirm: () => {
+                let email = document.getElementById('swal_email').value;
+                if (!email) {
+                    Swal.showValidationMessage('Email tidak boleh kosong');
+                    return false;
+                }
+                return { email: email };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: '/Buying/SupplierOffer/submit',
+                    data: {
+                        id_purchaseinquiry : id_purchaseinquiry,
+                        email_tujuan       : result.value.email,
+                        _token             : $('meta[name="csrf-token"]').attr('content')
+                    },
+                    beforeSend: function(){ showBlockUI(); },
+                    complete:   function(){ hideBlockUI(); },
+                    success: function(data){
+                        Swal.fire({ icon: 'success', title: 'Success', text: data.message })
+                        .then(() => { klikProses(id_purchaseinquiry); });
+                    },
+                    error: function(xhr){
+                        Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON.message });
+                    }
+                });
+            }
+        });
+    }
+
+    function klikCetak(){
+        id_purchaseinquiry = $('#id_purchaseinquiry').val()
+        console.log(id_purchaseinquiry);
+        
+
+        let printURL = `/Buying/SupplierOffer/print?id_purchaseinquiry=${id_purchaseinquiry}`;
+        window.open(printURL, '_blank');
+        return   
     }    
 </script>
 @endsection

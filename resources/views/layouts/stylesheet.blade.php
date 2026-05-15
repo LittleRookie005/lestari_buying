@@ -1,5 +1,10 @@
 <!-- Favicon -->
-<link rel="icon" type="image/png" sizes="16x16" href="{!! asset('assets/images/favicon.png') !!}">
+{{-- <link rel="icon" type="image/png" sizes="16x16" href="{!! asset('assets/images/favicon.png') !!}"> --}}
+@if(session('LevelUser') == 'Supplier')
+    <link rel="icon" type="image/png" sizes="16x16" href="{!! asset('assets/images/favicon_supplier.png') !!}">
+@else
+    <link rel="icon" type="image/png" sizes="16x16" href="{!! asset('assets/images/favicon.png') !!}">
+@endif
 
 <!-- Fonts -->
 <link href="{{ asset('assets/css/font.css') }}" rel="stylesheet"/>

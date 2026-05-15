@@ -1,18 +1,27 @@
+@php
+    // if (session('LevelUser') == "Supplier") {
+    //     $logo = "favicon_supplier.png";
+    //     $company_name = "Cinyie Jewellry Equipment Indonesia PT";
+    // }else{
+    //     $logo = "favicon.png";
+    //     $company_name = "Lestari Mulia Sentosa";
+    // }
+@endphp
 <nav class="layout-navbar navbar navbar-expand-xl align-items-center bg-navbar-theme" id="layout-navbar">
     <div class="container-fluid">
     <div class="navbar-brand app-brand demo d-none d-xl-flex py-0 me-4 app-brand-custom">
         <a href="/" class="app-brand-link gap-2">
-        <span class="app-brand-logo demo">
-            <img 
-                src="{!! asset('assets/images/favicon.png') !!}"
-                alt="Logo"
-                width="25"
-                height="25"
-                class="app-logo"
-                id="app-logo"
-            />
-        </span>
-        <span class="app-brand-text demo menu-text fw-bold">Lestari Mulia Sentosa</span>
+            <span class="app-brand-logo demo">
+                <img 
+                    src="{!! asset('assets/images/' . session('Logo')) !!}"
+                    alt="Logo"
+                    width="25"
+                    height="25"
+                    class="app-logo"
+                    id="app-logo"
+                />
+            </span>
+            <span class="app-brand-text demo menu-text fw-bold">{{ session('Company') }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-xl-none">
