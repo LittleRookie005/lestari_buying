@@ -23,7 +23,7 @@
                         <li class="menu-item">
                             <a href="/Buying/SupplierOffer" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-report-money"></i>
-                                <div>Supplier Offer</div>
+                                <div>Purchase Information</div>
                             </a>
                         </li>
                     <?php else: ?>                
@@ -40,9 +40,9 @@
                             </a>
                         </li>
                         <li class="menu-item">
-                            <a href="/Buying/RequestForQuotation" class="menu-link">
+                            <a href="/Buying/RequestQuotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-invoice"></i>
-                                <div>Request for Quotation</div>
+                                <div>Request Quotation</div>
                             </a>
                         </li>                        
                     <?php endif; ?>

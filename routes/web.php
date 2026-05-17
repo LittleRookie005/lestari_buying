@@ -7,6 +7,7 @@ use App\Http\Controllers\SettingController;
 // BUYING
 use App\Http\Controllers\Buying\PurchaseInquiryController;
 use App\Http\Controllers\Buying\SupplierOfferController;
+use App\Http\Controllers\Buying\RequestQuotationController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -17,6 +18,12 @@ use App\Http\Controllers\Admin\Setting\UsersController;
 Route::get('/login', 'LoginController@index')->name('login')->middleware('guest');
 Route::post('/login', 'LoginController@check_login')->name('login.check_login');
 Route::get('/logout', 'DashboardController@logout')->name('dashboard.logout');
+
+//  INFO DASHBOARD PURCHASE INFORMATION
+Route::get('/infopurchaseinformation', 'DashboardController@infopurchaseinformation')->name('dashboard.infopurchaseinformation');
+Route::get('/infodetailPI', 'DashboardController@infodetailPI')->name('dashboard.infodetailPI');
+Route::get('/printPI', 'DashboardController@printPI')->name('dashboard.printPI');
+
 Route::get('/welcome', function () {
     return view('welcome');
 });
@@ -47,6 +54,15 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/SupplierOffer/save', [SupplierOfferController::class, 'store']);
     Route::post('/Buying/SupplierOffer/update', [SupplierOfferController::class, 'update']);
     Route::post('/Buying/SupplierOffer/submit', [SupplierOfferController::class, 'submit']);
+
+
+    // ================== Request for Quotation RFQ ==================
+    Route::get('/Buying/RequestQuotation', [RequestQuotationController::class, 'index']);
+    Route::get('/Buying/RequestQuotation/show', [RequestQuotationController::class, 'show']);
+    Route::get('/Buying/RequestQuotation/print', [RequestQuotationController::class, 'print']);
+    Route::post('/Buying/RequestQuotation/save', [RequestQuotationController::class, 'store']);
+    Route::post('/Buying/RequestQuotation/update', [RequestQuotationController::class, 'update']);
+    Route::post('/Buying/RequestQuotation/submit', [RequestQuotationController::class, 'submit']);
 
 });
 

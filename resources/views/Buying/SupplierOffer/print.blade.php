@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Supplier Offer Summary - {{ $Header->SW ?? '' }}</title>
+    <title>Purchase Information - {{ $Header->SW ?? '' }}</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -225,8 +225,8 @@
             <div class="company-sub">Purchasing Department &nbsp;·&nbsp; Buying Division</div>
         </div>
         <div>
-            <div class="doc-title">Supplier Offer Summary</div>
-            <div class="doc-title-cn">供应商报价汇总</div>
+            <div class="doc-title">Purchase Information</div>
+            <div class="doc-title-cn">购买信息</div>
         </div>
     </div>
 

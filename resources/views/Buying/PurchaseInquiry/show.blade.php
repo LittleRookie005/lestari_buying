@@ -110,17 +110,17 @@
 
                             {{-- Price - per detail --}}
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="{{ $detail->Price }}" readonly>
+                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="{{ $detail->Price }}" disabled>
                             </td>
 
                             {{-- Supplier - per detail --}}
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="{{ $detail->Supplier }}" readonly>
+                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="{{ $detail->Supplier }}" disabled>
                             </td>
 
                             {{-- Note - per detail --}}
                             <td class="m-0 p-0 align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $detail->Note }}">
+                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}">
                             </td>
 
                             {{-- Attachment PI - rowspan --}}
@@ -267,17 +267,17 @@
 
                         {{-- Price - per detail --}}
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" readonly>
+                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" disabled>
                         </td>
 
                         {{-- Supplier - per detail --}}
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="" readonly>
+                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="" disabled>
                         </td>
 
                         {{-- Note - per detail --}}
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
+                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}">
                         </td>
 
                         {{-- Attachment PI - rowspan --}}

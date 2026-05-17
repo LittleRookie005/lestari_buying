@@ -31,8 +31,15 @@
                 <span class="input-group-text">
                     <i class="bx bx-search"></i>
                 </span>
-                <input type="number" class="form-control" name="idcari" id="idcari" onchange="klikLihat()" placeholder="Cari" autocomplete="off" list="listPesananReparasi">
+                <input type="number" class="form-control" name="idcari" id="idcari" onchange="klikLihat()" placeholder="Cari" autocomplete="off" list="listPurchaseInqury">
             </div>
+            <datalist class="text-warning" id="listPurchaseInqury">
+                @if($rowCount > 0)
+                    @foreach ($getData as $dataOK)
+                        <option value={{$dataOK->SW}}>{{$dataOK->SW}}</option>
+                    @endforeach
+                @endif
+            </datalist>
         </div>
     </div>    
 

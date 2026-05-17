@@ -44,7 +44,10 @@ class PurchaseInquiryController extends Controller{
         $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
-        return view('Buying.PurchaseInquiry.index',compact('tanggal','listuom','listcurrency'));
+        $getData = FacadesDB::select("SELECT SW FROM purchaseinquiry WHERE Status <> 'Rejected' ORDER BY SW DESC");
+        $rowCount = count($getData);
+
+        return view('Buying.PurchaseInquiry.index',compact('tanggal','listuom','listcurrency','rowCount','getData'));
     }
 
     public function store(Request $request){
@@ -310,6 +313,7 @@ class PurchaseInquiryController extends Controller{
             A.IDM,
             A.Ordinal,
             A.Data,
+            A.Note NotePI,
             C.IDM idSupplierOffer,
             C.Ordinal OrdSupOffer
         FROM
@@ -460,7 +464,27 @@ class PurchaseInquiryController extends Controller{
                     $images[$item->Photo] = $path;
                 }
             }
-        }
+        }      
+        
+        // ── Siapkan attachment files dari kolom Data (JSON array) ──
+        $attachFilePaths = [];
+        foreach ($items as $item) {
+            if (!empty($item->Data)) {
+                $files = json_decode($item->Data, true);
+                if (is_array($files)) {
+                    foreach ($files as $file) {
+                        $filePath = public_path('upload/PurchaseInquiry/Data/' . $file);
+                        if (file_exists($filePath)) {
+                            // Hindari duplikat
+                            $alreadyAdded = collect($attachFilePaths)->contains('name', $file);
+                            if (!$alreadyAdded) {
+                                $attachFilePaths[] = ['path' => $filePath, 'name' => $file];
+                            }
+                        }
+                    }
+                }
+            }
+        }        
 
         FacadesDB::beginTransaction();
         try {
@@ -472,6 +496,7 @@ class PurchaseInquiryController extends Controller{
                 'header' => $getHeader,
                 'items'  => $items,
                 'images' => $images,
+                '_attach_files' => $attachFilePaths,
             ];
 
             $subject = 'Request for Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;

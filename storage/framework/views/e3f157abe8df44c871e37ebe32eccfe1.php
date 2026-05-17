@@ -110,17 +110,17 @@
 
                             
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="<?php echo e($detail->Price); ?>" readonly>
+                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="<?php echo e($detail->Price); ?>" disabled>
                             </td>
 
                             
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="<?php echo e($detail->Supplier); ?>" readonly>
+                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="<?php echo e($detail->Supplier); ?>" disabled>
                             </td>
 
                             
                             <td class="m-0 p-0 align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($detail->Note); ?>">
+                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($item->NotePI); ?>">
                             </td>
 
                             
@@ -267,17 +267,17 @@
 
                         
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" readonly>
+                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" disabled>
                         </td>
 
                         
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="" readonly>
+                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="" disabled>
                         </td>
 
                         
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
+                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($item->NotePI); ?>">
                         </td>
 
                         

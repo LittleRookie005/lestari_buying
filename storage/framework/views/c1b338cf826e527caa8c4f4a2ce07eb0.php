@@ -31,8 +31,15 @@
                 <span class="input-group-text">
                     <i class="bx bx-search"></i>
                 </span>
-                <input type="number" class="form-control" name="idcari" id="idcari" onchange="klikLihat()" placeholder="Cari" autocomplete="off" list="listPesananReparasi">
+                <input type="number" class="form-control" name="idcari" id="idcari" onchange="klikLihat()" placeholder="Cari" autocomplete="off" list="listPurchaseInqury">
             </div>
+            <datalist class="text-warning" id="listPurchaseInqury">
+                <?php if($rowCount > 0): ?>
+                    <?php $__currentLoopData = $getData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $dataOK): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <option value=<?php echo e($dataOK->SW); ?>><?php echo e($dataOK->SW); ?></option>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                <?php endif; ?>
+            </datalist>
         </div>
     </div>    
 

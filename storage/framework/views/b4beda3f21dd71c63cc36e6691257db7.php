@@ -316,9 +316,9 @@
                 '</select>' +
             '</td>';
         let cell9 =
-            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center price" style="color: black;" data-style="border" name="price[]" value="" id="price_'+rowCount+'" readonly></td>';
+            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center price" style="color: black;" data-style="border" name="price[]" value="" id="price_'+rowCount+'" disabled></td>';
         let cell10 =
-            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" style="color: black;" data-style="border" name="supplier[]" value="" id="supplier_'+rowCount+'" readonly></td>';
+            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" style="color: black;" data-style="border" name="supplier[]" value="" id="supplier_'+rowCount+'" disabled></td>';
         let cell11 =
             '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" style="color: black;" data-style="border" name="note[]" value="" id="note_'+rowCount+'"></td>';
         let cell12 =

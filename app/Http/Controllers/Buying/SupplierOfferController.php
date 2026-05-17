@@ -697,7 +697,7 @@ class SupplierOfferController extends Controller{
             // '_attach_files'     => [], // dipakai Mailable, tidak ditampilkan di blade
         ];
 
-        $subject = 'Supplier Offer Response - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
+        $subject = 'Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
 
         // ── Transaction + Send ───────────────────────────────────
         FacadesDB::beginTransaction();

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-    <title><?php echo e($subject ?? 'Supplier Offer'); ?></title>
+    <title><?php echo e($subject ?? 'Purchase Information'); ?></title>
     <style>
         /* ── Reset ── */
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -376,9 +376,9 @@
     
     <div class="email-header">
         
-        <div class="company">Supplier Offer Portal</div>
-        <h1><?php echo e($subject ?? 'Supplier Offer Response'); ?></h1>
-        <div class="subtitle">Supplier Offer Response · 供应商报价回复</div>
+        <div class="company">Purchase Information Portal</div>
+        <h1><?php echo e($subject ?? 'Purchase Information'); ?></h1>
+        <div class="subtitle">Purchase Information · 购买信息</div>
     </div>
 
     
@@ -643,7 +643,7 @@
                     <?php $__currentLoopData = $details; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $di => $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <?php if($di > 0): ?><hr class="detail-divider"><?php endif; ?>
                         <?php if(count($details) > 1): ?>
-                        <div class="detail-label">Supplier Offer #<?php echo e($di + 1); ?></div>
+                        <div class="detail-label">Purchase Information #<?php echo e($di + 1); ?></div>
                         <?php endif; ?>
 
                         <div class="card-field">

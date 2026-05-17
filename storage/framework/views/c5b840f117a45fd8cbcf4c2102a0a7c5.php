@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div id="tampil">
                 <div class="table-responsive text-nowrap">
-                    <table class="table table-sm" id="tabel1" width="100%">
+                    <table class="table table-sm" id="tabel2" width="100%">
                         <thead class="table-secondary">
                             <tr style="text-align: center">
                                 <th width="5%">NO.</th>

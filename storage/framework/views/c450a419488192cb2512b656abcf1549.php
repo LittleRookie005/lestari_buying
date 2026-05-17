@@ -4,8 +4,13 @@
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('container'); ?>
-
-<!--/ Website Analytics -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="row" id="infopurchaseinformation">
+        </div>
+    </div>
+</div>
+<?php echo $__env->make('layouts.InformasiPurchaseInformation.modalinfopi', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('script'); ?>
@@ -27,6 +32,75 @@
         barBgColor = '#4b465c14';
         borderColor = config.colors.borderColor;
     }
+
+    $(document).ready(function() {
+        infopurchaseinformation();
+    });
+
+    function infopurchaseinformation(){
+        $.ajax({
+            type: 'GET',
+            url: "/infopurchaseinformation",
+            dataType: 'JSON',
+            beforeSend: function() {
+                showBlockUI();
+            },
+            complete: function() {
+                hideBlockUI();
+            },
+            success: function(data) {     
+                $('#infopurchaseinformation').html(data.html);
+            },
+            error: function(xhr) {
+                let message = xhr?.responseJSON?.message == undefined ? "Server Error" : xhr?.responseJSON?.message
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: message,
+                })
+                return;
+            }
+        });
+    }
+
+    function klikDetailInfo(SW){
+        data = {
+            SW: SW
+        };
+
+        $.ajax({
+            type: 'GET',
+            url: "/infodetailPI",
+            data: data,
+            dataType: 'JSON',
+            beforeSend: function() {
+                showBlockUI();
+            },
+            complete: function() {
+                hideBlockUI();
+            },
+            success: function(data) {     
+                $("#modal1").html(data.html);
+                $('#modalinfo').modal('show');
+            },
+            error: function(xhr) {
+                let message = xhr?.responseJSON?.message == undefined ? "Server Error" : xhr?.responseJSON?.message
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: message,
+                })
+                return;
+            }
+        });        
+    }
+
+    function klikCetakInfo(id_purchaseinquiry){
+
+        let printURL = `/printPI?id_purchaseinquiry=${id_purchaseinquiry}`;
+        window.open(printURL, '_blank');
+        return   
+    }  
 
 </script>
 <?php $__env->stopSection(); ?>

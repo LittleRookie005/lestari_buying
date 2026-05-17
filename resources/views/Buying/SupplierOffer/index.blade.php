@@ -124,7 +124,12 @@
 
     #tabel1 th, #tabel1 td {
         white-space: nowrap;
-        border: 1px solid black;
+        /* border: 1px solid black; */
+    }
+
+    #tabel2 th, #tabel2 td {
+        white-space: nowrap;
+        /* border: 1px solid black; */
     }
 
     .btn-addrow, .btn-delrow {
@@ -148,6 +153,13 @@
     #tabel1 th:nth-child(10), #tabel1 td:nth-child(10) { min-width: 300px; }
     #tabel1 th:nth-child(10), #tabel1 td:nth-child(11) { min-width: 300px; }
     #tabel1 th:nth-child(11), #tabel1 td:nth-child(12) { min-width: 300px; }
+
+    #tabel2 th:nth-child(1), #tabel2 td:nth-child(1) { max-width: 5px; }
+    #tabel2 th:nth-child(2), #tabel2 td:nth-child(2) { min-width: 200px; }
+    #tabel2 th:nth-child(3), #tabel2 td:nth-child(3) { min-width: 200px; }
+    #tabel2 th:nth-child(4), #tabel2 td:nth-child(4) { min-width: 200px; }
+    #tabel2 th:nth-child(5), #tabel2 td:nth-child(5) { min-width: 200px; }
+    #tabel2 th:nth-child(6), #tabel2 td:nth-child(6) { min-width: 20px; }
 </style>
 @endsection
 
@@ -628,7 +640,7 @@
         $('#newrow').prop('disabled', false);
 
         // ganti photo cell jadi input file
-        let rowIndex = 1;     
+        let rowIndex = 1;
 
         $('#tabel1 tbody tr').each(function() {
             let rowIdx = $(this).index() + 1;
