@@ -710,7 +710,7 @@ class SupplierOfferController extends Controller{
             ]);
 
             purchaseinquiry::where('ID', $getHeader->idPurchaseInquiry)->update([
-                'Status' => 'Offer Submitted',
+                'Status' => 'Offer Received',
             ]);
 
             Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.SupplierOffer.mail'));

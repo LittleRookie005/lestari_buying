@@ -9,6 +9,7 @@ use App\Http\Controllers\Buying\PurchaseInquiryController;
 use App\Http\Controllers\Buying\SupplierOfferController;
 use App\Http\Controllers\Buying\RequestQuotationController;
 use App\Http\Controllers\Buying\QuotationController;
+use App\Http\Controllers\Buying\PurchaseOrderController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -73,6 +74,15 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/Quotation/save', [QuotationController::class, 'store']);
     Route::post('/Buying/Quotation/update', [QuotationController::class, 'update']);
     Route::post('/Buying/Quotation/submit', [QuotationController::class, 'submit']);
+
+
+    // ================== PurchaseOrder  ==================
+    Route::get('/Buying/PurchaseOrder', [PurchaseOrderController::class, 'index']);
+    Route::get('/Buying/PurchaseOrder/show', [PurchaseOrderController::class, 'show']);
+    Route::get('/Buying/PurchaseOrder/print', [PurchaseOrderController::class, 'print']);
+    Route::post('/Buying/PurchaseOrder/save', [PurchaseOrderController::class, 'store']);
+    Route::post('/Buying/PurchaseOrder/update', [PurchaseOrderController::class, 'update']);
+    Route::post('/Buying/PurchaseOrder/submit', [PurchaseOrderController::class, 'submit']);
 
 });
 

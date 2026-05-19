@@ -69,7 +69,13 @@
                                 <i class="menu-icon tf-icons ti ti-file-invoice"></i>
                                 <div>Quotation</div>
                             </a>
-                        </li>                      
+                        </li>    
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseOrder" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                                <div>Purchase Order</div>
+                            </a>
+                        </li>                  
                     <?php endif; ?>
                 </ul>
             </li>

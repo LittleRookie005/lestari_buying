@@ -269,7 +269,7 @@ class QuotationController extends Controller{
                 );
             }
 
-            // Ambil items dengan join
+            // Ambil semua items dengan join unit
             $items = FacadesDB::select("
                 SELECT
                     QI.Ordinal, QI.Product, QI.ProductChinese,
@@ -283,8 +283,8 @@ class QuotationController extends Controller{
                 ORDER BY QI.Ordinal
             ", [$idQuo]);
 
-            // Info PI untuk header email
-            $piInfo = FacadesDB::selectOne("
+            // Ambil info PI untuk header email
+            $piInfo = FacadesDB::select("
                 SELECT
                     CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) AS Code,
                     PI.TransDate, PI.Remarks
@@ -292,11 +292,15 @@ class QuotationController extends Controller{
                 JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
                 WHERE Q.ID = ?
             ", [$idQuo]);
+            $pi = $piInfo[0] ?? null;
 
-            // Update status
+            // Update status quotation
             DB::table('quotation')
                 ->where('ID', $idQuo)
-                ->update(['Status' => 'Sent']);
+                ->update([
+                    'Status' => 'Sent',
+                    'Active' => 'P',
+                ]);
 
             // Update status PI
             DB::table('purchaseinquiry')
@@ -305,7 +309,7 @@ class QuotationController extends Controller{
 
             DB::commit();
 
-            // Kirim email
+            // ── Kirim email pakai GeneralMail (sama seperti RFQ) ──
             $msg = 'Quotation berhasil diproses.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
@@ -314,10 +318,11 @@ class QuotationController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
+                    // Susun $data untuk blade — ikuti struktur GeneralMail
                     $data = [
-                        'refno'   => $piInfo?->Code ?? '-',
-                        'tanggal' => $quo->TransDate,
-                        'catatan' => $quo->Remarks,
+                        'refno'   => $pi?->Code ?? '-',
+                        'tanggal' => $pi?->TransDate ?? now()->toDateString(),
+                        'catatan' => $pi?->Remarks ?? null,
                         'items'   => collect($items)->map(fn($i) => [
                             'product_name'   => $i->Product,
                             'prod_chinese'   => $i->ProductChinese,
@@ -331,7 +336,7 @@ class QuotationController extends Controller{
                         '_attach_files' => [],
                     ];
 
-                    $subject = 'Quotation - ' . ($piInfo?->Code ?? '') . ' - ' . $quo->TransDate;
+                    $subject = 'Quotation - ' . ($pi?->Code ?? '') . ' - ' . ($pi?->TransDate ?? '');
 
                     try {
                         foreach ($emailList as $email) {
@@ -341,8 +346,10 @@ class QuotationController extends Controller{
                         }
                         $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Peringatan: email gagal — ' . $e->getMessage();
+                        $msg .= ' Peringatan: email gagal terkirim — ' . $e->getMessage();
                     }
+                } else {
+                    $msg .= ' Email tidak valid, dilewati.';
                 }
             }
 
@@ -356,4 +363,52 @@ class QuotationController extends Controller{
         }
     }
 
+    // Di QuotationController.php
+    public function print(Request $request){
+        $id_quotation = $request->id_quotation;
+
+        $Header = FacadesDB::selectOne("
+            SELECT
+                Q.ID        idQuotation,
+                Q.RefNo,
+                Q.TransDate,
+                Q.Remarks,
+                Q.Status    StatusQuotation,
+                Q.UserName,
+                CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
+                CONCAT('RFQ/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodeRFQ
+            FROM quotation Q
+            JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
+            WHERE Q.ID = ?
+        ", [$id_quotation]);
+
+        if (!$Header) abort(404);
+
+        $items = FacadesDB::select("
+            SELECT
+                QI.Ordinal, QI.Product, QI.ProductChinese,
+                QI.Qty, QI.Price, QI.Supplier, QI.Note,
+                UC.SW  CurrencySW,
+                UU.SW  UnitSW,
+                PII.Photo  PhotoPI,
+                SOD.Photo  PhotoSupplier
+            FROM quotationitem QI
+            JOIN requestquotationitem RFQI
+                ON QI.LinkID = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
+            JOIN supplierofferitemdetail SOD
+                ON RFQI.LinkID = SOD.LinkID
+                AND RFQI.LinkOrd = SOD.LinkOrd
+                AND RFQI.LinkDetail = SOD.Ordinal
+            JOIN supplierofferitem SOI
+                ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
+            JOIN purchaseinquiryitem PII
+                ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+            JOIN unit UC ON QI.Currency = UC.ID
+            JOIN unit UU ON QI.Unit     = UU.ID
+            WHERE QI.IDM = ?
+            ORDER BY QI.Ordinal
+        ", [$id_quotation]);
+
+        return view('Buying.Quotation.print', compact('Header', 'items'));
+    }
 }

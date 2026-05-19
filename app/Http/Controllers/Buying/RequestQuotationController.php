@@ -54,7 +54,7 @@ class RequestQuotationController extends Controller{
             JOIN supplieroffer B ON A.SW = B.RefNo
             LEFT JOIN requestquotation C ON A.Sw = C.RefNo
         WHERE
-            A.Status IN ('Offer Submitted','RFQ Sent')
+            A.Status IN ('Offer Received','RFQ Sent')
             AND A.Active = 'P'
             AND B.Active = 'P'
         ");

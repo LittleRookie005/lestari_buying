@@ -156,6 +156,16 @@
             <span class="d-none d-sm-inline">Back</span>
         </button>
 
+        @if($Header->idQuotation)
+        <a href="/Buying/Quotation/print?id_quotation={{ $Header->idQuotation }}"
+           target="_blank"
+           class="btn-vx-out"
+           style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">Print</span>
+        </a>
+        @endif        
+
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
                 <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
