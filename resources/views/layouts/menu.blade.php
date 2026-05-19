@@ -37,6 +37,25 @@
                                 <div>Purchase Information</div>
                             </a>
                         </li>
+                        <li class="menu-item">
+                            <a href="/Buying/Quotation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-file-invoice"></i>
+                                <div>Quotation</div>
+                            </a>
+                        </li>   
+                    @elseif(session('LevelUser') == 'Admin Pembelian')
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseInquiry" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-message-question"></i>
+                                <div>Purchase Information</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/RequestQuotation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-send"></i>
+                                <div>Request Quotation</div>
+                            </a>
+                        </li>
                     @else                
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
@@ -52,10 +71,16 @@
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/RequestQuotation" class="menu-link">
-                                <i class="menu-icon tf-icons ti ti-file-invoice"></i>
+                                <i class="menu-icon tf-icons ti ti-send"></i>
                                 <div>Request Quotation</div>
                             </a>
                         </li>                        
+                        <li class="menu-item">
+                            <a href="/Buying/Quotation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-file-invoice"></i>
+                                <div>Quotation</div>
+                            </a>
+                        </li>                      
                     @endif
                 </ul>
             </li>

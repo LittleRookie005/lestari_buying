@@ -466,6 +466,22 @@
             background: #f5f5f5;
             color: var(--vx-muted);
             cursor: not-allowed;
+        }      
+        
+        /* Di bagian <style> show.blade.php */
+        .offer-table tbody tr.row-locked {
+            cursor: default !important;
+        }
+        .offer-table tbody tr.row-locked:hover {
+            background: inherit !important;
+        }
+        .offer-card.card-locked {
+            cursor: default !important;
+            pointer-events: none;   /* matikan klik seluruh card */
+        }
+        /* Radio khusus tetap bisa dilihat tapi tidak bisa diklik */
+        .radio-offer:disabled {
+            pointer-events: none;
         }        
     </style>
 </head>
@@ -803,6 +819,8 @@
 </div>
 
 <!-- ── ACTION BAR ── -->
+
+<!-- ── ACTION BAR ── -->
 <div class="action-bar">
     <div class="progress-info">
         <?php if($mode === 'sent'): ?>
@@ -825,7 +843,6 @@
         </button>
 
         <?php if($mode === 'create'): ?>
-            
             <button class="btn-vx-out" onclick="doReset()">
                 <i class="fa-solid fa-rotate-left fa-sm"></i>
                 <span class="d-none d-sm-inline">Reset</span>
@@ -836,6 +853,11 @@
 
         <?php elseif($mode === 'view'): ?>
             
+            <button class="btn-vx-out" onclick="doPrint()">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">Print</span>
+            </button>
+
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
                 <i class="fa-solid fa-pen fa-sm"></i> Edit
             </button>
@@ -843,9 +865,14 @@
                 <i class="fa-solid fa-paper-plane fa-sm"></i> Submit &amp; Kirim
             </button>
 
-        <?php elseif($mode === 'edit'): ?>
+        <?php elseif($mode === 'sent'): ?>
             
+            <button class="btn-vx-out" onclick="doPrint()">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">Print</span>
+            </button>
         <?php endif; ?>
+
         
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
             <i class="fa-solid fa-xmark fa-sm"></i> Batal Edit
@@ -853,7 +880,6 @@
         <button class="btn-vx d-none" id="btnUpdate" disabled onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update RFQ
         </button>
-
     </div>
 </div>
 
@@ -864,6 +890,8 @@
 </div>
 
 <!-- ── RFQ MODAL ── -->
+
+
 <div class="modal fade" id="rfqModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
@@ -884,6 +912,8 @@
                         <tbody id="rfqBody"></tbody>
                     </table>
                 </div>
+                
+                <div id="emailSection" style="display:none;"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal">
@@ -917,7 +947,8 @@ let currentMode = INIT_MODE;
         // Restore centangan dari data tersimpan
         restoreSaved();
         // Kunci semua input
-        setInputsDisabled(true);
+        // setInputsDisabled(true);
+        setAllDisabled(true);
     }
     // Mode create: semua input aktif, tidak perlu restore
     updateUI();
@@ -981,6 +1012,32 @@ function setInputsDisabled(disabled) {
         .forEach(el => el.disabled = disabled);
 }
 
+function setRadiosDisabled(disabled) {
+    document.querySelectorAll('.radio-offer')
+        .forEach(el => {
+            el.disabled = disabled;
+            el.style.cursor = disabled ? 'not-allowed' : 'pointer';
+            el.style.opacity = disabled ? '0.4' : '1';
+        });
+}
+
+// Panggil keduanya sekaligus
+function setAllDisabled(disabled) {
+    setRadiosDisabled(disabled);
+    setInputsDisabled(disabled);
+
+    // Tambah/hapus class locked pada row & card
+    document.querySelectorAll('tr[data-row]')
+        .forEach(r => r.classList.toggle('row-locked', disabled));
+    document.querySelectorAll('.offer-card')
+        .forEach(c => {
+            c.classList.toggle('card-locked', disabled);
+            // pointer-events via style karena toggle class tidak selalu cukup di iOS
+            c.style.pointerEvents = disabled ? 'none' : '';
+            c.style.cursor        = disabled ? 'default' : 'pointer';
+        });    
+}
+
 // Kunci klik baris di mode view/sent
 function canSelect() {
     return currentMode === 'create' || currentMode === 'edit';
@@ -990,6 +1047,8 @@ function canSelect() {
 // SELECT baris (desktop)
 // ══════════════════════════════════════════════════════════
 function selectRow(name, val, tr) {
+    console.log(canSelect());
+    
     if (!canSelect()) return;
     const d = data[val];
     sel[d.item] = { ...d, key: val };
@@ -1017,19 +1076,39 @@ function selectCard(name, val, card) {
 // ══════════════════════════════════════════════════════════
 // ENTER EDIT MODE (dari mode 'view')
 // ══════════════════════════════════════════════════════════
+// function enterEditMode() {
+//     currentMode = 'edit';
+
+//     // Buka input
+//     setInputsDisabled(false);
+//     setAllDisabled(false);
+
+//     // Sembunyikan tombol Edit & Submit, tampilkan Batal Edit & Update
+//     document.getElementById('btnEdit')?.classList.add('d-none');
+//     document.getElementById('btnSubmit')?.classList.add('d-none');
+//     document.getElementById('btnCancelEdit')?.classList.remove('d-none');
+//     document.getElementById('btnUpdate')?.classList.remove('d-none');
+
+//     // Update progress info
+//     document.querySelector('.progress-info').innerHTML =
+//         `Dipilih: <strong id="selCountBar">${Object.keys(sel).length}</strong> / <strong>${TOTAL}</strong>
+//          &nbsp;·&nbsp; <span id="progressMsg">Pilih ulang jika perlu</span>`;
+
+//     updateUI();
+// }
 function enterEditMode() {
     currentMode = 'edit';
-
-    // Buka input
     setInputsDisabled(false);
+    setAllDisabled(false);
 
-    // Sembunyikan tombol Edit & Submit, tampilkan Batal Edit & Update
     document.getElementById('btnEdit')?.classList.add('d-none');
     document.getElementById('btnSubmit')?.classList.add('d-none');
     document.getElementById('btnCancelEdit')?.classList.remove('d-none');
     document.getElementById('btnUpdate')?.classList.remove('d-none');
 
-    // Update progress info
+    // Sembunyikan print saat mode edit
+    document.getElementById('btnPrint')?.classList.add('d-none');
+
     document.querySelector('.progress-info').innerHTML =
         `Dipilih: <strong id="selCountBar">${Object.keys(sel).length}</strong> / <strong>${TOTAL}</strong>
          &nbsp;·&nbsp; <span id="progressMsg">Pilih ulang jika perlu</span>`;
@@ -1040,19 +1119,38 @@ function enterEditMode() {
 // ══════════════════════════════════════════════════════════
 // CANCEL EDIT MODE — kembali ke view, restore saved
 // ══════════════════════════════════════════════════════════
+// function cancelEditMode() {
+//     currentMode = 'view';
+
+//     // Reset semua ke original, lalu restore saved
+//     hardReset();
+//     restoreSaved();
+//     // setInputsDisabled(true);
+//     setAllDisabled(true);
+
+//     // Balik tombol
+//     document.getElementById('btnEdit')?.classList.remove('d-none');
+//     document.getElementById('btnSubmit')?.classList.remove('d-none');
+//     document.getElementById('btnCancelEdit')?.classList.add('d-none');
+//     document.getElementById('btnUpdate')?.classList.add('d-none');
+
+//     document.querySelector('.progress-info').innerHTML =
+//         `<span class="badge-status bs-draft">Draft</span>
+//          &nbsp; Pencet <strong>Edit</strong> untuk mengubah pilihan`;
+// }
 function cancelEditMode() {
     currentMode = 'view';
-
-    // Reset semua ke original, lalu restore saved
     hardReset();
     restoreSaved();
-    setInputsDisabled(true);
+    setAllDisabled(true);
 
-    // Balik tombol
     document.getElementById('btnEdit')?.classList.remove('d-none');
     document.getElementById('btnSubmit')?.classList.remove('d-none');
     document.getElementById('btnCancelEdit')?.classList.add('d-none');
     document.getElementById('btnUpdate')?.classList.add('d-none');
+
+    // Tampilkan kembali print saat batal edit
+    document.getElementById('btnPrint')?.classList.remove('d-none');
 
     document.querySelector('.progress-info').innerHTML =
         `<span class="badge-status bs-draft">Draft</span>
@@ -1156,11 +1254,66 @@ function buildPayload() {
 // ══════════════════════════════════════════════════════════
 // MODAL KONFIRMASI
 // ══════════════════════════════════════════════════════════
+// function openConfirmModal(mode) {
+//     const cfg = {
+//         save   : { title:'Simpan Draft RFQ',    desc:'Pilihan berikut akan disimpan:',                   btnLabel:'Simpan Draft',    icon:'fa-floppy-disk', fn: doSave   },
+//         update : { title:'Update RFQ',          desc:'Data RFQ akan diperbarui dengan pilihan berikut:', btnLabel:'Update RFQ',      icon:'fa-floppy-disk', fn: doSave   },
+//         submit : { title:'Submit & Kirim RFQ',  desc:'RFQ dikirim ke supplier. Pastikan sudah benar:',   btnLabel:'Kirim ke Supplier',icon:'fa-paper-plane', fn: doSubmit },
+//     };
+//     const c = cfg[mode];
+//     document.getElementById('rfqModalTitle').textContent = c.title;
+//     document.getElementById('rfqModalDesc').textContent  = c.desc;
+//     const btn = document.getElementById('rfqModalAction');
+//     btn.innerHTML = `<i class="fa-solid ${c.icon} fa-sm"></i> ${c.btnLabel}`;
+//     btn.onclick   = c.fn;
+
+//     // Isi preview tabel
+//     const tbody = document.getElementById('rfqBody');
+//     tbody.innerHTML = '';
+
+//     // Untuk submit dari mode view, ambil dari saved bukan dari sel kosong
+//     const rows = (mode === 'submit' && currentMode === 'view')
+//         ? Object.values(saved)
+//         : Object.keys(sel).sort((a,b)=>a-b).map(k => sel[k]);
+
+//     rows.forEach((d, i) => {
+//         // Normalkan property (bisa dari sel atau dari saved DB)
+//         const rowKey = d.key ?? null;
+//         const produk  = d.produk   ?? d.Product         ?? '';
+//         const chinese = d.chinese  ?? d.ProductChinese  ?? '';
+//         const sup     = d.supplier ?? d.Supplier        ?? '';
+//         const cur     = d.cur      ?? d.Currency        ?? '';
+//         const uom     = d.uom      ?? d.UOM             ?? '';
+//         const qty     = rowKey
+//             ? parseFloat(document.querySelector(`.qty-input[data-row="${rowKey}"]`)?.value  ?? d.qty   ?? d.Qty)
+//             : parseFloat(d.Qty   ?? d.qty   ?? 0);
+//         const price   = rowKey
+//             ? parseFloat(document.querySelector(`.price-input[data-row="${rowKey}"]`)?.value ?? d.harga_raw ?? d.Price)
+//             : parseFloat(d.Price ?? d.harga_raw ?? 0);
+
+//         tbody.innerHTML += `<tr>
+//             <td>${i + 1}</td>
+//             <td>
+//                 <div style="font-weight:500;">${produk}</div>
+//                 <div style="font-size:0.75rem;color:var(--vx-muted);">${chinese}</div>
+//             </td>
+//             <td>${sup}</td>
+//             <td><span class="badge-cur ${cur.toLowerCase()}">${cur}</span></td>
+//             <td style="text-align:right;">${qty.toLocaleString('id-ID',{minimumFractionDigits:2})} ${uom}</td>
+//             <td style="text-align:right;font-weight:700;">
+//                 ${price.toLocaleString('en-US',{minimumFractionDigits:2})}
+//             </td>
+//         </tr>`;
+//     });
+
+//     new bootstrap.Modal(document.getElementById('rfqModal')).show();
+// }
+
 function openConfirmModal(mode) {
     const cfg = {
-        save   : { title:'Simpan Draft RFQ',    desc:'Pilihan berikut akan disimpan:',                   btnLabel:'Simpan Draft',    icon:'fa-floppy-disk', fn: doSave   },
-        update : { title:'Update RFQ',          desc:'Data RFQ akan diperbarui dengan pilihan berikut:', btnLabel:'Update RFQ',      icon:'fa-floppy-disk', fn: doSave   },
-        submit : { title:'Submit & Kirim RFQ',  desc:'RFQ dikirim ke supplier. Pastikan sudah benar:',   btnLabel:'Kirim ke Supplier',icon:'fa-paper-plane', fn: doSubmit },
+        save   : { title:'Simpan Draft RFQ',    desc:'Pilihan berikut akan disimpan:',                   btnLabel:'Simpan Draft',     icon:'fa-floppy-disk', fn: doSave   },
+        update : { title:'Update RFQ',          desc:'Data RFQ akan diperbarui dengan pilihan berikut:', btnLabel:'Update RFQ',       icon:'fa-floppy-disk', fn: doSave   },
+        submit : { title:'Submit & Kirim RFQ',  desc:'RFQ akan dikirim ke supplier berikut:',            btnLabel:'Kirim ke Supplier', icon:'fa-paper-plane', fn: doSubmit },
     };
     const c = cfg[mode];
     document.getElementById('rfqModalTitle').textContent = c.title;
@@ -1173,13 +1326,11 @@ function openConfirmModal(mode) {
     const tbody = document.getElementById('rfqBody');
     tbody.innerHTML = '';
 
-    // Untuk submit dari mode view, ambil dari saved bukan dari sel kosong
     const rows = (mode === 'submit' && currentMode === 'view')
         ? Object.values(saved)
         : Object.keys(sel).sort((a,b)=>a-b).map(k => sel[k]);
 
     rows.forEach((d, i) => {
-        // Normalkan property (bisa dari sel atau dari saved DB)
         const rowKey = d.key ?? null;
         const produk  = d.produk   ?? d.Product         ?? '';
         const chinese = d.chinese  ?? d.ProductChinese  ?? '';
@@ -1207,6 +1358,33 @@ function openConfirmModal(mode) {
             </td>
         </tr>`;
     });
+
+    // ── Bangun input email (satu input, bisa multiple) ──
+    const emailSection = document.getElementById('emailSection');
+    if (mode === 'submit') {
+        emailSection.innerHTML = `
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
+                <label style="font-size:0.72rem;font-weight:700;color:#a8aaae;
+                            text-transform:uppercase;letter-spacing:0.5px;
+                            display:block;margin-bottom:6px;">
+                    <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
+                    Kirim Email Ke
+                </label>
+                <input type="text"
+                    id="rfqEmailTo"
+                    class="form-control form-control-sm"
+                    placeholder="email1@supplier.com, email2@supplier.com"
+                    style="font-size:0.8125rem;">
+                <div style="font-size:0.72rem;color:#a8aaae;margin-top:4px;">
+                    <i class="fa-solid fa-circle-info fa-xs"></i>
+                    Pisahkan dengan koma jika lebih dari 1 email. Kosongkan untuk tidak kirim email.
+                </div>
+            </div>`;
+        emailSection.style.display = 'block';
+    } else {
+        emailSection.style.display = 'none';
+        emailSection.innerHTML = '';
+    }
 
     new bootstrap.Modal(document.getElementById('rfqModal')).show();
 }
@@ -1241,12 +1419,48 @@ function doSave() {
 // ══════════════════════════════════════════════════════════
 // AJAX: Submit RFQ
 // ══════════════════════════════════════════════════════════
+// function doSubmit() {
+//     $.ajax({
+//         type       : 'POST',
+//         url        : '/Buying/RequestQuotation/submit',
+//         contentType: 'application/json',
+//         data       : JSON.stringify({ id_rfq: ID_RFQ }),
+//         headers    : { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+//         beforeSend : () => showBlockUI(),
+//         success(res) {
+//             hideBlockUI();
+//             bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide();
+//             Swal.fire({
+//                 icon : res.success ? 'success' : 'error',
+//                 title: res.success ? 'RFQ Dikirim!' : 'Gagal',
+//                 text : res.message
+//             }).then(() => { if (res.success) location.reload(); });
+//         },
+//         error(xhr) {
+//             hideBlockUI();
+//             Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+//         }
+//     });
+// }
+
+function doPrint() {
+    let id_rfq = ID_RFQ;
+    let printURL = `/Buying/RequestQuotation/print?id_rfq=${id_rfq}`;
+    window.open(printURL, '_blank');
+    return   
+}
+
 function doSubmit() {
+    const emailRaw = document.getElementById('rfqEmailTo')?.value?.trim() ?? '';
+
     $.ajax({
         type       : 'POST',
         url        : '/Buying/RequestQuotation/submit',
         contentType: 'application/json',
-        data       : JSON.stringify({ id_rfq: ID_RFQ }),
+        data       : JSON.stringify({
+            id_rfq  : ID_RFQ,
+            emails  : emailRaw    // string: "a@b.com, c@d.com" atau kosong
+        }),
         headers    : { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
         beforeSend : () => showBlockUI(),
         success(res) {

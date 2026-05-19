@@ -8,6 +8,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\Buying\PurchaseInquiryController;
 use App\Http\Controllers\Buying\SupplierOfferController;
 use App\Http\Controllers\Buying\RequestQuotationController;
+use App\Http\Controllers\Buying\QuotationController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -63,6 +64,15 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/RequestQuotation/save', [RequestQuotationController::class, 'store']);
     Route::post('/Buying/RequestQuotation/update', [RequestQuotationController::class, 'update']);
     Route::post('/Buying/RequestQuotation/submit', [RequestQuotationController::class, 'submit']);
+
+
+    // ================== Quotation  ==================
+    Route::get('/Buying/Quotation', [QuotationController::class, 'index']);
+    Route::get('/Buying/Quotation/show', [QuotationController::class, 'show']);
+    Route::get('/Buying/Quotation/print', [QuotationController::class, 'print']);
+    Route::post('/Buying/Quotation/save', [QuotationController::class, 'store']);
+    Route::post('/Buying/Quotation/update', [QuotationController::class, 'update']);
+    Route::post('/Buying/Quotation/submit', [QuotationController::class, 'submit']);
 
 });
 

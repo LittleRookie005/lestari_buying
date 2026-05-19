@@ -89,6 +89,7 @@ class PurchaseInquiryController extends Controller{
                 "SW" => $SW,
                 "TransDate" => $tanggal,
                 "Remarks" => $catatan,
+                "Active"  => "A",
                 "Status" => "Draft",
                 "SWYear" => $SWYear,
                 "SWMonth" => $SWMonth,
@@ -490,6 +491,7 @@ class PurchaseInquiryController extends Controller{
         try {
             purchaseinquiry::where('ID', $getHeader->ID)->update([
                 "Status" => "Sent",
+                "Active" => "P"
             ]);
 
             $data = [

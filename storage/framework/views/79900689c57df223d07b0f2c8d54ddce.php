@@ -58,9 +58,14 @@
 
 <?php
     $imageExts = ['jpg','jpeg','png','gif','webp','bmp','svg'];
-    $status    = $Header->StatusOffer ?? $Header->Status ?? '-';
-    $statusCls = match(strtolower($status)) { 'sent' => 'pi-pill-sent', 'draft' => 'pi-pill-draft', default => 'pi-pill-other' };
-    $statusDot = match(strtolower($status)) { 'sent' => '#1e6b3c', 'draft' => '#8a4f00', default => '#4c33a3' };
+    // $status    = $Header->StatusOffer ?? $Header->Status ?? '-';
+    // $statusCls = match(strtolower($status)) { 'sent' => 'pi-pill-sent', 'draft' => 'pi-pill-draft', default => 'pi-pill-other' };
+    // $statusDot = match(strtolower($status)) { 'sent' => '#1e6b3c', 'draft' => '#8a4f00', default => '#4c33a3' };
+    $status = trim($Header->Status ?? '-');
+    $isDraft = str_contains($status, 'draft');
+
+    $statusCls = $isDraft ? 'pi-pill-draft' : 'pi-pill-sent';
+    $statusDot = $isDraft ? '#c62828' : '#1e6b3c';
 ?>
 
 <div class="pi-wrap">
@@ -326,7 +331,7 @@
 </div>
 
 
-<?php if (! $__env->hasRenderedOnce('1d2fae28-0c96-4587-9c7e-8644ef7dd857')): $__env->markAsRenderedOnce('1d2fae28-0c96-4587-9c7e-8644ef7dd857'); ?>
+<?php if (! $__env->hasRenderedOnce('1a95bdc6-276c-464f-82d0-d9efe77a7b6a')): $__env->markAsRenderedOnce('1a95bdc6-276c-464f-82d0-d9efe77a7b6a'); ?>
 <div id="piLightbox" style="display:none;position:fixed;inset:0;background:rgba(8,8,24,.92);z-index:999999;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;backdrop-filter:blur(8px);">
     <button onclick="piLbClose()" style="position:absolute;top:18px;right:22px;background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;">&#x2715;</button>
     <button onclick="piLbNav(-1)" style="position:absolute;top:50%;transform:translateY(-50%);left:18px;background:rgba(255,255,255,.1);border:none;color:#fff;width:42px;height:68px;border-radius:8px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;">&#8249;</button>

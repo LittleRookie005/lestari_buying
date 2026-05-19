@@ -58,9 +58,14 @@
 
 @php
     $imageExts = ['jpg','jpeg','png','gif','webp','bmp','svg'];
-    $status    = $Header->StatusOffer ?? $Header->Status ?? '-';
-    $statusCls = match(strtolower($status)) { 'sent' => 'pi-pill-sent', 'draft' => 'pi-pill-draft', default => 'pi-pill-other' };
-    $statusDot = match(strtolower($status)) { 'sent' => '#1e6b3c', 'draft' => '#8a4f00', default => '#4c33a3' };
+    // $status    = $Header->StatusOffer ?? $Header->Status ?? '-';
+    // $statusCls = match(strtolower($status)) { 'sent' => 'pi-pill-sent', 'draft' => 'pi-pill-draft', default => 'pi-pill-other' };
+    // $statusDot = match(strtolower($status)) { 'sent' => '#1e6b3c', 'draft' => '#8a4f00', default => '#4c33a3' };
+    $status = trim($Header->Status ?? '-');
+    $isDraft = str_contains($status, 'draft');
+
+    $statusCls = $isDraft ? 'pi-pill-draft' : 'pi-pill-sent';
+    $statusDot = $isDraft ? '#c62828' : '#1e6b3c';
 @endphp
 
 <div class="pi-wrap">

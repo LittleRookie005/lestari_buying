@@ -66,7 +66,7 @@ class SupplierOfferController extends Controller{
             purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
         WHERE
-            A.Status <> 'Draft'
+            A.Active = 'P'
         ");
 
         return view('Buying.SupplierOffer.index',compact('tanggal','listuom','dataRFI'));
@@ -93,6 +93,7 @@ class SupplierOfferController extends Controller{
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
         WHERE
             A.SW = ?
+            AND A.Active = 'P'
         ",[$id_purchaseinquiry]);
 
         if (!$getHeader) {
@@ -203,6 +204,7 @@ class SupplierOfferController extends Controller{
                 'RefNo'     => $id_purchaseinquiry,
                 'Remarks'   => $catatan,
                 'Status'    => 'Draft',
+                'Active'    => 'A'
             ]);
             $headerId = $header->ID;
 
@@ -704,6 +706,7 @@ class SupplierOfferController extends Controller{
         try {
             supplieroffer::where('ID', $getHeader->idSupplierOffer)->update([
                 'Status' => 'Sent',
+                'Active' => 'P'
             ]);
 
             purchaseinquiry::where('ID', $getHeader->idPurchaseInquiry)->update([

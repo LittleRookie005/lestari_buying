@@ -68,7 +68,7 @@ class DashboardController extends Controller{
             A.SW,
             B.TransDate,
             B.Remarks,
-            B.`Status`,
+            A.`Status`,
             CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
             A.ID idPI,
             B.Status StatusOffer,
