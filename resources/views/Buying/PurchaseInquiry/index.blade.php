@@ -62,6 +62,7 @@
 
     #tabel1 th, #tabel1 td {
         white-space: nowrap;
+        color: black;
     }    
 
     #tabel1 th:nth-child(1), #tabel1 td:nth-child(1) { min-width: 10px; }

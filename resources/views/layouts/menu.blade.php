@@ -56,6 +56,12 @@
                                 <div>Request Quotation</div>
                             </a>
                         </li>
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseOrder" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                                <div>Purchase Order</div>
+                            </a>
+                        </li>
                     @else                
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
@@ -86,7 +92,13 @@
                                 <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
                                 <div>Purchase Order</div>
                             </a>
-                        </li>                  
+                        </li>    
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseInvoice" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-file-dollar"></i>
+                                <div>Purchase Invoice</div>
+                            </a>
+                        </li>                                      
                     @endif
                 </ul>
             </li>

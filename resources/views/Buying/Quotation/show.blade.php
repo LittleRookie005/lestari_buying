@@ -20,7 +20,7 @@
         cursor: pointer; border: none; white-space: nowrap; transition: background .15s;
     }
     .btn-vx-out {
-        background: transparent; color: #a8aaae;
+        background: transparent; color: black;
         border: 1px solid #dbdade; border-radius: 6px;
         padding: .4rem .875rem; font-size: .8125rem; font-weight: 500;
         cursor: pointer; display: inline-flex; align-items: center; gap: .375rem;
@@ -44,7 +44,7 @@
     }
     .quo-fld label {
         display: block; font-size: .67rem; font-weight: 700;
-        color: #a8aaae; text-transform: uppercase; letter-spacing: .5px;
+        color: black; text-transform: uppercase; letter-spacing: .5px;
         margin-bottom: 3px;
     }
     .quo-fld input, .quo-fld textarea {
@@ -57,7 +57,7 @@
         box-shadow: 0 0 0 2px rgba(115,103,240,.12);
     }
     .quo-fld input[readonly], .quo-fld textarea[readonly] {
-        background: #f8f7fa; color: #a8aaae;
+        background: #f8f7fa; color: black;
     }
     .quo-fld textarea { resize: vertical; min-height: 52px; }
 
@@ -78,7 +78,7 @@
     .quo-tbl thead th {
         padding: .5rem .75rem;
         font-size: .67rem; font-weight: 700;
-        color: #a8aaae; text-transform: uppercase;
+        color: black; text-transform: uppercase;
         letter-spacing: .4px; white-space: nowrap; text-align: center;
     }
     .quo-tbl thead th.th-l { text-align: left; }
@@ -95,13 +95,13 @@
         color: #2c2738; background: #fff;
     }
     .tbl-inp:focus { outline: none; border-color: #7367f0; box-shadow: 0 0 0 2px rgba(115,103,240,.12); }
-    .tbl-inp[readonly], .tbl-inp:disabled { background: #f8f7fa; color: #a8aaae; cursor: not-allowed; }
+    .tbl-inp[readonly], .tbl-inp:disabled { background: #f8f7fa; color: black; cursor: not-allowed; }
     .tbl-sel {
         width: 100%; padding: .3rem .4rem; font-size: .8rem;
         border: 1px solid #dbdade; border-radius: 6px;
         color: #2c2738; background: #fff;
     }
-    .tbl-sel:disabled { background: #f8f7fa; color: #a8aaae; cursor: not-allowed; }
+    .tbl-sel:disabled { background: #f8f7fa; color: black; cursor: not-allowed; }
 
     /* Item number badge */
     .item-no-badge {
@@ -122,7 +122,7 @@
         width: 44px; height: 44px; background: #f5f5f5;
         border-radius: 6px; border: 1px dashed #dbdade;
         display: flex; align-items: center; justify-content: center;
-        font-size: 9px; color: #a8aaae; text-align: center;
+        font-size: 9px; color: black; text-align: center;
         line-height: 1.3; margin: 0 auto;
     }
 
@@ -160,6 +160,7 @@
         <a href="/Buying/Quotation/print?id_quotation={{ $Header->idQuotation }}"
            target="_blank"
            class="btn-vx-out"
+           id="btnPrint"
            style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">Print</span>
@@ -207,7 +208,8 @@
     <div class="quo-field-grid">
         <div class="quo-fld">
             <label>ID 编号</label>
-            <input readonly value="{{ $Header->idQuotation ?? '' }}" placeholder="Auto">
+            {{-- <input readonly value="{{ $Header->idQuotation ?? '' }}" placeholder="Auto"> --}}
+            <input readonly value="{{ $Header->idQuotation ?? '' }}">
         </div>
         <div class="quo-fld">
             <label>Trans date 日期</label>
@@ -310,15 +312,12 @@
                                value="{{ $item->ProductChinese }}">
                     </td>
                     <td>
-                        <input type="number" style="text-align:center"
-                               class="tbl-inp item-qty"
-                               data-ord="{{ $loop->iteration }}"
-                               value="{{ $item->Qty }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
+                        {{-- <input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" {{ $mode === 'sent' ? 'readonly' : '' }}> --}}
+                        <input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" readonly>
                     </td>
                     <td>
-                        <select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}"
-                                {{ $mode === 'sent' ? 'disabled' : '' }}>
+                        {{-- <select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" {{ $mode === 'sent' ? 'disabled' : '' }}> --}}
+                        <select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" disabled>
                             @foreach($listuom as $uom)
                             <option value="{{ $uom->SW }}"
                                 {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>
@@ -328,8 +327,8 @@
                         </select>
                     </td>
                     <td>
-                        <select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}"
-                                {{ $mode === 'sent' ? 'disabled' : '' }}>
+                        {{-- <select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}" {{ $mode === 'sent' ? 'disabled' : '' }}> --}}
+                        <select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}" disabled>
                             @foreach($listcurrency as $cur)
                             <option value="{{ $cur->SW }}"
                                 {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>
@@ -367,7 +366,7 @@
 
 {{-- ── Action Bar ── --}}
 <div class="quo-action-bar">
-    <div style="font-size:.8rem;color:#a8aaae;">
+    <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
             <span style="color:#28c76f;">
                 <i class="fa-solid fa-circle-check fa-sm"></i> Quotation sudah dikirim
@@ -382,7 +381,7 @@
             </span>
         @endif
     </div>
-    <div style="font-size:.75rem;color:#a8aaae;">
+    <div style="font-size:.75rem;color:black;">
         Ref RFQ: <strong style="color:#2c2738;">{{ $Header->CodeRFQ }}</strong>
         &nbsp;·&nbsp; {{ $countItems }} items
     </div>
@@ -473,13 +472,14 @@ function buildPayload() {
 
 // ── Mode management ───────────────────────────────────────────
 function setFormDisabled(disabled) {
-    document.querySelectorAll('.item-qty, .item-price, .item-supplier, .item-note')
+    // document.querySelectorAll('.item-qty, .item-price, .item-supplier, .item-note')
+    document.querySelectorAll('.item-price, .item-supplier, .item-note')
         .forEach(el => {
             el.disabled = disabled;
             el.readOnly = disabled;
         });
-    document.querySelectorAll('.item-uom, .item-currency')
-        .forEach(el => el.disabled = disabled);
+    // document.querySelectorAll('.item-uom, .item-currency')
+    //     .forEach(el => el.disabled = disabled);
     const td = document.getElementById('transDate');
     const rm = document.getElementById('remarksInput');
     if (td) td.readOnly = disabled;
@@ -488,9 +488,11 @@ function setFormDisabled(disabled) {
 
 function enterEditMode() {
     currentMode = 'edit';
+    
     setFormDisabled(false);
     document.getElementById('btnEdit')?.classList.add('d-none');
     document.getElementById('btnSubmit')?.classList.add('d-none');
+    document.getElementById('btnPrint')?.classList.add('d-none');
     document.getElementById('btnCancelEdit')?.classList.remove('d-none');
     document.getElementById('btnUpdate')?.classList.remove('d-none');
 }
@@ -500,6 +502,7 @@ function cancelEditMode() {
     setFormDisabled(true);
     document.getElementById('btnEdit')?.classList.remove('d-none');
     document.getElementById('btnSubmit')?.classList.remove('d-none');
+    document.getElementById('btnPrint')?.classList.remove('d-none');
     document.getElementById('btnCancelEdit')?.classList.add('d-none');
     document.getElementById('btnUpdate')?.classList.add('d-none');
 }
@@ -542,7 +545,7 @@ function openConfirmModal(mode) {
         emailSec.style.display = 'block';
         emailSec.innerHTML = `
             <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
-                <label style="font-size:.72rem;font-weight:700;color:#a8aaae;
+                <label style="font-size:.72rem;font-weight:700;color:black;
                        text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;">
                     <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
                     Kirim email ke buyer
@@ -550,7 +553,7 @@ function openConfirmModal(mode) {
                 <input type="text" id="quoEmailTo" class="form-control form-control-sm"
                     placeholder="email1@buyer.com, email2@buyer.com"
                     style="font-size:.8125rem;">
-                <div style="font-size:.72rem;color:#a8aaae;margin-top:4px;">
+                <div style="font-size:.72rem;color:black;margin-top:4px;">
                     <i class="fa-solid fa-circle-info fa-xs"></i>
                     Pisah koma untuk beberapa email. Kosongkan untuk tidak kirim email.
                 </div>

@@ -348,7 +348,7 @@ class RequestQuotationController extends Controller{
                 );
 
             DB::table('supplieroffer')
-                ->where('SW', $rfq->RefNo)
+                ->where('RefNo', $rfq->RefNo)
                 ->update(['Status' => 'RFQ Sent']);
 
             DB::table('purchaseinquiry')

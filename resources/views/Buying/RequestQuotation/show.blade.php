@@ -16,7 +16,7 @@
             --vx-card:          #ffffff;
             --vx-border:        #dbdade;
             --vx-text:          #444050;
-            --vx-muted:         #a8aaae;
+            --vx-muted:         black;
             --vx-heading:       #2c2738;
             --vx-shadow-sm:     0 2px 8px rgba(34,41,47,.08);
             --vx-radius:        6px;
@@ -1447,7 +1447,7 @@ function openConfirmModal(mode) {
     if (mode === 'submit') {
         emailSection.innerHTML = `
             <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
-                <label style="font-size:0.72rem;font-weight:700;color:#a8aaae;
+                <label style="font-size:0.72rem;font-weight:700;color:black;
                             text-transform:uppercase;letter-spacing:0.5px;
                             display:block;margin-bottom:6px;">
                     <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
@@ -1458,7 +1458,7 @@ function openConfirmModal(mode) {
                     class="form-control form-control-sm"
                     placeholder="email1@supplier.com, email2@supplier.com"
                     style="font-size:0.8125rem;">
-                <div style="font-size:0.72rem;color:#a8aaae;margin-top:4px;">
+                <div style="font-size:0.72rem;color:black;margin-top:4px;">
                     <i class="fa-solid fa-circle-info fa-xs"></i>
                     Pisahkan dengan koma jika lebih dari 1 email. Kosongkan untuk tidak kirim email.
                 </div>

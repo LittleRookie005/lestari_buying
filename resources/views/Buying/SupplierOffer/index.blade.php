@@ -124,11 +124,13 @@
 
     #tabel1 th, #tabel1 td {
         white-space: nowrap;
+        color: black;
         /* border: 1px solid black; */
     }
 
     #tabel2 th, #tabel2 td {
         white-space: nowrap;
+        color: black;
         /* border: 1px solid black; */
     }
 
@@ -160,6 +162,14 @@
     #tabel2 th:nth-child(4), #tabel2 td:nth-child(4) { min-width: 200px; }
     #tabel2 th:nth-child(5), #tabel2 td:nth-child(5) { min-width: 200px; }
     #tabel2 th:nth-child(6), #tabel2 td:nth-child(6) { min-width: 20px; }
+
+    .form-label {
+        color: black;
+    }
+
+    .form-control {
+        color: black;
+    }
 </style>
 @endsection
 

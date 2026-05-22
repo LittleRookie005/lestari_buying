@@ -10,6 +10,7 @@ use App\Http\Controllers\Buying\SupplierOfferController;
 use App\Http\Controllers\Buying\RequestQuotationController;
 use App\Http\Controllers\Buying\QuotationController;
 use App\Http\Controllers\Buying\PurchaseOrderController;
+use App\Http\Controllers\Buying\PurchaseInvoiceController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -78,11 +79,22 @@ Route::middleware(['auth'])->group(function () {
 
     // ================== PurchaseOrder  ==================
     Route::get('/Buying/PurchaseOrder', [PurchaseOrderController::class, 'index']);
+    Route::get('/Buying/PurchaseOrder/create', [PurchaseOrderController::class, 'create']);
     Route::get('/Buying/PurchaseOrder/show', [PurchaseOrderController::class, 'show']);
+    Route::get('/Buying/PurchaseOrder/availableItems', [PurchaseOrderController::class, 'availableItems']);
     Route::get('/Buying/PurchaseOrder/print', [PurchaseOrderController::class, 'print']);
     Route::post('/Buying/PurchaseOrder/save', [PurchaseOrderController::class, 'store']);
-    Route::post('/Buying/PurchaseOrder/update', [PurchaseOrderController::class, 'update']);
     Route::post('/Buying/PurchaseOrder/submit', [PurchaseOrderController::class, 'submit']);
+
+
+    // ================== Purchase Invoice  ==================
+    Route::get('/Buying/PurchaseInvoice', [PurchaseInvoiceController::class, 'index']);
+    Route::get('/Buying/PurchaseInvoice/create', [PurchaseInvoiceController::class, 'create']);
+    Route::get('/Buying/PurchaseInvoice/show', [PurchaseInvoiceController::class, 'show']);
+    Route::get('/Buying/PurchaseInvoice/availableItems', [PurchaseInvoiceController::class, 'availableItems']);
+    Route::get('/Buying/PurchaseInvoice/print', [PurchaseInvoiceController::class, 'print']);
+    Route::post('/Buying/PurchaseInvoice/save', [PurchaseInvoiceController::class, 'store']);
+    Route::post('/Buying/PurchaseInvoice/submit', [PurchaseInvoiceController::class, 'submit']);
 
 });
 
