@@ -40,9 +40,6 @@
     .tbl-sel { width:100%;padding:.3rem .4rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px;color:#2c2738;background:#fff; }
     .tbl-sel:disabled { background:#f8f7fa;color:black;cursor:not-allowed; }
     .item-no-badge { width:24px;height:24px;background:#7367f0;color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center; }
-    .photo-thumb { width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid #dbdade;cursor:pointer;transition:transform .15s; }
-    .photo-thumb:hover { transform:scale(1.08); }
-    .no-photo { width:44px;height:44px;background:#f5f5f5;border-radius:6px;border:1px dashed #dbdade;display:flex;align-items:center;justify-content:center;font-size:9px;color:black;text-align:center;line-height:1.3;margin:0 auto; }
     .total-cell { font-weight:700;color:#7367f0; }
     .btn-del-row { background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center; }
     .btn-del-row:hover { background:#dc2626;color:#fff; }
@@ -52,6 +49,29 @@
     .badge-sent  { background:#d4f4e2;color:#1a6b3c;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
     .po-empty-items { text-align:center;padding:2.25rem 1rem;color:#a8aaae;font-size:.82rem; }
     .po-empty-items i { font-size:2rem;display:block;margin-bottom:.5rem; }
+
+    /* Summary box */
+    .po-summary { margin:.875rem 1.25rem;border:1px solid #dbdade;border-radius:10px;padding:1rem 1.25rem;background:#faf9ff; }
+    .po-summary-grid { display:flex;justify-content:flex-end;gap:1.5rem;flex-wrap:wrap; }
+    .po-summary-item { text-align:right; }
+    .po-summary-item label { font-size:.67rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px; }
+    .po-summary-item .val { font-size:1rem;font-weight:700;color:#2c2738; }
+    .po-summary-item .val.grand { color:#7367f0;font-size:1.15rem; }
+
+    /* Charges table */
+    .ch-tbl { width:100%;border-collapse:collapse;font-size:.8rem; }
+    .ch-tbl thead tr { background:linear-gradient(90deg,#fff7ed,#fffbf5);border-bottom:2px solid #fed7aa; }
+    .ch-tbl thead th { padding:.5rem .75rem;font-size:.67rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;text-align:center; }
+    .ch-tbl thead th.th-l { text-align:left; }
+    .ch-tbl tbody tr { border-bottom:1px solid #dbdade;transition:background .1s; }
+    .ch-tbl tbody tr:last-child { border-bottom:none; }
+    .ch-tbl tbody tr:hover { background:#fffbf5; }
+    .ch-tbl tbody td { padding:.45rem .6rem;vertical-align:middle;text-align:center; }
+    .ch-tbl tbody td.td-l { text-align:left; }
+    .ch-no-badge { width:24px;height:24px;background:#f97316;color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center; }
+    .btn-add-charge { background:#f97316;color:#fff;border:none;border-radius:6px;padding:.35rem .75rem;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;transition:background .15s; }
+    .btn-add-charge:hover { background:#ea580c; }
+    .ch-empty { text-align:center;padding:1.5rem 1rem;color:#a8aaae;font-size:.82rem; }
 
     /* Modal Get Items */
     .gi-toolbar { display:flex;gap:.5rem;align-items:center;margin-bottom:.75rem;flex-wrap:wrap; }
@@ -67,7 +87,7 @@
     @media (max-width:640px) {
         .po-field-grid { grid-template-columns:1fr 1fr; }
         .po-field-grid-4 { grid-template-columns:1fr; }
-        .po-tbl-outer,.po-action-bar { margin-left:.875rem;margin-right:.875rem; }
+        .po-tbl-outer,.po-action-bar,.po-summary { margin-left:.875rem;margin-right:.875rem; }
         .po-ph,.po-doc { padding-left:.875rem;padding-right:.875rem; }
     }
 
@@ -85,12 +105,17 @@
             <span class="d-none d-sm-inline">Back</span>
         </button>
 
-        @if($Header->idPO)
-        <a href="/Buying/PurchaseOrder/print?id_inv={{ $Header->idPO }}"
+        @if($Header->ID)
+        <a href="/Buying/PurchaseInvoice/print?id_inv={{ $Header->ID }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">Print</span>
         </a>
+        {{-- <a href="/Buying/PurchaseInvoice/sj?id_inv={{ $Header->ID }}"
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">SJ</span>
+        </a> --}}
         @endif
 
         @if($mode === 'create')
@@ -122,7 +147,7 @@
             </button>
         @elseif($mode === 'sent')
             <span class="badge-sent">
-                <i class="fa-solid fa-circle-check fa-xs"></i> PO Sent
+                <i class="fa-solid fa-circle-check fa-xs"></i> Invoice Sent
             </span>
         @endif
     </div>
@@ -132,26 +157,26 @@
 <div class="po-doc">
     <div class="po-field-grid">
         <div class="po-fld">
-            <label>PO ID</label>
-            <input readonly value="{{ $Header->idPO ?? '' }}" placeholder="Auto">
+            <label>Invoice ID</label>
+            <input readonly value="{{ $Header->ID ?? '' }}">
         </div>
         <div class="po-fld">
-            <label>Code PO</label>
-            <input readonly value="{{ $Header->SW ?? '' }}" placeholder="Auto">
+            <label>Invoice Code</label>
+            <input readonly value="{{ $Header->SW ?? '' }}">
         </div>
         <div class="po-fld">
-            <label>PO Date 日期</label>
+            <label>Invoice Date 发票日期</label>
             <input type="date" id="transDate" value="{{ $Header->TransDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="po-fld">
-            <label>Delivery date 交货日期</label>
-            <input type="date" id="deliveryDate" value="{{ $Header->DeliveryDate }}"
+            <label>Due Date 到期日</label>
+            <input type="date" id="duedate" value="{{ $Header->DueDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="po-fld">
             <label>Status</label>
-            <input readonly value="{{ $Header->StatusPO ?? 'New' }}">
+            <input readonly value="{{ $Header->Status ?? 'New' }}">
         </div>
         <div class="po-fld">
             <label>Entry by</label>
@@ -164,7 +189,7 @@
             <label>Supplier 供应商</label>
             <input type="text" id="supplier" value="{{ $Header->Supplier }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Nama supplier...">
+                   placeholder="Supplier Name...">
         </div>
         <div class="po-fld">
             <label>Currency 货币</label>
@@ -182,7 +207,7 @@
                    placeholder="Exchange Rate ....">
         </div>
         <div class="po-fld">
-            <label>Payment terms 付款方式</label>
+            <label>Payment Terms 付款方式</label>
             <select id="paymentTerms" {{ $mode !== 'create' && $mode !== 'edit' ? 'disabled' : '' }}>
                 <option value="">— pilih —</option>
                 @foreach($listpaymentterm as $pt)
@@ -207,7 +232,7 @@
     <span>Items · <span id="itemCountLabel">{{ $countItems }}</span> baris</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari Quotation
+        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari PO
     </button>
 </div>
 <div class="po-tbl-outer">
@@ -216,57 +241,31 @@
             <thead>
                 <tr>
                     <th style="width:36px">No.</th>
-                    <th style="width:88px">Ref Quo</th>
-                    <th style="width:54px">Photo PI</th>
-                    <th style="width:64px">Photo sup.</th>
-                    <th class="th-l" style="min-width:120px">Product</th>
-                    <th class="th-l" style="min-width:110px">Chinese</th>
-                    <th style="min-width:65px">Qty</th>
-                    <th style="min-width:65px">UOM</th>
+                    <th style="width:88px">Ref PO</th>
+                    <th class="th-l" style="min-width:150px">Product</th>
+                    <th class="th-l" style="min-width:130px">Chinese 中文</th>
+                    <th style="min-width:70px">Qty</th>
+                    <th style="min-width:60px">UOM</th>
                     <th style="min-width:72px">Currency</th>
-                    <th style="min-width:85px">Price</th>
-                    <th style="min-width:85px">Total</th>
-                    <th class="th-l" style="min-width:220px">Supplier</th>
-                    <th class="th-l" style="min-width:100px">Note</th>
+                    <th style="min-width:90px">Price</th>
+                    <th style="min-width:85px">Discount</th>
+                    <th style="min-width:95px">Total</th>
+                    <th class="th-l" style="min-width:110px">Note</th>
                     <th style="width:44px"></th>
                 </tr>
             </thead>
             <tbody id="poItemsBody">
                 @foreach($items as $item)
-                @php
-                    $chinesePhotos = json_decode($item->PhotoSupplier ?? '[]', true);
-                    if (!is_array($chinesePhotos)) $chinesePhotos = $item->PhotoSupplier ? [$item->PhotoSupplier] : [];
-                @endphp
                 <tr data-ordinal="{{ $loop->iteration }}"
                     data-link-id="{{ $item->LinkID }}"
                     data-link-ord="{{ $item->LinkOrd }}">
 
                     <td><span class="item-no-badge">{{ $loop->iteration }}</span></td>
-                    <td><span class="quo-tag">QUO #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span></td>
-
-                    <td>
-                        @if($item->PhotoPI)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                        @else
-                            <div class="no-photo">No<br>Photo</div>
-                        @endif
-                    </td>
-                    <td>
-                        @forelse($chinesePhotos as $photo)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                        @empty
-                            <div class="no-photo">No<br>Photo</div>
-                        @endforelse
-                    </td>
+                    <td><span class="quo-tag">PO #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span></td>
 
                     <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
                     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
+
                     <td>
                         <input type="number" style="text-align:center" class="tbl-inp item-qty"
                                value="{{ $item->Qty }}" oninput="recalcTotal(this)"
@@ -275,14 +274,14 @@
                     <td>
                         <select class="tbl-sel item-uom" {{ $mode === 'sent' ? 'disabled' : '' }}>
                             @foreach($listuom as $uom)
-                            <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
+                            <option value="{{ $uom->SW }}" {{ $uom->SW === ($item->UnitSW ?? $item->Unit) ? 'selected' : '' }}>{{ $uom->SW }}</option>
                             @endforeach
                         </select>
                     </td>
                     <td>
                         <select class="tbl-sel item-currency" {{ $mode === 'sent' ? 'disabled' : '' }}>
                             @foreach($listcurrency as $cur)
-                            <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
+                            <option value="{{ $cur->SW }}" {{ $cur->SW === ($item->CurrencySW ?? $item->Currency) ? 'selected' : '' }}>{{ $cur->SW }}</option>
                             @endforeach
                         </select>
                     </td>
@@ -292,12 +291,13 @@
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td>
                     <td>
+                        <input type="number" style="text-align:right" class="tbl-inp item-discount"
+                               value="{{ $item->Discount ?? 0 }}" oninput="recalcTotal(this)"
+                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="0">
+                    </td>
+                    <td>
                         <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
                                readonly value="{{ number_format($item->Total, 2, '.', '') }}">
-                    </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-supplier" value="{{ $item->Supplier }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td>
                     <td class="td-l">
                         <input class="tbl-inp item-note" value="{{ $item->Note ?? '' }}"
@@ -317,7 +317,86 @@
     </div>
     <div class="po-empty-items" id="poEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
         <i class="fa-solid fa-box-open"></i>
-        Belum ada item. Klik <strong>Get Items dari Quotation</strong> untuk menambahkan.
+        没有项目。请点击 <strong>从采购订单获取项目</strong> 添加项目。
+    </div>
+</div>
+
+{{-- ── Charges Table ── --}}
+<div class="po-section-title">
+    <span>Additional Charges 附加费用 · <span id="chargeCountLabel">{{ count($charges ?? []) }}</span> baris</span>
+    @if($mode !== 'sent')
+    <button class="btn-add-charge" id="btnAddCharge" type="button" onclick="addChargeRow()">
+        <i class="fa-solid fa-plus fa-sm"></i> Tambah Biaya
+    </button>
+    @endif
+</div>
+<div class="po-tbl-outer">
+    <div class="po-tbl-scroll">
+        <table class="ch-tbl">
+            <thead>
+                <tr>
+                    <th style="width:36px">No.</th>
+                    <th class="th-l" style="min-width:200px">Description 描述</th>
+                    <th style="min-width:90px">Amount 金额</th>
+                    <th class="th-l" style="min-width:120px">Note 备注</th>
+                    <th style="width:44px"></th>
+                </tr>
+            </thead>
+            <tbody id="chargesBody">
+                @foreach(($charges ?? []) as $charge)
+                <tr data-ordinal="{{ $loop->iteration }}">
+                    <td><span class="ch-no-badge">{{ $loop->iteration }}</span></td>
+                    <td class="td-l">
+                        <input class="tbl-inp ch-desc" value="{{ $charge->Description }}"
+                               {{ $mode === 'sent' ? 'readonly' : '' }}
+                               placeholder="e.g. Shipping, Service Fee...">
+                    </td>
+                    <td>
+                        <input type="number" style="text-align:right" class="tbl-inp ch-amount"
+                               value="{{ $charge->Amount }}" oninput="recalcSummary()"
+                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="0">
+                    </td>
+                    <td class="td-l">
+                        <input class="tbl-inp ch-note" value="{{ $charge->Note ?? '' }}"
+                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional...">
+                    </td>
+                    <td>
+                        @if($mode !== 'sent')
+                        <button type="button" class="btn-del-row" onclick="removeChargeRow(this)">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="ch-empty" id="chargesEmpty" style="{{ count($charges ?? []) > 0 ? 'display:none;' : '' }}">
+        <i class="fa-solid fa-receipt" style="font-size:1.5rem;display:block;margin-bottom:.4rem;"></i>
+        Belum ada biaya tambahan. 没有附加费用。
+    </div>
+</div>
+
+{{-- ── Summary: SubTotal / Discount / Charges / Grand Total ── --}}
+<div class="po-summary">
+    <div class="po-summary-grid">
+        <div class="po-summary-item">
+            <label>SubTotal 小计</label>
+            <div class="val" id="summarySubTotal">{{ number_format($Header->SubTotal ?? 0, 2) }}</div>
+        </div>
+        <div class="po-summary-item">
+            <label>Discount 折扣</label>
+            <div class="val" id="summaryDiscount" style="color:#dc2626;">-{{ number_format($Header->DiscountAmount ?? 0, 2) }}</div>
+        </div>
+        <div class="po-summary-item">
+            <label>Charges 附加费</label>
+            <div class="val" id="summaryCharges" style="color:#f97316;">+{{ number_format($Header->ChargesTotal ?? 0, 2) }}</div>
+        </div>
+        <div class="po-summary-item">
+            <label>Grand Total 总计</label>
+            <div class="val grand" id="summaryGrandTotal">{{ number_format($Header->GrandTotal ?? 0, 2) }}</div>
+        </div>
     </div>
 </div>
 
@@ -325,13 +404,13 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> PO sudah dikirim</span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Invoice sudah dikirim</span>
         @elseif($mode === 'view')
             <span class="badge-draft">Draft</span>
             &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
         @else
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Pilih item dari Quotation, isi data, lalu simpan</span>
+            Pilih item dari PO, isi data, lalu simpan</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -347,25 +426,27 @@
     <img id="lbImg" src="" style="max-width:92vw;max-height:88vh;border-radius:8px;object-fit:contain;">
 </div>
 
-{{-- ── Modal: Get Items dari Quotation ── --}}
+{{-- ── Modal: Get Items dari PO ── --}}
 <div class="modal fade" id="getItemsModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold fs-6">
                     <i class="fa-solid fa-list-check me-2" style="color:#7367f0;"></i>
-                    Pilih Item dari Quotation
+                    Select PO Items / 选择采购订单项目
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Centang item yang ingin dimasukkan ke PO ini. Item dari berbagai Quotation
-                    boleh digabung. Hanya item yang belum punya PO yang ditampilkan.
+                    Select PO items to include in this Invoice.
+                    Only uninvoiced PO items are shown. <br>
+                    选择要加入发票的采购订单项目。
+                    仅显示未开票的采购订单项目。
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearch"
-                           placeholder="Cari product / supplier / kode quotation..."
+                           placeholder="搜索产品 / 供应商 / PO..."
                            oninput="renderGiList()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItems()">
                         <i class="fa-solid fa-rotate fa-sm"></i> Refresh
@@ -379,7 +460,7 @@
                                     <input type="checkbox" class="gi-chk" id="giCheckAll"
                                            onchange="giToggleAll(this)">
                                 </th>
-                                <th style="width:96px;">Ref Quo</th>
+                                <th style="width:96px;">Ref PO</th>
                                 <th>Product</th>
                                 <th>Chinese</th>
                                 <th style="width:60px;text-align:right;">Qty</th>
@@ -390,20 +471,21 @@
                         </thead>
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
-                                Memuat data...
+                                Loading data... <br>
+                                正在加载数据...
                             </td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div style="font-size:.75rem;color:#7367f0;margin-top:.5rem;">
                     <i class="fa-solid fa-circle-check fa-xs"></i>
-                    <span id="giSelCount">0</span> item dipilih
+                    <span id="giSelCount">0</span> items selected / 已选择项目
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Tambahkan ke PO
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Invoice
                 </button>
             </div>
         </div>
@@ -423,13 +505,18 @@
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
-                            <tr><th>No</th><th>Product</th><th>Supplier</th><th>Cur</th>
-                                <th class="text-end">Qty</th><th class="text-end">Price</th>
+                            <tr><th>No</th><th>Product</th><th>Cur</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Disc</th>
                                 <th class="text-end">Total</th></tr>
                         </thead>
                         <tbody id="poModalBody"></tbody>
+                        <tfoot id="poModalFoot"></tfoot>
                     </table>
                 </div>
+                <div id="poModalCharges"></div>
+                <div id="poModalGrandTotal"></div>
                 <div id="emailSection" style="display:none;"></div>
             </div>
             <div class="modal-footer">
@@ -443,31 +530,48 @@
 </div>
 
 <script>
-    // pakai 'var' (bukan const/let): script ini di-inject ulang tiap kali
-    // form di-load via AJAX, dan const/let akan error "already declared".
-    var ID_PO     = {{ $Header->idPO ?? 'null' }};
+    var ID_INV    = {{ $Header->ID ?? 'null' }};
     var INIT_MODE = '{{ $mode }}';
     var currentMode = INIT_MODE;
 
-    // master data untuk render baris item baru
     var UOM_LIST = {!! json_encode(collect($listuom)->pluck('SW')) !!};
     var CUR_LIST = {!! json_encode(collect($listcurrency)->pluck('SW')) !!};
 
-    // path asset foto
-    var PHOTO_PI_BASE  = '{{ asset('upload/PurchaseInquiry/Photo') }}/';
-    var PHOTO_SUP_BASE = '{{ asset('upload/SupplierOffer/Photo') }}/';
-    var PHOTO_FALLBACK = '{{ asset('assets/images/no-photos.jpg') }}';
-
-    // cache item available dari modal Get Items
     var giItems = [];
 
-    // ── Hitung ulang total ────────────────────────────────────────
+    // ── Hitung ulang total per baris + summary ───────────────────
     function recalcTotal(el) {
-        const tr    = el.closest('tr');
-        const qty   = parseFloat(tr.querySelector('.item-qty')?.value   || 0);
-        const price = parseFloat(tr.querySelector('.item-price')?.value || 0);
-        const tot   = tr.querySelector('.item-total');
-        if (tot) tot.value = (qty * price).toFixed(2);
+        const tr       = el.closest('tr');
+        const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
+        const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
+        const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+        const total    = Math.max((qty * price) - discount, 0);
+        const tot      = tr.querySelector('.item-total');
+        if (tot) tot.value = total.toFixed(2);
+        recalcSummary();
+    }
+
+    // ── Recalc summary totals (items + charges) ────────────────
+    function recalcSummary() {
+        let subTotal = 0, totalDiscount = 0;
+        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+            const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
+            const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
+            const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+            subTotal      += qty * price;
+            totalDiscount += discount;
+        });
+
+        let totalCharges = 0;
+        document.querySelectorAll('#chargesBody tr').forEach(tr => {
+            totalCharges += parseFloat(tr.querySelector('.ch-amount')?.value || 0);
+        });
+
+        const grand = Math.max(subTotal - totalDiscount + totalCharges, 0);
+        document.getElementById('summarySubTotal').textContent   = subTotal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById('summaryDiscount').textContent   = '-' + totalDiscount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById('summaryCharges').textContent    = '+' + totalCharges.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById('summaryGrandTotal').textContent = grand.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
     }
 
     // ── Renumber baris + update counter ───────────────────────────
@@ -482,6 +586,7 @@
         document.getElementById('itemCountLabel').textContent  = cnt;
         document.getElementById('itemCountFooter').textContent = cnt;
         document.getElementById('poEmptyItems').style.display  = cnt > 0 ? 'none' : '';
+        recalcSummary();
     }
 
     // ── Hapus baris item ──────────────────────────────────────────
@@ -490,7 +595,56 @@
         renumberRows();
     }
 
-    // ── Set kunci pasangan link untuk dedup ───────────────────────
+    // ── Charges: add / remove / collect / renumber ────────────────
+    function addChargeRow() {
+        const ro = currentMode === 'sent' ? 'readonly' : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><span class="ch-no-badge">0</span></td>
+            <td class="td-l"><input class="tbl-inp ch-desc" value="" ${ro}
+                       placeholder="e.g. Shipping, Service Fee..."></td>
+            <td><input type="number" style="text-align:right" class="tbl-inp ch-amount"
+                       value="0" oninput="recalcSummary()" ${ro} placeholder="0"></td>
+            <td class="td-l"><input class="tbl-inp ch-note" value="" ${ro}
+                       placeholder="Optional..."></td>
+            <td><button type="button" class="btn-del-row" onclick="removeChargeRow(this)">
+                    <i class="fa-solid fa-trash"></i></button></td>
+        `;
+        document.getElementById('chargesBody').appendChild(tr);
+        renumberCharges();
+    }
+
+    function removeChargeRow(btn) {
+        btn.closest('tr')?.remove();
+        renumberCharges();
+        recalcSummary();
+    }
+
+    function renumberCharges() {
+        const rows = document.querySelectorAll('#chargesBody tr');
+        rows.forEach((tr, i) => {
+            tr.dataset.ordinal = i + 1;
+            const badge = tr.querySelector('.ch-no-badge');
+            if (badge) badge.textContent = i + 1;
+        });
+        document.getElementById('chargeCountLabel').textContent = rows.length;
+        document.getElementById('chargesEmpty').style.display   = rows.length > 0 ? 'none' : '';
+    }
+
+    function collectCharges() {
+        const rows = [];
+        document.querySelectorAll('#chargesBody tr').forEach((tr, i) => {
+            rows.push({
+                ordinal     : i + 1,
+                description : tr.querySelector('.ch-desc')?.value   ?? '',
+                amount      : parseFloat(tr.querySelector('.ch-amount')?.value ?? 0),
+                note        : tr.querySelector('.ch-note')?.value   ?? '',
+            });
+        });
+        return rows;
+    }
+
+    // ── Link key helpers ─────────────────────────────────────────
     function linkKey(id, ord) {
         const a = (id  === null || id  === undefined || id  === '') ? '' : String(id).trim();
         const b = (ord === null || ord === undefined || ord === '') ? '' : String(ord).trim();
@@ -504,71 +658,49 @@
         return keys;
     }
 
-    // ── Build <option> string ─────────────────────────────────────
     function optionsHtml(list, selected) {
         return list.map(v =>
             `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}</option>`
         ).join('');
     }
 
-    // ── Bangun sel foto ───────────────────────────────────────────
-    function photoCellPI(photo) {
-        if (!photo) return `<div class="no-photo">No<br>Photo</div>`;
-        return `<img class="photo-thumb" src="${PHOTO_PI_BASE}${escAttr(photo)}"
-                     onclick="openLb(this.src)" onerror="this.src='${PHOTO_FALLBACK}'">`;
-    }
-    function photoCellSupplier(raw) {
-        let list = [];
-        if (raw) {
-            try {
-                const parsed = JSON.parse(raw);
-                list = Array.isArray(parsed) ? parsed : [raw];
-            } catch (e) {
-                list = [raw];
-            }
-        }
-        list = list.filter(Boolean);
-        if (list.length === 0) return `<div class="no-photo">No<br>Photo</div>`;
-        return list.map(p =>
-            `<img class="photo-thumb" src="${PHOTO_SUP_BASE}${escAttr(p)}"
-                  onclick="openLb(this.src)" onerror="this.src='${PHOTO_FALLBACK}'">`
-        ).join('');
+    function escAttr(s) {
+        return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
-    // ── Tambah baris item ke tabel PO ─────────────────────────────
+    // ── Tambah baris item ke tabel Invoice ────────────────────────
     function appendItemRow(it) {
         const disabled = currentMode === 'sent' ? 'disabled' : '';
         const ro       = currentMode === 'sent' ? 'readonly' : '';
-        const total    = (parseFloat(it.Qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
+        const qty      = it.Qty ?? 0;
+        const price    = it.Price ?? 0;
+        const discount = it.Discount ?? 0;
+        const total    = Math.max((parseFloat(qty) * parseFloat(price)) - parseFloat(discount), 0).toFixed(2);
+
         const tr = document.createElement('tr');
-        tr.dataset.linkId  = it.IDQuot;
-        tr.dataset.linkOrd = it.OrdQuot;
+        tr.dataset.linkId  = it.IDQuot ?? it.LinkID ?? '';
+        tr.dataset.linkOrd = it.OrdQuot ?? it.LinkOrd ?? '';
         tr.innerHTML = `
             <td><span class="item-no-badge">0</span></td>
-            <td><span class="quo-tag">QUO #${it.IDQuot}-${it.OrdQuot}</span></td>
-            <td>${photoCellPI(it.PhotoPI)}</td>
-            <td>${photoCellSupplier(it.PhotoSupplier)}</td>
+            <td><span class="quo-tag">PO #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
             <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
             <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
             <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-                       value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
-            <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
-            <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
+                       value="${qty}" oninput="recalcTotal(this)" ${ro}></td>
+            <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW ?? it.Unit)}</select></td>
+            <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW ?? it.Currency)}</select></td>
             <td><input type="number" style="text-align:right" class="tbl-inp item-price"
-                       value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
+                       value="${price}" oninput="recalcTotal(this)" ${ro}></td>
+            <td><input type="number" style="text-align:right" class="tbl-inp item-discount"
+                       value="${discount}" oninput="recalcTotal(this)" ${ro} placeholder="0"></td>
             <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
                        readonly value="${total}"></td>
-            <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
             <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
                        placeholder="Optional..."></td>
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
                     <i class="fa-solid fa-trash"></i></button></td>
         `;
         document.getElementById('poItemsBody').appendChild(tr);
-    }
-
-    function escAttr(s) {
-        return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
     // ── Modal Get Items ───────────────────────────────────────────
@@ -581,8 +713,8 @@
         document.getElementById('giBody').innerHTML =
             `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>`;
         $.ajax({
-            type: 'GET', url: '/Buying/PurchaseOrder/availableItems',
-            data: { current_po: ID_PO ?? '' },
+            type: 'GET', url: '/Buying/PurchaseInvoice/availableItems',
+            data: { current_inv: ID_INV ?? '' },
             dataType: 'JSON',
             success(res) {
                 giItems = res.success ? (res.data.items || []) : [];
@@ -602,17 +734,16 @@
         body.innerHTML = '';
 
         const filtered = giItems.filter(it => {
-            // item yang sudah ada di tabel PO sesi ini -> jangan tampilkan
             if (already.has(linkKey(it.IDQuot, it.OrdQuot))) return false;
             if (!q) return true;
             const hay = (it.Product + ' ' + it.ProductChinese + ' ' +
-                         it.Supplier + ' ' + it.CodeQuo + ' ' + it.RefNo).toLowerCase();
+                         it.Supplier + ' ' + it.CodePO + ' ' + it.RefNo).toLowerCase();
             return hay.includes(q);
         });
 
         if (filtered.length === 0) {
             body.innerHTML =
-                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Tidak ada item tersedia.</td></tr>`;
+                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available.</td></tr>`;
             updateGiCount();
             return;
         }
@@ -625,7 +756,7 @@
                     <input type="checkbox" class="gi-chk gi-row-chk"
                            value="${key}" onchange="updateGiCount()">
                 </td>
-                <td><span class="quo-tag">${it.CodeQuo ?? ('#' + it.IDQuot)}</span><br>
+                <td><span class="quo-tag">${it.CodePO ?? ('PO #' + it.IDQuot)}</span><br>
                     <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
@@ -641,9 +772,7 @@
     }
 
     function giToggleAll(master) {
-        document.querySelectorAll('.gi-row-chk').forEach(cb => {
-            cb.checked = master.checked;
-        });
+        document.querySelectorAll('.gi-row-chk').forEach(cb => { cb.checked = master.checked; });
         updateGiCount();
     }
 
@@ -655,7 +784,7 @@
     function confirmGetItems() {
         const picked = [...document.querySelectorAll('.gi-row-chk:checked')].map(cb => cb.value);
         if (picked.length === 0) {
-            Swal.fire({ icon:'info', title:'Belum ada item', text:'Centang minimal 1 item.' });
+            Swal.fire({ icon:'info', title:'No Items 没有项目', text:'Select at least 1 item.\n请至少选择 1 个项目。' });
             return;
         }
         const already = existingLinkKeys();
@@ -667,7 +796,6 @@
         });
         renumberRows();
 
-        // auto-isi header dari item pertama jika header masih kosong (mode create/edit)
         if ((currentMode === 'create' || currentMode === 'edit') && added > 0) {
             const first = giItems.find(x => linkKey(x.IDQuot, x.OrdQuot) === picked[0]);
             if (first) autofillHeader(first);
@@ -675,16 +803,15 @@
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsModal'))?.hide();
         if (added > 0) {
-            Swal.fire({ icon:'success', title:'Ditambahkan', text:`${added} item masuk ke PO.`,
-                        timer:1400, showConfirmButton:false });
+            Swal.fire({ icon:'success', title:'Success 成功',
+                text:`${added} items added to Invoice.\n已添加 ${added} 个项目到发票。`,
+                timer:1400, showConfirmButton:false });
         }
     }
 
-    // ── Auto-isi header dari item pertama (hanya bila masih kosong) ─
     function autofillHeader(it) {
         const sup = document.getElementById('supplier');
         if (sup && !sup.value.trim()) sup.value = it.Supplier ?? '';
-
         const cur = document.getElementById('currency');
         if (cur && !cur.value) {
             [...cur.options].forEach(o => { if (o.text === it.CurrencySW) cur.value = o.value; });
@@ -699,12 +826,12 @@
                 ordinal         : parseInt(tr.dataset.ordinal),
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
-                qty             : parseFloat(tr.querySelector('.item-qty')?.value    ?? 0),
-                uom             : tr.querySelector('.item-uom')?.value       ?? '',
-                currency        : tr.querySelector('.item-currency')?.value  ?? '',
-                price           : parseFloat(tr.querySelector('.item-price')?.value  ?? 0),
-                supplier        : tr.querySelector('.item-supplier')?.value  ?? '',
-                note            : tr.querySelector('.item-note')?.value      ?? '',
+                qty             : parseFloat(tr.querySelector('.item-qty')?.value       ?? 0),
+                uom             : tr.querySelector('.item-uom')?.value      ?? '',
+                currency        : tr.querySelector('.item-currency')?.value ?? '',
+                price           : parseFloat(tr.querySelector('.item-price')?.value     ?? 0),
+                discount        : parseFloat(tr.querySelector('.item-discount')?.value  ?? 0),
+                note            : tr.querySelector('.item-note')?.value     ?? '',
                 link_id         : parseInt(tr.dataset.linkId  ?? 0),
                 link_ord        : parseInt(tr.dataset.linkOrd ?? 0),
             });
@@ -724,33 +851,40 @@
     // ── Build payload ─────────────────────────────────────────────
     function buildPayload() {
         return {
-            id_inv         : ID_PO,
-            trans_date    : document.getElementById('transDate')?.value    ?? '',
-            delivery_date : document.getElementById('deliveryDate')?.value ?? '',
-            supplier      : document.getElementById('supplier')?.value     ?? '',
-            currency      : document.getElementById('currency')?.value     ?? '',
-            exchangerate  : document.getElementById('exchangerate')?.value ?? '',
-            payment_terms : document.getElementById('paymentTerms')?.value ?? '',
-            remarks       : document.getElementById('remarksInput')?.value ?? '',
-            items         : collectItems(),
+            id_inv         : ID_INV,
+            trans_date     : document.getElementById('transDate')?.value       ?? '',
+            due_date       : document.getElementById('duedate')?.value         ?? '',
+            supplier       : document.getElementById('supplier')?.value        ?? '',
+            currency       : document.getElementById('currency')?.value        ?? '',
+            exchangerate   : document.getElementById('exchangerate')?.value    ?? '',
+            payment_terms  : document.getElementById('paymentTerms')?.value    ?? '',
+            remarks        : document.getElementById('remarksInput')?.value    ?? '',
+            items          : collectItems(),
+            charges        : collectCharges(),
         };
     }
 
     // ── Disable/enable form ───────────────────────────────────────
     function setFormDisabled(disabled) {
-        ['supplier','paymentTerms','currency','exchangerate','remarksInput','transDate','deliveryDate']
+        ['supplier','paymentTerms','currency','exchangerate','remarksInput','transDate','duedate']
             .forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 if (el.tagName === 'SELECT') el.disabled = disabled;
                 else el.readOnly = disabled;
             });
-        document.querySelectorAll('.item-qty,.item-price,.item-supplier,.item-note')
+        document.querySelectorAll('.item-qty,.item-price,.item-discount,.item-note')
             .forEach(el => { el.disabled = disabled; el.readOnly = disabled; });
         document.querySelectorAll('.item-uom,.item-currency')
             .forEach(el => el.disabled = disabled);
+        // charges
+        document.querySelectorAll('.ch-desc,.ch-amount,.ch-note')
+            .forEach(el => { el.disabled = disabled; el.readOnly = disabled; });
         document.querySelectorAll('.btn-del-row')
             .forEach(el => el.style.display = disabled ? 'none' : '');
+        // hide add charge button
+        const btnCharge = document.getElementById('btnAddCharge');
+        if (btnCharge) btnCharge.style.display = disabled ? 'none' : '';
     }
 
     function enterEditMode() {
@@ -765,29 +899,30 @@
     }
 
     function cancelEditMode() {
-        // reload form PO dari server agar perubahan dibuang
-        if (ID_PO) { klikProses(ID_PO); return; }
+        if (ID_INV) { klikProses(ID_INV); return; }
         currentMode = 'view';
         setFormDisabled(true);
     }
 
-    // initial disable + sembunyikan tombol Get Items kalau bukan create/edit
     if (currentMode === 'view' || currentMode === 'sent') {
         setFormDisabled(true);
         document.getElementById('btnGetItems')?.classList.add('d-none');
     }
 
+    // ── Init: recalc summary on load ─────────────────────────────
+    recalcSummary();
+
     // ── Modal konfirmasi ──────────────────────────────────────────
     function openConfirmModal(mode) {
         const items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
-            Swal.fire({ icon:'warning', title:'Item kosong', text:'Tambahkan minimal 1 item.' });
+            Swal.fire({ icon:'warning', title:'No Items 没有项目', text:'Add at least 1 item.\n请至少添加 1 个项目。' });
             return;
         }
         const cfg = {
-            save  : { title:'Simpan Draft PO', desc:'Data berikut akan disimpan:', btn:'Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
-            update: { title:'Update PO',       desc:'Data PO akan diperbarui:',    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
-            submit: { title:'Submit & Kirim PO',desc:'PO dikirim ke supplier:',    btn:'Kirim PO',     icon:'fa-paper-plane', fn: doSubmit },
+            save  : { title:'Simpan Draft Invoice', desc:'Data berikut akan disimpan:',      btn:'Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
+            update: { title:'Update Invoice',       desc:'Data Invoice akan diperbarui:',     btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
+            submit: { title:'Submit & Kirim Invoice',desc:'Invoice dikirim ke supplier:',     btn:'Kirim Invoice',icon:'fa-paper-plane', fn: doSubmit },
         };
         const c = cfg[mode];
         document.getElementById('poModalTitle').textContent = c.title;
@@ -798,19 +933,63 @@
 
         const tbody = document.getElementById('poModalBody');
         tbody.innerHTML = '';
+        let sumSub = 0, sumDisc = 0, sumTotal = 0;
+
         items.forEach((item, i) => {
-            const total = (item.qty * item.price).toFixed(2);
+            const lineTotal = Math.max((item.qty * item.price) - item.discount, 0);
+            sumSub   += item.qty * item.price;
+            sumDisc  += item.discount;
+            sumTotal += lineTotal;
             tbody.innerHTML += `<tr>
                 <td>${i+1}</td>
                 <td><div style="font-weight:500;">${item.product}</div>
                     <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
-                <td>${item.supplier}</td>
                 <td>${item.currency}</td>
                 <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})} ${item.uom}</td>
                 <td class="text-end">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end fw-bold" style="color:#7367f0">${parseFloat(total).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end">${parseFloat(item.discount).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end fw-bold" style="color:#7367f0">${lineTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
             </tr>`;
         });
+
+        document.getElementById('poModalFoot').innerHTML = `
+            <tr class="table-light">
+                <td colspan="3"></td>
+                <td class="text-end fw-bold" style="font-size:.75rem;">SubTotal</td>
+                <td class="text-end">${sumSub.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end" style="color:#dc2626;">-${sumDisc.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end fw-bold" style="color:#7367f0">${sumTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+            </tr>`;
+
+        // Charges in modal
+        const charges = collectCharges();
+        let chargesTotal = 0;
+        charges.forEach(ch => { chargesTotal += ch.amount; });
+
+        const chDiv = document.getElementById('poModalCharges');
+        chDiv.innerHTML = '';
+        if (charges.length > 0) {
+            let chargesHtml = `<div style="margin-top:.75rem;"><strong style="font-size:.75rem;color:#f97316;">
+                <i class="fa-solid fa-receipt fa-xs"></i> Additional Charges</strong>
+                <table class="table table-bordered table-sm mt-1" style="font-size:.8rem;">
+                <thead class="table-light"><tr><th>No</th><th>Description</th><th class="text-end">Amount</th><th>Note</th></tr></thead><tbody>`;
+            charges.forEach((ch, ci) => {
+                chargesHtml += `<tr><td>${ci+1}</td><td>${ch.description}</td>
+                    <td class="text-end">${ch.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                    <td>${ch.note}</td></tr>`;
+            });
+            chargesHtml += `</tbody><tfoot><tr class="table-light">
+                <td colspan="2" class="text-end fw-bold" style="font-size:.75rem;">Charges Total</td>
+                <td class="text-end fw-bold" style="color:#f97316;">+${chargesTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td></td></tr></tfoot></table></div>`;
+            chDiv.innerHTML = chargesHtml;
+        }
+
+        // Grand total with charges
+        const modalGrand = Math.max(sumTotal + chargesTotal, 0);
+        document.getElementById('poModalGrandTotal').innerHTML = `
+            <div style="margin-top:.75rem;text-align:right;font-size:1rem;font-weight:700;color:#7367f0;">
+            Grand Total: ${modalGrand.toLocaleString('en-US',{minimumFractionDigits:2})}</div>`;
 
         const emailSec = document.getElementById('emailSection');
         if (mode === 'submit') {
@@ -840,7 +1019,7 @@
     // ── AJAX: Save / Update ───────────────────────────────────────
     function doSave() {
         $.ajax({
-            type: 'POST', url: '/Buying/PurchaseOrder/save',
+            type: 'POST', url: '/Buying/PurchaseInvoice/save',
             contentType: 'application/json',
             data: JSON.stringify(buildPayload()),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -850,7 +1029,7 @@
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:'Berhasil!', text: res.message })
-                        .then(() => { klikProses(res.data.idPO); });
+                        .then(() => { klikProses(res.data.idInv); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });
                 }
@@ -866,17 +1045,17 @@
     function doSubmit() {
         const emailRaw = document.getElementById('poEmailTo')?.value?.trim() ?? '';
         $.ajax({
-            type: 'POST', url: '/Buying/PurchaseOrder/submit',
+            type: 'POST', url: '/Buying/PurchaseInvoice/submit',
             contentType: 'application/json',
-            data: JSON.stringify({ id_inv: ID_PO, emails: emailRaw }),
+            data: JSON.stringify({ id_inv: ID_INV, emails: emailRaw }),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             success(res) {
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'PO Dikirim!', text: res.message })
-                        .then(() => { klikProses(ID_PO); });
+                    Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: res.message })
+                        .then(() => { klikProses(ID_INV); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });
                 }

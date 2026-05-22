@@ -93,6 +93,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseInvoice/show', [PurchaseInvoiceController::class, 'show']);
     Route::get('/Buying/PurchaseInvoice/availableItems', [PurchaseInvoiceController::class, 'availableItems']);
     Route::get('/Buying/PurchaseInvoice/print', [PurchaseInvoiceController::class, 'print']);
+    Route::get('/Buying/PurchaseInvoice/sj', [PurchaseInvoiceController::class, 'suratjalan']);
     Route::post('/Buying/PurchaseInvoice/save', [PurchaseInvoiceController::class, 'store']);
     Route::post('/Buying/PurchaseInvoice/submit', [PurchaseInvoiceController::class, 'submit']);
 

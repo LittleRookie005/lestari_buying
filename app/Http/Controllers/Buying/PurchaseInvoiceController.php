@@ -5,33 +5,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB as FacadesDB;
 use App\Mail\GeneralMail;
 
-class PurchaseInvoiceController extends Controller
-{
+class PurchaseInvoiceController extends Controller{
+
     private function SetReturn($success, $message, $data, $error){
         return compact('success', 'message', 'data', 'error');
     }
 
-    // ── Index: daftar Invoice yang sudah dibuat ─────────────────────
+    // ── Index: daftar Invoice ──────────────────────────────────────
     public function index(){
-        $dataINV = FacadesDB::select("
+        $dataINV = DB::select("
             SELECT
                 PI.ID,
-                PI.SW CodePI,
-                IFNULL( PI.Supplier, '-' ) Supplier,
-                DATE_FORMAT( PI.TransDate, '%d %M %Y' ) TransDate,
-                COUNT( PII.Ordinal ) TotalItem,
-                IFNULL( PI.GrandTotal, 0 ) GrandTotal,
-                PI.`Status` StatusPI 
+                PI.SW                                           CodePI,
+                IFNULL(PI.Supplier, '-')                        Supplier,
+                DATE_FORMAT(PI.TransDate, '%d %M %Y')           TransDate,
+                DATE_FORMAT(PI.DueDate, '%d %M %Y')             DueDate,
+                COUNT(PII.Ordinal)                              TotalItem,
+                IFNULL(PI.GrandTotal, 0)                        GrandTotal,
+                PI.Status                                       StatusPI,
+                UC.SW Currency
             FROM
                 purchaseinvoice PI
                 JOIN purchaseinvoiceitem PII ON PI.ID = PII.IDM
+                JOIN unit UC ON PI.Currency = UC.ID
             WHERE
-                PI.Active <> 'C' 
+                PI.Active <> 'C'
             GROUP BY
-                PI.ID 
+                PI.ID
             ORDER BY
                 PI.ID DESC
         ");
@@ -39,32 +41,37 @@ class PurchaseInvoiceController extends Controller
         return view('Buying.PurchaseInvoice.index', compact('dataINV'));
     }
 
-    // ── Form create PO kosong ──────────────────────────────────
+    // ── Create: form Invoice kosong ───────────────────────────────
     public function create(){
-        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
-        $listcurrency    = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
-        $listpaymentterm = FacadesDB::select("SELECT ID, DescriptionEN FROM paymenttermm");
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+        $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 
         $Header = (object) [
-            'idPO'         => null,
-            'SW'           => null,
-            'TransDate'    => date('Y-m-d'),
-            'DeliveryDate' => date('Y-m-d', strtotime('+30 days')),
-            'Supplier'     => '',
-            'Currency'     => '',
-            'ExchangeRate' => '',
-            'PaymentTerm'  => '',
-            'Remarks'      => '',
-            'StatusPO'     => null,
-            'UserName'     => session('UserEntry'),
+            'ID'            => null,
+            'SW'            => null,
+            'TransDate'     => date('Y-m-d'),
+            'DueDate'       => date('Y-m-d', strtotime('+30 days')),
+            'Supplier'      => '',
+            'Currency'      => '26',
+            'ExchangeRate'  => '',
+            'PaymentTerm'   => '9',
+            'Remarks'       => '',
+            'Status'        => null,
+            'SubTotal'      => 0,
+            'DiscountAmount'=> 0,
+            'ChargesTotal'  => 0,
+            'GrandTotal'    => 0,
+            'UserName'      => session('UserEntry'),
         ];
 
         $items      = [];
+        $charges    = [];
         $countItems = 0;
         $mode       = 'create';
 
         $returnHTML = view('Buying.PurchaseInvoice.show', compact(
-            'Header', 'items', 'listuom', 'listcurrency',
+            'Header', 'items', 'charges', 'listuom', 'listcurrency',
             'countItems', 'mode', 'listpaymentterm'
         ))->render();
 
@@ -73,79 +80,87 @@ class PurchaseInvoiceController extends Controller
         );
     }
 
-    // ── Show: load form PO yang sudah ada (by id_po) ───────────
+    // ── Show: load Invoice yang sudah ada ─────────────────────────
     public function show(Request $request){
-        $id_po = $request->id_po;
+        $id_inv = $request->id_inv;
 
-        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
-        $listcurrency    = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
-        $listpaymentterm = FacadesDB::select("SELECT ID, DescriptionEN FROM paymenttermm");
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+        $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 
-        $Header = FacadesDB::selectOne("
+        $Header = DB::selectOne("
             SELECT
-                PO.ID                                                   idPO,
-                PO.SW                                                   SW,
-                DATE_FORMAT(PO.TransDate, '%Y-%m-%d')                   TransDate,
-                DATE_FORMAT(PO.DeliveryDate, '%Y-%m-%d')                DeliveryDate,
-                IFNULL(PO.Supplier, '')                                 Supplier,
-                IFNULL(PO.PaymentTerm, '')                              PaymentTerm,
-                IFNULL(PO.Currency, '')                                 Currency,
-                IFNULL(PO.ExchangeRate, '')                             ExchangeRate,
-                IFNULL(PO.Remarks, '')                                  Remarks,
-                PO.Status                                               StatusPO,
-                PO.UserName,
-                DATE_FORMAT(PO.EntryDate, '%d %M %Y')                   EntryDate
-            FROM purchaseorder PO
-            WHERE PO.ID = ?
-        ", [$id_po]);
+                PI.ID,
+                PI.SW,
+                DATE_FORMAT(PI.TransDate, '%Y-%m-%d')       TransDate,
+                DATE_FORMAT(PI.DueDate, '%Y-%m-%d')         DueDate,
+                IFNULL(PI.Supplier, '')                     Supplier,
+                IFNULL(PI.PaymentTerm, '')                  PaymentTerm,
+                IFNULL(PI.Currency, '')                     Currency,
+                IFNULL(PI.ExchangeRate, '')                 ExchangeRate,
+                IFNULL(PI.Remarks, '')                      Remarks,
+                IFNULL(PI.SubTotal, 0)                      SubTotal,
+                IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
+                IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
+                IFNULL(PI.GrandTotal, 0)                    GrandTotal,
+                PI.Status,
+                PI.UserName,
+                DATE_FORMAT(PI.EntryDate, '%d %M %Y')       EntryDate
+            FROM purchaseinvoice PI
+            WHERE PI.ID = ?
+        ", [$id_inv]);
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'PO tidak ditemukan', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404);
         }
 
-        $mode = match ($Header->StatusPO ?? null) {
+        $mode = match ($Header->Status ?? null) {
             'Draft' => 'view',
             'Sent'  => 'sent',
             default => 'view',
         };
 
-        $items = FacadesDB::select("
+        $items = DB::select("
             SELECT
-                POI.Ordinal,
-                POI.Product,
-                POI.ProductChinese,
-                POI.Qty,
-                POI.Price,
-                POI.Total,
-                POI.Supplier,
-                POI.Note,
-                POI.LinkID,
-                POI.LinkOrd,
-                UC.SW       CurrencySW,
-                UC.ID       CurrencyID,
-                UU.SW       UnitSW,
-                UU.ID       UnitID,
-                PII.Photo   PhotoPI,
-                SOD.Photo   PhotoSupplier
+                PII.Ordinal,
+                PII.Product,
+                PII.ProductChinese,
+                PII.Qty,
+                PII.Price,
+                PII.Total,
+                PII.Discount,
+                PII.Note,
+                PII.LinkID,
+                PII.LinkOrd,
+                UC.SW                                       CurrencySW,
+                UC.ID                                       CurrencyID,
+                UU.SW                                       UnitSW,
+                UU.ID                                       UnitID
             FROM
-                purchaseorderitem POI
-                JOIN unit UC ON POI.Currency = UC.ID
-                JOIN unit UU ON POI.Unit = UU.ID
-                LEFT JOIN quotationitem QI            ON POI.LinkID = QI.IDM AND POI.LinkOrd = QI.Ordinal
-                LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+                purchaseinvoiceitem PII
+                JOIN unit UC ON PII.Currency = UC.ID
+                JOIN unit UU ON PII.Unit     = UU.ID
             WHERE
-                POI.IDM = ?
+                PII.IDM = ?
             ORDER BY
-                POI.Ordinal
-        ", [$id_po]);
+                PII.Ordinal
+        ", [$id_inv]);
 
         $countItems = count($items);
 
+        $charges = DB::select("
+            SELECT
+                PIC.Ordinal,
+                PIC.Description,
+                PIC.Amount,
+                PIC.Note
+            FROM purchaseinvoicecharge PIC
+            WHERE PIC.IDM = ?
+            ORDER BY PIC.Ordinal
+        ", [$id_inv]);
+
         $returnHTML = view('Buying.PurchaseInvoice.show', compact(
-            'Header', 'items', 'listuom', 'listcurrency',
+            'Header', 'items', 'charges', 'listuom', 'listcurrency',
             'countItems', 'mode', 'listpaymentterm'
         ))->render();
 
@@ -154,76 +169,60 @@ class PurchaseInvoiceController extends Controller
         );
     }
 
-    // ── Daftar quotation items yang bisa dipilih (modal Get Items) ─
+    // ── Available Items: PO items yang belum masuk invoice ─────────
     public function availableItems(Request $request){
-        $q     = trim($request->get('q', ''));
-        $debug = $request->boolean('debug');
-        // PO yang sedang diedit: itemnya tetap dikirim agar bisa dipilih ulang
-        // bila barisnya dihapus dari layar. Saat create -> 0 (tidak ada).
-        $currentPO = (int) ($request->get('current_po') ?: 0);
- 
-        $rows = FacadesDB::select("
+        $q          = trim($request->get('q', ''));
+        $debug      = $request->boolean('debug');
+        $currentInv = (int) ($request->get('current_inv') ?: 0);
+
+        $rows = DB::select("
             SELECT
-                QI.IDM                                          IDQuot,
-                QI.Ordinal                                      OrdQuot,
-                Q.RefNo                                         RefNo,
-                CONCAT('QUO/', PI.SWYear, '/', LPAD(PI.SWMonth,2,'0'), '/', LPAD(PI.SWOrdinal,3,'0')) CodeQuo,
-                QI.Product,
-                QI.ProductChinese,
-                QI.Qty,
-                QI.Price,
-                (QI.Qty * QI.Price)                             Total,
-                QI.Supplier,
-                QI.Note,
-                QI.LinkID,
-                QI.LinkOrd,
-                QI.Unit                                         UnitID,
-                QI.Currency                                     CurrencyID,
-                UU.SW                                           UnitSW,
-                UC.SW                                           CurrencySW,
-                PII.Photo                                       PhotoPI,
-                SOD.Photo                                       PhotoSupplier,
-                /*
-                 * Jumlah PO LAIN (selain PO yang sedang diedit) yang memakai
-                 * quotation item ini. >0 = sudah dipakai PO lain -> jangan tampil.
-                 */
+                POI.IDM                                             IDQuot,
+                POI.Ordinal                                         OrdQuot,
+                PO.SW                                               CodePO,
+                PO.SW                                               RefNo,
+                POI.Product,
+                POI.ProductChinese,
+                POI.Qty,
+                POI.Price,
+                (POI.Qty * POI.Price)                               Total,
+                IFNULL(POI.Supplier, PO.Supplier)                   Supplier,
+                POI.Note,
+                POI.LinkID,
+                POI.LinkOrd,
+                POI.Unit                                            UnitID,
+                POI.Currency                                        CurrencyID,
+                UU.SW                                               UnitSW,
+                UC.SW                                               CurrencySW,
                 (
                     SELECT COUNT(*)
-                    FROM purchaseorderitem POX
-                    JOIN purchaseorder POH ON POX.IDM = POH.ID
-                    WHERE POX.LinkID  = QI.IDM
-                      AND POX.LinkOrd = QI.Ordinal
-                      AND POH.ID <> ?
-                      AND (POH.Active IS NULL OR POH.Active <> 'X')
-                )                                               UsedByOther
+                    FROM purchaseinvoiceitem PIX
+                    JOIN purchaseinvoice PIH ON PIX.IDM = PIH.ID
+                    WHERE PIX.LinkID  = POI.IDM
+                      AND PIX.LinkOrd = POI.Ordinal
+                      AND PIH.ID <> ?
+                      AND (PIH.Active IS NULL OR PIH.Active <> 'C')
+                )                                                   UsedByOther
             FROM
-                quotationitem QI
-                JOIN quotation Q                      ON QI.IDM = Q.ID
-                JOIN purchaseinquiry PI               ON Q.RefNo = PI.SW
-                JOIN unit UU                          ON QI.Unit = UU.ID
-                JOIN unit UC                          ON QI.Currency = UC.ID
-                LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+                purchaseorderitem POI
+                JOIN purchaseorder PO ON POI.IDM = PO.ID
+                JOIN unit UU         ON POI.Unit     = UU.ID
+                JOIN unit UC         ON POI.Currency  = UC.ID
             WHERE
-                Q.Active = 'P'
+                PO.Status = 'Sent'
+                AND (PO.Active IS NULL OR PO.Active <> 'C')
             ORDER BY
-                QI.IDM DESC, QI.Ordinal
-        ", [$currentPO]);
- 
-        // Mode debug: kembalikan semua baris apa adanya untuk diperiksa
+                POI.IDM DESC, POI.Ordinal
+        ", [$currentInv]);
+
         if ($debug) {
             return response()->json($this->SetReturn(true, 'DEBUG', [
-                'current_po' => $currentPO,
-                'total_rows' => count($rows),
-                'rows'       => $rows,
+                'current_inv' => $currentInv,
+                'total_rows'  => count($rows),
+                'rows'        => $rows,
             ], null));
         }
- 
-        // Tampilkan item yang belum dipakai PO lain (UsedByOther = 0).
-        // Item milik PO yang sedang diedit ikut terkirim; frontend yang
-        // menyembunyikannya bila barisnya masih ada di tabel.
+
         $result = [];
         foreach ($rows as $r) {
             if ((int) $r->UsedByOther > 0) {
@@ -231,21 +230,21 @@ class PurchaseInvoiceController extends Controller
             }
             if ($q !== '') {
                 $hay = strtolower($r->Product . ' ' . $r->ProductChinese . ' ' .
-                                  $r->Supplier . ' ' . $r->CodeQuo . ' ' . $r->RefNo);
+                                  $r->Supplier . ' ' . $r->CodePO . ' ' . $r->RefNo);
                 if (strpos($hay, strtolower($q)) === false) {
                     continue;
                 }
             }
             $result[] = $r;
         }
- 
+
         return response()->json($this->SetReturn(true, 'Success', ['items' => $result], null));
     }
 
-    // ── Save: simpan / update draft ────────────────────────────
+    // ── Save: simpan / update draft Invoice ───────────────────────
     public function store(Request $request){
         $payload = $request->json()->all();
-        $idPO    = $payload['id_po'] ?? null;
+        $idInv   = $payload['id_inv'] ?? null;
 
         if (empty($payload['items'])) {
             return response()->json(
@@ -254,7 +253,7 @@ class PurchaseInvoiceController extends Controller
         }
 
         $required = [
-            'trans_date'    => 'PO Date',
+            'trans_date'    => 'Invoice Date',
             'currency'      => 'Currency',
             'exchangerate'  => 'Exchange Rate',
             'supplier'      => 'Supplier',
@@ -262,13 +261,11 @@ class PurchaseInvoiceController extends Controller
         ];
 
         $errors = [];
-
         foreach ($required as $field => $label) {
             if (empty($payload[$field])) {
                 $errors[] = $label;
             }
         }
-
         if (!empty($errors)) {
             $message = 'Field berikut wajib diisi: ' . implode(', ', $errors);
             return response()->json(
@@ -278,122 +275,171 @@ class PurchaseInvoiceController extends Controller
 
         DB::beginTransaction();
         try {
-            // Validasi: item tidak boleh sudah dipakai PO lain
+            // Validasi: PO item tidak boleh sudah dipakai Invoice lain
             foreach ($payload['items'] as $item) {
                 $linkId  = (int) $item['link_id'];
                 $linkOrd = (int) $item['link_ord'];
-                if (!$linkId) {
-                    continue;
-                }
+                if (!$linkId) continue;
 
-                $used = DB::table('purchaseorderitem')
+                $used = DB::table('purchaseinvoiceitem')
                     ->where('LinkID', $linkId)
                     ->where('LinkOrd', $linkOrd)
-                    ->when($idPO, fn ($qb) => $qb->where('IDM', '<>', $idPO))
+                    ->when($idInv, fn ($qb) => $qb->where('IDM', '<>', $idInv))
                     ->exists();
+
                 if ($used) {
                     DB::rollBack();
                     return response()->json($this->SetReturn(
                         false,
-                        "Item \"{$item['product']}\" sudah dipakai di PO lain.",
+                        "Item \"{$item['product']}\" sudah dipakai di Invoice lain.",
                         null, null
                     ), 422);
                 }
             }
 
-            if ($idPO) {
-                $existing = DB::table('purchaseorder')->where('ID', $idPO)->first();
+            // Hitung SubTotal, DiscountAmount, ChargesTotal, GrandTotal
+            $subTotal       = 0;
+            $discountAmount = 0;
+            foreach ($payload['items'] as $item) {
+                $qty      = (float) $item['qty'];
+                $price    = (float) $item['price'];
+                $discount = (float) ($item['discount'] ?? 0);
+                $subTotal       += $qty * $price;
+                $discountAmount += $discount;
+            }
+
+            $chargesTotal = 0;
+            foreach (($payload['charges'] ?? []) as $charge) {
+                $chargesTotal += (float) ($charge['amount'] ?? 0);
+            }
+
+            $grandTotal = max($subTotal - $discountAmount + $chargesTotal, 0);
+
+            if ($idInv) {
+                // ── UPDATE ──
+                $existing = DB::table('purchaseinvoice')->where('ID', $idInv)->first();
                 if (!$existing) {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO tidak ditemukan.', null, null), 404
+                        $this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404
                     );
                 }
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO sudah di-submit, tidak bisa diubah.', null, null), 422
+                        $this->SetReturn(false, 'Invoice sudah di-submit, tidak bisa diubah.', null, null), 422
                     );
                 }
-                DB::table('purchaseorder')->where('ID', $idPO)->update([
-                    'TransDate'    => $payload['trans_date'],
-                    'DeliveryDate' => $payload['delivery_date'],
-                    'Currency'     => $payload['currency'],
-                    'ExchangeRate' => $payload['exchangerate'] ?: null,
-                    'Supplier'     => $payload['supplier'],
-                    'PaymentTerm'  => $payload['payment_terms'],
-                    'Remarks'      => $payload['remarks'],
+
+                DB::table('purchaseinvoice')->where('ID', $idInv)->update([
+                    'TransDate'      => $payload['trans_date'],
+                    'DueDate'        => $payload['due_date'],
+                    'Currency'       => $payload['currency'],
+                    'ExchangeRate'   => $payload['exchangerate'] ?: null,
+                    'Supplier'       => $payload['supplier'],
+                    'PaymentTerm'    => $payload['payment_terms'],
+                    'Remarks'        => $payload['remarks'],
+                    'SubTotal'       => $subTotal,
+                    'DiscountAmount' => $discountAmount,
+                    'ChargesTotal'   => $chargesTotal,
+                    'GrandTotal'     => $grandTotal,
                 ]);
-                DB::table('purchaseorderitem')->where('IDM', $idPO)->delete();
+
+                DB::table('purchaseinvoiceitem')->where('IDM', $idInv)->delete();
+                DB::table('purchaseinvoicecharge')->where('IDM', $idInv)->delete();
             } else {
+                // ── CREATE ──
                 $GenerateSW = DB::selectOne("
                     SELECT
                         CASE WHEN MAX(SWOrdinal) IS NULL THEN 1 ELSE MAX(SWOrdinal) + 1 END AS SWOrdinal
-                    FROM purchaseorder
+                    FROM purchaseinvoice
                     WHERE MONTH(TransDate) = MONTH(CURDATE())
                       AND YEAR(TransDate)  = YEAR(CURDATE())
                 ");
                 $SWOrdinal = $GenerateSW->SWOrdinal;
-                $SW = 'POIP-' . date('Y') . '/' . str_pad(date('m'), 2, '0', STR_PAD_LEFT)
+                $SW = 'INV-' . date('Y') . '/' . str_pad(date('m'), 2, '0', STR_PAD_LEFT)
                     . '/' . str_pad($SWOrdinal, 3, '0', STR_PAD_LEFT);
-                
 
-                $idPO = DB::table('purchaseorder')->insertGetId([
-                    'UserName'     => session('UserEntry'),
-                    'Remarks'      => $payload['remarks'],
-                    'SW'           => $SW,
-                    'TransDate'    => $payload['trans_date'],
-                    'DeliveryDate' => $payload['delivery_date'],
-                    'Currency'     => $payload['currency'],
-                    'ExchangeRate' => $payload['exchangerate'] ?: null,
-                    'Supplier'     => $payload['supplier'],
-                    'PaymentTerm'  => $payload['payment_terms'],
-                    'SWOrdinal'    => $SWOrdinal,
-                    'Active'       => 'A',
-                    'Status'       => 'Draft',
+                $idInv = DB::table('purchaseinvoice')->insertGetId([
+                    'UserName'       => session('UserEntry'),
+                    'EntryDate'      => now(),
+                    'Remarks'        => $payload['remarks'],
+                    'SW'             => $SW,
+                    'TransDate'      => $payload['trans_date'],
+                    'DueDate'        => $payload['due_date'],
+                    'Currency'       => $payload['currency'],
+                    'ExchangeRate'   => $payload['exchangerate'] ?: null,
+                    'Supplier'       => $payload['supplier'],
+                    'PaymentTerm'    => $payload['payment_terms'],
+                    'SWOrdinal'      => $SWOrdinal,
+                    'SubTotal'       => $subTotal,
+                    'DiscountAmount' => $discountAmount,
+                    'ChargesTotal'   => $chargesTotal,
+                    'GrandTotal'     => $grandTotal,
+                    'Active'         => 'A',
+                    'Status'         => 'Draft',
                 ]);
                 $existing = null;
             }
 
-            // Insert items
+            // ── Insert items ──
             foreach (array_values($payload['items']) as $i => $item) {
                 $idUnit     = DB::table('unit')->where('SW', $item['uom'])->value('ID');
                 $idCurrency = DB::table('unit')->where('SW', $item['currency'])->value('ID');
                 $qty        = (float) $item['qty'];
                 $price      = (float) $item['price'];
+                $discount   = (float) ($item['discount'] ?? 0);
+                $lineTotal  = max(($qty * $price) - $discount, 0);
 
-                DB::table('purchaseorderitem')->insert([
-                    'IDM'            => $idPO,
+                // Ambil QtyPO dari purchaseorderitem asli
+                $linkId  = (int) $item['link_id'];
+                $linkOrd = (int) $item['link_ord'];
+                $qtyPO   = 0;
+                if ($linkId) {
+                    $qtyPO = (float) DB::table('purchaseorderitem')
+                        ->where('IDM', $linkId)
+                        ->where('Ordinal', $linkOrd)
+                        ->value('Qty') ?? 0;
+                }
+
+                DB::table('purchaseinvoiceitem')->insert([
+                    'IDM'            => $idInv,
                     'Ordinal'        => $i + 1,
                     'Product'        => $item['product'],
                     'ProductChinese' => $item['product_chinese'],
                     'Qty'            => $qty,
+                    'QtyPO'          => $qtyPO,
                     'Unit'           => $idUnit,
                     'Price'          => $price,
                     'Currency'       => $idCurrency,
-                    'Total'          => $qty * $price,
-                    'Supplier'       => $item['supplier'],
+                    'Discount'       => $discount,
+                    'Total'          => $lineTotal,
                     'Note'           => $item['note'] ?? null,
-                    'LinkID'         => $item['link_id'],
-                    'LinkOrd'        => $item['link_ord'],
+                    'LinkID'         => $linkId,
+                    'LinkOrd'        => $linkOrd,
+                    'QtyReceived'    => 0,
+                    'QtyPending'     => $qty,
+                    // 'ReceivedDate'   => null,
                 ]);
             }
 
-            // Tandai quotation sumber sebagai sudah jadi PO (status)
-            $quoIds = collect($payload['items'])
-                ->pluck('link_id')->filter()->unique()->values()->all();
-            if (!empty($quoIds)) {
-                $refNos = DB::table('quotation')->whereIn('ID', $quoIds)
-                    ->pluck('RefNo')->filter()->unique()->all();
-                if (!empty($refNos)) {
-                    DB::table('purchaseinquiry')->whereIn('SW', $refNos)
-                        ->update(['Status' => 'PO Created']);
-                }
+            // ── Insert charges ──
+            foreach (array_values($payload['charges'] ?? []) as $i => $charge) {
+                $amount = (float) ($charge['amount'] ?? 0);
+                if (empty($charge['description']) && $amount == 0) continue;
+
+                DB::table('purchaseinvoicecharge')->insert([
+                    'IDM'         => $idInv,
+                    'Ordinal'     => $i + 1,
+                    'Description' => $charge['description'] ?? '',
+                    'Amount'      => $amount,
+                    'Note'        => $charge['note'] ?? null,
+                ]);
             }
 
             DB::commit();
-            $msg = $existing ? 'PO berhasil diperbarui.' : 'Draft PO berhasil disimpan.';
-            return response()->json($this->SetReturn(true, $msg, ['idPO' => $idPO], null));
+            $msg = $existing ? 'Invoice berhasil diperbarui.' : 'Draft Invoice berhasil disimpan.';
+            return response()->json($this->SetReturn(true, $msg, ['idInv' => $idInv], null));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -403,68 +449,80 @@ class PurchaseInvoiceController extends Controller
         }
     }
 
-    // ── Submit: ubah status + kirim email ──────────────────────
+    // ── Submit: ubah status + kirim email ─────────────────────────
     public function submit(Request $request){
         $payload  = $request->json()->all();
-        $idPO     = $payload['id_po'];
+        $idInv    = $payload['id_inv'];
         $emailRaw = $payload['emails'] ?? '';
 
         DB::beginTransaction();
         try {
-            $po = DB::table('purchaseorder')->where('ID', $idPO)->first();
-            if (!$po) {
+            $inv = DB::table('purchaseinvoice')->where('ID', $idInv)->first();
+            if (!$inv) {
                 return response()->json(
-                    $this->SetReturn(false, 'PO tidak ditemukan.', null, null), 404
+                    $this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404
                 );
             }
-            if ($po->Status === 'Sent') {
+            if ($inv->Status === 'Sent') {
                 return response()->json(
-                    $this->SetReturn(false, 'PO sudah pernah di-submit.', null, null), 422
+                    $this->SetReturn(false, 'Invoice sudah pernah di-submit.', null, null), 422
                 );
             }
 
-            $Header = FacadesDB::selectOne("
+            $Header = DB::selectOne("
                 SELECT
-                    PO.ID idPO, PO.TransDate, PO.DeliveryDate, PO.SW,
-                    PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status,
-                    PO.UserName, PO.EntryDate
-                FROM purchaseorder PO
-                JOIN paymenttermm PT ON PO.PaymentTerm = PT.ID
-                WHERE PO.ID = ?
-            ", [$idPO]);
+                    PI.ID,
+                    PI.TransDate,
+                    PI.DueDate,
+                    PI.SW,
+                    PI.Supplier,
+                    PT.DescriptionEN                            PaymentTerm,
+                    PI.Remarks,
+                    PI.Status,
+                    PI.SubTotal,
+                    PI.DiscountAmount,
+                    PI.ChargesTotal,
+                    PI.GrandTotal,
+                    PI.UserName,
+                    PI.EntryDate
+                FROM purchaseinvoice PI
+                LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
+                WHERE PI.ID = ?
+            ", [$idInv]);
 
-            $items = FacadesDB::select("
+            $items = DB::select("
                 SELECT
-                    POI.Ordinal,
-                    POI.Product,
-                    POI.ProductChinese,
-                    POI.Qty,
-                    POI.Price,
-                    POI.Total,
-                    POI.Supplier,
-                    POI.Note,
+                    PII.Ordinal,
+                    PII.Product,
+                    PII.ProductChinese,
+                    PII.Qty,
+                    PII.QtyPO,
+                    PII.Price,
+                    PII.Discount,
+                    PII.Total,
+                    PII.Note,
                     UC.SW       CurrencySW,
-                    UU.SW       UnitSW,
-                    PII.Photo   PhotoPI,
-                    SOD.Photo   PhotoSupplier
-                FROM purchaseorderitem POI
-                JOIN unit UC ON POI.Currency = UC.ID
-                JOIN unit UU ON POI.Unit     = UU.ID
-                LEFT JOIN quotationitem QI            ON POI.LinkID = QI.IDM AND POI.LinkOrd = QI.Ordinal
-                LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
-                WHERE POI.IDM = ?
-                ORDER BY POI.Ordinal
-            ", [$idPO]);
+                    UU.SW       UnitSW
+                FROM purchaseinvoiceitem PII
+                JOIN unit UC ON PII.Currency = UC.ID
+                JOIN unit UU ON PII.Unit     = UU.ID
+                WHERE PII.IDM = ?
+                ORDER BY PII.Ordinal
+            ", [$idInv]);
 
-            DB::table('purchaseorder')->where('ID', $idPO)
+            $charges = DB::select("
+                SELECT Ordinal, Description, Amount, Note
+                FROM purchaseinvoicecharge
+                WHERE IDM = ?
+                ORDER BY Ordinal
+            ", [$idInv]);
+
+            DB::table('purchaseinvoice')->where('ID', $idInv)
                 ->update(['Status' => 'Sent', 'Active' => 'P']);
 
             DB::commit();
 
-            $msg = 'Purchase Order berhasil diproses.';
+            $msg = 'Invoice berhasil diproses.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -473,32 +531,40 @@ class PurchaseInvoiceController extends Controller
 
                 if (!empty($emailList)) {
                     $data = [
-                        'code_po'       => $Header->SW,
-                        'po_date'       => $Header->TransDate,
-                        'delivery_date' => $Header->DeliveryDate,
-                        'supplier'      => $Header->Supplier,
-                        'payment_terms' => $Header->PaymentTerm,
-                        'status'        => 'Sent',
-                        'entry_by'      => $Header->UserName,
-                        'entry_date'    => \Carbon\Carbon::parse($Header->EntryDate ?? now())->format('d M Y'),
-                        'remarks'       => $Header->Remarks ?? null,
-                        '_attach_files' => [],
-                        'items'         => collect($items)->map(fn ($i) => [
+                        'code_inv'       => $Header->SW,
+                        'inv_date'       => $Header->TransDate,
+                        'due_date'       => $Header->DueDate,
+                        'supplier'       => $Header->Supplier,
+                        'payment_terms'  => $Header->PaymentTerm,
+                        'sub_total'      => $Header->SubTotal,
+                        'discount'       => $Header->DiscountAmount,
+                        'charges_total'  => $Header->ChargesTotal,
+                        'grand_total'    => $Header->GrandTotal,
+                        'status'         => 'Sent',
+                        'entry_by'       => $Header->UserName,
+                        'entry_date'     => \Carbon\Carbon::parse($Header->EntryDate ?? now())->format('d M Y'),
+                        'remarks'        => $Header->Remarks ?? null,
+                        '_attach_files'  => [],
+                        'items'          => collect($items)->map(fn ($i) => [
                             'product'         => $i->Product,
                             'product_chinese' => $i->ProductChinese,
                             'qty'             => $i->Qty,
+                            'qty_po'          => $i->QtyPO,
                             'uom'             => $i->UnitSW,
                             'currency'        => $i->CurrencySW,
                             'price'           => $i->Price,
+                            'discount'        => $i->Discount,
                             'total_price'     => $i->Total,
-                            'supplier'        => $i->Supplier,
                             'note'            => $i->Note,
-                            'photo_pi'        => $i->PhotoPI,
-                            'photo_supplier'  => $i->PhotoSupplier,
+                        ])->toArray(),
+                        'charges'        => collect($charges)->map(fn ($c) => [
+                            'description' => $c->Description,
+                            'amount'      => $c->Amount,
+                            'note'        => $c->Note,
                         ])->toArray(),
                     ];
 
-                    $subject = 'PO - ' . $Header->SW . ' - '
+                    $subject = 'Invoice - ' . $Header->SW . ' - '
                         . \Carbon\Carbon::parse($Header->TransDate)->format('d M Y');
 
                     try {
@@ -526,52 +592,124 @@ class PurchaseInvoiceController extends Controller
         }
     }
 
-    // ── Print ──────────────────────────────────────────────────
-    public function print(Request $request)
-    {
-        $id_po = $request->id_po;
+    // ── Print ─────────────────────────────────────────────────────
+    public function print(Request $request){
+        $id_inv = $request->id_inv;
 
-        $Header = FacadesDB::selectOne("
+        $Header = DB::selectOne("
             SELECT
-                PO.ID idPO, PO.TransDate, PO.DeliveryDate, PO.SW code_po,
-                UC.SW Currency, PO.ExchangeRate,
-                PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status, PO.UserName
-            FROM purchaseorder PO
-            LEFT JOIN paymenttermm PT ON PO.PaymentTerm = PT.ID
-            LEFT JOIN unit UC ON PO.Currency = UC.ID
-            WHERE PO.ID = ?
-        ", [$id_po]);
+                PI.ID,
+                PI.TransDate,
+                PI.DueDate,
+                PI.SW                                       code_inv,
+                UC.SW                                       Currency,
+                PI.ExchangeRate,
+                PI.Supplier,
+                PT.DescriptionEN                            PaymentTerm,
+                PI.Remarks,
+                PI.Status,
+                PI.UserName,
+                PI.SubTotal,
+                PI.DiscountAmount,
+                PI.ChargesTotal,
+                PI.GrandTotal
+            FROM purchaseinvoice PI
+            LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
+            LEFT JOIN unit UC        ON PI.Currency     = UC.ID
+            WHERE PI.ID = ?
+        ", [$id_inv]);
 
         if (!$Header) {
             abort(404);
         }
 
-        $items = FacadesDB::select("
+        $items = DB::select("
             SELECT
-                POI.Ordinal,
-                POI.Product,
-                POI.ProductChinese,
-                POI.Qty,
-                POI.Price,
-                POI.Total,
-                POI.Supplier,
-                POI.Note,
+                PII.Ordinal,
+                PII.Product,
+                PII.ProductChinese,
+                PII.Qty,
+                PII.QtyPO,
+                PII.Price,
+                PII.Discount,
+                PII.Total,
+                PII.Note,
                 UC.SW CurrencySW,
-                UU.SW UnitSW,
-                PII.Photo PhotoPI,
-                SOD.Photo PhotoSupplier
-            FROM purchaseorderitem POI
-                JOIN unit UC ON POI.Currency = UC.ID
-                JOIN unit UU ON POI.Unit = UU.ID
-                LEFT JOIN quotationitem QI            ON POI.LinkID = QI.IDM AND POI.LinkOrd = QI.Ordinal
-                LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
-            WHERE POI.IDM = ?
-            ORDER BY POI.Ordinal
-        ", [$id_po]);
+                UU.SW UnitSW
+            FROM purchaseinvoiceitem PII
+            JOIN unit UC ON PII.Currency = UC.ID
+            JOIN unit UU ON PII.Unit     = UU.ID
+            WHERE PII.IDM = ?
+            ORDER BY PII.Ordinal
+        ", [$id_inv]);
 
-        return view('Buying.PurchaseInvoice.print', compact('Header', 'items'));
+        $charges = DB::select("
+            SELECT Ordinal, Description, Amount, Note
+            FROM purchaseinvoicecharge
+            WHERE IDM = ?
+            ORDER BY Ordinal
+        ", [$id_inv]);
+
+        return view('Buying.PurchaseInvoice.print', compact('Header', 'items', 'charges'));
+    }
+
+    public function suratjalan(Request $request){
+        $id_inv = $request->id_inv;
+
+        $Header = DB::selectOne("
+            SELECT
+                PI.ID,
+                PI.TransDate,
+                PI.DueDate,
+                PI.SW                                       code_sj,
+                UC.SW                                       Currency,
+                PI.ExchangeRate,
+                PI.Supplier,
+                PT.DescriptionEN                            PaymentTerm,
+                PI.Remarks,
+                PI.Status,
+                PI.UserName,
+                PI.SubTotal,
+                PI.DiscountAmount,
+                PI.ChargesTotal,
+                PI.GrandTotal
+            FROM purchaseinvoice PI
+            LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
+            LEFT JOIN unit UC        ON PI.Currency     = UC.ID
+            WHERE PI.ID = ?
+        ", [$id_inv]);
+
+        if (!$Header) {
+            abort(404);
+        }
+
+        $items = DB::select("
+            SELECT
+                PII.Ordinal,
+                PII.Product,
+                PII.ProductChinese,
+                PII.Qty,
+                PII.QtyPO,
+                PII.Price,
+                PII.Discount,
+                PII.Total,
+                PII.Note,
+                UC.SW CurrencySW,
+                UU.SW UnitSW
+            FROM purchaseinvoiceitem PII
+            JOIN unit UC ON PII.Currency = UC.ID
+            JOIN unit UU ON PII.Unit     = UU.ID
+            WHERE PII.IDM = ?
+            ORDER BY PII.Ordinal
+        ", [$id_inv]);
+
+        $charges = DB::select("
+            SELECT Ordinal, Description, Amount, Note
+            FROM purchaseinvoicecharge
+            WHERE IDM = ?
+            ORDER BY Ordinal
+        ", [$id_inv]);
+
+        return view('Buying.PurchaseInvoice.suratjalan', compact('Header', 'items', 'charges'));
     }
 }

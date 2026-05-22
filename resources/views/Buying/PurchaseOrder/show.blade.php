@@ -133,11 +133,11 @@
     <div class="po-field-grid">
         <div class="po-fld">
             <label>PO ID</label>
-            <input readonly value="{{ $Header->idPO ?? '' }}" placeholder="Auto">
+            <input readonly value="{{ $Header->idPO ?? '' }}">
         </div>
         <div class="po-fld">
             <label>Code PO</label>
-            <input readonly value="{{ $Header->SW ?? '' }}" placeholder="Auto">
+            <input readonly value="{{ $Header->SW ?? '' }}">
         </div>
         <div class="po-fld">
             <label>PO Date 日期</label>
