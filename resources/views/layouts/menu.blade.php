@@ -43,6 +43,12 @@
                                 <div>Quotation</div>
                             </a>
                         </li>   
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseInvoice" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-file-dollar"></i>
+                                <div>Purchase Invoice</div>
+                            </a>
+                        </li>                          
                     @elseif(session('LevelUser') == 'Admin Pembelian')
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
@@ -98,7 +104,13 @@
                                 <i class="menu-icon tf-icons ti ti-file-dollar"></i>
                                 <div>Purchase Invoice</div>
                             </a>
-                        </li>                                      
+                        </li>      
+                        <li class="menu-item">
+                            <a href="/Buying/DeliveryNote" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
+                                <div>Delivery Note</div>
+                            </a>
+                        </li>                                                        
                     @endif
                 </ul>
             </li>

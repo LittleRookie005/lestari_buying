@@ -115,6 +115,11 @@
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">SJ</span>
+        </a>
+        <a href="/Buying/PurchaseInvoice/sjdotmatrix?id_inv={{ $Header->ID }}"
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">SJ Dot Matrix</span>
         </a> --}}
         @endif
 
@@ -454,7 +459,7 @@
                 </div>
                 <div class="gi-scroll">
                     <table class="gi-tbl">
-                        <thead>
+                        {{-- <thead>
                             <tr>
                                 <th style="width:34px;text-align:center;">
                                     <input type="checkbox" class="gi-chk" id="giCheckAll"
@@ -468,7 +473,22 @@
                                 <th style="width:90px;text-align:right;">Price</th>
                                 <th>Supplier</th>
                             </tr>
-                        </thead>
+                        </thead> --}}
+                        <thead>
+                            <tr>
+                                <th style="width:34px;text-align:center;">
+                                    <input type="checkbox" class="gi-chk" id="giCheckAll"
+                                        onchange="giToggleAll(this)">
+                                </th>
+                                <th style="width:96px;">Ref PO</th>
+                                <th>Product</th>
+                                <th>Chinese</th>
+                                <th style="width:80px;text-align:right;">Qty Available</th>
+                                <th style="width:50px;">UOM</th>
+                                <th style="width:90px;text-align:right;">Price</th>
+                                <th>Supplier</th>
+                            </tr>
+                        </thead>                        
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
                                 Loading data... <br>
@@ -727,6 +747,50 @@
         });
     }
 
+    // function renderGiList() {
+    //     const q       = document.getElementById('giSearch').value.toLowerCase();
+    //     const already = existingLinkKeys();
+    //     const body    = document.getElementById('giBody');
+    //     body.innerHTML = '';
+
+    //     const filtered = giItems.filter(it => {
+    //         if (already.has(linkKey(it.IDQuot, it.OrdQuot))) return false;
+    //         if (!q) return true;
+    //         const hay = (it.Product + ' ' + it.ProductChinese + ' ' +
+    //                      it.Supplier + ' ' + it.CodePO + ' ' + it.RefNo).toLowerCase();
+    //         return hay.includes(q);
+    //     });
+
+    //     if (filtered.length === 0) {
+    //         body.innerHTML =
+    //             `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available.</td></tr>`;
+    //         updateGiCount();
+    //         return;
+    //     }
+
+    //     filtered.forEach(it => {
+    //         const key = linkKey(it.IDQuot, it.OrdQuot);
+    //         const tr = document.createElement('tr');
+    //         tr.innerHTML = `
+    //             <td style="text-align:center;">
+    //                 <input type="checkbox" class="gi-chk gi-row-chk"
+    //                        value="${key}" onchange="updateGiCount()">
+    //             </td>
+    //             <td><span class="quo-tag">${it.CodePO ?? ('PO #' + it.IDQuot)}</span><br>
+    //                 <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdQuot}</span></td>
+    //             <td>${escAttr(it.Product)}</td>
+    //             <td>${escAttr(it.ProductChinese)}</td>
+    //             <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
+    //             <td>${escAttr(it.UnitSW)}</td>
+    //             <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+    //             <td>${escAttr(it.Supplier)}</td>
+    //         `;
+    //         body.appendChild(tr);
+    //     });
+    //     document.getElementById('giCheckAll').checked = false;
+    //     updateGiCount();
+    // }
+
     function renderGiList() {
         const q       = document.getElementById('giSearch').value.toLowerCase();
         const already = existingLinkKeys();
@@ -734,10 +798,11 @@
         body.innerHTML = '';
 
         const filtered = giItems.filter(it => {
+            // Sembunyikan item yang sudah ada di tabel invoice
             if (already.has(linkKey(it.IDQuot, it.OrdQuot))) return false;
             if (!q) return true;
             const hay = (it.Product + ' ' + it.ProductChinese + ' ' +
-                         it.Supplier + ' ' + it.CodePO + ' ' + it.RefNo).toLowerCase();
+                        it.Supplier + ' ' + it.CodePO + ' ' + it.RefNo).toLowerCase();
             return hay.includes(q);
         });
 
@@ -754,13 +819,21 @@
             tr.innerHTML = `
                 <td style="text-align:center;">
                     <input type="checkbox" class="gi-chk gi-row-chk"
-                           value="${key}" onchange="updateGiCount()">
+                        value="${key}" onchange="updateGiCount()">
                 </td>
                 <td><span class="quo-tag">${it.CodePO ?? ('PO #' + it.IDQuot)}</span><br>
                     <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
-                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
+                <td style="text-align:right;">
+                    ${Number(it.Qty).toLocaleString('id-ID')}
+                    <br><span style="font-size:.64rem;color:#a8aaae;">
+                        PO: ${Number(it.QtyPO).toLocaleString('id-ID')}
+                        ${it.QtyPending != it.QtyPO
+                            ? ' · Sisa: ' + Number(it.QtyPending).toLocaleString('id-ID')
+                            : ''}
+                    </span>
+                </td>
                 <td>${escAttr(it.UnitSW)}</td>
                 <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
                 <td>${escAttr(it.Supplier)}</td>

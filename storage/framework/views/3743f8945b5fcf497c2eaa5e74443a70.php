@@ -1,1005 +1,533 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>PI · <?php echo e($Header->code_inv); ?></title>
-        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-        <style>
-            /* ══════════════════════════════════════════
-            RESET & BASE
-            ══════════════════════════════════════════ */
-            *,
-            *::before,
-            *::after {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
-
-            body {
-                background: #dde1e7;
-                font-family: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-                min-height: 100vh;
-                padding: 28px 24px;
-            }
-
-            /* ══════════════════════════════════════════
-            TOOLBAR  (hidden on print)
-            ══════════════════════════════════════════ */
-            /* .toolbar {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin-bottom: 28px;
-                flex-wrap: wrap;
-            }
-
-            .toolbar h2 {
-                font-size: 11px;
-                font-weight: 600;
-                color: #6b7280;
-                text-transform: uppercase;
-                letter-spacing: 0.12em;
-                margin-right: auto;
-            } */
-
-            /* .btn-back {
-                padding: 7px 16px;
-                border: 1.5px solid #6b7280;
-                border-radius: 20px;
-                font-family: 'DM Sans', sans-serif;
-                font-size: 12px;
-                font-weight: 600;
-                cursor: pointer;
-                background: transparent;
-                color: #374151;
-                text-decoration: none;
-            }
-
-            .btn-print {
-                padding: 7px 18px;
-                border: 1.5px solid #2563eb;
-                border-radius: 20px;
-                font-family: 'DM Sans', sans-serif;
-                font-size: 12px;
-                font-weight: 600;
-                cursor: pointer;
-                background: #2563eb;
-                color: #fff;
-                border: none;
-            } */
-
-            /* ══════════════════════════════════════════
-            ERP DOCUMENT  — A4
-            ══════════════════════════════════════════ */
-            .doc-wrap {
-                display: flex;
-                justify-content: center;
-            }
-
-            .erp {
-                width: 210mm;
-                min-height: 297mm;
-                background: #fff;
-                position: relative;
-                overflow: hidden;
-                box-shadow: 0 12px 48px rgba(0, 0, 0, 0.14);
-            }
-
-            /* decorative bars */
-            .erp::after {
-                content: '';
-                position: absolute;
-                top: 0;
-                right: 0;
-                width: 5px;
-                height: 100%;
-                background: linear-gradient(180deg, #3b82f6 0%, #1e40af 60%, #0f172a 100%);
-            }
-
-            .top-stripe {
-                height: 5px;
-                background: #0f172a;
-            }
-
-            /* watermark — shows status text */
-            .watermark {
-                position: absolute;
-                top: 46%;
-                left: 50%;
-                transform: translate(-50%, -50%) rotate(-32deg);
-                font-family: 'Playfair Display', serif;
-                font-size: 80pt;
-                font-weight: 900;
-                color: rgba(203, 213, 225, 0.09);
-                letter-spacing: 0.06em;
-                pointer-events: none;
-                user-select: none;
-                white-space: nowrap;
-            }
-
-            .page {
-                padding: 13mm 15mm 11mm 15mm;
-            }
-
-            /* ─── BILINGUAL MICRO-LABEL ─── */
-            .lbl {
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .lbl .en {
-                font-size: 6.5pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.1em;
-                color: #94a3b8;
-                line-height: 1;
-            }
-
-            .lbl .zh {
-                font-size: 6.5pt;
-                color: #cbd5e1;
-                line-height: 1;
-            }
-
-            /* ─── HEADER ─── */
-            .erp-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 9mm;
-            }
-
-            .company-name {
-                font-family: 'Playfair Display', serif;
-                font-size: 28pt;
-                font-weight: 900;
-                color: #0f172a;
-                letter-spacing: -0.02em;
-                line-height: 1;
-            }
-
-            .company-sub {
-                font-size: 7.5pt;
-                color: #94a3b8;
-                letter-spacing: 0.1em;
-                text-transform: uppercase;
-                margin-top: 4px;
-                font-weight: 500;
-            }
-
-            .doc-block {
-                text-align: right;
-            }
-
-            .doc-eyebrow {
-                font-size: 7pt;
-                text-transform: uppercase;
-                letter-spacing: 0.14em;
-                color: #94a3b8;
-                font-weight: 600;
-            }
-
-            .doc-eyebrow .zh {
-                font-size: 7pt;
-                color: #cbd5e1;
-                margin-left: 3px;
-            }
-
-            .doc-title {
-                font-family: 'Playfair Display', serif;
-                font-size: 30pt;
-                font-weight: 900;
-                color: #0f172a;
-                line-height: 1;
-                margin-top: 1px;
-            }
-
-            .doc-code {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 10pt;
-                color: #3b82f6;
-                font-weight: 600;
-                margin-top: 5px;
-            }
-
-            .status-badge {
-                display: inline-flex;
-                align-items: center;
-                gap: 5px;
-                font-size: 7.5pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.1em;
-                padding: 3px 10px;
-                border-radius: 20px;
-                margin-top: 7px;
-                border: 1.5px solid;
-            }
-
-            .status-badge.draft {
-                background: #fffbeb;
-                border-color: #f59e0b;
-                color: #92400e;
-            }
-
-            .status-badge.posted {
-                background: #f0fdf4;
-                border-color: #22c55e;
-                color: #14532d;
-            }
-
-            .status-badge.paid {
-                background: #eff6ff;
-                border-color: #3b82f6;
-                color: #1e3a8a;
-            }
-
-            .status-badge.void {
-                background: #fef2f2;
-                border-color: #ef4444;
-                color: #7f1d1d;
-            }
-
-            .status-dot {
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: currentColor;
-            }
-
-            /* ─── META GRID ─── */
-            .meta-grid {
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                border: 1.5px solid #e2e8f0;
-                border-radius: 8px;
-                overflow: hidden;
-                margin-bottom: 7mm;
-            }
-
-            .meta-cell {
-                padding: 8px 12px;
-                border-right: 1.5px solid #e2e8f0;
-            }
-
-            .meta-cell:last-child {
-                border-right: none;
-            }
-
-            .meta-cell:nth-child(n+5) {
-                border-top: 1.5px solid #e2e8f0;
-            }
-
-            .meta-cell .val {
-                margin-top: 4px;
-                font-size: 9.5pt;
-                font-weight: 600;
-                color: #0f172a;
-            }
-
-            .meta-cell .val.mono {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 9pt;
-            }
-
-            .meta-cell .val.blue {
-                color: #2563eb;
-            }
-
-            .meta-cell .val.muted {
-                color: #94a3b8;
-                font-style: italic;
-                font-size: 8.5pt;
-                font-weight: 400;
-            }
-
-            /* ─── SUPPLIER STRIP ─── */
-            .supplier-strip {
-                background: #f8fafc;
-                border: 1.5px solid #e2e8f0;
-                border-radius: 8px;
-                padding: 9px 14px;
-                margin-bottom: 7mm;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .supplier-icon {
-                width: 34px;
-                height: 34px;
-                background: #0f172a;
-                border-radius: 7px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 16pt;
-                flex-shrink: 0;
-            }
-
-            .supplier-name {
-                font-size: 11pt;
-                font-weight: 700;
-                color: #0f172a;
-                margin-top: 3px;
-            }
-
-            /* ─── SECTION HEAD ─── */
-            .section-head {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                margin-bottom: 3mm;
-            }
-
-            .sec-label {
-                white-space: nowrap;
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .sec-label .en {
-                font-size: 7pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.12em;
-                color: #64748b;
-            }
-
-            .sec-label .zh {
-                font-size: 6.5pt;
-                color: #cbd5e1;
-            }
-
-            .sec-line {
-                flex: 1;
-                height: 1px;
-                background: #e2e8f0;
-            }
-
-            .sec-count {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 7pt;
-                color: #94a3b8;
-                background: #f1f5f9;
-                padding: 2px 7px;
-                border-radius: 10px;
-            }
-
-            /* ─── TH BILINGUAL ─── */
-            .th-lbl {
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .th-lbl .en {
-                font-size: 6.5pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                color: #64748b;
-                line-height: 1;
-            }
-
-            .th-lbl .zh {
-                font-size: 6pt;
-                color: #475569;
-                line-height: 1;
-            }
-
-            /* ─── ITEMS TABLE ─── */
-            .items-table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-bottom: 6mm;
-                font-size: 8.5pt;
-            }
-
-            .items-table thead tr {
-                background: #0f172a;
-            }
-
-            .items-table thead th {
-                padding: 7px 8px;
-                text-align: left;
-                vertical-align: bottom;
-                color: #64748b;
-            }
-
-            .items-table thead th:first-child {
-                padding-left: 12px;
-                border-radius: 6px 0 0 6px;
-                width: 22px;
-            }
-
-            .items-table thead th:last-child {
-                padding-right: 12px;
-                border-radius: 0 6px 6px 0;
-                text-align: right;
-            }
-
-            .items-table thead th.r {
-                text-align: right;
-            }
-
-            .items-table tbody tr {
-                border-bottom: 1px solid #f1f5f9;
-            }
-
-            .items-table tbody tr:last-child {
-                border-bottom: none;
-            }
-
-            .items-table tbody td {
-                padding: 8px;
-                vertical-align: middle;
-                color: #1e1e2e;
-            }
-
-            .items-table tbody td:first-child {
-                padding-left: 12px;
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 7.5pt;
-                color: #94a3b8;
-            }
-
-            .items-table tbody td:last-child {
-                padding-right: 12px;
-                text-align: right;
-                font-family: 'IBM Plex Mono', monospace;
-                font-weight: 700;
-                font-size: 9pt;
-            }
-
-            .items-table tbody td.r {
-                text-align: right;
-                font-family: 'IBM Plex Mono', monospace;
-            }
-
-            .product-main {
-                font-weight: 700;
-                font-size: 9pt;
-                color: #0f172a;
-            }
-
-            .product-zh {
-                font-size: 8pt;
-                color: #94a3b8;
-                margin-top: 1px;
-            }
-
-            .ref-tag {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 7pt;
-                font-weight: 600;
-                color: #3b82f6;
-                background: #eff6ff;
-                padding: 2px 6px;
-                border-radius: 3px;
-                display: inline-block;
-                margin-top: 2px;
-            }
-
-            /* ─── CHARGES TABLE ─── */
-            .charges-table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-bottom: 7mm;
-                font-size: 8.5pt;
-            }
-
-            .charges-table thead tr {
-                background: #f1f5f9;
-            }
-
-            .charges-table thead th {
-                padding: 6px 8px;
-                text-align: left;
-                color: #64748b;
-                font-weight: 600;
-            }
-
-            .charges-table thead th:first-child {
-                padding-left: 12px;
-                width: 22px;
-                border-radius: 6px 0 0 6px;
-            }
-
-            .charges-table thead th:last-child {
-                text-align: right;
-                padding-right: 12px;
-                border-radius: 0 6px 6px 0;
-            }
-
-            .charges-table tbody td {
-                padding: 7px 8px;
-                border-bottom: 1px solid #f1f5f9;
-                color: #1e1e2e;
-            }
-
-            .charges-table tbody td:first-child {
-                padding-left: 12px;
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 7.5pt;
-                color: #94a3b8;
-            }
-
-            .charges-table tbody td:last-child {
-                text-align: right;
-                padding-right: 12px;
-                font-family: 'IBM Plex Mono', monospace;
-                font-weight: 600;
-                color: #e85d04;
-            }
-
-            /* ─── SUMMARY BOX ─── */
-            .summary-block {
-                display: flex;
-                justify-content: flex-end;
-                margin-bottom: 10mm;
-            }
-
-            .summary-box {
-                width: 230px;
-                border: 1.5px solid #e2e8f0;
-                border-radius: 10px;
-                overflow: hidden;
-            }
-
-            .sum-row {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 7px 14px;
-                border-bottom: 1px solid #f1f5f9;
-            }
-
-            .sum-row:last-child {
-                border-bottom: none;
-            }
-
-            .sum-lbl {
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .sum-lbl .en {
-                font-size: 7pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                color: #64748b;
-            }
-
-            .sum-lbl .zh {
-                font-size: 6.5pt;
-                color: #cbd5e1;
-            }
-
-            .sum-val {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 9pt;
-                font-weight: 600;
-                color: #0f172a;
-            }
-
-            .sum-val.red {
-                color: #dc2626;
-            }
-
-            .sum-val.orange {
-                color: #e85d04;
-            }
-
-            .sum-row.grand {
-                background: #0f172a;
-            }
-
-            .sum-row.grand .sum-lbl .en {
-                color: #94a3b8;
-                font-size: 7.5pt;
-            }
-
-            .sum-row.grand .sum-lbl .zh {
-                color: #475569;
-            }
-
-            .sum-row.grand .sum-val {
-                color: #60a5fa;
-                font-size: 11pt;
-                font-weight: 700;
-            }
-
-            /* ─── FOOTER ─── */
-            .erp-footer {
-                border-top: 1.5px solid #e2e8f0;
-                padding-top: 8px;
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-end;
-            }
-
-            .footer-info {
-                font-size: 7.5pt;
-                color: #94a3b8;
-                line-height: 1.8;
-            }
-
-            .footer-info .company-bold {
-                font-size: 8.5pt;
-                font-weight: 700;
-                color: #475569;
-                display: block;
-                margin-bottom: 2px;
-            }
-
-            .footer-code {
-                font-family: 'IBM Plex Mono', monospace;
-                font-size: 6.5pt;
-                color: #cbd5e1;
-                margin-top: 3px;
-                display: block;
-            }
-
-            .sign-block {
-                text-align: center;
-            }
-
-            .sign-line {
-                border-top: 1.5px solid #1e1e2e;
-                width: 120px;
-                margin-top: 26px;
-            }
-
-            .sign-label {
-                margin-top: 4px;
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-                align-items: center;
-            }
-
-            .sign-label .en {
-                font-size: 7pt;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.1em;
-                color: #64748b;
-            }
-
-            .sign-label .zh {
-                font-size: 6.5pt;
-                color: #94a3b8;
-            }
-
-            /* ══════════════════════════════════════════
-            PRINT
-            ══════════════════════════════════════════ */
-            @media print {
-                body {
-                    background: #fff;
-                    padding: 0;
-                }
-
-                /* .toolbar {
-                    display: none;
-                } */
-
-                .doc-wrap {
-                    justify-content: flex-start;
-                }
-
-                .erp {
-                    box-shadow: none;
-                    width: 100%;
-                    min-height: auto;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        
-        <div class="doc-wrap">
-            <div class="erp">
-                <div class="top-stripe"></div>
-                <div class="watermark"><?php echo e(strtoupper($Header->Status)); ?></div>
-                <div class="page">
-                    
-                    <div class="erp-header">
-                        <div>
-                            <div class="company-name">CINYIE</div>
-                            <div class="company-sub">Jewellry Equipment Indonesia PT · 印尼精逸珠宝设备公司</div>
-                        </div>
-                        <div class="doc-block">
-                            <div class="doc-eyebrow">Purchase Invoice <span class="zh">采购发票</span>
-                            </div>
-                            <div class="doc-title">INVOICE</div>
-                            <div class="doc-code"><?php echo e($Header->code_inv); ?></div>
-                            <div> <?php $statusMap = [ 'draft' => ['class'=>'draft', 'zh'=>'草稿'], 'posted' => ['class'=>'posted', 'zh'=>'已过账'], 'paid' => ['class'=>'paid', 'zh'=>'已付款'], 'void' => ['class'=>'void', 'zh'=>'已作废'], ]; $s = $statusMap[strtolower($Header->Status)] ?? ['class'=>'draft','zh'=>'']; ?> <span class="status-badge <?php echo e($s['class']); ?>">
-                                    <span class="status-dot"></span>
-                                    <?php echo e(ucfirst($Header->Status)); ?> · <?php echo e($s['zh']); ?>
-
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="meta-grid">
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Invoice ID</span>
-                                <span class="zh">发票编号</span>
-                            </div>
-                            <div class="val mono">#<?php echo e($Header->ID); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Invoice Date</span>
-                                <span class="zh">发票日期</span>
-                            </div>
-                            <div class="val"><?php echo e(\Carbon\Carbon::parse($Header->TransDate)->format('d M Y')); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Due Date</span>
-                                <span class="zh">到期日</span>
-                            </div>
-                            <div class="val"><?php echo e(\Carbon\Carbon::parse($Header->DueDate)->format('d M Y')); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Invoice Code</span>
-                                <span class="zh">发票代码</span>
-                            </div>
-                            <div class="val mono blue"><?php echo e($Header->code_inv); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Currency</span>
-                                <span class="zh">货币</span>
-                            </div>
-                            <div class="val mono blue"><?php echo e($Header->Currency); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Exchange Rate</span>
-                                <span class="zh">汇率</span>
-                            </div>
-                            <div class="val mono"><?php echo e(number_format($Header->ExchangeRate, 2)); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Payment Terms</span>
-                                <span class="zh">付款方式</span>
-                            </div>
-                            <div class="val"><?php echo e($Header->PaymentTerm ?? '—'); ?></div>
-                        </div>
-                        <div class="meta-cell">
-                            <div class="lbl">
-                                <span class="en">Entry By</span>
-                                <span class="zh">录入人员</span>
-                            </div>
-                            <div class="val"><?php echo e($Header->UserName); ?></div>
-                        </div>
-                    </div>
-                    
-                    <div class="supplier-strip">
-                        <div class="supplier-icon">🏭</div>
-                        <div>
-                            <div class="lbl">
-                                <span class="en">Supplier</span>
-                                <span class="zh">供应商</span>
-                            </div>
-                            <div class="supplier-name"><?php echo e($Header->Supplier); ?></div>
-                        </div>
-                    </div>
-                     <?php if($Header->Remarks): ?> <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:8px;padding:8px 14px;margin-bottom:7mm;font-size:8.5pt;color:#78350f;">
-                        <span style="font-weight:700;font-size:7pt;text-transform:uppercase;letter-spacing:0.1em;color:#92400e;"> Remarks · 备注 </span>
-                        <br>
-                        <?php echo e($Header->Remarks); ?>
-
-                    </div> <?php endif; ?> 
-                    <div class="section-head">
-                        <div class="sec-label">
-                            <span class="en">Items</span>
-                            <span class="zh">商品明细</span>
-                        </div>
-                        <div class="sec-line"></div>
-                        <div class="sec-count"><?php echo e(count($items)); ?> row · <?php echo e(count($items)); ?> 行</div>
-                    </div>
-                    <table class="items-table">
-                        <thead>
-                            <tr>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">No</span>
-                                        <span class="zh">序号</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">Ref PO</span>
-                                        <span class="zh">采购单号</span>
-                                    </div>
-                                </th>
-                                <th style="min-width:110px;">
-                                    <div class="th-lbl">
-                                        <span class="en">Product</span>
-                                        <span class="zh">产品</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">Chinese</span>
-                                        <span class="zh">中文名称</span>
-                                    </div>
-                                </th>
-                                <th class="r">
-                                    <div class="th-lbl" style="align-items:flex-end;">
-                                        <span class="en">Qty</span>
-                                        <span class="zh">数量</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">UOM</span>
-                                        <span class="zh">单位</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">Curr</span>
-                                        <span class="zh">货币</span>
-                                    </div>
-                                </th>
-                                <th class="r">
-                                    <div class="th-lbl" style="align-items:flex-end;">
-                                        <span class="en">Price</span>
-                                        <span class="zh">单价</span>
-                                    </div>
-                                </th>
-                                <th class="r">
-                                    <div class="th-lbl" style="align-items:flex-end;">
-                                        <span class="en">Disc</span>
-                                        <span class="zh">折扣</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl" style="align-items:flex-end;">
-                                        <span class="en">Total</span>
-                                        <span class="zh">金额</span>
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody> <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?> <tr>
-                                <td><?php echo e(str_pad($item->Ordinal, 2, '0', STR_PAD_LEFT)); ?></td>
-                                <td> <?php if(isset($item->RefPO) && $item->RefPO): ?> <span class="ref-tag"><?php echo e($item->RefPO); ?></span> <?php else: ?> <span style="color:#cbd5e1;">—</span> <?php endif; ?> </td>
-                                <td>
-                                    <div class="product-main"><?php echo e($item->Product); ?></div>
-                                </td>
-                                <td>
-                                    <div class="product-zh"><?php echo e($item->ProductChinese); ?></div>
-                                </td>
-                                <td class="r"><?php echo e($item->Qty); ?></td>
-                                <td style="font-size:8pt;"><?php echo e($item->UnitSW); ?></td>
-                                <td style="font-size:8pt;"><?php echo e($item->CurrencySW); ?></td>
-                                <td class="r"><?php echo e(number_format($item->Price, 2)); ?></td>
-                                <td class="r" style="<?php echo e($item->Discount > 0 ? 'color:#dc2626;' : 'color:#94a3b8;'); ?>">
-                                    <?php echo e(number_format($item->Discount, 2)); ?>
-
-                                </td>
-                                <td><?php echo e(number_format($item->Total, 2)); ?></td>
-                            </tr> <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> </tbody>
-                    </table>
-                     <?php if(count($charges) > 0): ?> <div class="section-head">
-                        <div class="sec-label">
-                            <span class="en">Additional Charges</span>
-                            <span class="zh">附加费用</span>
-                        </div>
-                        <div class="sec-line"></div>
-                        <div class="sec-count"><?php echo e(count($charges)); ?> row · <?php echo e(count($charges)); ?> 行</div>
-                    </div>
-                    <table class="charges-table">
-                        <thead>
-                            <tr>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">No</span>
-                                        <span class="zh">序号</span>
-                                    </div>
-                                </th>
-                                <th style="min-width:200px;">
-                                    <div class="th-lbl">
-                                        <span class="en">Description</span>
-                                        <span class="zh">描述</span>
-                                    </div>
-                                </th>
-                                <th style="text-align:right;">
-                                    <div class="th-lbl" style="align-items:flex-end;">
-                                        <span class="en">Amount</span>
-                                        <span class="zh">金额</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-lbl">
-                                        <span class="en">Note</span>
-                                        <span class="zh">备注</span>
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody> <?php $__currentLoopData = $charges; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $charge): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?> <tr>
-                                <td><?php echo e(str_pad($charge->Ordinal, 2, '0', STR_PAD_LEFT)); ?></td>
-                                <td><?php echo e($charge->Description); ?></td>
-                                <td><?php echo e(number_format($charge->Amount, 2)); ?></td>
-                                <td style="font-size:8pt;color:#94a3b8;"><?php echo e($charge->Note ?? '—'); ?></td>
-                            </tr> <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> </tbody>
-                    </table> <?php endif; ?> 
-                    <div class="summary-block">
-                        <div class="summary-box">
-                            <div class="sum-row">
-                                <div class="sum-lbl">
-                                    <span class="en">Subtotal</span>
-                                    <span class="zh">小计</span>
-                                </div>
-                                <div class="sum-val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->SubTotal, 2)); ?></div>
-                            </div>
-                            <div class="sum-row">
-                                <div class="sum-lbl">
-                                    <span class="en">Discount</span>
-                                    <span class="zh">折扣</span>
-                                </div>
-                                <div class="sum-val red">− <?php echo e(number_format($Header->DiscountAmount, 2)); ?></div>
-                            </div>
-                            <div class="sum-row">
-                                <div class="sum-lbl">
-                                    <span class="en">Charges</span>
-                                    <span class="zh">附加费</span>
-                                </div>
-                                <div class="sum-val orange">+ <?php echo e(number_format($Header->ChargesTotal, 2)); ?></div>
-                            </div>
-                            <div class="sum-row grand">
-                                <div class="sum-lbl">
-                                    <span class="en">Grand Total</span>
-                                    <span class="zh">总计</span>
-                                </div>
-                                <div class="sum-val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->GrandTotal, 2)); ?></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="erp-footer">
-                        <div class="footer-info">
-                            <span class="company-bold">Cinyie Jewellry Equipment Indonesia PT · 印尼精逸珠宝设备公司</span> Surabaya, East Java, Indonesia <br> Printed · 打印时间: <?php echo e(now()->format('d/m/Y H:i')); ?> &nbsp;·&nbsp; Status · 状态: <strong><?php echo e(ucfirst($Header->Status)); ?></strong>
-                            <br>
-                            <span class="footer-code"><?php echo e($Header->code_inv); ?> · ID#<?php echo e($Header->ID); ?> · Entry: <?php echo e($Header->UserName); ?></span>
-                        </div>
-                        <div class="sign-block">
-                            <div class="sign-line"></div>
-                            <div class="sign-label">
-                                <span class="en">Authorized Signature</span>
-                                <span class="zh">授权签字</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice <?php echo e($Header->code_inv); ?></title>
+    <style>
+        @page {
+            size: A4;
+            margin: 12mm 14mm 14mm 14mm;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            font-size: 11px;
+            color: #1a1a2e;
+            line-height: 1.45;
+            background: #fff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .page { max-width: 210mm; margin: 0 auto; padding: 10mm 0; }
+
+        /* ── Top accent bar ── */
+        .accent-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #4338ca, #7c3aed, #a855f7);
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+
+        /* ── Header ── */
+        .inv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            gap: 16px;
+        }
+        .inv-brand { flex: 1; }
+        .inv-brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #4338ca;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        .inv-brand .sub {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .inv-meta { text-align: right; }
+        .inv-code {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+            letter-spacing: -0.3px;
+        }
+        .inv-code span { color: #4338ca; }
+        .inv-status {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-draft { background: #fef3c7; color: #92400e; }
+        .status-sent  { background: #d1fae5; color: #065f46; }
+
+        /* ── Info grid ── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .info-block {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .info-block:nth-child(odd) { border-right: 1px solid #e2e8f0; }
+        .info-block:nth-last-child(-n+2) { border-bottom: none; }
+        .info-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+        .info-val {
+            font-size: 11px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .info-val.supplier {
+            font-size: 12px;
+            color: #4338ca;
+        }
+
+        /* ── Section title ── */
+        .sec-title {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #4338ca;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #4338ca;
+            margin-bottom: 0;
+        }
+
+        /* ── Items table ── */
+        .items-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 6px;
+            font-size: 10px;
+        }
+        .items-tbl thead th {
+            padding: 7px 8px;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #475569;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .items-tbl thead th.r { text-align: right; }
+        .items-tbl thead th.c { text-align: center; }
+        .items-tbl tbody td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+        .items-tbl tbody tr:last-child td { border-bottom: 1px solid #e2e8f0; }
+        .items-tbl .r { text-align: right; }
+        .items-tbl .c { text-align: center; }
+        .items-tbl .prod-name { font-weight: 600; color: #1e293b; }
+        .items-tbl .prod-cn { font-size: 9px; color: #64748b; margin-top: 1px; }
+        .items-tbl .ref-tag {
+            display: inline-block;
+            font-size: 8px;
+            font-weight: 700;
+            color: #4338ca;
+            background: #eef2ff;
+            padding: 1px 5px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        .items-tbl .ordinal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: #4338ca;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* ── Charges table ── */
+        .charges-section { margin-top: 14px; }
+        .charges-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            margin-bottom: 6px;
+        }
+        .charges-tbl thead th {
+            padding: 6px 8px;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9a3412;
+            background: #fff7ed;
+            border-bottom: 2px solid #fed7aa;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .charges-tbl thead th.r { text-align: right; }
+        .charges-tbl tbody td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #fef3c7;
+            vertical-align: top;
+        }
+        .charges-tbl .r { text-align: right; }
+        .charges-tbl .ch-ord {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: #ea580c;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* ── Summary ── */
+        .summary-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+        .summary-box {
+            width: 260px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .sum-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 12px;
+            font-size: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .sum-row:last-child { border-bottom: none; }
+        .sum-row .lbl { color: #64748b; font-weight: 500; }
+        .sum-row .val { font-weight: 600; color: #1e293b; }
+        .sum-row.discount .val { color: #dc2626; }
+        .sum-row.charges .val { color: #ea580c; }
+        .sum-row.grand {
+            background: #4338ca;
+            padding: 8px 12px;
+        }
+        .sum-row.grand .lbl { color: #c7d2fe; font-weight: 700; font-size: 10px; }
+        .sum-row.grand .val { color: #fff; font-weight: 800; font-size: 13px; }
+
+        /* ── Remarks ── */
+        .remarks-box {
+            margin-top: 18px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+        .remarks-box .rlbl {
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+        .remarks-box .rtxt { font-size: 10px; color: #475569; }
+
+        /* ── Footer ── */
+        .inv-footer {
+            margin-top: 28px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .sig-block { text-align: center; width: 160px; }
+        .sig-line {
+            border-bottom: 1px solid #cbd5e1;
+            height: 44px;
+            margin-bottom: 4px;
+        }
+        .sig-label { font-size: 8.5px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+        .sig-name { font-size: 9px; color: #1e293b; font-weight: 600; margin-top: 2px; }
+
+        .footer-note {
+            font-size: 8px;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── Print controls ── */
+        /* .print-controls {
+            text-align: center;
+            padding: 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .print-controls button {
+            padding: 8px 24px;
+            background: #4338ca;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 4px;
+        }
+        .print-controls button:hover { background: #3730a3; }
+        .print-controls .btn-back {
+            background: #fff;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .print-controls .btn-back:hover { background: #f1f5f9; } */
+
+        @media print {
+            /* .print-controls { display: none !important; } */
+            body { background: #fff; }
+            .page { padding: 0; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+
+
+<div class="page">
+    <div class="accent-bar"></div>
+
+    
+    <div class="inv-header">
+        <div class="inv-brand">
+            <h1>PURCHASE INVOICE</h1>
+            <div class="sub">采购发票 · Purchase Invoice Document</div>
+        </div>
+        <div class="inv-meta">
+            <div class="inv-code"><span>#</span> <?php echo e($Header->code_inv); ?></div>
+            <div>
+                <?php if($Header->Status === 'Sent'): ?>
+                    <span class="inv-status status-sent">● Sent 已发送</span>
+                <?php else: ?>
+                    <span class="inv-status status-draft">● Draft 草稿</span>
+                <?php endif; ?>
             </div>
         </div>
-    </body>
-    <script>
-        window.onload = function() {
-            window.print();
-            window.onafterprint = function() {
-                window.close();
-            };
+    </div>
+
+    
+    <div class="info-grid">
+        <div class="info-block">
+            <div class="info-label">Supplier 供应商</div>
+            <div class="info-val supplier"><?php echo e($Header->Supplier); ?></div>
+        </div>
+        <div class="info-block">
+            <div class="info-label">Invoice Date 发票日期</div>
+            <div class="info-val"><?php echo e(\Carbon\Carbon::parse($Header->TransDate)->format('d M Y')); ?></div>
+        </div>
+        <div class="info-block">
+            <div class="info-label">Currency 货币</div>
+            <div class="info-val"><?php echo e($Header->Currency); ?> @ <?php echo e(number_format($Header->ExchangeRate, 2)); ?></div>
+        </div>
+        <div class="info-block">
+            <div class="info-label">Due Date 到期日</div>
+            <div class="info-val"><?php echo e(\Carbon\Carbon::parse($Header->DueDate)->format('d M Y')); ?></div>
+        </div>
+        <div class="info-block">
+            <div class="info-label">Payment Terms 付款方式</div>
+            <div class="info-val"><?php echo e($Header->PaymentTerm ?? '-'); ?></div>
+        </div>
+        <div class="info-block">
+            <div class="info-label">Created By 创建者</div>
+            <div class="info-val"><?php echo e($Header->UserName); ?></div>
+        </div>
+    </div>
+
+    
+    <div class="sec-title">Items 项目明细</div>
+    <table class="items-tbl">
+        <thead>
+            <tr>
+                <th style="width:28px">No</th>
+                <th style="width:64px">Ref</th>
+                <th>Photo 照片</th>
+                <th>Product 产品</th>
+                <th class="c" style="width:48px">Qty</th>
+                <th class="c" style="width:38px">UOM</th>
+                <th class="r" style="width:70px">Price</th>
+                <th class="r" style="width:64px">Disc</th>
+                <th class="r" style="width:80px">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <?php
+                $chinesePhotos = json_decode($item->ImageSupplier ?? '[]', true);
+                if (!is_array($chinesePhotos)) {
+                    $chinesePhotos = $item->ImageSupplier ? [$item->ImageSupplier] : [];
+                }                
+            ?>
+            <tr>
+                <td class="c"><span class="ordinal"><?php echo e($item->Ordinal); ?></span></td>
+                
+                <td><span class="ref-tag"><?php echo e($item->RefPO ?? '-'); ?></span></td>
+                
+                <td class="c">
+                    <?php if(!empty($chinesePhotos)): ?>
+                        <?php $__currentLoopData = $chinesePhotos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $photo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <img src="<?php echo e(asset('upload/SupplierOffer/Photo/' . $photo)); ?>" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'"
+                                alt="photo"
+                                style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0;margin:1px;">
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    <?php else: ?>
+                        <span style="font-size:9px;color:#cbd5e1;">No Photo</span>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div class="prod-name"><?php echo e($item->Product); ?></div>
+                    <?php if($item->ProductChinese): ?>
+                        <div class="prod-cn"><?php echo e($item->ProductChinese); ?></div>
+                    <?php endif; ?>
+                    <?php if($item->Note): ?>
+                        <div style="font-size:8px;color:#94a3b8;margin-top:1px;">📝 <?php echo e($item->Note); ?></div>
+                    <?php endif; ?>
+                </td>
+                <td class="c"><?php echo e(number_format($item->Qty, 0)); ?> <?php echo e($item->UnitSW); ?></td>
+                <td class="c"><?php echo e($item->UnitSW); ?></td>
+                <td class="r"><?php echo e(number_format($item->Price, 2)); ?></td>
+                <td class="r" style="color:#dc2626;"><?php echo e($item->Discount > 0 ? '-' . number_format($item->Discount, 2) : '-'); ?></td>
+                <td class="r" style="font-weight:700;color:#4338ca;"><?php echo e(number_format($item->Total, 2)); ?></td>
+            </tr>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </tbody>
+    </table>
+
+    
+    <?php if(count($charges) > 0): ?>
+    <div class="charges-section">
+        <div class="sec-title" style="color:#ea580c;border-color:#ea580c;">Additional Charges 附加费用</div>
+        <table class="charges-tbl">
+            <thead>
+                <tr>
+                    <th style="width:28px">No</th>
+                    <th>Description 描述</th>
+                    <th class="r" style="width:100px">Amount 金额</th>
+                    <th style="width:120px">Note 备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $__currentLoopData = $charges; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $charge): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <tr>
+                    <td class="c"><span class="ch-ord"><?php echo e($charge->Ordinal); ?></span></td>
+                    <td style="font-weight:600;"><?php echo e($charge->Description); ?></td>
+                    <td class="r" style="font-weight:600;color:#ea580c;">+<?php echo e(number_format($charge->Amount, 2)); ?></td>
+                    <td style="font-size:9px;color:#64748b;"><?php echo e($charge->Note ?? '-'); ?></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </tbody>
+        </table>
+    </div>
+    <?php endif; ?>
+
+    
+    <div class="summary-wrap">
+        <div class="summary-box">
+            <div class="sum-row">
+                <span class="lbl">Subtotal 小计</span>
+                <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->SubTotal, 2)); ?></span>
+            </div>
+            <?php if($Header->DiscountAmount > 0): ?>
+            <div class="sum-row discount">
+                <span class="lbl">Discount 折扣</span>
+                <span class="val">- <?php echo e(number_format($Header->DiscountAmount, 2)); ?></span>
+            </div>
+            <?php endif; ?>
+            <?php if($Header->ChargesTotal > 0): ?>
+            <div class="sum-row charges">
+                <span class="lbl">Charges 附加费</span>
+                <span class="val">+ <?php echo e(number_format($Header->ChargesTotal, 2)); ?></span>
+            </div>
+            <?php endif; ?>
+            <div class="sum-row grand">
+                <span class="lbl">GRAND TOTAL 总计</span>
+                <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->GrandTotal, 2)); ?></span>
+            </div>
+        </div>
+    </div>
+
+    
+    <?php if($Header->Remarks): ?>
+    <div class="remarks-box">
+        <div class="rlbl">Remarks 备注</div>
+        <div class="rtxt"><?php echo e($Header->Remarks); ?></div>
+    </div>
+    <?php endif; ?>
+
+    
+    <div class="inv-footer">
+        <div class="sig-block">
+            <div class="sig-line"></div>
+            <div class="sig-label">Prepared By 编制人</div>
+            
+            <div class="sig-name">&nbsp;</div>
+        </div>
+        <div class="sig-block">
+            <div class="sig-line"></div>
+            <div class="sig-label">Approved By 审批人</div>
+            <div class="sig-name">&nbsp;</div>
+        </div>
+        <div class="sig-block">
+            <div class="sig-line"></div>
+            <div class="sig-label">Received By 接收人</div>
+            <div class="sig-name">&nbsp;</div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        This document is generated by ERP System · <?php echo e($Header->code_inv); ?> · Printed <?php echo e(now()->format('d M Y H:i')); ?>
+
+    </div>
+</div>
+
+</body>
+<script>
+    window.onload = function () {
+        window.print();
+        window.onafterprint = function () {
+            window.close();
         };
-    </script>
+    };
+</script>
 </html><?php /**PATH /var/www/lestari_buying/resources/views/Buying/PurchaseInvoice/print.blade.php ENDPATH**/ ?>

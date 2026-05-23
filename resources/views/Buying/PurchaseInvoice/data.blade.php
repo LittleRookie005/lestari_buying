@@ -98,7 +98,7 @@
                 <tbody>
                     @forelse($dataINV as $q)
                     <tr data-id="{{ $q->ID }}"
-                        data-status="{{ strtolower($q->Status ?? 'draft') }}"
+                        data-status="{{ strtolower($q->StatusPI ?? 'draft') }}"
                         data-payment="{{ strtolower($q->PaymentStatus ?? 'unpaid') }}"
                         data-search="{{ strtolower(($q->Supplier ?? '') . ' ' . ($q->CodePI ?? '')) }}"
                         id="row-{{ $q->ID }}">
@@ -134,7 +134,7 @@
                         </td>
 
                         <td style="text-align:center;" data-label="Status">
-                            @if(strtolower($q->Status ?? '') === 'sent')
+                            @if(strtolower($q->StatusPI ?? '') === 'sent')
                                 <span class="badge-pi badge-pi-sent" title="已发送">
                                     <i class="fa-solid fa-paper-plane fa-2xs"></i> Sent
                                 </span>

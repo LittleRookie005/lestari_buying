@@ -11,6 +11,7 @@ use App\Http\Controllers\Buying\RequestQuotationController;
 use App\Http\Controllers\Buying\QuotationController;
 use App\Http\Controllers\Buying\PurchaseOrderController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
+use App\Http\Controllers\Buying\DeliveryNoteController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -94,8 +95,19 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseInvoice/availableItems', [PurchaseInvoiceController::class, 'availableItems']);
     Route::get('/Buying/PurchaseInvoice/print', [PurchaseInvoiceController::class, 'print']);
     Route::get('/Buying/PurchaseInvoice/sj', [PurchaseInvoiceController::class, 'suratjalan']);
+    Route::get('/Buying/PurchaseInvoice/sjdotmatrix', [PurchaseInvoiceController::class, 'suratjalanmatrix']);
     Route::post('/Buying/PurchaseInvoice/save', [PurchaseInvoiceController::class, 'store']);
     Route::post('/Buying/PurchaseInvoice/submit', [PurchaseInvoiceController::class, 'submit']);
+
+
+    // ================== Delivery Note  ==================
+    Route::get('/Buying/DeliveryNote', [DeliveryNoteController::class, 'index']);
+    Route::get('/Buying/DeliveryNote/create', [DeliveryNoteController::class, 'create']);
+    Route::get('/Buying/DeliveryNote/show', [DeliveryNoteController::class, 'show']);
+    Route::get('/Buying/DeliveryNote/availableItems', [DeliveryNoteController::class, 'availableItems']);
+    Route::get('/Buying/DeliveryNote/print', [DeliveryNoteController::class, 'print']);
+    Route::post('/Buying/DeliveryNote/save', [DeliveryNoteController::class, 'store']);
+    Route::post('/Buying/DeliveryNote/submit', [DeliveryNoteController::class, 'submit']);
 
 });
 

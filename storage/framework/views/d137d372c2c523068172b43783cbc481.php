@@ -84,7 +84,7 @@
                 <tbody>
                     <?php $__empty_1 = true; $__currentLoopData = $dataINV; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                     <tr data-id="<?php echo e($q->ID); ?>"
-                        data-status="<?php echo e(strtolower($q->Status ?? 'draft')); ?>"
+                        data-status="<?php echo e(strtolower($q->StatusPI ?? 'draft')); ?>"
                         data-payment="<?php echo e(strtolower($q->PaymentStatus ?? 'unpaid')); ?>"
                         data-search="<?php echo e(strtolower(($q->Supplier ?? '') . ' ' . ($q->CodePI ?? ''))); ?>"
                         id="row-<?php echo e($q->ID); ?>">
@@ -123,7 +123,7 @@
                         </td>
 
                         <td style="text-align:center;" data-label="Status">
-                            <?php if(strtolower($q->Status ?? '') === 'sent'): ?>
+                            <?php if(strtolower($q->StatusPI ?? '') === 'sent'): ?>
                                 <span class="badge-pi badge-pi-sent" title="已发送">
                                     <i class="fa-solid fa-paper-plane fa-2xs"></i> Sent
                                 </span>

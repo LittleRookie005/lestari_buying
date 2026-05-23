@@ -1,0 +1,164 @@
+<div class="pi-index-wrap">
+
+    {{-- ── Toolbar 工具栏 ── --}}
+    <div class="pi-toolbar">
+        <div class="pi-toolbar-left">
+            <div class="pi-search-box">
+                <i class="fa-solid fa-magnifying-glass pi-search-icon"></i>
+                <input type="text" class="pi-search" id="searchInput"
+                       placeholder="Search surat jalan / supplier..."
+                       oninput="filterTable()">
+            </div>
+        </div>
+        <div class="pi-toolbar-right">
+            <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" title="新建送货单">
+                <i class="fa-solid fa-plus fa-sm"></i>
+                <span>New Surat Jalan</span>
+            </button>
+        </div>
+    </div>
+
+    {{-- ── Filter tabs 筛选 ── --}}
+    <div class="filter-tabs">
+        <div class="filter-tab active" onclick="setFilter('all', this)">
+            <span class="ft-en">All</span>
+            <span class="ft-cn">全部</span>
+        </div>
+        <div class="filter-tab" onclick="setFilter('draft', this)">
+            <span class="ft-en">Draft</span>
+            <span class="ft-cn">草稿</span>
+        </div>
+        <div class="filter-tab" onclick="setFilter('submitted', this)">
+            <span class="ft-en">Submitted</span>
+            <span class="ft-cn">已提交</span>
+        </div>
+        <div class="filter-tab" onclick="setFilter('received', this)">
+            <span class="ft-en">Received</span>
+            <span class="ft-cn">已收货</span>
+        </div>
+    </div>
+
+    {{-- ── Table 表格 ── --}}
+    <div class="pi-table-card">
+        <div class="table-responsive">
+            <table id="sjTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th style="text-align:center;">
+                            <span class="th-en">Surat Jalan</span>
+                            <span class="th-cn">送货单号</span>
+                        </th>
+                        <th>
+                            <span class="th-en">Date</span>
+                            <span class="th-cn">日期</span>
+                        </th>
+                        <th>
+                            <span class="th-en">Supplier</span>
+                            <span class="th-cn">供应商</span>
+                        </th>
+                        <th>
+                            <span class="th-en">Warehouse</span>
+                            <span class="th-cn">收货仓库</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">Items</span>
+                            <span class="th-cn">项目</span>
+                        </th>
+                        <th style="text-align:right;">
+                            <span class="th-en">Total Qty</span>
+                            <span class="th-cn">总数量</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">Status</span>
+                            <span class="th-cn">状态</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">Action</span>
+                            <span class="th-cn">操作</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($dataSJ as $q)
+                    <tr data-id="{{ $q->ID }}"
+                        data-status="{{ strtolower($q->StatusSJ ?? 'draft') }}"
+                        data-search="{{ strtolower(($q->Supplier ?? '') . ' ' . ($q->CodeSJ ?? '')) }}"
+                        id="row-{{ $q->ID }}">
+
+                        <td class="td-num" data-label="No.">{{ $loop->iteration }}</td>
+
+                        <td style="text-align:center;" data-label="Surat Jalan">
+                            <span class="sj-chip">{{ $q->CodeSJ ?? '-' }}</span>
+                        </td>
+
+                        <td class="td-date" data-label="Date">
+                            {{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}
+                        </td>
+
+                        <td data-label="Supplier">
+                            <div class="sup-pill">{{ $q->Supplier ?: '-' }}</div>
+                        </td>
+
+                        <td data-label="Warehouse">
+                            <div style="font-size:.78rem;color:#555;">{{ $q->WarehouseReceiver ?: '-' }}</div>
+                        </td>
+
+                        <td style="text-align:center;" data-label="Items">
+                            <span class="item-count">{{ $q->TotalItem ?? 0 }}</span>
+                        </td>
+
+                        <td style="text-align:right;" data-label="Total Qty">
+                            <span class="qty-val">{{ number_format($q->TotalQty ?? 0, 0, '.', ',') }}</span>
+                        </td>
+
+                        <td style="text-align:center;" data-label="Status">
+                            @php $sts = strtolower($q->StatusSJ ?? 'draft'); @endphp
+                            @if($sts === 'received')
+                                <span class="badge-pi badge-pi-received" title="已收货">
+                                    <i class="fa-solid fa-circle-check fa-2xs"></i> Received
+                                </span>
+                            @elseif($sts === 'submitted')
+                                <span class="badge-pi badge-pi-submitted" title="已提交">
+                                    <i class="fa-solid fa-truck fa-2xs"></i> Submitted
+                                </span>
+                            @else
+                                <span class="badge-pi badge-pi-draft" title="草稿">
+                                    <i class="fa-regular fa-file fa-2xs"></i> Draft
+                                </span>
+                            @endif
+                        </td>
+
+                        <td style="text-align:center;" data-label="">
+                            <button class="btn-pi-action"
+                                    onclick="klikProses({{ $q->ID }})"
+                                    title="处理 Process">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="fa-solid fa-truck-ramp-box"></i>
+                                </div>
+                                <div class="empty-title">No delivery notes yet</div>
+                                <div class="empty-sub">还没有创建送货单</div>
+                                <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" style="margin-top:1rem;">
+                                    <i class="fa-solid fa-plus fa-sm"></i>
+                                    <span>Create First Surat Jalan</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div id="tampil"></div>

@@ -1,0 +1,216 @@
+<?php
+namespace App\Http\Controllers\Buying;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Controllers\Controller;
+use App\Mail\GeneralMail;
+
+class DeliveryNoteController extends Controller{
+
+    private function SetReturn($success, $message, $data, $error){
+        return compact('success', 'message', 'data', 'error');
+    }
+
+    // ── Index: daftar Invoice ──────────────────────────────────────
+    public function index(){
+        $dataSJ = DB::table('surat_jalan as sj')
+            ->leftJoin(DB::raw('(SELECT IDM, COUNT(*) as TotalItem, SUM(Qty) as TotalQty FROM surat_jalan_item GROUP BY IDM) as d'), 'd.IDM', '=', 'sj.ID')
+            ->select('sj.*', 'sj.SW as CodeSJ', 'sj.Status as StatusSJ', 'd.TotalItem', 'd.TotalQty')
+            ->orderByDesc('sj.ID')
+            ->get();
+
+        return view('Buying.DeliveryNote.index', compact('dataSJ'));
+    }
+
+    // ── Create: form Invoice kosong ───────────────────────────────
+    public function create(){
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+        $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
+
+        $Header = (object) [
+            'ID'                => null,
+            'SW'                => '',
+            'TransDate'         => date('Y-m-d'),
+            'Supplier'          => '',
+            'DeliveryAddress'   => 'Sidoarjo - Indonesia',
+            'WarehouseReceiver' => '',
+            'VehicleNo'         => '',
+            'DriverName'        => '',
+            'Remarks'           => '',
+            'Status'            => 'New',
+            'ReceivedDate'      => null,
+            'ReceivedBy'        => null,
+            'UserName'          => session('UserEntry'),
+        ];
+
+        $items      = [];
+        $charges    = [];
+        $countItems = 0;
+        $mode       = 'create';
+
+        $returnHTML = view('Buying.DeliveryNote.show', compact(
+            'Header', 'items', 'charges', 'listuom', 'listcurrency',
+            'countItems', 'mode', 'listpaymentterm'
+        ))->render();
+
+        return response()->json(
+            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+        );
+    }
+
+    // ── Show: load Invoice yang sudah ada ─────────────────────────
+    public function show(Request $request){
+        $id = $request->id;
+        $Header = DB::table('surat_jalan')->where('ID', $id)->first();
+        if (!$Header) abort(404);
+ 
+        $items = DB::table('surat_jalan_detail')
+            ->where('IDSJ', $id)
+            ->orderBy('Ordinal')
+            ->get();
+ 
+        $countItems = $items->count();
+ 
+        $mode = match ($Header->Status) {
+            'Submitted' => 'submitted',
+            'Received'  => 'received',
+            default     => 'view',
+        };
+ 
+        return view('buying.surat_jalan.form', compact('Header', 'items', 'countItems', 'mode'));
+    }
+
+    public function availableItems(Request $request){
+        $currentSJ = $request->get('current_sj', '');
+ 
+        $items = DB::select("
+        SELECT
+		A.ID AS IDPI,
+            B.Ordinal AS OrdPI,
+            A.SW AS CodePI,
+            B.Product,
+            B.ProductChinese,
+            B.Qty,
+            UU.SW UnitSW,
+            B.LinkID AS LinkPO_ID,
+            B.LinkOrd AS LinkPO_Ord,
+            A.Supplier
+        FROM
+            purchaseinvoice A
+            JOIN purchaseinvoiceitem B ON A.ID = B.IDM
+            LEFT JOIN surat_jalan_item C ON B.IDM = C.LinkID AND B.Ordinal = C.LinkOrd
+            JOIN unit UU ON B.Unit = UU.ID
+        WHERE
+            C.IDM IS NULL
+            AND A.Active = 'P'
+        ");
+ 
+        return response()->json([
+            'success' => true,
+            'data'    => ['items' => $items],
+        ]);
+    }
+
+    // ── Save: simpan / update draft Invoice ───────────────────────
+    public function store(Request $request){
+        $data  = $request->all();
+        $idSJ  = $data['id_sj'] ?? null;
+        $items = $data['items'] ?? [];
+        $user  = session('UserEntry');
+ 
+        DB::beginTransaction();
+        try {
+            $headerData = [
+                'TransDate'         => $data['trans_date'] ?: null,
+                'Supplier'          => $data['supplier'] ?? '',
+                'DeliveryAddress'   => $data['delivery_address'] ?? '',
+                'Remarks'           => $data['remarks'] ?? '',
+                'UserUpdate'        => $user,
+                'updated_at'        => now(),
+            ];
+ 
+            if ($idSJ) {
+                DB::table('surat_jalan')->where('ID', $idSJ)->update($headerData);
+                DB::table('surat_jalan_detail')->where('IDSJ', $idSJ)->delete();
+            } else {
+                $headerData['Status']     = 'Draft';
+                $headerData['UserEntry']  = $user;
+                $headerData['created_at'] = now();
+ 
+                $idSJ = DB::table('surat_jalan')->insertGetId($headerData);
+ 
+                $code = 'SJ-' . date('Ymd') . '-' . str_pad($idSJ, 5, '0', STR_PAD_LEFT);
+                DB::table('surat_jalan')->where('ID', $idSJ)->update(['SW' => $code]);
+            }
+ 
+            foreach ($items as $i => $item) {
+                DB::table('surat_jalan_detail')->insert([
+                    'IDM'           => $idSJ,
+                    'Ordinal'        => $i + 1,
+                    'LinkID'         => $item['link_id'] ?? null,
+                    'LinkOrd'        => $item['link_ord'] ?? null,
+                    'Product'        => $item['product'] ?? '',
+                    'ProductChinese' => $item['product_chinese'] ?? '',
+                    'Qty'            => $item['qty'] ?? 0,
+                    'UnitSW'         => $item['uom'] ?? '',
+                    'Note'           => $item['note'] ?? '',
+                    'RefPO_ID'       => $item['refpo_id'] ?? null,
+                    'RefPO_Ord'      => $item['refpo_ord'] ?? null,
+                ]);
+            }
+ 
+            DB::commit();
+ 
+            return response()->json([
+                'success' => true,
+                'message' => 'Surat Jalan berhasil disimpan.',
+                'data'    => ['idSJ' => $idSJ],
+            ]);
+ 
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+        // ── Submit: ubah status + kirim email ─────────────────────────
+    public function submit(Request $request){
+        $idSJ = $request->input('id_sj');
+ 
+        DB::table('surat_jalan')->where('ID', $idSJ)->update([
+            'Status'     => 'Submitted',
+            'UserUpdate' => session('UserEntry'),
+            'updated_at' => now(),
+        ]);
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Surat Jalan berhasil disubmit.',
+        ]);
+    }
+
+    public function receive(Request $request)
+    {
+        $idSJ       = $request->input('id_sj');
+        $receivedBy = $request->input('received_by', '');
+ 
+        DB::table('surat_jalan')->where('ID', $idSJ)->update([
+            'Status'       => 'Received',
+            'ReceivedDate' => now()->toDateString(),
+            'ReceivedBy'   => $receivedBy,
+            'UserUpdate'   => session('UserEntry'),
+            'updated_at'   => now(),
+        ]);
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang telah dikonfirmasi diterima.',
+        ]);
+    }
+}
