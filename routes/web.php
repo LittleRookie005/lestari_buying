@@ -106,8 +106,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/DeliveryNote/show', [DeliveryNoteController::class, 'show']);
     Route::get('/Buying/DeliveryNote/availableItems', [DeliveryNoteController::class, 'availableItems']);
     Route::get('/Buying/DeliveryNote/print', [DeliveryNoteController::class, 'print']);
+    Route::get('/Buying/DeliveryNote/packing', [DeliveryNoteController::class, 'packing']);
     Route::post('/Buying/DeliveryNote/save', [DeliveryNoteController::class, 'store']);
     Route::post('/Buying/DeliveryNote/submit', [DeliveryNoteController::class, 'submit']);
+
+    Route::get('/scan',[DeliveryNoteController::class, 'scanIndex']);
+    Route::get('/scan/find',    [DeliveryNoteController::class, 'scanFind']);
+    Route::post('/scan/receive',[DeliveryNoteController::class, 'scanReceive']);
 
 });
 

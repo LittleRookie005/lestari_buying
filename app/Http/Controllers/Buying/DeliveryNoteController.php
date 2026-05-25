@@ -34,11 +34,10 @@ class DeliveryNoteController extends Controller{
             'ID'                => null,
             'SW'                => '',
             'TransDate'         => date('Y-m-d'),
-            'Supplier'          => '',
-            'DeliveryAddress'   => 'Sidoarjo - Indonesia',
-            'WarehouseReceiver' => '',
-            'VehicleNo'         => '',
-            'DriverName'        => '',
+            'Supplier'          => 'PT. Cinyie Jewellry Equipment Indonesia',
+            // 'DeliveryAddress'   => 'Sidoarjo - Indonesia',
+            'DeliveryAddress'   => 'PT. Lestari Mulia Sentosa',
+            'Active'            => 'A',
             'Remarks'           => '',
             'Status'            => 'New',
             'ReceivedDate'      => null,
@@ -63,13 +62,21 @@ class DeliveryNoteController extends Controller{
 
     // ── Show: load Invoice yang sudah ada ─────────────────────────
     public function show(Request $request){
-        $id = $request->id;
+        $id = $request->id_sj;
         $Header = DB::table('surat_jalan')->where('ID', $id)->first();
-        if (!$Header) abort(404);
+
+        if (!$Header) {
+            return response()->json($this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404);
+        }
  
-        $items = DB::table('surat_jalan_detail')
-            ->where('IDSJ', $id)
-            ->orderBy('Ordinal')
+        $items = DB::table('surat_jalan_item as sji')
+            ->join('unit as u', 'sji.Unit', '=', 'u.ID')
+            ->where('sji.IDM', $id)
+            ->orderBy('sji.Ordinal')
+            ->select(
+                'sji.*',
+                'u.SW as UnitSW'
+            )
             ->get();
  
         $countItems = $items->count();
@@ -79,8 +86,14 @@ class DeliveryNoteController extends Controller{
             'Received'  => 'received',
             default     => 'view',
         };
+
+        $returnHTML = view('Buying.DeliveryNote.show', compact('Header', 'items', 'countItems', 'mode'))->render();
+
+        return response()->json(
+            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+        );
  
-        return view('buying.surat_jalan.form', compact('Header', 'items', 'countItems', 'mode'));
+        // return view('Buying.DeliveryNote.show', compact('Header', 'items', 'countItems', 'mode'));
     }
 
     public function availableItems(Request $request){
@@ -124,41 +137,50 @@ class DeliveryNoteController extends Controller{
         DB::beginTransaction();
         try {
             $headerData = [
-                'TransDate'         => $data['trans_date'] ?: null,
-                'Supplier'          => $data['supplier'] ?? '',
-                'DeliveryAddress'   => $data['delivery_address'] ?? '',
-                'Remarks'           => $data['remarks'] ?? '',
-                'UserUpdate'        => $user,
-                'updated_at'        => now(),
+                'TransDate'       => $data['trans_date'] ?: null,
+                'Supplier'        => $data['supplier'] ?? '',
+                'DeliveryAddress' => $data['delivery_address'] ?? '',
+                'Remarks'         => $data['remarks'] ?? null,
             ];
  
             if ($idSJ) {
                 DB::table('surat_jalan')->where('ID', $idSJ)->update($headerData);
-                DB::table('surat_jalan_detail')->where('IDSJ', $idSJ)->delete();
+                DB::table('surat_jalan_item')->where('IDSJ', $idSJ)->delete();
             } else {
                 $headerData['Status']     = 'Draft';
-                $headerData['UserEntry']  = $user;
-                $headerData['created_at'] = now();
+                $headerData['UserName']  = $user;
+                $headerData['Active']  = 'A';
+
+                $GenerateSW = DB::selectOne("
+                    SELECT
+                        CASE WHEN MAX(SWOrdinal) IS NULL THEN 1 ELSE MAX(SWOrdinal) + 1 END AS SWOrdinal
+                    FROM surat_jalan
+                    WHERE MONTH(TransDate) = MONTH(CURDATE())
+                      AND YEAR(TransDate)  = YEAR(CURDATE())
+                ");
+                $SWOrdinal = (int)$GenerateSW->SWOrdinal;
+                $code = 'SJ-' . date('Ymd') . '-' . str_pad($SWOrdinal, 5, '0', STR_PAD_LEFT);         
+                $headerData['SW'] = $code;
+                $headerData['SWOrdinal'] = $SWOrdinal;
  
                 $idSJ = DB::table('surat_jalan')->insertGetId($headerData);
- 
-                $code = 'SJ-' . date('Ymd') . '-' . str_pad($idSJ, 5, '0', STR_PAD_LEFT);
-                DB::table('surat_jalan')->where('ID', $idSJ)->update(['SW' => $code]);
             }
- 
+    
             foreach ($items as $i => $item) {
-                DB::table('surat_jalan_detail')->insert([
+                $idUnit     = DB::table('unit')->where('SW', $item['uom'])->value('ID');
+
+                DB::table('surat_jalan_item')->insert([
                     'IDM'           => $idSJ,
                     'Ordinal'        => $i + 1,
-                    'LinkID'         => $item['link_id'] ?? null,
-                    'LinkOrd'        => $item['link_ord'] ?? null,
+                    'LinkID'         => $item['link_id'],
+                    'LinkOrd'        => $item['link_ord'],
                     'Product'        => $item['product'] ?? '',
                     'ProductChinese' => $item['product_chinese'] ?? '',
                     'Qty'            => $item['qty'] ?? 0,
-                    'UnitSW'         => $item['uom'] ?? '',
+                    'Unit'           => $idUnit,
                     'Note'           => $item['note'] ?? '',
-                    'RefPO_ID'       => $item['refpo_id'] ?? null,
-                    'RefPO_Ord'      => $item['refpo_ord'] ?? null,
+                    'RefPO_ID'       => $item['refpo_id'],
+                    'RefPO_Ord'      => $item['refpo_ord'],
                 ]);
             }
  
@@ -179,14 +201,13 @@ class DeliveryNoteController extends Controller{
         }
     }
 
-        // ── Submit: ubah status + kirim email ─────────────────────────
+    // ── Submit: ubah status + kirim email ─────────────────────────
     public function submit(Request $request){
         $idSJ = $request->input('id_sj');
  
         DB::table('surat_jalan')->where('ID', $idSJ)->update([
             'Status'     => 'Submitted',
-            'UserUpdate' => session('UserEntry'),
-            'updated_at' => now(),
+            'Active'    => 'P'
         ]);
  
         return response()->json([
@@ -195,8 +216,7 @@ class DeliveryNoteController extends Controller{
         ]);
     }
 
-    public function receive(Request $request)
-    {
+    public function receive(Request $request){
         $idSJ       = $request->input('id_sj');
         $receivedBy = $request->input('received_by', '');
  
@@ -213,4 +233,135 @@ class DeliveryNoteController extends Controller{
             'message' => 'Barang telah dikonfirmasi diterima.',
         ]);
     }
+
+    // ── Print ─────────────────────────────────────────────────────
+    public function print(Request $request){
+        $id = $request->get('id_sj');
+        $Header = DB::table('surat_jalan')->where('ID', $id)->first();
+        if (!$Header) abort(404);
+ 
+        $items = DB::table('surat_jalan_item as sji')
+            ->join('unit as u', 'sji.Unit', '=', 'u.ID')
+            ->where('sji.IDM', $id)
+            ->orderBy('sji.Ordinal')
+            ->select(
+                'sji.*',
+                'u.SW as UnitSW'
+            )
+            ->get();
+ 
+        // URL that the QR code will point to
+        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $id);
+        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $Header->SW);
+        $verifyUrl = url('/scan/find/' . $Header->SW);
+ 
+        return view('Buying.DeliveryNote.print', compact('Header', 'items', 'verifyUrl'));
+    }    
+
+    public function packing(Request $request){
+        $id = $request->get('id_sj');
+        $Header = DB::table('surat_jalan')->where('ID', $id)->first();
+        if (!$Header) abort(404);
+ 
+        $items = DB::table('surat_jalan_item as sji')
+            ->join('unit as u', 'sji.Unit', '=', 'u.ID')
+            ->where('sji.IDM', $id)
+            ->orderBy('sji.Ordinal')
+            ->select(
+                'sji.*',
+                'u.SW as UnitSW'
+            )
+            ->get();
+ 
+        // URL that the QR code will point to
+        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $id);
+        $verifyUrl = url('/scan/find/' . $Header->SW);
+ 
+        return view('Buying.DeliveryNote.packing', compact('Header', 'items', 'verifyUrl'));
+    }   
+    
+    public function scanIndex(){
+        return view('Buying.DeliveryNote.scan');
+    }
+
+    public function scanFind(Request $request){
+        $code = strtoupper(trim($request->get('code', '')));
+        if (!$code) {
+            return response()->json($this->SetReturn(false, 'Kode tidak boleh kosong.', null, null), 422);
+        }
+
+        $Header = DB::table('surat_jalan')->where('SW', $code)->first();
+
+        if (!$Header) {
+            return response()->json($this->SetReturn(false, 'Dokumen tidak ditemukan.', null, null), 404);
+        }
+
+        if ($Header->Active == "A") {
+            return response()->json($this->SetReturn(false, 'Dokumen Belum Di Submit', null, null), 404);
+        }
+
+        $items = DB::table('surat_jalan_item as sji')
+            ->join('unit as u', 'sji.Unit', '=', 'u.ID')
+            ->where('sji.IDM', $Header->ID)
+            ->orderBy('sji.Ordinal')
+            ->select('sji.*', 'u.SW as UnitSW')
+            ->get();
+
+        return response()->json($this->SetReturn(true, 'Success', [
+            'id'               => $Header->ID,
+            'sw'               => $Header->SW,
+            'trans_date'       => $Header->TransDate
+                ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y')
+                : '-',
+            'supplier'         => $Header->Supplier ?? '-',
+            'delivery_address' => $Header->DeliveryAddress ?? '-',
+            'status'           => $Header->Status ?? 'Draft',
+            'remarks'          => $Header->Remarks ?? '',
+            'received_date'    => $Header->ReceivedDate
+                ? \Carbon\Carbon::parse($Header->ReceivedDate)->format('d M Y')
+                : null,
+            'received_by'      => $Header->ReceivedBy ?? null,
+            'total_items'      => $items->count(),
+            'total_qty'        => $items->sum('Qty'),
+            'items'            => $items->map(fn($item, $i) => [
+                'no'              => $i + 1,
+                'product'         => $item->Product,
+                'product_chinese' => $item->ProductChinese ?? '',
+                'qty'             => $item->Qty,
+                'uom'             => $item->UnitSW ?? '-',
+                'note'            => $item->Note ?? '',
+            ])->values(),
+        ], null));
+    }
+
+    // ── API: Konfirmasi Received ──────────────────────────────────────────
+    public function scanReceive(Request $request){
+        $id          = $request->input('id');
+        $receivedBy  = $request->input('received_by', session('UserEntry'));
+
+        $Header = DB::table('surat_jalan')->where('ID', $id)->first();
+
+        if (!$Header) {
+            return response()->json($this->SetReturn(false, 'Dokumen tidak ditemukan.', null, null), 404);
+        }
+
+        if ($Header->Status === 'Received') {
+            return response()->json($this->SetReturn(false, 'Dokumen sudah pernah dikonfirmasi.', null, null), 422);
+        }
+
+        if ($Header->Status !== 'Submitted') {
+            return response()->json($this->SetReturn(false, 'Dokumen belum disubmit, tidak bisa dikonfirmasi.', null, null), 422);
+        }
+
+        DB::table('surat_jalan')->where('ID', $id)->update([
+            'Status'       => 'Received',
+            'ReceivedDate' => now()->toDateString(),
+            'ReceivedBy'   => $receivedBy,
+        ]);
+
+        return response()->json($this->SetReturn(true, 'Barang berhasil dikonfirmasi diterima.', [
+            'received_by'   => $receivedBy,
+            'received_date' => now()->format('d M Y'),
+        ], null));
+    }    
 }

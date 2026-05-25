@@ -91,13 +91,31 @@
             <span class="d-none d-sm-inline">Back</span>
         </button>
 
-        @if($Header->ID)
+        @if($Header->Active == "P")
         <a href="/Buying/DeliveryNote/print?id_sj={{ $Header->ID }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">Print</span>
         </a>
+        <a href="/Buying/DeliveryNote/packing?id_sj={{ $Header->ID }}"
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">Packing List</span>
+        </a>
         @endif
+
+        {{-- @if($Header->ID)
+        <a href="/Buying/DeliveryNote/print?id_sj={{ $Header->ID }}"
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">Print</span>
+        </a>
+        <a href="/Buying/DeliveryNote/packing?id_sj={{ $Header->ID }}"
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+            <i class="fa-solid fa-print fa-sm"></i>
+            <span class="d-none d-sm-inline">Packing List</span>
+        </a>
+        @endif --}}
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
@@ -126,12 +144,12 @@
                 <span class="d-none d-sm-inline">Submit Surat Jalan</span>
                 <span class="d-sm-none">Submit</span>
             </button>
-        @elseif($mode === 'submitted')
+        {{-- @elseif($mode === 'submitted')
             <button class="btn-vx btn-vx-receive" id="btnReceive" onclick="openConfirmModal('receive')">
                 <i class="fa-solid fa-box-open fa-sm"></i>
                 <span class="d-none d-sm-inline">Konfirmasi Diterima</span>
                 <span class="d-sm-none">Terima</span>
-            </button>
+            </button> --}}
         @elseif($mode === 'received')
             <span class="badge-received">
                 <i class="fa-solid fa-circle-check fa-xs"></i> Barang Diterima

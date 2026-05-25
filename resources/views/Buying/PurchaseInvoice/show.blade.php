@@ -115,12 +115,24 @@
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">SJ</span>
-        </a>
-        <a href="/Buying/PurchaseInvoice/sjdotmatrix?id_inv={{ $Header->ID }}"
+        </a> --}}
+        {{-- <a href="/Buying/PurchaseInvoice/sjdotmatrix?id_inv={{ $Header->ID }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">SJ Dot Matrix</span>
         </a> --}}
+        @endif
+        @if ($Header->idSJ)
+            <a href="/Buying/DeliveryNote/print?id_sj={{ $Header->idSJ }}"
+            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">Surat Jalan</span>
+            </a>
+            <a href="/Buying/DeliveryNote/packing?id_sj={{ $Header->idSJ }}"
+            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">Packing List</span>
+            </a>            
         @endif
 
         @if($mode === 'create')
@@ -1066,9 +1078,26 @@
 
         const emailSec = document.getElementById('emailSection');
         if (mode === 'submit') {
+            // emailSec.style.display = 'block';
+            // emailSec.innerHTML = `
+            //     <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
+            //         <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
+            //             letter-spacing:.5px;display:block;margin-bottom:6px;">
+            //             <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
+            //             Kirim email ke supplier
+            //         </label>
+            //         <input type="text" id="poEmailTo" class="form-control form-control-sm"
+            //             placeholder="email1@supplier.com, email2@supplier.com">
+            //         <div style="font-size:.72rem;color:black;margin-top:4px;">
+            //             <i class="fa-solid fa-circle-info fa-xs"></i>
+            //             Pisah koma untuk beberapa email.
+            //         </div>
+            //     </div>`;
             emailSec.style.display = 'block';
             emailSec.innerHTML = `
                 <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
+ 
+                    {{-- Email input --}}
                     <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
                         letter-spacing:.5px;display:block;margin-bottom:6px;">
                         <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
@@ -1076,11 +1105,31 @@
                     </label>
                     <input type="text" id="poEmailTo" class="form-control form-control-sm"
                         placeholder="email1@supplier.com, email2@supplier.com">
-                    <div style="font-size:.72rem;color:black;margin-top:4px;">
+                    <div style="font-size:.72rem;color:black;margin-top:4px;margin-bottom:12px;">
                         <i class="fa-solid fa-circle-info fa-xs"></i>
                         Pisah koma untuk beberapa email.
                     </div>
-                </div>`;
+ 
+                    {{-- Auto generate SJ + Packing List checkbox --}}
+                    <div style="background:#f5fdf8;border:1px solid #a3e4c1;border-radius:8px;padding:10px 14px;">
+                        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0;">
+                            <input type="checkbox" id="chkAutoSJ"
+                                   style="width:18px;height:18px;accent-color:#28c76f;margin-top:2px;cursor:pointer;flex-shrink:0;">
+                            <div>
+                                <div style="font-size:.8rem;font-weight:700;color:#065f46;">
+                                    <i class="fa-solid fa-truck-ramp-box fa-sm"></i> &nbsp;
+                                    Auto-generate Surat Jalan & Packing List
+                                </div>
+                                <div style="font-size:.68rem;color:#888;margin-top:2px;line-height:1.4;">
+                                    Otomatis buat Surat Jalan dan Packing List dari data Invoice ini.
+                                    Dokumen akan tersedia untuk dicetak setelah submit.
+                                    <br>自动生成送货单和装箱单。
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+ 
+                </div>`;            
         } else {
             emailSec.style.display = 'none';
             emailSec.innerHTML = '';
@@ -1117,17 +1166,24 @@
     // ── AJAX: Submit ──────────────────────────────────────────────
     function doSubmit() {
         const emailRaw = document.getElementById('poEmailTo')?.value?.trim() ?? '';
+        const autoSJ     = document.getElementById('chkAutoSJ')?.checked ?? false;
         $.ajax({
             type: 'POST', url: '/Buying/PurchaseInvoice/submit',
             contentType: 'application/json',
-            data: JSON.stringify({ id_inv: ID_INV, emails: emailRaw }),
+            data: JSON.stringify({ id_inv: ID_INV, emails: emailRaw, auto_sj  : autoSJ }),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             success(res) {
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: res.message })
+                    let msg = res.message;
+                    // if (res.data?.sjCreated) {
+                    //     msg += '\n\nSurat Jalan & Packing List berhasil dibuat.';
+                    // }
+
+                    // Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: msg })
                         .then(() => { klikProses(ID_INV); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });

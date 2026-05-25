@@ -57,10 +57,10 @@
                             <span class="th-en">Supplier</span>
                             <span class="th-cn">供应商</span>
                         </th>
-                        <th>
+                        {{-- <th>
                             <span class="th-en">Warehouse</span>
                             <span class="th-cn">收货仓库</span>
-                        </th>
+                        </th> --}}
                         <th style="text-align:center;">
                             <span class="th-en">Items</span>
                             <span class="th-cn">项目</span>
@@ -100,9 +100,9 @@
                             <div class="sup-pill">{{ $q->Supplier ?: '-' }}</div>
                         </td>
 
-                        <td data-label="Warehouse">
+                        {{-- <td data-label="Warehouse">
                             <div style="font-size:.78rem;color:#555;">{{ $q->WarehouseReceiver ?: '-' }}</div>
-                        </td>
+                        </td> --}}
 
                         <td style="text-align:center;" data-label="Items">
                             <span class="item-count">{{ $q->TotalItem ?? 0 }}</span>

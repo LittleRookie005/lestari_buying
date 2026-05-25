@@ -1,535 +1,536 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice {{ $Header->code_inv }}</title>
+    <title>Surat Jalan - {{ $Header->SW ?? '' }}</title>
+
     <style>
-        @page {
-            size: A4;
-            margin: 12mm 14mm 14mm 14mm;
-        }
+        /* ── Reset & Base ── */
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
-            font-family: 'Segoe UI', -apple-system, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             font-size: 11px;
-            color: #1a1a2e;
-            line-height: 1.45;
-            background: #fff;
+            color: #1a1a1a;
+            background: #f0f0f0;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
 
-        .page { max-width: 210mm; margin: 0 auto; padding: 10mm 0; }
-
-        /* ── Top accent bar ── */
-        .accent-bar {
-            height: 4px;
-            background: linear-gradient(90deg, #4338ca, #7c3aed, #a855f7);
-            border-radius: 2px;
-            margin-bottom: 20px;
+        /* ── Page container ── */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #fff;
+            padding: 12mm 14mm 14mm 14mm;
+            position: relative;
         }
 
-        /* ── Header ── */
-        .inv-header {
+        /* ── Header area ── */
+        .doc-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 18px;
-            gap: 16px;
+            border-bottom: 3px solid #2c2738;
+            padding-bottom: 10px;
+            margin-bottom: 6px;
         }
-        .inv-brand { flex: 1; }
-        .inv-brand h1 {
-            font-size: 22px;
+        .doc-header-left { flex: 1; }
+        .doc-header-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .company-name {
+            font-size: 18px;
             font-weight: 800;
-            color: #4338ca;
-            letter-spacing: -0.5px;
-            line-height: 1.1;
+            color: #2c2738;
+            letter-spacing: .5px;
         }
-        .inv-brand .sub {
-            font-size: 10px;
-            color: #64748b;
+        .company-info {
+            font-size: 9px;
+            color: #666;
+            line-height: 1.5;
             margin-top: 2px;
-            letter-spacing: 0.3px;
         }
 
-        .inv-meta { text-align: right; }
-        .inv-code {
-            font-size: 16px;
-            font-weight: 700;
-            color: #1a1a2e;
-            letter-spacing: -0.3px;
+        /* ── Document title bar ── */
+        .doc-title-bar {
+            background: linear-gradient(135deg, #2c2738 0%, #3d3554 100%);
+            color: #fff;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
         }
-        .inv-code span { color: #4338ca; }
-        .inv-status {
-            display: inline-block;
-            margin-top: 4px;
-            padding: 2px 10px;
-            border-radius: 20px;
-            font-size: 9px;
+        .doc-title {
+            font-size: 15px;
             font-weight: 700;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
-        .status-draft { background: #fef3c7; color: #92400e; }
-        .status-sent  { background: #d1fae5; color: #065f46; }
+        .doc-title-cn {
+            font-size: 11px;
+            font-weight: 400;
+            opacity: .8;
+            margin-left: 8px;
+        }
+        .doc-code {
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
 
         /* ── Info grid ── */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
+            border: 1px solid #d0d0d0;
         }
         .info-block {
-            padding: 10px 14px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 6px 10px;
+            border-bottom: 1px solid #e8e8e8;
         }
-        .info-block:nth-child(odd) { border-right: 1px solid #e2e8f0; }
+        .info-block:nth-child(odd) { border-right: 1px solid #e8e8e8; }
         .info-block:nth-last-child(-n+2) { border-bottom: none; }
         .info-label {
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 700;
+            color: #888;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #94a3b8;
-            margin-bottom: 2px;
+            letter-spacing: .5px;
+            margin-bottom: 1px;
         }
-        .info-val {
+        .info-label .cn { font-weight: 400; color: #aaa; margin-left: 4px; }
+        .info-value {
             font-size: 11px;
             font-weight: 600;
-            color: #1e293b;
+            color: #2c2738;
         }
-        .info-val.supplier {
+        .info-value.supplier {
             font-size: 12px;
-            color: #4338ca;
+            font-weight: 700;
         }
 
-        /* ── Section title ── */
-        .sec-title {
-            font-size: 9px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: #4338ca;
-            padding-bottom: 6px;
-            border-bottom: 2px solid #4338ca;
-            margin-bottom: 0;
+        /* ── Barcode & QR area ── */
+        .barcode-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+        }
+        .barcode-area canvas { display: block; }
+        .barcode-area svg { display: block; }
+        .scan-hint {
+            font-size: 7px;
+            color: #999;
+            text-align: center;
+            margin-top: 1px;
         }
 
         /* ── Items table ── */
-        .items-tbl {
+        .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 6px;
+            margin-bottom: 14px;
             font-size: 10px;
         }
-        .items-tbl thead th {
-            padding: 7px 8px;
-            font-size: 8px;
+        .items-table thead tr {
+            background: #2c2738;
+            color: #fff;
+        }
+        .items-table thead th {
+            padding: 6px 8px;
+            font-size: 8.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #475569;
-            background: #f8fafc;
-            border-bottom: 2px solid #e2e8f0;
-            text-align: left;
+            letter-spacing: .4px;
             white-space: nowrap;
         }
-        .items-tbl thead th.r { text-align: right; }
-        .items-tbl thead th.c { text-align: center; }
-        .items-tbl tbody td {
-            padding: 7px 8px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: top;
+        .items-table thead th.th-l { text-align: left; }
+        .items-table thead th.th-c { text-align: center; }
+        .items-table thead th.th-r { text-align: right; }
+        .items-table tbody tr { border-bottom: 1px solid #e8e8e8; }
+        .items-table tbody tr:nth-child(even) { background: #fafafa; }
+        .items-table tbody td { padding: 5px 8px; vertical-align: top; }
+        .items-table tbody td.td-c { text-align: center; }
+        .items-table tbody td.td-r { text-align: right; }
+        .item-no {
+            width: 20px; height: 20px;
+            background: #2c2738; color: #fff;
+            border-radius: 50%; font-size: 9px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        .items-tbl tbody tr:last-child td { border-bottom: 1px solid #e2e8f0; }
-        .items-tbl .r { text-align: right; }
-        .items-tbl .c { text-align: center; }
-        .items-tbl .prod-name { font-weight: 600; color: #1e293b; }
-        .items-tbl .prod-cn { font-size: 9px; color: #64748b; margin-top: 1px; }
-        .items-tbl .ref-tag {
-            display: inline-block;
-            font-size: 8px;
-            font-weight: 700;
-            color: #4338ca;
-            background: #eef2ff;
-            padding: 1px 5px;
-            border-radius: 3px;
-            white-space: nowrap;
+        .product-name { font-weight: 600; color: #2c2738; font-size: 10.5px; }
+        .product-cn { font-size: 9px; color: #888; margin-top: 1px; }
+        .ref-tag {
+            font-size: 7.5px; font-weight: 700; padding: 1px 5px;
+            border-radius: 3px; white-space: nowrap; display: inline-block;
         }
-        .items-tbl .ordinal {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 18px;
-            height: 18px;
-            background: #4338ca;
-            color: #fff;
-            border-radius: 50%;
-            font-size: 9px;
-            font-weight: 700;
-        }
+        .ref-pi { background: #d1fae5; color: #065f46; }
+        .ref-po { background: #dbeafe; color: #1e40af; }
+        .qty-val { font-weight: 700; font-size: 11px; color: #2c2738; }
 
-        /* ── Charges table ── */
-        .charges-section { margin-top: 14px; }
-        .charges-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 10px;
-            margin-bottom: 6px;
+        /* ── Summary row ── */
+        .items-table tfoot tr {
+            background: #f3f1ff;
+            border-top: 2px solid #2c2738;
         }
-        .charges-tbl thead th {
+        .items-table tfoot td {
             padding: 6px 8px;
-            font-size: 8px;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #9a3412;
-            background: #fff7ed;
-            border-bottom: 2px solid #fed7aa;
-            text-align: left;
-            white-space: nowrap;
+            font-size: 10.5px;
         }
-        .charges-tbl thead th.r { text-align: right; }
-        .charges-tbl tbody td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #fef3c7;
-            vertical-align: top;
-        }
-        .charges-tbl .r { text-align: right; }
-        .charges-tbl .ch-ord {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 18px;
-            height: 18px;
-            background: #ea580c;
-            color: #fff;
-            border-radius: 50%;
-            font-size: 9px;
-            font-weight: 700;
-        }
-
-        /* ── Summary ── */
-        .summary-wrap {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 14px;
-        }
-        .summary-box {
-            width: 260px;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-        .sum-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 12px;
-            font-size: 10px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .sum-row:last-child { border-bottom: none; }
-        .sum-row .lbl { color: #64748b; font-weight: 500; }
-        .sum-row .val { font-weight: 600; color: #1e293b; }
-        .sum-row.discount .val { color: #dc2626; }
-        .sum-row.charges .val { color: #ea580c; }
-        .sum-row.grand {
-            background: #4338ca;
-            padding: 8px 12px;
-        }
-        .sum-row.grand .lbl { color: #c7d2fe; font-weight: 700; font-size: 10px; }
-        .sum-row.grand .val { color: #fff; font-weight: 800; font-size: 13px; }
 
         /* ── Remarks ── */
         .remarks-box {
-            margin-top: 18px;
-            padding: 10px 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
+            border: 1px solid #d0d0d0;
+            padding: 8px 10px;
+            margin-bottom: 16px;
+            min-height: 40px;
         }
-        .remarks-box .rlbl {
+        .remarks-label {
             font-size: 8px;
             font-weight: 700;
+            color: #888;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #94a3b8;
+            letter-spacing: .5px;
             margin-bottom: 3px;
         }
-        .remarks-box .rtxt { font-size: 10px; color: #475569; }
+        .remarks-text { font-size: 10px; color: #333; line-height: 1.5; }
+
+        /* ── Signature area ── */
+        .sig-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0;
+            border: 1px solid #d0d0d0;
+            margin-top: 20px;
+        }
+        .sig-box {
+            padding: 10px 12px;
+            text-align: center;
+            border-right: 1px solid #d0d0d0;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sig-box:last-child { border-right: none; }
+        .sig-title {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .sig-title .cn { font-weight: 400; color: #aaa; display: block; font-size: 8px; }
+        .sig-line {
+            border-bottom: 1px solid #ccc;
+            margin: 0 16px;
+            height: 1px;
+        }
+        .sig-name {
+            font-size: 9px;
+            color: #aaa;
+            margin-top: 3px;
+        }
 
         /* ── Footer ── */
-        .inv-footer {
-            margin-top: 28px;
-            padding-top: 12px;
-            border-top: 1px solid #e2e8f0;
+        .doc-footer {
+            position: absolute;
+            bottom: 10mm;
+            left: 14mm;
+            right: 14mm;
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-        }
-        .sig-block { text-align: center; width: 160px; }
-        .sig-line {
-            border-bottom: 1px solid #cbd5e1;
-            height: 44px;
-            margin-bottom: 4px;
-        }
-        .sig-label { font-size: 8.5px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-        .sig-name { font-size: 9px; color: #1e293b; font-weight: 600; margin-top: 2px; }
-
-        .footer-note {
             font-size: 8px;
-            color: #94a3b8;
-            text-align: center;
-            margin-top: 16px;
-            letter-spacing: 0.3px;
+            color: #aaa;
+            border-top: 1px solid #e8e8e8;
+            padding-top: 5px;
+        }
+        .footer-left { }
+        .footer-right { text-align: right; }
+
+        /* ── Print styles ── */
+        @media print {
+            body { background: #fff; }
+            .page {
+                margin: 0;
+                padding: 10mm 12mm 12mm 12mm;
+                width: 100%;
+                min-height: auto;
+                box-shadow: none;
+            }
+            .no-print { display: none !important; }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
         }
 
-        /* ── Print controls ── */
-        /* .print-controls {
-            text-align: center;
-            padding: 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
+        /* ── Screen-only print button ── */
+        /* .print-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: #2c2738;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 9999;
+            box-shadow: 0 2px 8px rgba(0,0,0,.2);
         }
-        .print-controls button {
-            padding: 8px 24px;
-            background: #4338ca;
-            color: #fff;
+        .print-bar button {
+            padding: 6px 20px;
             border: none;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            margin: 0 4px;
+            transition: all .15s;
         }
-        .print-controls button:hover { background: #3730a3; }
-        .print-controls .btn-back {
-            background: #fff;
-            color: #475569;
-            border: 1px solid #e2e8f0;
-        }
-        .print-controls .btn-back:hover { background: #f1f5f9; } */
-
-        @media print {
-            /* .print-controls { display: none !important; } */
-            body { background: #fff; }
-            .page { padding: 0; max-width: none; }
-        }
+        .btn-print { background: #7367f0; color: #fff; }
+        .btn-print:hover { background: #5e50ee; }
+        .btn-close-print { background: #fff; color: #2c2738; }
+        .btn-close-print:hover { background: #f0f0f0; } */
     </style>
 </head>
 <body>
 
-{{-- <div class="print-controls">
-    <button class="btn-back" onclick="window.close()">← Back</button>
-    <button onclick="window.print()">🖨 Print Invoice</button>
+{{-- Print bar (screen only) --}}
+{{-- <div class="print-bar no-print">
+    <button class="btn-print" onclick="window.print()">
+        <i class="fa-solid fa-print"></i> &nbsp;Print Surat Jalan
+    </button>
+    <button class="btn-close-print" onclick="window.close()">Close</button>
 </div> --}}
 
-<div class="page">
-    <div class="accent-bar"></div>
+<div class="page" style="margin-top:50px;">
 
-    {{-- ── Header ── --}}
-    <div class="inv-header">
-        <div class="inv-brand">
-            <h1>PURCHASE INVOICE</h1>
-            <div class="sub">采购发票 · Purchase Invoice Document</div>
+    {{-- ── Document Header ── --}}
+    <div class="doc-header">
+        <div class="doc-header-left">
+            <div class="company-name">{{ config('app.company_name', 'PT. Cinyie Jewellry Equipment Indonesia') }}</div>
+            {{-- <div class="company-info">
+                {{ config('app.company_address', 'Jl. Company Address No. 123, City, Country') }}<br>
+                Tel: {{ config('app.company_phone', '+62-XXX-XXXX-XXXX') }}
+                &nbsp;|&nbsp; Email: {{ config('app.company_email', 'info@company.com') }}
+            </div> --}}
         </div>
-        <div class="inv-meta">
-            <div class="inv-code"><span>#</span> {{ $Header->code_inv }}</div>
-            <div>
-                @if($Header->Status === 'Sent')
-                    <span class="inv-status status-sent">● Sent 已发送</span>
-                @else
-                    <span class="inv-status status-draft">● Draft 草稿</span>
-                @endif
+        <div class="doc-header-right">
+            <div class="barcode-area">
+                {{-- QR Code (rendered by JS) --}}
+                <div id="qrCode"></div>
+                {{-- <div class="scan-hint">Scan to verify / 扫码验证</div> --}}
+                {{-- Barcode --}}
+                {{-- <svg id="barcode"></svg> --}}
             </div>
         </div>
+    </div>
+
+    {{-- ── Title Bar ── --}}
+    <div class="doc-title-bar">
+        <div>
+            <span class="doc-title">Surat Jalan</span>
+            <span class="doc-title-cn">送货单 / Delivery Note</span>
+        </div>
+        <div class="doc-code">{{ $Header->SW ?? '-' }}</div>
     </div>
 
     {{-- ── Info Grid ── --}}
     <div class="info-grid">
         <div class="info-block">
-            <div class="info-label">Supplier 供应商</div>
-            <div class="info-val supplier">{{ $Header->Supplier }}</div>
+            <div class="info-label">No. Surat Jalan <span class="cn">送货单号</span></div>
+            <div class="info-value" style="font-family:'Courier New',monospace;letter-spacing:.5px;">{{ $Header->SW ?? '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Invoice Date 发票日期</div>
-            <div class="info-val">{{ \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') }}</div>
+            <div class="info-label">Tanggal <span class="cn">日期</span></div>
+            <div class="info-value">{{ $Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Currency 货币</div>
-            <div class="info-val">{{ $Header->Currency }} @ {{ number_format($Header->ExchangeRate, 2) }}</div>
+            <div class="info-label">Supplier <span class="cn">供应商</span></div>
+            <div class="info-value supplier">{{ $Header->Supplier ?? '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Due Date 到期日</div>
-            <div class="info-val">{{ \Carbon\Carbon::parse($Header->DueDate)->format('d M Y') }}</div>
+            <div class="info-label">Status <span class="cn">状态</span></div>
+            <div class="info-value">{{ $Header->Status ?? 'Draft' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Payment Terms 付款方式</div>
-            <div class="info-val">{{ $Header->PaymentTerm ?? '-' }}</div>
+            <div class="info-label">Alamat Pengiriman <span class="cn">送货地址</span></div>
+            <div class="info-value">{{ $Header->DeliveryAddress ?: '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Created By 创建者</div>
-            <div class="info-val">{{ $Header->UserName }}</div>
+            <div class="info-label">Diterima Oleh <span class="cn">签收人</span></div>
+            <div class="info-value">{{ $Header->ReceivedBy ?: '-' }}</div>
         </div>
     </div>
 
     {{-- ── Items Table ── --}}
-    <div class="sec-title">Items 项目明细</div>
-    <table class="items-tbl">
+    <table class="items-table">
         <thead>
             <tr>
-                <th style="width:28px">No</th>
-                <th style="width:64px">Ref</th>
-                <th>Photo 照片</th>
-                <th>Product 产品</th>
-                <th class="c" style="width:48px">Qty</th>
-                <th class="c" style="width:38px">UOM</th>
-                <th class="r" style="width:70px">Price</th>
-                <th class="r" style="width:64px">Disc</th>
-                <th class="r" style="width:80px">Total</th>
+                <th class="th-c" style="width:30px;">No</th>
+                <th class="th-c" style="width:70px;">Ref PI</th>
+                <th class="th-c" style="width:65px;">Ref PO</th>
+                <th class="th-l" style="min-width:140px;">Product / 产品</th>
+                <th class="th-r" style="width:65px;">Qty / 数量</th>
+                <th class="th-c" style="width:45px;">UOM</th>
+                <th class="th-l" style="min-width:100px;">Note / 备注</th>
             </tr>
         </thead>
         <tbody>
+            @php $totalQty = 0; @endphp
             @foreach($items as $item)
-            @php
-                $chinesePhotos = json_decode($item->ImageSupplier ?? '[]', true);
-                if (!is_array($chinesePhotos)) {
-                    $chinesePhotos = $item->ImageSupplier ? [$item->ImageSupplier] : [];
-                }                
-            @endphp
+            @php $totalQty += $item->Qty; @endphp
             <tr>
-                <td class="c"><span class="ordinal">{{ $item->Ordinal }}</span></td>
-                {{-- <td><span class="ref-tag">PO #{{ $item->LinkID ?? '-' }}-{{ $item->LinkOrd ?? '-' }}</span></td> --}}
-                <td><span class="ref-tag">{{ $item->RefPO ?? '-' }}</span></td>
-                {{-- Photo cell --}}
-                <td class="c">
-                    @if(!empty($chinesePhotos))
-                        @foreach($chinesePhotos as $photo)
-                            <img src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'"
-                                alt="photo"
-                                style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0;margin:1px;">
-                        @endforeach
+                <td class="td-c"><span class="item-no">{{ $loop->iteration }}</span></td>
+                <td class="td-c">
+                    <span class="ref-tag ref-pi">PI #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span>
+                </td>
+                <td class="td-c">
+                    @if($item->RefPO_ID)
+                    <span class="ref-tag ref-po">PO #{{ $item->RefPO_ID }}-{{ $item->RefPO_Ord }}</span>
                     @else
-                        <span style="font-size:9px;color:#cbd5e1;">No Photo</span>
+                    <span style="color:#ccc;">-</span>
                     @endif
                 </td>
                 <td>
-                    <div class="prod-name">{{ $item->Product }}</div>
+                    <div class="product-name">{{ $item->Product }}</div>
                     @if($item->ProductChinese)
-                        <div class="prod-cn">{{ $item->ProductChinese }}</div>
-                    @endif
-                    @if($item->Note)
-                        <div style="font-size:8px;color:#94a3b8;margin-top:1px;">📝 {{ $item->Note }}</div>
+                    <div class="product-cn">{{ $item->ProductChinese }}</div>
                     @endif
                 </td>
-                <td class="c">{{ number_format($item->Qty, 0) }} {{ $item->UnitSW }}</td>
-                <td class="c">{{ $item->UnitSW }}</td>
-                <td class="r">{{ number_format($item->Price, 2) }}</td>
-                <td class="r" style="color:#dc2626;">{{ $item->Discount > 0 ? '-' . number_format($item->Discount, 2) : '-' }}</td>
-                <td class="r" style="font-weight:700;color:#4338ca;">{{ number_format($item->Total, 2) }}</td>
+                <td class="td-r">
+                    <span class="qty-val">{{ number_format($item->Qty, 0, '.', ',') }}</span>
+                </td>
+                <td class="td-c">{{ $item->UnitSW ?? '-' }}</td>
+                <td>{{ $item->Note ?? '-' }}</td>
             </tr>
             @endforeach
         </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" style="text-align:right;">
+                    TOTAL &nbsp; <span style="font-size:8px;color:#888;">总计</span>
+                </td>
+                <td class="td-r" style="font-size:12px; color:#2c2738;">
+                    {{ number_format($totalQty, 0, '.', ',') }}
+                </td>
+                <td colspan="2">
+                    <span style="font-size:9px;color:#888;">{{ count($items) }} item(s)</span>
+                </td>
+            </tr>
+        </tfoot>
     </table>
 
-    {{-- ── Charges Table ── --}}
-    @if(count($charges) > 0)
-    <div class="charges-section">
-        <div class="sec-title" style="color:#ea580c;border-color:#ea580c;">Additional Charges 附加费用</div>
-        <table class="charges-tbl">
-            <thead>
-                <tr>
-                    <th style="width:28px">No</th>
-                    <th>Description 描述</th>
-                    <th class="r" style="width:100px">Amount 金额</th>
-                    <th style="width:120px">Note 备注</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($charges as $charge)
-                <tr>
-                    <td class="c"><span class="ch-ord">{{ $charge->Ordinal }}</span></td>
-                    <td style="font-weight:600;">{{ $charge->Description }}</td>
-                    <td class="r" style="font-weight:600;color:#ea580c;">+{{ number_format($charge->Amount, 2) }}</td>
-                    <td style="font-size:9px;color:#64748b;">{{ $charge->Note ?? '-' }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-    @endif
-
-    {{-- ── Summary ── --}}
-    <div class="summary-wrap">
-        <div class="summary-box">
-            <div class="sum-row">
-                <span class="lbl">Subtotal 小计</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->SubTotal, 2) }}</span>
-            </div>
-            @if($Header->DiscountAmount > 0)
-            <div class="sum-row discount">
-                <span class="lbl">Discount 折扣</span>
-                <span class="val">- {{ number_format($Header->DiscountAmount, 2) }}</span>
-            </div>
-            @endif
-            @if($Header->ChargesTotal > 0)
-            <div class="sum-row charges">
-                <span class="lbl">Charges 附加费</span>
-                <span class="val">+ {{ number_format($Header->ChargesTotal, 2) }}</span>
-            </div>
-            @endif
-            <div class="sum-row grand">
-                <span class="lbl">GRAND TOTAL 总计</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</span>
-            </div>
-        </div>
-    </div>
-
     {{-- ── Remarks ── --}}
-    @if($Header->Remarks)
     <div class="remarks-box">
-        <div class="rlbl">Remarks 备注</div>
-        <div class="rtxt">{{ $Header->Remarks }}</div>
+        <div class="remarks-label">Remarks / 备注</div>
+        <div class="remarks-text">{{ $Header->Remarks ?: '-' }}</div>
     </div>
-    @endif
 
     {{-- ── Signature ── --}}
-    <div class="inv-footer">
-        <div class="sig-block">
-            <div class="sig-line"></div>
-            <div class="sig-label">Prepared By 编制人</div>
-            {{-- <div class="sig-name">{{ $Header->UserName }}</div> --}}
-            <div class="sig-name">&nbsp;</div>
+    <div class="sig-grid">
+        <div class="sig-box">
+            <div class="sig-title">
+                Dibuat Oleh
+                <span class="cn">制单人</span>
+            </div>
+            <div>
+                <div class="sig-line"></div>
+                <div class="sig-name">{{ $Header->UserName ?? session('UserEntry') ?? '_______________' }}</div>
+            </div>
         </div>
-        <div class="sig-block">
-            <div class="sig-line"></div>
-            <div class="sig-label">Approved By 审批人</div>
-            <div class="sig-name">&nbsp;</div>
+        <div class="sig-box">
+            <div class="sig-title">
+                Pengirim / Driver
+                <span class="cn">发货人</span>
+            </div>
+            <div>
+                <div class="sig-line"></div>
+                <div class="sig-name">_______________</div>
+            </div>
         </div>
-        <div class="sig-block">
-            <div class="sig-line"></div>
-            <div class="sig-label">Received By 接收人</div>
-            <div class="sig-name">&nbsp;</div>
+        <div class="sig-box">
+            <div class="sig-title">
+                Penerima Barang
+                <span class="cn">收货人</span>
+            </div>
+            <div>
+                <div class="sig-line"></div>
+                <div class="sig-name">{{ $Header->ReceivedBy ?: '_______________' }}</div>
+            </div>
         </div>
     </div>
 
-    <div class="footer-note">
-        This document is generated by ERP System · {{ $Header->code_inv }} · Printed {{ now()->format('d M Y H:i') }}
+    {{-- ── Footer ── --}}
+    <div class="doc-footer">
+        <div class="footer-left">
+            Printed: {{ now()->format('d M Y H:i') }}
+            &nbsp;|&nbsp; {{ $Header->SW ?? '' }}
+        </div>
+        <div class="footer-right">
+            Page 1 of 1 &nbsp;|&nbsp; This is a computer-generated document 本文件由系统生成
+        </div>
     </div>
+
 </div>
 
-</body>
-<script>
+{{-- Barcode library --}}
+<script src="{{ asset('assets/vendor/libs/qrcode/JsBarcode.all.min.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/qrcode/qrcode.min.js') }}"></script>
+<script>    
+    // ── Generate QR Code ──
+    (function() {
+        var url = {!! json_encode($verifyUrl ?? url('/Buying/DeliveryNote/verify/' . ($Header->SW ?? ''))) !!};
+        
+        var qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        document.getElementById('qrCode').innerHTML = qr.createSvgTag({
+            cellSize: 2.5,
+            margin: 0,
+            scalable: true
+        });
+        // Size the SVG
+        var svg = document.querySelector('#qrCode svg');
+        if (svg) {
+            svg.setAttribute('width', '68');
+            svg.setAttribute('height', '68');
+        }
+    })();
+
     window.onload = function () {
         window.print();
         window.onafterprint = function () {
             window.close();
         };
     };
+
+    // ── Generate Barcode ──
+    // (function() {
+    //     var code = {!! json_encode($Header->SW ?? 'SJ-00000') !!};
+    //     JsBarcode("#barcode", code, {
+    //         format: "CODE128",
+    //         width: 1.3,
+    //         height: 28,
+    //         displayValue: true,
+    //         fontSize: 9,
+    //         font: "Courier New",
+    //         textMargin: 2,
+    //         margin: 0
+    //     });
+    // })();
 </script>
+
+</body>
 </html>
