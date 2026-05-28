@@ -115,6 +115,23 @@
                 </ul>
             </li>
 
+            <!-- Inventory -->
+            <li class="menu-item">
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                    <div data-i18n="Inventory">Inventory</div>
+                </a>
+
+                <ul class="menu-sub">              
+                    <li class="menu-item">
+                        <a href="/Inventory/Asset" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-message-question"></i>
+                            <div>Asset List</div>
+                        </a>
+                    </li>                                                      
+                </ul>
+            </li>
+
             <!-- Manajemen Konten -->
             {{-- <li class="menu-item">
                 <a href="javascript:void(0)" class="menu-link menu-toggle">

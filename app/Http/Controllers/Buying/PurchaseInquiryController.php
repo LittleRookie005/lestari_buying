@@ -39,15 +39,29 @@ class PurchaseInquiryController extends Controller{
     }
 
     public function index(){
-        $tanggal = date('Y-m-d');
-
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $tanggal      = date('Y-m-d');
+        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
-
-        $getData = FacadesDB::select("SELECT SW FROM purchaseinquiry WHERE Status <> 'Rejected' ORDER BY SW DESC");
-        $rowCount = count($getData);
-
-        return view('Buying.PurchaseInquiry.index',compact('tanggal','listuom','listcurrency','rowCount','getData'));
+    
+        // Daftar semua PI untuk tabel index (layer 1)
+        $listPI = FacadesDB::select("
+            SELECT
+                A.ID,
+                A.SW,
+                A.TransDate,
+                A.UserName,
+                A.Remarks,
+                A.Status,
+                COUNT(B.IDM) AS TotalItem
+            FROM purchaseinquiry A
+            LEFT JOIN purchaseinquiryitem B ON A.ID = B.IDM
+            GROUP BY A.ID, A.SW, A.TransDate, A.UserName, A.Remarks, A.Status
+            ORDER BY A.ID DESC
+        ");
+    
+        return view('Buying.PurchaseInquiry.index', compact(
+            'tanggal', 'listuom', 'listcurrency', 'listPI'
+        ));
     }
 
     public function store(Request $request){

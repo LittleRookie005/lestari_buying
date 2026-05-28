@@ -57,6 +57,8 @@ class RequestQuotationController extends Controller{
             A.Status IN ('Offer Received','RFQ Sent')
             AND A.Active = 'P'
             AND B.Active = 'P'
+        ORDER BY
+            A.ID DESC
         ");
 
         return view('Buying.RequestQuotation.index',compact('tanggal','listuom','dataRFI'));

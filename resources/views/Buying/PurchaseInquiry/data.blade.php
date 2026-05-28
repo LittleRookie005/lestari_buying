@@ -1,114 +1,100 @@
-<div class="card-body pt-0">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-2 demo-inline-spacing">
-        <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-primary btn-sm" id="btnBaru" onclick="klikBaru()">
-                <span class="fas fa-plus me-md-1"></span> &nbsp;Add
-            </button>
+{{-- data.blade.php --}}
 
-            <button class="btn btn-danger btn-sm" id="btnBatal" onclick="klikBatal()" disabled>
-                <span class="fas fa-times-circle"></span>&nbsp; Cancel
-            </button>
+{{-- ── Header bar ── --}}
+<div class="po-ph">
+    <div class="po-ph-left">
+        <button class="btn-vx-out" id="btnBatal" onclick="klikBatal()">
+            <i class="fa-solid fa-arrow-left fa-sm"></i>
+            <span class="d-none d-sm-inline">Back</span>
+        </button>
 
-            <button class="btn btn-primary btn-sm" id="btnUbah" disabled onclick="klikUbah()">
-                <span class="fas fa-edit"></span>&nbsp; Edit
-            </button>
+        <button class="btn-vx-out d-none" id="btnCetak" onclick="klikCetak()">
+            <i class="fa-solid fa-print fa-sm"></i> Cetak
+        </button>
 
-            <button class="btn btn-warning btn-sm" id="btnSimpan" onclick="klikSimpan()" disabled>
-                <span class="fas fa-save"></span>&nbsp; Save
-            </button>
+        <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> Save
+        </button>
 
-            <button class="btn btn-dark btn-sm" id="btnPosting" onclick="klikPosting()" disabled>
-                <span class="fa-regular fa-paper-plane"></span>&nbsp;Submit
-            </button>
+        <button class="btn-vx-out d-none" id="btnUbah" onclick="klikUbah()">
+            <i class="fa-solid fa-pen fa-sm"></i> Edit
+        </button>
 
-            <button class="btn btn-info btn-sm" id="btnCetak" onclick="klikCetak()" disabled>
-                <span class="fa-solid fa-print"></span>&nbsp;Cetak
-            </button>
-            <input type="hidden" name="action" id="action" value="">
+        <input type="hidden" id="action" value="">
+        <input type="hidden" id="idcari" value="">
+    </div>
+
+    <div>
+        <button class="btn-vx btn-vx-submit d-none" id="btnPosting" onclick="klikPosting()">
+            <i class="fa-solid fa-paper-plane fa-sm"></i>
+            <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+            <span class="d-sm-none">Submit</span>
+        </button>
+    </div>
+</div>
+
+{{-- ── Header fields ── --}}
+<div class="form-fields-wrap">
+    <div class="field-group">
+        <div>
+            <span class="field-label">ID</span>
+            <input class="field-input" type="text" id="id_purchaseinquiry" readonly>
         </div>
-        <div class="ms-md-auto mt-2" style="min-width:200px;">
-            <div class="input-group input-group-merge">
-                <span class="input-group-text">
-                    <i class="bx bx-search"></i>
-                </span>
-                <input type="number" class="form-control" name="idcari" id="idcari" onchange="klikLihat()" placeholder="Cari" autocomplete="off" list="listPurchaseInqury">
-            </div>
-            <datalist class="text-warning" id="listPurchaseInqury">
-                @if($rowCount > 0)
-                    @foreach ($getData as $dataOK)
-                        <option value={{$dataOK->SW}}>{{$dataOK->SW}}</option>
-                    @endforeach
-                @endif
-            </datalist>
+        <div>
+            <span class="field-label">Trans Date</span>
+            <input class="field-input" type="date" id="tanggal" value="{{ $tanggal }}" disabled>
         </div>
-    </div>    
-
-    <hr class="my-2 mx-2" style="height:5px;">
-
-    <div class="row g-2 mb-2">
-        <div class="col-12 col-md-4">
-            <label class="form-label fw-bold">ID</label>
-            <input class="form-control form-control-sm" type="text" id="id_purchaseinquiry" readonly>
-        </div>
-        <div class="col-12 col-md-4">
-            <label class="form-label fw-bold">TransDate</label>
-            <input class="form-control form-control-sm" type="date" id="tanggal" value="{{$tanggal}}" disabled>
-        </div>
-        <div class="col-12 col-md-4">
-            <label class="form-label fw-bold">Status</label>
-            <input class="form-control form-control-sm" type="text" id="status" disabled>
+        <div>
+            <span class="field-label">Status</span>
+            <input class="field-input" type="text" id="status" disabled placeholder="-">
         </div>
     </div>
-    <div class="mb-2">
-        <label class="form-label fw-bold">Remarks</label>
-        <textarea class="form-control form-control-sm" id="catatan" rows="1" disabled></textarea>
-    </div>    
-
-    <hr class="my-2 mx-2" style="height:1px;">
-    
-    <div class="row">
-        <div class="col-md-12">
-            <div id="tampil">
-                <form id="form1" autocomplete="off" enctype="multipart/form-data">
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-sm" id="tabel1" width="100%" disabled>
-                            <thead class="table-secondary">
-                                <tr style="text-align: center">
-                                    <th width="3%">NO.</th>
-                                    <th>Photo</th>
-                                    <th>Photo Chinese</th>
-                                    <th>Product Name</th>
-                                    <th>Product Chinese Name</th>
-                                    <th>Qty</th>
-                                    <th>UOM</th>
-                                    <th>Currency</th>
-                                    <th>Price</th>
-                                    <th>Supplier</th>
-                                    <th>Remarks</th>
-                                    <th>Attachment</th>
-                                    <th>Attachment Supplier</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                            </tbody>
-                        </table>
-                        <div id="addRowContainer" class="text-left mt-2">
-                            <button type="button" class="btn btn-light btn-sm border" onclick="newRow()" disabled id="newrow">
-                                <i class="fas fa-plus"></i> Add Row
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div> 
+    <div>
+        <span class="field-label">Remarks</span>
+        <textarea class="field-input field-textarea" id="catatan" rows="2" disabled placeholder="Catatan / keterangan..."></textarea>
+    </div>
 </div>
-<head>
-    <style>
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-          display: none;
-        }
-    </style>
-</head>
+
+{{-- ── Tabel INPUT (untuk mode baru / edit) ── --}}
+<div class="table-section" id="tableInputSection">
+    <div class="table-section-header">
+        <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:var(--p);margin-right:.4rem;"></i>Items</span>
+    </div>
+
+    <form id="form1" autocomplete="off" enctype="multipart/form-data">
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered" id="tabel1" style="margin-bottom:.5rem;">
+                <thead>
+                    <tr style="text-align:center;">
+                        <th>NO.</th>
+                        <th>Photo</th>
+                        <th>Photo Chinese</th>
+                        <th>Product Name</th>
+                        <th>Product Chinese Name</th>
+                        <th>Qty</th>
+                        <th>UOM</th>
+                        <th>Currency</th>
+                        <th>Price</th>
+                        <th>Supplier</th>
+                        <th>Remarks</th>
+                        <th>Attachment</th>
+                        <th>Att. Supplier</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center"></tbody>
+            </table>
+        </div>
+        <button type="button" class="btn-add-row d-none" onclick="newRow()" id="btnAddRow">
+            <i class="fas fa-plus fa-xs"></i> Add Row
+        </button>
+    </form>
+</div>
+
+{{-- ── Area show (untuk mode lihat — inject dari show.blade) ── --}}
+<div class="table-section d-none" id="tampilSection">
+    <div class="table-section-header">
+        <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:var(--p);margin-right:.4rem;"></i>Items</span>
+    </div>
+    <div id="tampil"></div>
+</div>

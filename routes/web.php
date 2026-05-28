@@ -13,6 +13,9 @@ use App\Http\Controllers\Buying\PurchaseOrderController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
 use App\Http\Controllers\Buying\DeliveryNoteController;
 
+// INVENTORY
+use App\Http\Controllers\Inventory\AssetController;
+
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
 
@@ -115,6 +118,18 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/scan/receive',[DeliveryNoteController::class, 'scanReceive']);
 
 });
+
+// INVENTORY
+Route::middleware(['auth'])->group(function () {
+    // ================== Asset  ==================
+    Route::get('/Inventory/Asset', [AssetController::class, 'index']);
+    Route::get('/Inventory/Asset/Export', [AssetController::class, 'export']);
+    Route::post('/Inventory/Asset/Hapus', [AssetController::class, 'hapus']);
+    Route::get('/Inventory/Asset/SuratJalan', [AssetController::class, 'suratJalan']);
+    Route::get('/Inventory/Asset/GetSJ', [AssetController::class, 'getSJ']);
+});
+
+
 
 Route::group(['middleware' => ['auth', 'ceklevel:1']], function () {
     Route::get('Setting', [SettingController::class, 'index'])->name('setting');

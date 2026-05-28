@@ -1,3 +1,4 @@
+{{-- show.blade.php --}}
 <form id="form1" autocomplete="off" enctype="multipart/form-data">
     <div class="table-responsive text-nowrap">
         <table class="table table-sm" id="tabel1" disabled>

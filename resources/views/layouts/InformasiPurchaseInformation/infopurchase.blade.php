@@ -327,7 +327,7 @@
             {{-- BUYER PIPELINE --}}
 
                 {{-- Purchase Info — view only (data dari supplier) --}}
-                <div class="pipe-stage stage-pi view-only">
+                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">>
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
                     <div class="pipe-label">Purchase Info</div>
@@ -452,7 +452,7 @@
             @else
             {{-- SUPERUSER PIPELINE — all stages --}}
 
-                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/SupplierOffer'">
+                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
                     <div class="pipe-label">Purchase Info</div>

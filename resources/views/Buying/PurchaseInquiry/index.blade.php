@@ -1,811 +1,804 @@
+{{-- index.blade.php --}}
 <?php $title = 'Purchase Information'; ?>
 @extends('layouts.app')
-@section('title', '$title')
+@section('title', $title)
 
 @section('Dashboard')
     <h2 class="m-0">{{ $title }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home </a></li>
-        <li class="breadcrumb-item">Buying </li>
-        <li class="breadcrumb-item active">{{ $title }} </li>
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
 
 @section('css')
 <style>
+.bootstrap-select .dropdown-menu { z-index: 2055 !important; min-width: 0 !important; }
+.bootstrap-select.show .dropdown-menu { width: 100% !important; max-width: 100% !important; }
+.bootstrap-select .dropdown-toggle {
+    height: calc(1.5em + 0.5rem + 2px) !important;
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    border-radius: 0.2rem !important;
+}
+.bootstrap-select .bs-searchbox input { pointer-events: auto !important; }
+.table-responsive { overflow-x: auto !important; }
+#tabel1 th, #tabel1 td { white-space: nowrap; color: #2c2738; }
+#tabel1 th:nth-child(1),  #tabel1 td:nth-child(1)  { min-width: 40px; }
+#tabel1 th:nth-child(2),  #tabel1 td:nth-child(2)  { min-width: 220px; }
+#tabel1 th:nth-child(3),  #tabel1 td:nth-child(3)  { min-width: 160px; }
+#tabel1 th:nth-child(4),  #tabel1 td:nth-child(4)  { min-width: 200px; }
+#tabel1 th:nth-child(5),  #tabel1 td:nth-child(5)  { min-width: 180px; }
+#tabel1 th:nth-child(6),  #tabel1 td:nth-child(6)  { min-width: 90px; }
+#tabel1 th:nth-child(7),  #tabel1 td:nth-child(7)  { min-width: 90px; }
+#tabel1 th:nth-child(8),  #tabel1 td:nth-child(8)  { min-width: 100px; }
+#tabel1 th:nth-child(9),  #tabel1 td:nth-child(9)  { min-width: 120px; }
+#tabel1 th:nth-child(10), #tabel1 td:nth-child(10) { min-width: 180px; }
+#tabel1 th:nth-child(11), #tabel1 td:nth-child(11) { min-width: 180px; }
+#tabel1 th:nth-child(12), #tabel1 td:nth-child(12) { min-width: 160px; }
+#tabel1 th:nth-child(13), #tabel1 td:nth-child(13) { min-width: 160px; }
+#tabel1 th:nth-child(14), #tabel1 td:nth-child(14) { min-width: 70px; }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button { display: none; }
 
-    .bootstrap-select .dropdown-menu {
-        z-index: 2055 !important;
-        min-width: 0 !important;
-    }
+/* Delete button consistent sizing */
+#tabel1 .delete {
+    padding: .35rem .6rem;
+    font-size: .75rem;
+    border-radius: 6px;
+    line-height: 1;
+    min-width: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 
-    /* biar tidak terlalu lebar */
-    .bootstrap-select.show .dropdown-menu {
-        width: 100% !important;
-        max-width: 100% !important;
-    }   
-    
-    /* samakan tinggi dengan input form-control-sm */
-    .bootstrap-select .dropdown-toggle {
-        height: calc(1.5em + 0.5rem + 2px) !important;
-        padding: 0.25rem 0.5rem !important;
-        font-size: 0.875rem !important;
-        line-height: 1.5 !important;
-        border-radius: 0.2rem !important;
-    }    
+:root {
+    --p: #6366f1;
+    --p-d: #4f46e5;
+    --p-l: #eef2ff;
+    --p-xl: #e0e7ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #9ca3af;
+    --bg: #f9fafb;
+    --card: #ffffff;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+}
 
-    .bootstrap-select .bs-searchbox input {
-        pointer-events: auto !important;
-    }
+#cardIndex { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
+.pi-wrap { padding: 1.5rem; }
 
-    #addRowContainer button {
-        border-style: dashed;
-        color: #6c757d;
-        background: #f8f9fa;
-    }
+.pi-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem;
+}
+.pi-left, .pi-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 
-    #addRowContainer button:hover {
-        background: #e9ecef;
-    }
+.pi-search-wrap {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .3rem .75rem; box-shadow: var(--shadow);
+}
+.pi-search-wrap i { color: var(--muted); font-size: .85rem; }
+.pi-search {
+    border: none; outline: none; font-size: .8125rem;
+    color: var(--text); background: transparent; width: 220px;
+}
 
-    .photo-cell img {
-        margin: 4px;
-    }
+.filter-tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+.filter-tab {
+    padding: .28rem .875rem; border-radius: 20px; font-size: .75rem;
+    font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--muted); transition: all .15s;
+}
+.filter-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
+.filter-tab:hover:not(.active) { border-color: var(--p); color: var(--p); }
 
-    .photo-cell {
-        padding: 4px !important;
-    }
+.pi-table-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.pi-table-wrap table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+.pi-table-wrap thead tr { background: var(--bg); border-bottom: 1px solid var(--border); }
+.pi-table-wrap thead th {
+    padding: .625rem 1rem; font-size: .65rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap;
+}
+.pi-table-wrap tbody tr {
+    border-bottom: 1px solid var(--border); transition: background .1s; cursor: pointer;
+}
+.pi-table-wrap tbody tr:last-child { border-bottom: none; }
+.pi-table-wrap tbody tr:hover { background: var(--p-l); }
+.pi-table-wrap tbody td { padding: .75rem 1rem; vertical-align: middle; color: var(--text); }
 
-    .table-responsive {
-        overflow-x: auto !important;
-    }
+.badge-draft    { background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+.badge-sent     { background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+.badge-rejected { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
 
-    #tabel1 th, #tabel1 td {
-        white-space: nowrap;
-        color: black;
-    }    
+.pi-code { font-size: .72rem; color: var(--p-d); background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
+.pi-items-pill { font-size: .7rem; color: #065f46; background: #d1fae5; padding: 2px 9px; border-radius: 20px; font-weight: 700; }
+.pi-remarks-text { font-size: .78rem; color: var(--muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pi-user { font-size: .78rem; font-weight: 600; color: var(--text); }
+.pi-date { font-size: .78rem; color: var(--muted); }
 
-    #tabel1 th:nth-child(1), #tabel1 td:nth-child(1) { min-width: 10px; }
-    #tabel1 th:nth-child(2), #tabel1 td:nth-child(2) { min-width: 300px; }
-    #tabel1 th:nth-child(3), #tabel1 td:nth-child(3) { min-width: 200px; }
-    #tabel1 th:nth-child(4), #tabel1 td:nth-child(4) { min-width: 200px; }
-    #tabel1 th:nth-child(5), #tabel1 td:nth-child(5) { min-width: 200px; }
-    #tabel1 th:nth-child(6), #tabel1 td:nth-child(6) { min-width: 100px; }
-    #tabel1 th:nth-child(7), #tabel1 td:nth-child(7) { min-width: 10px; }
-    #tabel1 th:nth-child(8), #tabel1 td:nth-child(8) { min-width: 30px; }
-    #tabel1 th:nth-child(9), #tabel1 td:nth-child(9) { min-width: 200px; }
-    #tabel1 th:nth-child(10), #tabel1 td:nth-child(10) { min-width: 300px; }
-    #tabel1 th:nth-child(10), #tabel1 td:nth-child(11) { min-width: 300px; }
-    #tabel1 th:nth-child(11), #tabel1 td:nth-child(12) { min-width: 300px; }
+.btn-add-pi {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .45rem 1rem; border-radius: 8px; font-size: .8125rem;
+    font-weight: 600; cursor: pointer; border: none;
+    background: var(--p); color: #fff;
+    transition: background .15s, box-shadow .15s, transform .1s;
+    box-shadow: 0 2px 8px rgba(99,102,241,.35);
+}
+.btn-add-pi:hover { background: var(--p-d); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(99,102,241,.45); }
+.btn-proses {
+    display: inline-flex; align-items: center; gap: .3rem;
+    background: transparent; border: 1.5px solid var(--border);
+    border-radius: 7px; padding: .25rem .65rem;
+    font-size: .73rem; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: all .15s;
+}
+.btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
+.empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+.empty-state p { font-size: .875rem; }
+
+#cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+.po-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.po-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:#fff;border-bottom:1px solid #dbdade;flex-wrap:wrap;gap:.5rem; }
+.po-ph-left { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
+.btn-vx { display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s; }
+.btn-vx-out { background:transparent;color:black;border:1px solid #dbdade;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;transition:all .15s; }
+.btn-vx-out:hover { border-color:#7367f0;color:#7367f0; }
+.btn-vx-save   { background:#28c76f;color:#fff; }
+.btn-vx-save:hover   { background:#22a85f; }
+.btn-vx-submit { background:#7367f0;color:#fff; }
+.btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(115,103,240,.35); }
+
+.form-fields-wrap { padding: 1.25rem 1.5rem; }
+.field-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 768px) { .field-group { grid-template-columns: 1fr; } }
+.field-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .3rem; display: block; }
+.field-input { width: 100%; padding: .45rem .75rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: .825rem; color: var(--text); background: var(--card); transition: border-color .15s; }
+.field-input:focus { outline: none; border-color: var(--p); }
+.field-input:disabled { background: var(--bg); color: var(--muted); }
+.field-textarea { resize: none; }
+
+.table-section { padding: 0 1.5rem 1.5rem; }
+.table-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: .75rem; padding-top: .75rem; border-top: 1px solid var(--border);
+}
+.table-section-title { font-size: .8rem; font-weight: 700; color: var(--text); letter-spacing: .3px; }
+
+#tabel1 { border-radius: 8px; overflow: hidden; }
+#tabel1 thead th {
+    background: var(--bg); color: var(--muted);
+    font-size: .65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; padding: .5rem .625rem; border-bottom: 1px solid var(--border);
+}
+#tabel1 tbody tr { border-bottom: 1px solid var(--border); }
+#tabel1 tbody tr:last-child { border-bottom: none; }
+#tabel1 tbody td { padding: .25rem .25rem; }
+
+.btn-add-row {
+    display: inline-flex; align-items: center; gap: .35rem;
+    margin-top: .625rem; padding: .35rem .875rem;
+    border: 1.5px dashed var(--border); border-radius: 7px;
+    font-size: .78rem; font-weight: 600; color: var(--muted);
+    background: var(--bg); cursor: pointer; transition: all .15s;
+}
+.btn-add-row:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
+.btn-add-row:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+@media (max-width:640px) {
+    .po-ph { padding-left:.875rem;padding-right:.875rem; }
+    .table-section { padding-left:.875rem;padding-right:.875rem; }
+    .form-fields-wrap { padding: 1rem .875rem; }
+    .pi-wrap { padding: 1rem; }
+}
 </style>
 @endsection
 
 @section('container')
-    <div class="row">
-        <div class="col-md-12">
-            {{-- <div class="card" style="min-height:calc(100vh - 242px);"> --}}
-            <div class="card">
-                @include('Buying.PurchaseInquiry.data')
+<div class="row">
+    <div class="col-md-12">
+
+        {{-- LAYER 1 : Index --}}
+        <div class="card" id="cardIndex">
+            <div class="pi-wrap">
+                <div class="pi-toolbar">
+                    <div class="pi-left">
+                        <div class="pi-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" class="pi-search" id="searchInput" placeholder="Cari code PI, remarks..." oninput="filterTable()">
+                        </div>
+                    </div>
+                    <div class="pi-right">
+                        @if(strtolower(session('LevelUser') ?? '') !== 'supplier')
+                        <button class="btn-add-pi" onclick="klikAddPI()">
+                            <i class="fa-solid fa-plus"></i> Add Purchase Inquiry
+                        </button>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setFilter('all',this)">Semua</div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
+                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                    <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
+                </div>
+
+                <div class="pi-table-wrap">
+                    <div class="table-responsive">
+                        <table id="piTable">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Code PI</th>
+                                    <th>Tanggal</th>
+                                    <th>Dibuat Oleh</th>
+                                    <th>Remarks</th>
+                                    <th style="text-align:center;">Items</th>
+                                    <th style="text-align:center;">Status</th>
+                                    <th style="text-align:center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($listPI as $pi)
+                                <tr data-sw="{{ $pi->SW }}" data-status="{{ strtolower($pi->Status) }}" data-search="{{ strtolower($pi->SW.' '.($pi->Remarks??'').' '.($pi->UserName??'')) }}">
+                                    <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
+                                    <td><span class="pi-code">{{ $pi->SW }}</span></td>
+                                    <td><span class="pi-date">{{ date('d M Y', strtotime($pi->TransDate)) }}</span></td>
+                                    <td><span class="pi-user">{{ $pi->UserName ?? '-' }}</span></td>
+                                    <td><div class="pi-remarks-text" title="{{ $pi->Remarks }}">{{ $pi->Remarks ?: '-' }}</div></td>
+                                    <td style="text-align:center;"><span class="pi-items-pill">{{ $pi->TotalItem ?? 0 }} item</span></td>
+                                    <td style="text-align:center;">
+                                        @if($pi->Status==='Sent')<span class="badge-sent">Sent</span>
+                                        @elseif($pi->Status==='Rejected')<span class="badge-rejected">Rejected</span>
+                                        @elseif($pi->Status==='Draft')<span class="badge-draft">Draft</span>
+                                        @else<span class="badge-sent">{{ $pi->Status }}</span>
+                                        @endif
+                                        {{-- @if($pi->Status==='Sent')<span class="badge-sent">Sent</span>
+                                        @elseif($pi->Status==='Rejected')<span class="badge-rejected">Rejected</span>
+                                        @else<span class="badge-draft">Draft</span>
+                                        @endif --}}
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn-proses" onclick="klikProses('{{ $pi->SW }}')">
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="8">
+                                    <div class="empty-state">
+                                        <div class="empty-icon"><i class="fa-solid fa-file-circle-plus"></i></div>
+                                        <p>Belum ada Purchase Inquiry.</p>
+                                    </div>
+                                </td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
+
+        {{-- LAYER 2 : Form --}}
+        <div class="card d-none" id="cardForm">
+            @include('Buying.PurchaseInquiry.data')
+        </div>
+
     </div>
+</div>
 @endsection
 
 @section('script')
 <script>
 
-    $(document).on('input', '#tabel1 input.product_name, #tabel1 input.product_chinese_name', function() {
-        autoResizeInput(this);
-    });    
+let currentFilter = 'all';
+let currentMode = 'index'; // 'index' | 'add' | 'view' | 'edit'
 
-    function autoResizeInput(el) {
-        let tmp = document.createElement('span');
-        tmp.style.cssText = 'visibility:hidden; position:absolute; white-space:nowrap; font-size:' + window.getComputedStyle(el).fontSize + '; font-family:' + window.getComputedStyle(el).fontFamily + '; padding:' + window.getComputedStyle(el).padding;
-        tmp.innerText = el.value || ' ';
-        document.body.appendChild(tmp);
-        el.style.minWidth = (tmp.offsetWidth + 24) + 'px';
-        document.body.removeChild(tmp);
-    }
+function setFilter(f, tab) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    filterTable();
+}
 
-    function autoResizeAllInputs() {
-        document.querySelectorAll('#tabel1 input.product_name, #tabel1 input.product_chinese_name').forEach(function(el) {
-            autoResizeInput(el);
-        });
-    }
-
-    $(document).on('change', '.gambar', function (e) {
-
-        let input = this;
-        let files = input.files;
-        
-        // ambil id preview sesuai nomor iteration
-        let previewId = '#preview_' + $(input).attr('id');
-
-        // kosongkan preview lama
-        $(previewId).html('');
-
-        if (files.length <= 0) {
-            $(previewId).addClass('d-none');
-            return;
+function filterTable() {
+    const q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
+    document.querySelectorAll('#piTable tbody tr[data-sw]').forEach(row => {
+        const matchSearch = !q || row.dataset.search.includes(q);
+        // const matchFilter = currentFilter === 'all' || row.dataset.status === currentFilter;
+        const status = row.dataset.status;
+ 
+        let matchFilter = false;
+        if (currentFilter === 'all') {
+            matchFilter = true;
+        } else if (currentFilter === 'new') {
+            matchFilter = (status === 'new' || status === '' || status === 'null');
+        } else if (currentFilter === 'draft') {
+            matchFilter = (status === 'draft');
+        } else if (currentFilter === 'rejected') {
+            matchFilter = (status === 'rejected');
+        } else if (currentFilter === 'sent') {
+            // Sent = everything except new, draft, rejected
+            matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
 
-        if (files.length > 0) {
+        row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+    });
+}
 
-            $(previewId).removeClass('d-none');
-            Array.from(files).forEach(file => {
+/* ── Layer switching ── */
+function showForm() {
+    $('#cardIndex').addClass('d-none');
+    $('#cardForm').removeClass('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-                // hanya image
-                if (!file.type.startsWith('image/')) return;
+function showIndex() {
+    $('#cardForm').addClass('d-none');
+    $('#cardIndex').removeClass('d-none');
+    currentMode = 'index';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-                let reader = new FileReader();
-                reader.onload = function (event) {
-                    let html = `
-                        <div style="position:relative;">
-                            <a href="${event.target.result}" data-lightbox="image-${input}">
-                                <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
-                            </a>
-                        </div>
-                    `;
+/* ── Button visibility helper ── */
+function setButtons(cfg) {
+    ['btnBatal','btnSimpan','btnUbah','btnPosting','btnCetak','btnAddRow'].forEach(id => {
+        let el = document.getElementById(id);
+        if (!el) return;
+        if (cfg[id] === true) el.classList.remove('d-none');
+        else if (cfg[id] === false) el.classList.add('d-none');
+    });
+}
 
-                    $(previewId).append(html);
-                };
+/* ── Navigasi ── */
+function klikAddPI() {
+    showForm();
+    klikBaru();
+}
 
-                reader.readAsDataURL(file);
+function klikProses(sw) {
+    $('#idcari').val(sw);
+    showForm();
+    klikLihat();
+}
+
+/* ── Auto-resize inputs ── */
+$(document).on('input', '#tabel1 input.product_name, #tabel1 input.product_chinese_name', function() {
+    autoResizeInput(this);
+});
+function autoResizeInput(el) {
+    let tmp = document.createElement('span');
+    tmp.style.cssText = 'visibility:hidden;position:absolute;white-space:nowrap;font-size:'
+        + getComputedStyle(el).fontSize + ';font-family:' + getComputedStyle(el).fontFamily;
+    tmp.innerText = el.value || ' ';
+    document.body.appendChild(tmp);
+    el.style.minWidth = (tmp.offsetWidth + 24) + 'px';
+    document.body.removeChild(tmp);
+}
+function autoResizeAllInputs() {
+    document.querySelectorAll('#tabel1 input.product_name, #tabel1 input.product_chinese_name')
+        .forEach(el => autoResizeInput(el));
+}
+
+/* ── Image preview ── */
+$(document).on('change', '.gambar', function() {
+    let files = this.files;
+    let previewId = '#preview_' + $(this).attr('id');
+    $(previewId).html('').addClass('d-none');
+    if (!files.length) return;
+    $(previewId).removeClass('d-none');
+    Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        let reader = new FileReader();
+        reader.onload = e => {
+            $(previewId).append(`<div><a href="${e.target.result}" data-lightbox="img">
+                <img src="${e.target.result}" style="max-width:90px;max-height:90px;border-radius:6px;border:1px solid #e5e7eb;margin:2px;">
+            </a></div>`);
+        };
+        reader.readAsDataURL(file);
+    });
+});
+
+/* ── File preview ── */
+$(document).on('change', '.data', function() {
+    let files = this.files;
+    let previewId = '#preview_' + $(this).attr('id');
+    $(previewId).html('').addClass('d-none');
+    if (!files.length) return;
+    $(previewId).removeClass('d-none');
+    Array.from(files).forEach(file => {
+        let ext = file.name.split('.').pop().toLowerCase();
+        if (file.type.startsWith('image/')) {
+            let reader = new FileReader();
+            reader.onload = e => {
+                $(previewId).append(`<a href="${e.target.result}" data-lightbox="att">
+                    <img src="${e.target.result}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;">
+                </a>`);
+            };
+            reader.readAsDataURL(file);
+        } else {
+            let iconMap = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+            let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+            let icon  = iconMap[ext]  ?? 'fa-file';
+            let color = colorMap[ext] ?? '#9ca3af';
+            $(previewId).append(`<div style="width:50px;height:50px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
+                <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+                <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
+            </div>`);
+        }
+    });
+});
+
+let dataUom      = @json($listuom);
+let dataCurrency = @json($listcurrency);
+
+/* ── newRow ── */
+function newRow() {
+    let rowCount = $('#tabel1 tbody tr').length + 1;
+    let opts = '', opts2 = '';
+    dataUom.forEach(v      => opts  += `<option value="${v.ID}">${v.SW}</option>`);
+    dataCurrency.forEach(v => opts2 += `<option value="${v.ID}">${v.SW}</option>`);
+
+    let row = `
+    <tr class="baris" id="baris_${rowCount}">
+        <td class="m-0 p-1 text-center align-middle">
+            <input type="text" class="form-control form-control-sm text-center no" name="no[]" readonly value="${rowCount}" style="width:40px;">
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input class="form-control form-control-sm gambar" name="gambar[]" type="file" id="gambar_${rowCount}" accept="image/*">
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_gambar_${rowCount}"></div>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input class="form-control form-control-sm gambar_chinese" name="gambar_chinese[]" type="file" id="gambar_chinese_${rowCount}" accept="image/*" disabled>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="text" class="form-control form-control-sm text-center product_name" name="product_name[]" id="product_name_${rowCount}" value="">
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="text" class="form-control form-control-sm text-center product_chinese_name" name="product_chinese_name[]" id="product_chinese_name_${rowCount}" value="" disabled>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="number" class="form-control form-control-sm text-center qty" name="qty[]" id="qty_${rowCount}" value="">
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <select id="unit_${rowCount}" class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" data-live-search="true">
+                <option value=""></option>${opts}
+            </select>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <select id="currency_${rowCount}" class="selectpicker w-100 currency" name="currency[]" data-container="body" data-style="btn-default" data-live-search="true" disabled>
+                <option value=""></option>${opts2}
+            </select>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="text" class="form-control form-control-sm text-center price" name="price[]" id="price_${rowCount}" value="" disabled>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="text" class="form-control form-control-sm text-center supplier" name="supplier[]" id="supplier_${rowCount}" value="" disabled>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input type="text" class="form-control form-control-sm text-center note" name="note[]" id="note_${rowCount}" value="">
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input class="form-control form-control-sm data" name="data[]" type="file" id="data_${rowCount}" multiple>
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_data_${rowCount}"></div>
+        </td>
+        <td class="m-0 p-1 align-middle">
+            <input class="form-control form-control-sm data_chinese" name="data_chinese[]" type="file" id="data_chinese_${rowCount}" multiple disabled>
+        </td>
+        <td class="m-0 p-1 text-center align-middle" style="min-width:60px;">
+            <button type="button" class="btn btn-danger delete" style="border-radius:6px;padding:.35rem .6rem;font-size:.75rem;">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </td>
+    </tr>`;
+
+    $("#tabel1 > tbody").append(row);
+    $(`#unit_${rowCount}`).selectpicker();
+    $(`#currency_${rowCount}`).selectpicker();
+}
+
+/* ══════════════════════════════════════════
+   MODE: ADD (Baru)
+══════════════════════════════════════════ */
+function klikBaru() {
+    currentMode = 'add';
+
+    // Show input table, hide show table
+    $('#tableInputSection').removeClass('d-none');
+    $('#tampilSection').addClass('d-none');
+
+    // Buttons
+    setButtons({ btnBatal: true, btnSimpan: true, btnUbah: false, btnPosting: false, btnCetak: false, btnAddRow: true });
+
+    // Enable fields
+    $('#tanggal').prop('disabled', false);
+    $('#catatan').prop('disabled', false);
+    $('#btnAddRow').prop('disabled', false);
+
+    // Reset fields
+    let today = new Date();
+    $('#id_purchaseinquiry').val('');
+    $('#status').val('');
+    $('#tanggal').val(`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`);
+    $('#catatan').val('');
+    $('#action').val('simpan');
+
+    // Clear table and add one row
+    $("#tabel1 tbody").empty();
+    newRow();
+}
+
+/* ══════════════════════════════════════════
+   MODE: VIEW (Lihat)
+══════════════════════════════════════════ */
+function klikLihat() {
+    let idcari = $('#idcari').val();
+    if (!idcari) return Swal.fire({ icon:'error', title:'Oops...', text:'ID tidak boleh kosong.' });
+
+    $.ajax({
+        type:'GET', url:'/Buying/PurchaseInquiry/show', data:{ idcari }, dataType:'JSON',
+        beforeSend: () => showBlockUI(),
+        complete:   () => hideBlockUI(),
+        success(res) {
+            currentMode = 'view';
+
+            // Show show-table, hide input-table
+            $('#tableInputSection').addClass('d-none');
+            $('#tampilSection').removeClass('d-none');
+
+            let h = res.data.header;
+
+            // Fill header
+            $('#id_purchaseinquiry').val(h.SW);
+            $('#tanggal').val(h.TransDate);
+            $('#catatan').val(h.Remarks ?? '');
+            $('#status').val(h.Status);
+
+            // Render items from show.blade
+            $('#tampil').html(res.data.html);
+            $('.unit').selectpicker();
+            $('.currency').selectpicker();
+
+            // Buttons based on status
+            let isFinal = (h.Status === 'Sent' || h.Status === 'Rejected');
+            setButtons({
+                btnBatal: true,
+                btnSimpan: false,
+                btnUbah: !isFinal,
+                btnPosting: !isFinal,
+                btnCetak: true,
+                btnAddRow: false
             });
+
+            // Read-only everything
+            $("input[name='product_name[]'],input[name='product_chinese_name[]'],input[name='qty[]'],input[name='note[]']").prop('readonly', true);
+            $('.delete').attr('disabled', true);
+            $('.unit,.currency').attr('disabled', true).selectpicker('destroy').selectpicker();
+            $('#tanggal,#catatan').prop('disabled', true);
+
+            autoResizeAllInputs();
+        },
+        error(xhr) { Swal.fire({ icon:'error', title:'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' }); }
+    });
+}
+
+/* ══════════════════════════════════════════
+   MODE: EDIT (Ubah)
+══════════════════════════════════════════ */
+function klikUbah() {
+    currentMode = 'edit';
+    $('#action').val('update');
+
+    // Switch back to input table, hide show table
+    // But we need to keep the show data — so we copy from tampil to tabel1
+    // Actually the show.blade already renders into #tampil with the same #tabel1 and #form1
+    // So we just show tampilSection (which has the data) and enable editing
+    $('#tampilSection').removeClass('d-none');
+    $('#tableInputSection').addClass('d-none');
+
+    // Buttons
+    setButtons({ btnBatal: true, btnSimpan: true, btnUbah: false, btnPosting: false, btnCetak: false, btnAddRow: true });
+
+    // Enable fields
+    $('#tanggal,#catatan').prop('disabled', false);
+    $('#btnAddRow').prop('disabled', false);
+
+    // Make photo cells editable
+    let rowIndex = 1;
+    $('#tampilSection #tabel1 tbody tr').each(function() {
+        let $td = $(this).find('.photo-cell');
+        if ($td.length === 0) return;
+        let existingPhoto = $td.find('input[name="existing_photo[]"]').val() ?? '';
+        $td.html(`
+            <input class="form-control form-control-sm gambar" name="gambar[]" type="file" id="gambar_${rowIndex}" accept="image/*">
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_gambar_${rowIndex}"></div>
+            <input type="hidden" name="existing_photo[]" value="${existingPhoto}">`);
+        rowIndex++;
+    });
+
+    // Make data cells editable
+    $('#tampilSection #tabel1 tbody tr').each(function() {
+        let $td = $(this).find('.data-cell');
+        if ($td.length === 0) return;
+        let existingJson = $td.find('input[name="existing_data_json[]"]').val() ?? '';
+        let rowIdx = $(this).index();
+        $td.html(`
+            <input class="form-control form-control-sm data" name="data[]" type="file" id="data_${rowIdx}" multiple>
+            <input type="hidden" name="existing_data_json[]" value='${existingJson}'>
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_data_${rowIdx}"></div>`);
+    });
+
+    // Enable editable fields
+    $('.delete').removeAttr('disabled');
+    $('.unit').removeAttr('disabled').selectpicker('destroy').selectpicker();
+    $("input[name='product_name[]'],input[name='qty[]'],input[name='note[]']").prop('readonly', false);
+}
+
+/* ══════════════════════════════════════════
+   klikBatal — back to index
+══════════════════════════════════════════ */
+function klikBatal() {
+    showIndex();
+}
+
+/* ── Delete row ── */
+$(document).on('click', '.delete', function() {
+    if ($(this).attr('disabled')) return;
+    $(this).closest('tr').remove();
+    $("#tabel1 tbody tr").each((i, el) => {
+        let n = i + 1;
+        el.id = `baris_${n}`;
+        $(el).find('.no').val(n);
+    });
+});
+
+/* ── Keyboard navigation ── */
+$(document).on('keydown', '#tabel1 input, #tabel1 select', function(e) {
+    if (![9,13,37,38,39,40].includes(e.which)) return;
+    if (currentMode === 'view') return; // no navigation in view mode
+
+    let row     = $(this).closest('tr').index();
+    let col     = $(this).closest('td').index();
+    let lastRow = $('#tabel1 tbody tr:last-child').index();
+    let lastCol = $(this).closest('tr').find('td').length - 2;
+
+    if ([9,13,39].includes(e.which)) {
+        e.preventDefault();
+        if (col >= lastCol) {
+            if (row === lastRow) newRow();
+            $('#tabel1 tbody tr').eq(row+1).find('td').eq(1).find('input,select').focus();
+        } else {
+            $('#tabel1 tbody tr').eq(row).find('td').eq(col+1).find('input,select').focus();
         }
-    });   
-    
-    $(document).on('change', '.data', function () {
-
-        let input = this;
-        let files = input.files;
-
-        let previewId = '#preview_' + $(input).attr('id');
-
-        $(previewId).html('');
-        if (files.length <= 0) {
-            $(previewId).addClass('d-none');
-            return;
+    } else if (e.which === 37) {
+        e.preventDefault();
+        if (col <= 1) { row--; col = lastCol+1; }
+        $('#tabel1 tbody tr').eq(row).find('td').eq(col-1).find('input,select').focus();
+    } else if (e.which === 38) {
+        e.preventDefault();
+        if (row > 0) $('#tabel1 tbody tr').eq(row-1).find('td').eq(col).find('input,select').focus();
+    } else if (e.which === 40) {
+        e.preventDefault();
+        if (row === lastRow) {
+            newRow();
         }
+        $('#tabel1 tbody tr').eq(row+1).find('td').eq(col).find('input,select').focus();
+    }
+});
 
-        if (files.length > 0) {
-            $(previewId).removeClass('d-none');
+/* ══════════════════════════════════════════
+   klikSimpan
+══════════════════════════════════════════ */
+function klikSimpan() {
+    let action = $('#action').val();
+    let reqUrl = action === 'update' ? '/Buying/PurchaseInquiry/update' : '/Buying/PurchaseInquiry/save';
 
-            Array.from(files).forEach(file => {
-
-                let ext = file.name.split('.').pop().toLowerCase();
-
-                // IMAGE
-                if (file.type.startsWith('image/')) {
-
-                    let reader = new FileReader();
-
-                    reader.onload = function (event) {
-
-                        let html = `
-                            <div style="position:relative;">
-                                <a href="${event.target.result}" data-lightbox="image-${input}">
-                                    <img src="${event.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;">
-                                </a>
-                            </div>
-                        `;
-
-                        $(previewId).append(html);
-                    };
-
-                    reader.readAsDataURL(file);
-
-                } 
-                
-                // FILE NON IMAGE
-                else {
-
-                    let icon = 'fa-file';
-                    let color = '#6c757d';
-
-                    switch(ext) {
-
-                        case 'pdf':
-                            icon = 'fa-file-pdf';
-                            color = '#dc3545';
-                            break;
-
-                        case 'doc':
-                        case 'docx':
-                            icon = 'fa-file-word';
-                            color = '#0d6efd';
-                            break;
-
-                        case 'xls':
-                        case 'xlsx':
-                            icon = 'fa-file-excel';
-                            color = '#198754';
-                            break;
-
-                        case 'zip':
-                        case 'rar':
-                            icon = 'fa-file-zipper';
-                            color = '#fd7e14';
-                            break;
-                    }
-
-                    let html = `
-                        <div style="
-                            width:80px;
-                            height:80px;
-                            border:1px solid #dee2e6;
-                            border-radius:6px;
-                            background:#f8f9fa;
-                            display:flex;
-                            flex-direction:column;
-                            align-items:center;
-                            justify-content:center;
-                            gap:4px;
-                            padding:4px;
-                        ">
-                            <i class="fa-solid ${icon}" 
-                            style="font-size:28px;color:${color};">
-                            </i>
-
-                            <span style="
-                                font-size:9px;
-                                color:#6c757d;
-                                text-align:center;
-                                word-break:break-word;
-                            ">
-                                ${ext.toUpperCase()}
-                            </span>
-                        </div>
-                    `;
-
-                    $(previewId).append(html);
-                }
-            });
-        }
-    });      
-
-    let dataUom = @json($listuom);   
-    let dataCurrency = @json($listcurrency);   
-
-    //menambah baris
-    function newRow() {
-        let rowCount = $('#tabel1 tbody tr').length;
-        rowCount += 1;
-
-        // select subkategori ----------------------------------------------------------------------------
-        let select = "";
-
-        dataUom.forEach(function(value) {
-            // select += "<option value='"+value.ID+"'>" + value.SW + " (" + value.Description + ")" +"</option>"
-            select += "<option value='"+value.ID+"'>" + value.SW +"</option>"
-        });   
-
-        let select2 = "";
-
-        dataCurrency.forEach(function(value) {
-            // select += "<option value='"+value.ID+"'>" + value.SW + " (" + value.Description + ")" +"</option>"
-            select2 += "<option value='"+value.ID+"'>" + value.SW +"</option>"
-        });              
-
-        // Setup table row
-        let trStart = '<tr class="baris" id="baris_' + rowCount + '">';
-        let cell1 =
-            '<td class="m-0 p-0"> <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" style="color: black;" data-style="border" name="no[]" readonly="" value="'+rowCount+'"></td>';
-        let cell2 =
-            `<td class="m-0 p-0">
-                <input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_${rowCount}" accept="image/*">
-                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center d-none" id="preview_gambar_${rowCount}">
-                </div>
-            </td>`;
-        let cell3 =
-            '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 gambar_chinese" name="gambar_chinese[]" type="file" id="gambar_chinese_'+rowCount+'" accept="image/*" disabled></td>';            
-        let cell4 =
-            '<td class="m-0 p-0 text-center"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" style="color: black;" data-style="border" name="product_name[]" id="product_name_'+rowCount+'" value=""></td>';
-        let cell5 =
-            '<td class="m-0 p-0 text-center"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_chinese_name" style="color: black;" data-style="border" name="product_chinese_name[]" id="product_chinese_name_'+rowCount+'" value="" disabled></td>';
-        let cell6 =
-            '<td class="m-0 p-0"><input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" style="color: black;" data-style="border" name="qty[]" value="" id="qty_'+rowCount+'"></td>';
-        let cell7 =
-            '<td class="m-0 p-0">'+
-                '<select id="unit_'+rowCount+'" class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" data-live-search="true"><option value=""></option>' + select +
-                '</select>' +
-            '</td>';
-        let cell8 =
-            '<td class="m-0 p-0">'+
-                '<select id="currency_'+rowCount+'" class="selectpicker w-100 currency" name="currency[]" data-container="body" data-style="btn-default" data-live-search="true" disabled><option value=""></option>' + select2 +
-                '</select>' +
-            '</td>';
-        let cell9 =
-            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center price" style="color: black;" data-style="border" name="price[]" value="" id="price_'+rowCount+'" disabled></td>';
-        let cell10 =
-            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" style="color: black;" data-style="border" name="supplier[]" value="" id="supplier_'+rowCount+'" disabled></td>';
-        let cell11 =
-            '<td class="m-0 p-0"><input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" style="color: black;" data-style="border" name="note[]" value="" id="note_'+rowCount+'"></td>';
-        let cell12 =
-            `<td class="m-0 p-0">
-                <input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_${rowCount}" multiple>
-                <div id="preview_data_${rowCount}" class="d-flex flex-wrap gap-1 p-1 justify-content-center d-none"></div>
-            </td>
-            `;         
-        let cell13 =
-            '<td class="m-0 p-0"><input class="form-control form-control-sm fs-6 w-100 data_chinese" name="data_chinese[]" type="file" id="data_chinese_'+rowCount+'" multiple disabled></td>';         
-        let cell14 =
-            '<td class="m-0 p-0"><button type="button" class="btn btn-danger btn-sm delete"><i class="fa-solid fa-trash"></i></button></td>';           
-        let trEnd = '</tr>';            
-        let finalItem = "";
-        let rowitem = finalItem.concat(trStart, cell1, cell2,cell3, cell4,cell5, cell6, cell7,cell8,cell9,cell10,cell11,cell12,cell13,cell14,trEnd);
-        $("#tabel1 > tbody").append(rowitem);
-        $('#unit_'+rowCount).selectpicker();
-        $('#currency_'+rowCount).selectpicker();
-    } 
-
-    function klikBaru(){
-
-        $('#btnBaru').prop('disabled', true);
-        $('#btnBatal').prop('disabled', false);
-        $('#btnSimpan').prop('disabled', false);
-        $('#tanggal').prop('disabled', false);
-        $('#catatan').prop('disabled', false);
-        $('#newrow').prop('disabled', false);
-
-        // let idcari = $('#idcari').val()
-        // if (idcari != '') {
-        //     location.reload()
-        // }
-
-        let today = new Date();
-
-        let yyyy = today.getFullYear();
-        let mm = String(today.getMonth() + 1).padStart(2, '0');
-        let dd = String(today.getDate()).padStart(2, '0');
-
-        let tanggal = `${yyyy}-${mm}-${dd}`;     
-
-        $('#id_purchaseinquiry').val("");
-        $('#status').val("");
-        $('#tanggal').val(tanggal);
-
-        $('#action').val('simpan');
-        $("#tabel1 tbody").empty();
-        newRow()
-        var row = $('#tabel1').closest('tr').index();
-        var col = $('#tabel1').closest('td').index();
+    if (!$('#tanggal').val()) {
+        return Swal.fire({ icon:'error', title:'Oops...', text:'Date cannot be empty.' });
     }
 
-    function klikBatal(){
-        location.reload();
+    // Validate: find the correct form (could be in tableInputSection or tampilSection)
+    let $activeForm = currentMode === 'edit' ? $('#tampilSection form#form1') : $('#tableInputSection form#form1');
+    if (!$activeForm.length) {
+        $activeForm = $('form#form1').first();
     }
 
-    //hapus baris
-    $(document).on('click', '.delete', function () {
-        $(this).closest('tr').remove();
+    let emptyName = $activeForm.find('[name="product_name[]"]').filter(function() { return !$(this).val(); }).length;
+    let emptyQty  = $activeForm.find('[name="qty[]"]').filter(function() { return !$(this).val() || $(this).val()==0; }).length;
+    let emptyUnit = $activeForm.find('[name="unit[]"]').filter(function() { return !$(this).val(); }).length;
 
-        let number = $('#tabel1 tbody tr').length;
+    if (emptyName || emptyQty || emptyUnit) {
+        return Swal.fire({ icon:'error', title:'Oops...', text:'Some items are incomplete or quantity cannot be zero.' });
+    }
 
-        // if (number === 0) {
-        //     location.reload();
-        //     return;
-        // }
+    let formData = new FormData($activeForm[0]);
+    formData.delete('gambar[]');
+    formData.delete('data[]');
+    formData.append('tanggal', $('#tanggal').val());
+    formData.append('catatan', $('#catatan').val());
+    formData.append('id_purchaseinquiry', $('#id_purchaseinquiry').val());
 
-        // reindex ulang
-        $("#tabel1 tbody tr").each((i, elem) => {
+    $activeForm.find("input[name='gambar[]']").each(function(i) {
+        if (this.files.length && this.files[0].size) formData.append(`gambar[${i}]`, this.files[0]);
+    });
+    $activeForm.find("input[name='data[]']").each(function(i) {
+        Array.from(this.files).forEach((f,j) => formData.append(`data_files[${i}][]`, f));
+    });
 
-            let newIndex = i + 1;
+    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+    $.ajax({
+        type: 'POST', url: reqUrl, data: formData,
+        processData: false, contentType: false,
+        beforeSend: () => showBlockUI(),
+        complete:   () => hideBlockUI(),
+        success(res) {
+            $('#idcari').val(res.data.id_purchaseinquiry);
+            Swal.fire({ icon:'success', title:'Tersimpan', text: res.message })
+            .then(r => { if (r.isConfirmed) klikLihat(); });
+        },
+        error(xhr) { Swal.fire({ icon:'error', title:'Oops...', text: xhr.responseJSON?.message ?? 'Error' }); }
+    });
+}
 
-            elem.id = "baris_" + newIndex;
+/* ── klikCetak ── */
+function klikCetak() {
+    window.open(`/Buying/PurchaseInquiry/print?id=${$('#id_purchaseinquiry').val()}`, '_blank');
+}
 
-            $(elem).find('.product_name').attr('id', "product_name_" + newIndex);
-            $(elem).find('.qty').attr('id', "qty_" + newIndex);
-            $(elem).find('.unit').attr('id', "unit_" + newIndex);
-            $(elem).find('.note').attr('id', "note_" + newIndex);
+/* ── klikPosting ── */
+function klikPosting() {
+    let id = $('#id_purchaseinquiry').val();
+    if (!id) return Swal.fire({ icon:'error', title:'Oops...', text:'Data tidak ditemukan.' });
 
-            $(elem).find('.no').val(newIndex);
-        });
-    });    
+    Swal.fire({
+        title: 'Submit Purchase Inquiry',
+        html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Supplier" required>',
+        showCancelButton: true,
+        confirmButtonText: 'Submit & Kirim Email',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#6366f1',
+        cancelButtonColor: '#6b7280',
+        buttonsStyling: false,
 
-    $(document).on('keydown', '#tabel1 input, #tabel1 select', function(e) {
-
-        if ([9,13,37,38,39,40].includes(e.which)) {
-
-            var row = $(this).closest('tr').index();
-            var col = $(this).closest('td').index();
-            var lastRow = $('#tabel1 tbody tr:last-child').index();
-
-            // 🔥 ambil kolom terakhir input (note)
-            var lastCol = $(this).closest('tr').find('td').length - 2;
-
-            // 👉 TAB / ENTER / →
-            if ([9,13,39].includes(e.which)) {
-                e.preventDefault();
-
-                // kalau sudah di NOTE
-                if (col == lastCol) {
-                    if (row == lastRow) {
-                        newRow();
-                    }
-                    $('#tabel1 tbody tr').eq(row + 1)
-                        .find('td').eq(1)
-                        .find('input, select')
-                        .focus();
-                    return;
-                }
-
-                // pindah kanan
-                $('#tabel1 tbody tr').eq(row)
-                    .find('td').eq(col + 1)
-                    .find('input, select')
-                    .focus();
-            }
-
-            // ← kiri
-            else if (e.which === 37) {
-                e.preventDefault();
-
-                if (col == 1) {
-                    row--;
-                    col = lastCol;
-                }
-
-                $('#tabel1 tbody tr').eq(row)
-                    .find('td').eq(col - 1)
-                    .find('input, select')
-                    .focus();
-            }
-
-            // ↑ atas
-            else if (e.which === 38) {
-                e.preventDefault();
-
-                if (row > 0) {
-                    $('#tabel1 tbody tr').eq(row - 1)
-                        .find('td').eq(col)
-                        .find('input, select')
-                        .focus();
-                }
-            }
-
-            // ↓ bawah
-            else if (e.which === 40) {
-                e.preventDefault();
-
-                // kalau di baris terakhir & bukan kolom nomor
-                if (row == lastRow && col != 0) {
-                    newRow();
-                    $('#tabel1 tbody tr').eq(row + 1)
-                        .find('td').eq(1)
-                        .find('input, select')
-                        .focus();
-                    return;
-                }
-
-                $('#tabel1 tbody tr').eq(row + 1)
-                    .find('td').eq(col)
-                    .find('input, select')
-                    .focus();
-            }
+        customClass: {
+            confirmButton: 'btn btn-success',
+            cancelButton: 'btn btn-outline-secondary me-2'
+        },
+        preConfirm: () => {
+            let email = document.getElementById('swal_email').value;
+            if (!email) { Swal.showValidationMessage('Email tidak boleh kosong'); return false; }
+            return { email };
         }
-    }); 
-
-    function klikSimpan(){
-        let action = $('#action').val()
-
-        if (action == 'simpan') {
-            type = "POST";
-            url = "/Buying/PurchaseInquiry/save";
-        }else if(action == 'update'){
-            type = "POST";
-            url = "/Buying/PurchaseInquiry/update";
-        }
-
-        let tanggal = $('#tanggal').val()
-        let catatan = $('#catatan').val()
-
-        if (tanggal == '' || tanggal == null) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: "Date cannot be empty."
-            })
-            return;
-        }
-
-        // cek apa ada input yang kososng
-        var emptyInputs = $('#tabel1 [name="product_name[]"]').filter(function() {
-            return $(this).val() == 0;
-        });
-
-        var emptyInputs2 = $('#tabel1 [name="qty[]"]').filter(function() {
-            return $(this).val() == 0;
-        });
-
-        var emptyInputs3 = $('#tabel1 [name="unit[]"]').filter(function() {
-            return $(this).val() == 0;
-        });
-
-        if (emptyInputs.length || emptyInputs2.length || emptyInputs3.length) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: "Some items are incomplete or quantity cannot be zero. Please complete or remove empty rows."
-            })
-            return;
-        }
-
-        let form = document.getElementById('form1');
-        let formData = new FormData(form);    
-
-        formData.delete('gambar[]');
-        formData.delete('data[]');
-
-        formData.append("tanggal", $('#tanggal').val());
-        formData.append("catatan", $('#catatan').val());
-        formData.append("id_purchaseinquiry", $('#id_purchaseinquiry').val());
-
-        $("input[name='gambar[]']").each(function(i) {
-            let files = this.files;
-            if (files.length > 0 && files[0].size > 0) {
-                formData.append('gambar[' + i + ']', files[0]);
-            }
-            // kalau kosong tidak append → controller pakai existing_photo
-        });
-
-        $("input[name='data[]']").each(function(i) {
-            let files = this.files;
-            for (let j = 0; j < files.length; j++) {
-                formData.append('data_files[' + i + '][]', files[j]);
-            }
-        });
-        
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-
+    }).then(result => {
+        if (!result.isConfirmed) return;
         $.ajax({
-            type: type,
-            url: url,
-            data: formData,
-            processData: false,
-            contentType: false,
-            beforeSend: function(){
-                showBlockUI();
-            },
-            complete: function(){
-                hideBlockUI();
-            },
-            success: function(data){
-                let id_purchaseinquiry = data.data.id_purchaseinquiry;
-                $('#idcari').val(id_purchaseinquiry);
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Save',
-                    text: data.message,
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        klikLihat();
-                    }
-                });
-                return;
-            },
-            error: function(xhr) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: xhr.responseJSON.message,
-                })
-                return;
-            }
-        })
-    }   
-    
-    function klikUbah() {
-        $('#action').val('update');
-        $('#btnBaru').prop('disabled', true);
-        $('#btnBatal').prop('disabled', false);
-        $('#btnSimpan').prop('disabled', false);
-        $('#btnPosting').prop('disabled', true);
-        $('#btnCetak').prop('disabled', true);
-        $('#btnUbah').prop('disabled', true);
-        $('#tanggal').prop('disabled', false);
-        $('#catatan').prop('disabled', false);
-        $('#newrow').prop('disabled', false);
-
-        // ganti photo cell jadi input file
-        let rowIndex = 1;
-        $('#tabel1 tbody tr').each(function() {
-            let td = $(this).find('.photo-cell');
-            let existingPhoto = td.find('input[name="existing_photo[]"]').val() ?? '';
-
-            td.html(`
-                <input class="form-control form-control-sm fs-6 w-100 gambar" name="gambar[]" type="file" id="gambar_${rowIndex}" accept="image/*">
-                <div class="preview-container d-flex flex-wrap gap-2 mt-2 justify-content-center d-none" id="preview_gambar_${rowIndex}">
-                <input type="hidden" name="existing_photo[]" value="${existingPhoto}">`
-            );
-            rowIndex++;
+            type:'POST', url:'/Buying/PurchaseInquiry/submit',
+            data: { id_purchaseinquiry:id, email_tujuan:result.value.email, _token:$('meta[name="csrf-token"]').attr('content') },
+            beforeSend: () => showBlockUI(),
+            complete:   () => hideBlockUI(),
+            success(res) { Swal.fire({ icon:'success', title:'Success', text:res.message }).then(() => klikLihat()); },
+            error(xhr)   { Swal.fire({ icon:'error', title:'Oops...', text:xhr.responseJSON?.message }); }
         });
+    });
+}
 
-        $('#tabel1 tbody tr').each(function() {
-            let td = $(this).find('.data-cell');
-            let existingDataJson = td.find('input[name="existing_data_json[]"]').val() ?? '';
-            
-            console.log('existing data:', existingDataJson); // cek ini
-            
-            let rowIdx = $(this).index();
-            td.html(`
-                <input class="form-control form-control-sm fs-6 w-100 data" name="data[]" type="file" id="data_${rowIdx}" multiple>
-                <input type="hidden" name="existing_data_json[]" value='${existingDataJson}'>
-                <div id="preview_data_${rowIdx}" class="d-flex flex-wrap gap-1 p-1 justify-content-center d-none"></div>
-                `
-            );
-        });
-
-        $('.delete').removeAttr("disabled");
-        $('.unit').removeAttr("disabled");
-        $('.unit').selectpicker('destroy');
-        $('.unit').selectpicker();
-
-        $("input[name='product_name[]']").prop('readonly', false)
-        $("input[name='qty[]']").prop('readonly', false)
-        $("input[name='note[]']").prop('readonly', false)
-    }    
-
-    function klikLihat(){
-        let idcari = $('#idcari').val()
-
-        if (idcari == '' || idcari == null) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: "Cari Tidak Boleh Kosong",
-            })
-            return;
-        }
-
-        data = {
-            idcari: idcari
-        }
-
-        $.ajax({
-            type: 'GET',
-            url: "/Buying/PurchaseInquiry/show",
-            data: data,
-            dataType: 'JSON',
-            beforeSend: function() {
-                showBlockUI();
-            },
-            complete: function() {
-                hideBlockUI();
-            },
-            success: function(data) {
-                header = data.data.header;
-                $('#tampil').html(data.data.html);
-                $('.unit').selectpicker();
-                $('.currency').selectpicker();
-                $('#id_purchaseinquiry').val(header.SW);
-                $('#tanggal').val(header.TransDate);
-                $('#catatan').val(header.Remarks);
-                $('#status').val(header.Status);
-                $('#btnBatal').prop('disabled', false);
-
-                // $('#btnUbah').prop('disabled', false);
-                if (header.Status == 'Sent') {
-                    $('#btnUbah').prop('disabled', true);
-                    $('#btnPosting').prop('disabled', true);
-                }else if(header.Status == 'Draft'){
-                    $('#btnUbah').prop('disabled', false);
-                    $('#btnPosting').prop('disabled', false);
-                }
-
-                $("input[name='product_name[]']").prop('readonly', true)
-                $("input[name='product_chinese_name[]']").prop('readonly', true)
-                $("input[name='qty[]']").prop('readonly', true)
-                $('.delete').attr("disabled", true)
-                $('.unit').attr("disabled", true)
-                $('.unit').selectpicker('destroy')
-                $('.unit').selectpicker()
-                $("input[name='note[]']").prop('readonly', true)
-                $("#tanggal").prop('disabled', true)
-                $("#catatan").prop('disabled', true)
-                $('#btnBaru').prop('disabled', false);
-                $('#btnCetak').prop('disabled', false);
-                $('#btnSimpan').prop('disabled', true);
-
-                $('.currency').attr("disabled", true)
-                $('.currency').selectpicker('destroy')
-                $('.currency').selectpicker()
-
-
-                autoResizeAllInputs();
-            },
-            error: function(xhr) {
-                let message = xhr?.responseJSON?.message == undefined ? "Server Error" : xhr?.responseJSON?.message
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: message,
-                })
-                return;
-            }
-        });
-    }
-
-    function klikCetak(){
-        id_purchaseinquiry = $('#id_purchaseinquiry').val()
-
-        let printURL = `/Buying/PurchaseInquiry/print?id=${id_purchaseinquiry}`;
-        window.open(printURL, '_blank');
-        return   
-    }
-
-    function klikPosting(){
-        let id_purchaseinquiry = $('#id_purchaseinquiry').val();
-
-        if (id_purchaseinquiry == '' || id_purchaseinquiry == null) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: 'Data tidak ditemukan.' });
-            return;
-        }
-
-        // $.ajax({
-        //     type: 'POST',
-        //     url: '/Buying/PurchaseInquiry/submit',
-        //     data: {
-        //         id_purchaseinquiry : id_purchaseinquiry,
-        //         _token             : $('meta[name="csrf-token"]').attr('content')
-        //     },
-        //     beforeSend: function(){ showBlockUI(); },
-        //     complete:   function(){ hideBlockUI(); },
-        //     success: function(data){
-        //         Swal.fire({ icon: 'success', title: 'Success', text: data.message })
-        //         .then(() => { klikLihat(); });
-        //     },
-        //     error: function(xhr){
-        //         Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON.message });
-        //     }
-        // });        
-
-        Swal.fire({
-            title: 'Submit Purchase Inquiry',
-            html:
-                '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Supplier">',
-            showCancelButton: true,
-            confirmButtonText: 'Submit & Kirim Email',
-            cancelButtonText: 'Batal',
-            confirmButtonColor: '#6d5fd5',  // warna ungu seperti di gambar
-            cancelButtonColor: '#6c757d',   // warna abu-abu untuk Batal
-            buttonsStyling: true,
-            preConfirm: () => {
-                let email = document.getElementById('swal_email').value;
-                if (!email) {
-                    Swal.showValidationMessage('Email tidak boleh kosong');
-                    return false;
-                }
-                return { email: email };
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    type: 'POST',
-                    url: '/Buying/PurchaseInquiry/submit',
-                    data: {
-                        id_purchaseinquiry : id_purchaseinquiry,
-                        email_tujuan       : result.value.email,
-                        _token             : $('meta[name="csrf-token"]').attr('content')
-                    },
-                    beforeSend: function(){ showBlockUI(); },
-                    complete:   function(){ hideBlockUI(); },
-                    success: function(data){
-                        Swal.fire({ icon: 'success', title: 'Success', text: data.message })
-                        .then(() => { klikLihat(); });
-                    },
-                    error: function(xhr){
-                        Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON.message });
-                    }
-                });
-            }
-        });
-    }
 </script>
 @endsection

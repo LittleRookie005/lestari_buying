@@ -1,57 +1,75 @@
-<div class="card-body pt-3">
-    <div class="row">
-        <div class="col-md-12">
-            <div id="tampil">
-                <div class="table-responsive text-nowrap">
-                    <table class="table table-sm" id="tabel2" width="100%">
-                        <thead class="table-secondary">
-                            <tr style="text-align: center">
-                                <th width="5%">NO.</th>
-                                <th>Ref. No</th>
-                                <th>Date Purchase Information</th>
-                                <th>Remarks Purchase Information</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($dataRFI as $item)
-                            <tr class="text-center baris" id="baris_{{$loop->iteration}}">
-                                <td class="m-0 p-0">
-                                    <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" style="color: black;" data-style="border" name="no[]" readonly="" value="{{$loop->iteration}}">
-                                </td>
-                                <td class="m-0 p-0 text-center">
-                                    <input type="text" class="form-control form-control-sm fs-6 w-100 refno" style="color: black;" data-style="border" name="refno[]" id="refno_{{$loop->iteration}}" value="{{$item->Code}}" readonly>
-                                    <input type="hidden" name="id_purcahseinquiry[]" id="id_purcahseinquiry_{{$loop->iteration}}" value="{{ $item->SW }}">
-                                </td>
-                                <td class="m-0 p-0">
-                                    <input type="text" class="form-control form-control-sm fs-6 w-100 text-center tanggal" style="color: black;" data-style="border" name="tanggal[]" value="{{$item->TransDate}}" id="tanggal_{{$loop->iteration}}" readonly>
-                                </td>                  
-                                <td class="m-0 p-0">
-                                    <input type="text" class="form-control form-control-sm fs-6 w-100 text-center remarks" style="color: black;" data-style="border" name="remarks[]" value="{{$item->Remarks}}" id="remarks_{{$loop->iteration}}" readonly>
-                                </td>                  
-                                <td class="m-0 p-0">
-                                    <input type="text" class="form-control form-control-sm fs-6 w-100 text-center status" style="color: black;" data-style="border" name="status[]" value="{{$item->Status}}" id="status_{{$loop->iteration}}" readonly>
-                                </td>                  
-                                <td class="m-0 p-0">
-                                    <button type="button" class="btn btn-success btn-sm proses" onclick="klikProses({{ $item->SW }})">
-                                        <i class="fa-solid fa-right-long"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            @endforeach                                
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div> 
+{{-- data.blade.php — Supplier Offer --}}
+
+{{-- ── Header bar ── --}}
+<div class="po-ph">
+    <div class="po-ph-left">
+        <button class="btn-vx-out" id="btnBack" onclick="klikBack()">
+            <i class="fa-solid fa-arrow-left fa-sm"></i>
+            <span class="d-none d-sm-inline">Back</span>
+        </button>
+
+        <button class="btn-vx-out d-none" id="btnCetak" onclick="klikCetak()">
+            <i class="fa-solid fa-print fa-sm"></i> Cetak
+        </button>
+
+        <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> Save
+        </button>
+
+        <button class="btn-vx-out d-none" id="btnUbah" onclick="klikUbah()">
+            <i class="fa-solid fa-pen fa-sm"></i> Edit
+        </button>
+
+        <input type="hidden" id="action" value="">
+        <input type="hidden" id="id_purchaseinquiry" value="">
+        {{-- <input type="hidden" id="id_supplier_offer" value=""> --}}
+    </div>
+
+    <div>
+        <button class="btn-vx btn-vx-submit d-none" id="btnPosting" onclick="klikPosting()">
+            <i class="fa-solid fa-paper-plane fa-sm"></i>
+            <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+            <span class="d-sm-none">Submit</span>
+        </button>
+    </div>
 </div>
-<head>
-    <style>
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-          display: none;
-        }
-    </style>
-</head>
+
+{{-- ── Header fields ── --}}
+<div class="form-fields-wrap">
+    <div class="field-group">
+        <div>
+            <span class="field-label">Ref. No</span>
+            <input class="field-input" type="text" id="refno" readonly placeholder="-">
+        </div>
+        <div>
+            <span class="field-label">Trans Date</span>
+            <input class="field-input" type="date" id="tanggal" value="{{ $tanggal }}">
+        </div>
+        <div>
+            <span class="field-label">Status</span>
+            <input class="field-input" type="text" id="status" disabled placeholder="-">
+        </div>
+        <div>
+            <span class="field-label">ID Offer</span>
+            <input class="field-input" type="text" id="id_supplier_offer" disabled>
+        </div>
+    </div>
+    <div>
+        <span class="field-label">Remarks</span>
+        <textarea class="field-input field-textarea" id="catatan" rows="2" placeholder="Catatan / keterangan..."></textarea>
+    </div>
+</div>
+
+{{-- ── Items area ── --}}
+<div class="table-section">
+    <div class="table-section-header">
+        <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:#92400e;margin-right:.4rem;"></i>Items</span>
+    </div>
+    <div id="tampil">
+        {{-- Will be populated by klikProses() via AJAX --}}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fa-solid fa-hand-pointer"></i></div>
+            <p>Pilih Purchase Information dari daftar untuk mulai.</p>
+        </div>
+    </div>
+</div>

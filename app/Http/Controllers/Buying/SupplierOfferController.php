@@ -5,17 +5,7 @@ namespace App\Http\Controllers\Buying;
 use App\Mail\GeneralMail;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Str;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
-// use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Validator;
-
 use Illuminate\Support\Facades\DB as FacadesDB;
 
 use Intervention\Image\ImageManager;
@@ -24,146 +14,125 @@ use Intervention\Image\Drivers\Gd\Driver;
 use App\Models\erp\supplieroffer;
 use App\Models\erp\supplierofferitem;
 use App\Models\erp\supplierofferitemdetail;
-
 use App\Models\erp\purchaseinquiry;
 
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Mail\Message;
 
-class SupplierOfferController extends Controller{
-    private function SetReturn($success,$message,$data,$error){
-        $data_return = [
-            "success"=>$success,
-            "message"=>$message,
-            "data"=>$data,
-            "error"=>$error
+class SupplierOfferController extends Controller
+{
+    private function SetReturn($success, $message, $data, $error)
+    {
+        return [
+            "success" => $success,
+            "message" => $message,
+            "data"    => $data,
+            "error"   => $error
         ];
-        return $data_return;
     }
 
-    // ── Helper function (taruh di atas submit method atau di trait) ──
-    private function imageToBase64(string $path): ?string
-    {
-        if (!file_exists($path)) return null;
-        $mime = mime_content_type($path);
-        $data = base64_encode(file_get_contents($path));
-        return "data:{$mime};base64,{$data}";
-    }    
-
+    // ══════════════════════════════════════════════════════════
+    //  INDEX
+    // ══════════════════════════════════════════════════════════
     public function index(){
-        $tanggal = date('Y-m-d');
+        $tanggal      = date('Y-m-d');
+        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
-        // $dataRFI = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM purchaseinquiry WHERE Status <> 'Draft' ORDER BY TransDate");
         $dataRFI = FacadesDB::select("
-        SELECT
-            A.SW,
-            A.TransDate,
-            A.Remarks,
-            B.`Status`,
-            CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code
-        FROM
-            purchaseinquiry A
+            SELECT
+                A.SW,
+                A.TransDate,
+                B.Remarks,
+                B.Status,
+                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code
+            FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
-        WHERE
-            A.Active = 'P'
+            WHERE A.Active = 'P'
+            ORDER BY A.ID DESC
         ");
 
-        return view('Buying.SupplierOffer.index',compact('tanggal','listuom','dataRFI'));
+        return view('Buying.SupplierOffer.index', compact('tanggal', 'listuom', 'listcurrency', 'dataRFI'));
     }
 
+    // ══════════════════════════════════════════════════════════
+    //  SHOW (AJAX → returns HTML + header)
+    // ══════════════════════════════════════════════════════════
     public function show(Request $request){
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getHeader = FacadesDB::select("
-        SELECT
-            A.SW,
-            B.TransDate,
-            B.Remarks,
-            B.`Status`,
-            CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
-            A.ID idPI,
-            B.Status StatusOffer,
-            B.ID
-        FROM
-            purchaseinquiry A
+            SELECT
+                A.SW,
+                A.TransDate AS PITransDate,
+                A.Remarks AS PIRemarks,
+                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                A.ID AS idPI,
+                B.ID,
+                B.TransDate,
+                B.Remarks,
+                B.Status AS StatusOffer
+            FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
-        WHERE
-            A.SW = ?
-            AND A.Active = 'P'
-        ",[$id_purchaseinquiry]);
+            WHERE A.SW = ? AND A.Active = 'P'
+        ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            $data = $this->SetReturn(false, "Data Not Found", null, null);
-            return response()->json($data, 404);
+            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
         }
         $Header = $getHeader[0];
 
         $items = FacadesDB::select("
-        SELECT
-            A.Photo,
-            A.Qty,
-            A.Unit,
-            B.SW UOM,
-            A.Product,
-            C.Product ProdChinese,
-            A.IDM,
-            A.Ordinal,
-            C.IDM idSupplierOffer,
-            A.Data,
-            C.Ordinal OrdSupOffer
-        FROM
-            `purchaseinquiryitem` A
+            SELECT
+                A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
+                C.Product AS ProdChinese,
+                A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
+                C.IDM AS idSupplierOffer,
+                C.Ordinal AS OrdSupOffer
+            FROM purchaseinquiryitem A
             LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
             JOIN unit B ON A.Unit = B.ID
-        WHERE
-            A.IDM = ?
-        ",[$Header->idPI]);
-        
-        foreach ($items as $key => $value) {
-            $getDetail = FacadesDB::select("
-                SELECT
-                    A.Ordinal,
-                    A.Supplier,
-                    A.Photo PhotoChinese,
-                    A.Currency,
-                    A.Price,
-                    A.Note,
-                    A.Data DataChinese,
-                    A.LinkID,
-                    A.LinkOrd,
-                    B.SW Kurs
-                FROM
-                    `supplierofferitemdetail` A
-                    JOIN unit B ON A.Currency = B.ID
-                WHERE
-                    LinkID = '$value->idSupplierOffer'
-                    AND LinkOrd = '$value->OrdSupOffer'
-            ");
+            WHERE A.IDM = ?
+        ", [$Header->idPI]);
 
-            if ($getDetail) {
-                $items[$key]->Detail = $getDetail;
-            }else{
+        foreach ($items as $key => $value) {
+            if ($value->idSupplierOffer) {
+                $getDetail = FacadesDB::select("
+                    SELECT
+                        A.Ordinal, A.Supplier,
+                        A.Photo AS PhotoChinese,
+                        A.Currency, A.Price, A.Note,
+                        A.Data AS DataChinese,
+                        A.LinkID, A.LinkOrd,
+                        B.SW AS Kurs
+                    FROM supplierofferitemdetail A
+                    JOIN unit B ON A.Currency = B.ID
+                    WHERE A.LinkID = ? AND A.LinkOrd = ?
+                ", [$value->idSupplierOffer, $value->OrdSupOffer]);
+
+                $items[$key]->Detail = $getDetail ?: [];
+            } else {
                 $items[$key]->Detail = [];
             }
         }
 
-        $returnHTML = view('Buying.SupplierOffer.show',compact('items','listuom','Header','listcurrency'))->render();
+        $returnHTML = view('Buying.SupplierOffer.show', compact(
+            'items', 'listuom', 'Header', 'listcurrency'
+        ))->render();
 
-        $data_return = [
-            'html' => $returnHTML,
-            'items' => $items,
+        return response()->json($this->SetReturn(true, "Success", [
+            'html'   => $returnHTML,
+            'items'  => $items,
             'header' => $Header,
-        ];
-
-        $data = $this->SetReturn(true, "Success", $data_return, null);
-        return response()->json($data, 200);
+        ], null), 200);
     }
 
-    public function store(Request $request) {
+    // ══════════════════════════════════════════════════════════
+    //  STORE (new offer)
+    // ══════════════════════════════════════════════════════════
+    public function store(Request $request){
         $tanggal            = $request->tanggal;
         $catatan            = $request->catatan;
         $id_purchaseinquiry = $request->id_purchaseinquiry;
@@ -174,12 +143,11 @@ class SupplierOfferController extends Controller{
         $prices     = $request->price    ?? [];
         $suppliers  = $request->supplier ?? [];
         $notes      = $request->note     ?? [];
-
         $qtys             = $request->qty            ?? [];
         $units            = $request->unit           ?? [];
         $prodchinesenames = $request->prodchinesename ?? [];
 
-        // Kelompokkan index detail row berdasarkan linkid
+        // Group detail rows by linkid
         $groups     = [];
         $groupOrder = [];
         foreach ($linkids as $i => $linkid) {
@@ -214,32 +182,21 @@ class SupplierOfferController extends Controller{
                 $LinkOrd     = (int)($parts[1] ?? 0);
                 $itemOrdinal = $itemIdx + 1;
 
-                $qty         = $qtys[$itemIdx]             ?? null;
-                $unit        = $units[$itemIdx]            ?? null;
-                $prodchinese = $prodchinesenames[$itemIdx] ?? null;
-
-                $item   = supplierofferitem::create([
+                $item = supplierofferitem::create([
                     'IDM'     => $headerId,
                     'Ordinal' => $itemOrdinal,
-                    'Product' => $prodchinese,
-                    'Qty'     => $qty,
-                    'Unit'    => $unit,
+                    'Product' => $prodchinesenames[$itemIdx] ?? null,
+                    'Qty'     => $qtys[$itemIdx] ?? null,
+                    'Unit'    => $units[$itemIdx] ?? null,
                     'LinkID'  => $LinkID,
                     'LinkOrd' => $LinkOrd,
                 ]);
                 $itemId = $item->IDM;
 
-                // ── Per detail row ───────────────────────────────────
                 foreach ($groups[$linkid] as $detailIdx => $rowIdx) {
-                    $currency = $currencies[$rowIdx] ?? null;
-                    $price    = $prices[$rowIdx]     ?? null;
-                    $supplier = $suppliers[$rowIdx]  ?? null;
-                    $note     = $notes[$rowIdx]      ?? null;
-
-                    
-                    // ── Foto Chinese per item (multi file) ───────────────
+                    // ── Photo Chinese ──
                     $photoFiles = [];
-                    $newFiles   = $request->file('gambarchinese')[$rowIdx] ?? null;
+                    $newFiles   = $request->file("gambarchinese.{$rowIdx}");
                     if ($newFiles) {
                         if (!is_array($newFiles)) $newFiles = [$newFiles];
                         foreach ($newFiles as $fi => $f) {
@@ -253,14 +210,14 @@ class SupplierOfferController extends Controller{
                         }
                     }
 
-                    // Attachment supplier per detail (multi file)
+                    // ── Data attachment ── (FIX: $fi variable scope bug)
                     $dataFiles   = [];
-                    $detailFiles = $request->file('data_chinese_files')[$rowIdx] ?? [];
+                    $detailFiles = $request->file("data_chinese_files.{$rowIdx}") ?? [];
                     if (!is_array($detailFiles)) $detailFiles = [$detailFiles];
-                    foreach ($detailFiles as $df) {
+                    foreach ($detailFiles as $dfi => $df) {
                         if ($df && $df->isValid()) {
                             $ext   = $df->getClientOriginalExtension();
-                            $fname = $id_purchaseinquiry . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.' . $ext;
+                            $fname = $id_purchaseinquiry . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
                             $df->move($pathData, $fname);
                             $dataFiles[] = $fname;
                         }
@@ -268,14 +225,14 @@ class SupplierOfferController extends Controller{
 
                     supplierofferitemdetail::create([
                         'Ordinal'  => $detailIdx + 1,
-                        'Supplier' => $supplier,
+                        'Supplier' => $suppliers[$rowIdx] ?? null,
                         'Photo'    => !empty($photoFiles) ? json_encode($photoFiles) : null,
-                        'Currency' => $currency,
-                        'Price'    => $price,
-                        'Note'     => $note,
+                        'Currency' => $currencies[$rowIdx] ?? null,
+                        'Price'    => $prices[$rowIdx] ?? null,
+                        'Note'     => $notes[$rowIdx] ?? null,
                         'Data'     => !empty($dataFiles) ? json_encode($dataFiles) : null,
                         'LinkID'   => $itemId,
-                        'LinkOrd'  => $itemOrdinal,                        
+                        'LinkOrd'  => $itemOrdinal,
                     ]);
                 }
             }
@@ -292,7 +249,10 @@ class SupplierOfferController extends Controller{
         }
     }
 
-    public function update(Request $request) {
+    // ══════════════════════════════════════════════════════════
+    //  UPDATE
+    // ══════════════════════════════════════════════════════════
+    public function update(Request $request){
         $tanggal            = $request->tanggal;
         $catatan            = $request->catatan;
         $id_purchaseinquiry = $request->id_purchaseinquiry;
@@ -302,14 +262,12 @@ class SupplierOfferController extends Controller{
         $prices     = $request->price    ?? [];
         $suppliers  = $request->supplier ?? [];
         $notes      = $request->note     ?? [];
-
         $qtys                  = $request->qty                    ?? [];
         $units                 = $request->unit                   ?? [];
         $prodchinesenames      = $request->prodchinesename        ?? [];
         $existingPhotosChinese = $request->existing_photo_chinese ?? [];
         $existingDataJsons     = $request->existing_data_chinese_json ?? [];
 
-        // Kelompokkan index detail row berdasarkan linkid
         $groups     = [];
         $groupOrder = [];
         foreach ($linkids as $i => $linkid) {
@@ -328,10 +286,7 @@ class SupplierOfferController extends Controller{
 
         FacadesDB::beginTransaction();
         try {
-            $cekData = FacadesDB::selectOne(
-                "SELECT * FROM supplieroffer WHERE RefNo = ?",
-                [$id_purchaseinquiry]
-            );
+            $cekData = FacadesDB::selectOne("SELECT * FROM supplieroffer WHERE RefNo = ?", [$id_purchaseinquiry]);
             if (!$cekData) {
                 return response()->json(['success' => false, 'message' => 'Data not found'], 404);
             }
@@ -342,9 +297,12 @@ class SupplierOfferController extends Controller{
                 'Remarks'   => $catatan,
             ]);
 
-            // Hapus item lama
+            // Delete old items
+            $oldItems = FacadesDB::select("SELECT IDM, Ordinal FROM supplierofferitem WHERE IDM = ?", [$headerId]);
+            foreach ($oldItems as $oi) {
+                supplierofferitemdetail::where('LinkID', $oi->IDM)->where('LinkOrd', $oi->Ordinal)->delete();
+            }
             supplierofferitem::where('IDM', $headerId)->delete();
-            supplierofferitemdetail::where('LinkID', $headerId)->delete();
 
             foreach ($groupOrder as $itemIdx => $linkid) {
                 $parts       = explode('-', $linkid);
@@ -352,38 +310,33 @@ class SupplierOfferController extends Controller{
                 $LinkOrd     = (int)($parts[1] ?? 0);
                 $itemOrdinal = $itemIdx + 1;
 
-                $qty         = $qtys[$itemIdx]             ?? null;
-                $unit        = $units[$itemIdx]            ?? null;
-                $prodchinese = $prodchinesenames[$itemIdx] ?? null;
-
-                $item   = supplierofferitem::create([
+                $item = supplierofferitem::create([
                     'IDM'     => $headerId,
                     'Ordinal' => $itemOrdinal,
-                    'Product' => $prodchinese,
-                    'Qty'     => $qty,
-                    'Unit'    => $unit,
+                    'Product' => $prodchinesenames[$itemIdx] ?? null,
+                    'Qty'     => $qtys[$itemIdx] ?? null,
+                    'Unit'    => $units[$itemIdx] ?? null,
                     'LinkID'  => $LinkID,
                     'LinkOrd' => $LinkOrd,
                 ]);
                 $itemId = $item->IDM;
 
-                // ── Per detail row ───────────────────────────────────
                 foreach ($groups[$linkid] as $detailIdx => $rowIdx) {
-                    $currency = $currencies[$rowIdx] ?? null;
-                    $price    = $prices[$rowIdx]     ?? null;
-                    $supplier = $suppliers[$rowIdx]  ?? null;
-                    $note     = $notes[$rowIdx]      ?? null;
-
-                    // ── Foto Chinese per item ────────────────────────────
-                    $photoFiles      = [];
+                    // ── Photo Chinese ──
+                    $photoFiles        = [];
                     $existingPhotoJson = $existingPhotosChinese[$rowIdx] ?? null;
-                    $newFiles          = $request->file('gambarchinese')[$rowIdx] ?? null;
+                    $newFiles          = $request->file("gambarchinese.{$rowIdx}");
 
-                    $hasNewPhoto = !empty($newFiles) && collect($newFiles)
-                    ->filter(fn($f) => $f && $f->isValid())->count() > 0;
+                    $hasNewPhoto = false;
+                    if ($newFiles) {
+                        if (!is_array($newFiles)) $newFiles = [$newFiles];
+                        foreach ($newFiles as $f) {
+                            if ($f && $f->isValid()) { $hasNewPhoto = true; break; }
+                        }
+                    }
 
                     if ($hasNewPhoto) {
-                        // Hapus file lama dulu
+                        // Delete old photos
                         if ($existingPhotoJson) {
                             $oldPhotos = json_decode($existingPhotoJson, true) ?? [];
                             foreach ($oldPhotos as $oldFile) {
@@ -391,7 +344,6 @@ class SupplierOfferController extends Controller{
                                 if (file_exists($oldPath)) unlink($oldPath);
                             }
                         }
-                        // Simpan file baru
                         foreach ($newFiles as $fi => $f) {
                             if ($f && $f->isValid()) {
                                 $fname = $id_purchaseinquiry . '_cn_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.jpg';
@@ -402,16 +354,15 @@ class SupplierOfferController extends Controller{
                             }
                         }
                     } else {
-                        // Tidak ada upload baru, pakai existing
                         if ($existingPhotoJson) {
                             $decoded    = json_decode($existingPhotoJson, true);
                             $photoFiles = is_array($decoded) ? $decoded : [$existingPhotoJson];
                         }
-                    }                    
+                    }
 
-                    // Cek apakah ada file baru untuk detail ini
+                    // ── Data attachment ──
                     $dataFiles   = [];
-                    $detailFiles = $request->file('data_chinese_files')[$rowIdx] ?? [];
+                    $detailFiles = $request->file("data_chinese_files.{$rowIdx}") ?? [];
                     if (!is_array($detailFiles)) $detailFiles = [$detailFiles];
 
                     $hasNewData = false;
@@ -420,7 +371,6 @@ class SupplierOfferController extends Controller{
                     }
 
                     if ($hasNewData) {
-                        // Hapus file lama dulu
                         $existingDataJson = $existingDataJsons[$rowIdx] ?? null;
                         if ($existingDataJson) {
                             $oldFiles = json_decode($existingDataJson, true) ?? [];
@@ -429,19 +379,15 @@ class SupplierOfferController extends Controller{
                                 if (file_exists($oldPath)) unlink($oldPath);
                             }
                         }
-                        // Simpan file baru
-                        foreach ($detailFiles as $df) {
+                        foreach ($detailFiles as $dfi => $df) {
                             if ($df && $df->isValid()) {
                                 $ext   = $df->getClientOriginalExtension();
-                                $fname = $id_purchaseinquiry . '_data_'
-                                    . $itemOrdinal . '_' . ($detailIdx + 1)
-                                    . '_' . uniqid() . '.' . $ext;
+                                $fname = $id_purchaseinquiry . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
                                 $df->move($pathData, $fname);
                                 $dataFiles[] = $fname;
                             }
                         }
                     } else {
-                        // Tidak ada upload baru, pakai existing
                         $existingDataJson = $existingDataJsons[$rowIdx] ?? null;
                         if ($existingDataJson) {
                             $decoded   = json_decode($existingDataJson, true);
@@ -451,11 +397,11 @@ class SupplierOfferController extends Controller{
 
                     supplierofferitemdetail::create([
                         'Ordinal'  => $detailIdx + 1,
-                        'Supplier' => $supplier,
+                        'Supplier' => $suppliers[$rowIdx] ?? null,
                         'Photo'    => !empty($photoFiles) ? json_encode($photoFiles) : null,
-                        'Currency' => $currency,
-                        'Price'    => $price,
-                        'Note'     => $note,
+                        'Currency' => $currencies[$rowIdx] ?? null,
+                        'Price'    => $prices[$rowIdx] ?? null,
+                        'Note'     => $notes[$rowIdx] ?? null,
                         'Data'     => !empty($dataFiles) ? json_encode($dataFiles) : null,
                         'LinkID'   => $itemId,
                         'LinkOrd'  => $itemOrdinal
@@ -472,25 +418,26 @@ class SupplierOfferController extends Controller{
         }
     }
 
-    public function submit(Request $request){
+    // ══════════════════════════════════════════════════════════
+    //  SUBMIT (send email)
+    // ══════════════════════════════════════════════════════════
+    public function submit(Request $request)
+    {
         $id_purchaseinquiry = $request->id_purchaseinquiry;
         $email_tujuan       = $request->email_tujuan;
 
-        // ── Header ──────────────────────────────────────────────
         $getHeader = FacadesDB::select("
             SELECT
-                A.ID idSupplierOffer,
-                B.ID idPurchaseInquiry,
+                A.ID AS idSupplierOffer,
+                B.ID AS idPurchaseInquiry,
                 B.SW,
                 A.TransDate,
-                CONCAT('PI/',B.SWYear,'/',LPAD(B.SWMonth,2,'0'),'/',LPAD(B.SWOrdinal,3,'0')) Code,
-                A.`Status`,
+                CONCAT('PI/', B.SWYear, '/', LPAD(B.SWMonth, 2, '0'), '/', LPAD(B.SWOrdinal, 3, '0')) Code,
+                A.Status,
                 A.Remarks
-            FROM
-                `supplieroffer` A
-                JOIN purchaseinquiry B ON A.RefNo = B.SW
-            WHERE
-                B.SW = ?
+            FROM supplieroffer A
+            JOIN purchaseinquiry B ON A.RefNo = B.SW
+            WHERE B.SW = ?
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
@@ -498,177 +445,86 @@ class SupplierOfferController extends Controller{
         }
         $getHeader = $getHeader[0];
 
-        // ── Items + Details ──────────────────────────────────────
         $items = FacadesDB::select("
             SELECT
-                B.Photo,
-                B.Product,
-                B.Qty,
-                C.SW UOM,
-                B.Note,
-                B.`Data` DataPI,
-                A.Product ProdChinese,
-                A.IDM,
-                A.Ordinal
-            FROM
-                supplierofferitem A
-                JOIN purchaseinquiryitem B ON A.LinkID = B.IDM AND A.LinkOrd = B.Ordinal
-                JOIN unit C ON A.Unit = C.ID
-            WHERE
-                A.IDM = ?
+                B.Photo, B.Product, B.Qty, C.SW AS UOM, B.Note,
+                B.Data AS DataPI,
+                A.Product AS ProdChinese,
+                A.IDM, A.Ordinal
+            FROM supplierofferitem A
+            JOIN purchaseinquiryitem B ON A.LinkID = B.IDM AND A.LinkOrd = B.Ordinal
+            JOIN unit C ON A.Unit = C.ID
+            WHERE A.IDM = ?
         ", [$getHeader->idSupplierOffer]);
 
-        // ── Supplier Offer details (currency, price, supplier, note, files) ──
         $supplierOfferDetails = FacadesDB::select("
             SELECT
-                SOD.Ordinal,
-                SOD.Supplier,
-                SOD.Photo PhotoChinese,
-                SOD.Price,
-                SOD.Note,
-                SOD.Data DataChinese,
-                SOD.LinkID,
-                SOD.LinkOrd,
-                C.SW CurrencyLabel 
-            FROM
-                supplierofferitem SO
-                JOIN supplierofferitemdetail SOD ON SO.IDM = SOD.LinkID AND SO.Ordinal = SOD.LinkOrd
-                LEFT JOIN unit C ON SOD.Currency = C.ID 
-            WHERE
-                SOD.LinkID = ?
-            ORDER BY
-                SO.Ordinal
+                SOD.Ordinal, SOD.Supplier,
+                SOD.Photo AS PhotoChinese,
+                SOD.Price, SOD.Note,
+                SOD.Data AS DataChinese,
+                SOD.LinkID, SOD.LinkOrd,
+                C.SW AS CurrencyLabel
+            FROM supplierofferitem SO
+            JOIN supplierofferitemdetail SOD ON SO.IDM = SOD.LinkID AND SO.Ordinal = SOD.LinkOrd
+            LEFT JOIN unit C ON SOD.Currency = C.ID
+            WHERE SOD.LinkID = ?
+            ORDER BY SO.Ordinal
         ", [$getHeader->idSupplierOffer]);
 
-        // Group supplier offer details by linkid (IDM-Ordinal)
         $detailsByLink = [];
         foreach ($supplierOfferDetails as $sod) {
             $key = $sod->LinkID . '-' . $sod->LinkOrd;
             $detailsByLink[$key][] = $sod;
         }
 
-        // ── Build $data['items'] ─────────────────────────────────
-        $attachFilePaths = []; // untuk attach langsung ke email
+        $attachFilePaths = [];
         $formattedItems  = [];
 
-        $formattedItems = [];
         foreach ($items as $item) {
             $linkKey  = $item->IDM . '-' . $item->Ordinal;
-            $sodItems = $detailsByLink[$linkKey] ?? [[]]; // minimal 1 detail kosong
-
-            // Photo PI
-            // $photoUrl = null;
-            // if ($item->Photo) {
-            //     $photoUrl = asset('upload/PurchaseInquiry/Photo/' . $item->Photo);
-            // }
-
-            // ── Photo PI → base64 ──
-            // $photoBase64 = null;
-            // if ($item->Photo) {
-            //     $photoBase64 = $this->imageToBase64(
-            //         public_path('upload/PurchaseInquiry/Photo/' . $item->Photo)
-            //     );
-            // }            
+            $sodItems = $detailsByLink[$linkKey] ?? [new \stdClass()];
 
             $images = [];
             if ($item->Photo) {
                 $path = public_path('upload/PurchaseInquiry/Photo/' . $item->Photo);
-                if (file_exists($path)) {
-                    $images[$item->Photo] = $path;
-                }
-            }            
+                if (file_exists($path)) $images[$item->Photo] = $path;
+            }
 
-            // Attachment PI
-            // $piFiles     = [];
-            // $piFilesRaw  = json_decode($item->Data ?? '[]', true) ?? [];
-            // foreach ($piFilesRaw as $file) {
-            //     $filePath = public_path('upload/PurchaseInquiry/Data/' . $file);
-            //     $piFiles[] = [
-            //         'name' => $file,
-            //         'url'  => asset('upload/PurchaseInquiry/Data/' . $file),
-            //     ];
-            //     if (file_exists($filePath)) {
-            //         $attachFilePaths[] = ['path' => $filePath, 'name' => $file];
-            //     }
-            // }
-
-            // ── Attachment PI ── tambah 'path'
             $piFiles    = [];
             $piFilesRaw = json_decode($item->DataPI ?? '[]', true) ?? [];
             foreach ($piFilesRaw as $file) {
                 $filePath = public_path('upload/PurchaseInquiry/Data/' . $file);
-                $piFiles[] = [
-                    'name' => $file,
-                    'path' => $filePath,  // ← tambah ini
-                ];
+                $piFiles[] = ['name' => $file, 'path' => $filePath];
                 if (file_exists($filePath)) {
                     $attachFilePaths[] = ['path' => $filePath, 'name' => $file];
                 }
-            }          
+            }
 
-            // Per-detail: currency, price, supplier, note, supplier files, chinese photos
             $formattedDetails = [];
             foreach ($sodItems as $sod) {
-                // Supplier attachment files
-                // $supFiles    = [];
-                // $supFilesRaw = json_decode($sod->DataChinese ?? '[]', true) ?? [];
-                // foreach ($supFilesRaw as $file) {
-                //     $filePath  = public_path('upload/SupplierOffer/Data/' . $file);
-                //     $supFiles[] = [
-                //         'name' => $file,
-                //         'url'  => asset('upload/SupplierOffer/Data/' . $file),
-                //     ];
-                //     if (file_exists($filePath)) {
-                //         $attachFilePaths[] = ['path' => $filePath, 'name' => $file];
-                //     }
-                // }
-
-                // ── Supplier attachment files ── tambah 'path'
                 $supFiles    = [];
                 $supFilesRaw = json_decode($sod->DataChinese ?? '[]', true) ?? [];
                 foreach ($supFilesRaw as $file) {
                     $filePath   = public_path('upload/SupplierOffer/Data/' . $file);
-                    $supFiles[] = [
-                        'name' => $file,
-                        'path' => $filePath,  // ← tambah ini
-                    ];
+                    $supFiles[] = ['name' => $file, 'path' => $filePath];
                     if (file_exists($filePath)) {
                         $attachFilePaths[] = ['path' => $filePath, 'name' => $file];
                     }
-                }               
+                }
 
-                // Supplier chinese photos
-                // $chinesePhotos    = [];
-                // $chinesePhotosRaw = json_decode($sod->PhotoChinese ?? '[]', true) ?? [];
-                // foreach ($chinesePhotosRaw as $photo) {
-                //     $chinesePhotos[] = asset('upload/SupplierOffer/Photo/' . $photo);
-                // }
-
-                // Chinese photos → base64
-                // $chinesePhotos    = [];
-                // $chinesePhotosRaw = json_decode($sod->PhotoChinese ?? '[]', true) ?? [];
-                // foreach ($chinesePhotosRaw as $photo) {
-                //     $b64 = $this->imageToBase64(
-                //         public_path('upload/SupplierOffer/Photo/' . $photo)
-                //     );
-                //     if ($b64) $chinesePhotos[] = $b64;
-                // }   
-                
-                // ── Chinese photos → path array ──
                 $chineseImages    = [];
                 $chinesePhotosRaw = json_decode($sod->PhotoChinese ?? '[]', true) ?? [];
                 foreach ($chinesePhotosRaw as $photo) {
                     $path = public_path('upload/SupplierOffer/Photo/' . $photo);
-                    if (file_exists($path)) {
-                        $chineseImages[$photo] = $path;
-                    }
-                }                
+                    if (file_exists($path)) $chineseImages[$photo] = $path;
+                }
 
                 $formattedDetails[] = [
                     'currency_label' => $sod->CurrencyLabel ?? null,
-                    'price'          => $sod->Price         ?? null,
-                    'supplier'       => $sod->Supplier      ?? null,
-                    'note'           => $sod->Note          ?? null,
+                    'price'          => $sod->Price ?? null,
+                    'supplier'       => $sod->Supplier ?? null,
+                    'note'           => $sod->Note ?? null,
                     'chinese_images' => $chineseImages,
                     'supplier_files' => $supFiles,
                 ];
@@ -676,18 +532,16 @@ class SupplierOfferController extends Controller{
 
             $formattedItems[] = [
                 'photo'        => $item->Photo ?? null,
-                'photo_path'    => $images,               // ← base64 data URI
-                // 'photo_url'    => $photoUrl,
-                'product_name' => $item->Product    ?? null,
+                'photo_path'   => $images,
+                'product_name' => $item->Product ?? null,
                 'prod_chinese' => $item->ProdChinese ?? null,
-                'qty'          => $item->Qty         ?? null,
-                'unit_label'   => $item->UOM         ?? null,
+                'qty'          => $item->Qty ?? null,
+                'unit_label'   => $item->UOM ?? null,
                 'pi_files'     => $piFiles,
                 'details'      => $formattedDetails,
             ];
         }
 
-        // ── Final $data untuk blade ──────────────────────────────
         $data = [
             'id_supplier_offer' => $getHeader->SW ?? '-',
             'tanggal'           => $getHeader->TransDate ?? null,
@@ -695,13 +549,11 @@ class SupplierOfferController extends Controller{
             'status'            => $getHeader->Status ?? '-',
             'catatan'           => $getHeader->Remarks ?? null,
             'items'             => $formattedItems,
-            '_attach_files'     => $attachFilePaths, // dipakai Mailable, tidak ditampilkan di blade
-            // '_attach_files'     => [], // dipakai Mailable, tidak ditampilkan di blade
+            '_attach_files'     => $attachFilePaths,
         ];
 
         $subject = 'Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
 
-        // ── Transaction + Send ───────────────────────────────────
         FacadesDB::beginTransaction();
         try {
             supplieroffer::where('ID', $getHeader->idSupplierOffer)->update([
@@ -717,100 +569,76 @@ class SupplierOfferController extends Controller{
 
             FacadesDB::commit();
 
-            $result = $this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, [
+            return response()->json($this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, [
                 'id_purchaseinquiry' => $getHeader->SW,
-            ], null);
-
-            return response()->json($result, 200);
+            ], null), 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
-
-            $result = $this->SetReturn(false, "Submit Failed", null, [
+            return response()->json($this->SetReturn(false, "Submit Failed", null, [
                 ['error' => $e->getMessage()],
-            ]);
-            return response()->json($result, 500);
+            ]), 500);
         }
     }
 
-    public function print(Request $request){
+    // ══════════════════════════════════════════════════════════
+    //  PRINT
+    // ══════════════════════════════════════════════════════════
+    public function print(Request $request)
+    {
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getHeader = FacadesDB::select("
-        SELECT
-            A.SW,
-            B.TransDate,
-            B.Remarks,
-            B.`Status`,
-            CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
-            A.ID idPI,
-            B.Status StatusOffer,
-            B.ID
-        FROM
-            purchaseinquiry A
+            SELECT
+                A.SW, A.ID AS idPI,
+                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                B.ID, B.TransDate, B.Remarks, B.Status AS StatusOffer
+            FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
-        WHERE
-            A.SW = ?
-        ",[$id_purchaseinquiry]);
+            WHERE A.SW = ?
+        ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            $data = $this->SetReturn(false, "Data Not Found", null, null);
-            return response()->json($data, 404);
+            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
         }
         $Header = $getHeader[0];
 
         $items = FacadesDB::select("
-        SELECT
-            A.Photo,
-            A.Qty,
-            A.Unit,
-            B.SW UOM,
-            A.Product,
-            C.Product ProdChinese,
-            A.IDM,
-            A.Ordinal,
-            C.IDM idSupplierOffer,
-            A.Data,
-            C.Ordinal OrdSupOffer
-        FROM
-            `purchaseinquiryitem` A
+            SELECT
+                A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
+                C.Product AS ProdChinese,
+                A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
+                C.IDM AS idSupplierOffer,
+                C.Ordinal AS OrdSupOffer
+            FROM purchaseinquiryitem A
             LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
             JOIN unit B ON A.Unit = B.ID
-        WHERE
-            A.IDM = ?
-        ",[$Header->idPI]);
-        
-        foreach ($items as $key => $value) {
-            $getDetail = FacadesDB::select("
-                SELECT
-                    A.Ordinal,
-                    A.Supplier,
-                    A.Photo PhotoChinese,
-                    A.Currency,
-                    A.Price,
-                    A.Note,
-                    A.Data DataChinese,
-                    A.LinkID,
-                    A.LinkOrd,
-                    B.SW Kurs
-                FROM
-                    `supplierofferitemdetail` A
-                    JOIN unit B ON A.Currency = B.ID
-                WHERE
-                    LinkID = '$value->idSupplierOffer'
-                    AND LinkOrd = '$value->OrdSupOffer'
-            ");
+            WHERE A.IDM = ?
+        ", [$Header->idPI]);
 
-            if ($getDetail) {
-                $items[$key]->Detail = $getDetail;
-            }else{
+        foreach ($items as $key => $value) {
+            if ($value->idSupplierOffer) {
+                $getDetail = FacadesDB::select("
+                    SELECT
+                        A.Ordinal, A.Supplier,
+                        A.Photo AS PhotoChinese,
+                        A.Currency, A.Price, A.Note,
+                        A.Data AS DataChinese,
+                        A.LinkID, A.LinkOrd,
+                        B.SW AS Kurs
+                    FROM supplierofferitemdetail A
+                    JOIN unit B ON A.Currency = B.ID
+                    WHERE A.LinkID = ? AND A.LinkOrd = ?
+                ", [$value->idSupplierOffer, $value->OrdSupOffer]);
+                $items[$key]->Detail = $getDetail ?: [];
+            } else {
                 $items[$key]->Detail = [];
             }
         }
 
-        return view('Buying.SupplierOffer.print',compact('items','listuom','Header','listcurrency'));
+        return view('Buying.SupplierOffer.print', compact('items', 'listuom', 'Header', 'listcurrency'));
     }
 }
