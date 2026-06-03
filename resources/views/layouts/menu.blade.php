@@ -115,18 +115,18 @@
                 </ul>
             </li>
 
-            <!-- Inventory -->
+            <!-- GeneralAffair -->
             <li class="menu-item">
                 <a href="javascript:void(0)" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                    <div data-i18n="Inventory">Inventory</div>
+                    <div data-i18n="GeneralAffair">Inventory</div>
                 </a>
 
                 <ul class="menu-sub">              
                     <li class="menu-item">
-                        <a href="/Inventory/Asset" class="menu-link">
+                        <a href="/GeneralAffair/AssetManagement" class="menu-link">
                             <i class="menu-icon tf-icons ti ti-message-question"></i>
-                            <div>Asset List</div>
+                            <div>Asset Management</div>
                         </a>
                     </li>                                                      
                 </ul>

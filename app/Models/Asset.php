@@ -1,43 +1,94 @@
 <?php
-// ═══════════════════════════════════════════════════
-// app/Models/Asset.php
-// ═══════════════════════════════════════════════════
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Asset extends Model
 {
-    use HasFactory, SoftDeletes;
-
-    protected $table = 'assets';
+    use SoftDeletes;
 
     protected $fillable = [
-        'kode_asset', 'nama_asset', 'kategori', 'sub_kategori',
-        'status', 'kondisi', 'deskripsi',
-        'merek', 'model', 'serial_number', 'no_inventaris',
-        'spesifikasi', 'warna', 'dimensi', 'berat',
-        'lokasi', 'ruangan', 'departemen', 'penanggung_jawab',
-        'tgl_perolehan', 'harga_perolehan', 'nilai_buku',
-        'nilai_residu', 'umur_ekonomis', 'metode_depresiasi',
-        'tgl_mulai_depresiasi', 'akumulasi_depresiasi',
-        'masa_garansi', 'tgl_mulai_garansi', 'tgl_akhir_garansi',
-        'vendor', 'kontak_vendor',
-        'no_sj', 'id_sj_item', 'no_po',
-        'foto_path', 'dokumen_path', 'catatan',
-        'created_by', 'updated_by',
+        'asset_code', 'asset_name', 'category', 'item_code', 'serial_number',
+        'description', 'goods_receipt_id', 'goods_receipt_item_id', 'sj_number',
+        'po_number', 'supplier_name', 'supplier_code', 'acquisition_date',
+        'acquisition_cost', 'location', 'department', 'assigned_to',
+        'condition', 'status', 'notes', 'created_by',
     ];
 
     protected $casts = [
-        'tgl_perolehan'     => 'date',
-        'tgl_mulai_garansi' => 'date',
-        'tgl_akhir_garansi' => 'date',
-        'harga_perolehan'   => 'decimal:2',
-        'nilai_buku'        => 'decimal:2',
-        'nilai_residu'      => 'decimal:2',
-        'akumulasi_depresiasi' => 'decimal:2',
+        'acquisition_date' => 'date',
+        'acquisition_cost' => 'decimal:2',
     ];
+
+    /* ── Relationships ── */
+
+    public function goodsReceipt(): BelongsTo
+    {
+        return $this->belongsTo(GoodsReceipt::class);
+    }
+
+    public function goodsReceiptItem(): BelongsTo
+    {
+        return $this->belongsTo(GoodsReceiptItem::class);
+    }
+
+    public function assignedUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /* ── Auto Asset Code ── */
+
+    public static function generateAssetCode(): string
+    {
+        $last = static::withTrashed()
+            ->orderByDesc('id')
+            ->value('asset_code');
+
+        $seq = $last ? (int) substr($last, 4) + 1 : 1;
+
+        return 'AST-' . str_pad($seq, 5, '0', STR_PAD_LEFT);
+    }
+
+    /* ── Accessors ── */
+
+    public function getStatusBadgeAttribute(): array
+    {
+        return match ($this->status) {
+            'active'      => ['class' => 'badge bg-label-success', 'label' => 'Active'],
+            'in_use'      => ['class' => 'badge bg-label-info',    'label' => 'In Use'],
+            'maintenance' => ['class' => 'badge bg-label-warning', 'label' => 'Maintenance'],
+            'disposed'    => ['class' => 'badge bg-label-danger',  'label' => 'Disposed'],
+            'lost'        => ['class' => 'badge bg-label-dark',    'label' => 'Lost'],
+            default       => ['class' => 'badge bg-label-secondary', 'label' => ucfirst($this->status)],
+        };
+    }
+
+    /* ── Scopes ── */
+
+    public function scopeSearch($query, ?string $term)
+    {
+        if (!$term) return $query;
+
+        return $query->where(function ($q) use ($term) {
+            $q->where('asset_code', 'like', "%{$term}%")
+              ->orWhere('asset_name', 'like', "%{$term}%")
+              ->orWhere('serial_number', 'like', "%{$term}%")
+              ->orWhere('sj_number', 'like', "%{$term}%")
+              ->orWhere('item_code', 'like', "%{$term}%");
+        });
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->whereNotIn('status', ['disposed', 'lost']);
+    }
 }

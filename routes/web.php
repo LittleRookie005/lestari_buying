@@ -13,8 +13,8 @@ use App\Http\Controllers\Buying\PurchaseOrderController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
 use App\Http\Controllers\Buying\DeliveryNoteController;
 
-// INVENTORY
-use App\Http\Controllers\Inventory\AssetController;
+// GeneralAffair
+use App\Http\Controllers\GeneralAffair\AssetManagementController;
 
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
@@ -122,11 +122,16 @@ Route::middleware(['auth'])->group(function () {
 // INVENTORY
 Route::middleware(['auth'])->group(function () {
     // ================== Asset  ==================
-    Route::get('/Inventory/Asset', [AssetController::class, 'index']);
-    Route::get('/Inventory/Asset/Export', [AssetController::class, 'export']);
-    Route::post('/Inventory/Asset/Hapus', [AssetController::class, 'hapus']);
-    Route::get('/Inventory/Asset/SuratJalan', [AssetController::class, 'suratJalan']);
-    Route::get('/Inventory/Asset/GetSJ', [AssetController::class, 'getSJ']);
+    Route::prefix('GeneralAffair/AssetManagement')->controller(AssetManagementController::class)->group(function () {
+        Route::get('/',                'index')->name('asset.index');
+        Route::get('/create',          'create');
+        Route::get('/show',            'show');
+        Route::get('/showSJ',          'showSJ');
+        Route::post('/save',           'store');
+        Route::post('/generateFromSJ', 'generateFromSJ');
+        Route::get('/exportCSV',       'exportCSV');
+        Route::get('/printLabel',       'printLabel');
+    });
 });
 
 
