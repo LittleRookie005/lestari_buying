@@ -505,7 +505,8 @@ class PurchaseInquiryController extends Controller{
         try {
             purchaseinquiry::where('ID', $getHeader->ID)->update([
                 "Status" => "Sent",
-                "Active" => "P"
+                "Active" => "P",
+                "TransDate" => date('Y-m-d')
             ]);
 
             $data = [

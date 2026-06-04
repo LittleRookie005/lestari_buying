@@ -1,3 +1,5 @@
+{{-- SHOW BLADE QUOTATION --}}
+
 <style>
     /* ── VX Design tokens (konsisten dengan RequestQuotation) ── */
     .quo-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }

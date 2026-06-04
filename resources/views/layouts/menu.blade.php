@@ -119,7 +119,7 @@
             <li class="menu-item">
                 <a href="javascript:void(0)" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                    <div data-i18n="GeneralAffair">Inventory</div>
+                    <div data-i18n="General Affair">General Affair</div>
                 </a>
 
                 <ul class="menu-sub">              

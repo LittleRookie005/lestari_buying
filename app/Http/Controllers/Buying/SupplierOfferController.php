@@ -558,7 +558,8 @@ class SupplierOfferController extends Controller
         try {
             supplieroffer::where('ID', $getHeader->idSupplierOffer)->update([
                 'Status' => 'Sent',
-                'Active' => 'P'
+                'Active' => 'P',
+                "TransDate" => date('Y-m-d')
             ]);
 
             purchaseinquiry::where('ID', $getHeader->idPurchaseInquiry)->update([

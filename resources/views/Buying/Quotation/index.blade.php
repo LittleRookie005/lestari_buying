@@ -1,3 +1,5 @@
+{{-- INDEX BLADE QUOTATION --}}
+
 <?php $title = 'Quotation'; ?>
 @extends('layouts.app')
 @section('title', '$title')

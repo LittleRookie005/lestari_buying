@@ -54,11 +54,10 @@ class RequestQuotationController extends Controller{
             JOIN supplieroffer B ON A.SW = B.RefNo
             LEFT JOIN requestquotation C ON A.Sw = C.RefNo
         WHERE
-            A.Status IN ('Offer Received','RFQ Sent')
-            AND A.Active = 'P'
+            A.Active = 'P'
             AND B.Active = 'P'
         ORDER BY
-            A.ID DESC
+            C.ID DESC, C.TransDate DESC, B.TransDate DESC
         ");
 
         return view('Buying.RequestQuotation.index',compact('tanggal','listuom','dataRFI'));
@@ -74,7 +73,7 @@ class RequestQuotationController extends Controller{
         SELECT
             A.SW,
             DATE_FORMAT(IFNULL(C.TransDate, CURDATE()), '%d %M %Y') TransDate,
-            IFNULL(C.Remarks, '-') Remarks,
+            C.Remarks Remarks,
             C.`Status` Status,
             CONCAT(CASE WHEN C.ID IS NOT NULL THEN 'RFQ/' ELSE 'PI/' END,SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
             A.ID idPI,
@@ -225,20 +224,31 @@ class RequestQuotationController extends Controller{
             });
         })->all();        
 
-        $returnHTML = view('Buying.RequestQuotation.show',compact('Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'))->render();
+        // $returnHTML = view('Buying.RequestQuotation.show',compact('Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'))->render();
 
-        $data_return = [
-            'html' => $returnHTML,
-        ];
+        // $data_return = [
+        //     'html' => $returnHTML,
+        // ];
 
-        $data = $this->SetReturn(true, "Success", $data_return, null);
-        return response()->json($data, 200);
+        // $data = $this->SetReturn(true, "Success", $data_return, null);
+        // return response()->json($data, 200);
+
+        $returnHTML = view('Buying.RequestQuotation.show', compact(
+            'Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'
+        ))->render();
+ 
+        return response()->json($this->SetReturn(true, "Success", [
+            'html'   => $returnHTML,
+            'items'  => $items,
+            'header' => $Header,
+        ], null), 200);        
     }
 
  // ── Simpan Draft / Update Draft ────────────────────────────────
     public function store(Request $request){
         $payload = $request->json()->all();
         $idPI    = $payload['id_purchaseinquiry'];
+        $remarks = $payload['remarks'] ?? '';
         // $idSO    = $payload['id_so'];
 
         DB::beginTransaction();
@@ -253,6 +263,7 @@ class RequestQuotationController extends Controller{
                         ->update(
                             [
                                 'TransDate' => now()->toDateString(),
+                                'Remarks'   => $remarks
                             ]
                         );
                 }
@@ -265,7 +276,8 @@ class RequestQuotationController extends Controller{
                     'UserName'   => session('UserEntry'),
                     'TransDate' => now()->toDateString(),
                     'Status'    => 'Draft',
-                    'Active'    => 'A'
+                    'Active'    => 'A',
+                    'Remarks'   => $remarks
                 ]);
             }
 
