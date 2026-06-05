@@ -1,151 +1,72 @@
-{{-- SHOW BLADE QUOTATION --}}
+{{-- show.blade.php — Quotation (FULL) --}}
 
 <style>
-    /* ── VX Design tokens (konsisten dengan RequestQuotation) ── */
     .quo-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
     /* Page header */
-    .quo-ph {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: .625rem 1.25rem;
-        background: #fff;
-        border-bottom: 1px solid #dbdade;
-        flex-wrap: wrap; gap: .5rem;
-    }
-    .quo-ph-left { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .quo-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:#fff;border-bottom:1px solid #dbdade;flex-wrap:wrap;gap:.5rem; }
+    .quo-ph-left { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
 
     /* Buttons */
-    .btn-vx {
-        display: inline-flex; align-items: center; gap: .375rem;
-        padding: .4rem .875rem;
-        border-radius: 6px; font-size: .8125rem; font-weight: 600;
-        cursor: pointer; border: none; white-space: nowrap; transition: background .15s;
-    }
-    .btn-vx-out {
-        background: transparent; color: black;
-        border: 1px solid #dbdade; border-radius: 6px;
-        padding: .4rem .875rem; font-size: .8125rem; font-weight: 500;
-        cursor: pointer; display: inline-flex; align-items: center; gap: .375rem;
-        white-space: nowrap; transition: all .15s;
-    }
-    .btn-vx-out:hover { border-color: #7367f0; color: #7367f0; }
-    .btn-vx-save   { background: #28c76f; color: #fff; }
-    .btn-vx-save:hover { background: #22a85f; }
-    .btn-vx-update { background: #ff9f43; color: #fff; }
-    .btn-vx-update:hover { background: #e08930; }
-    .btn-vx-submit { background: #7367f0; color: #fff; }
-    .btn-vx-submit:hover { background: #5e50ee; box-shadow: 0 4px 12px rgba(115,103,240,.35); }
+    .btn-vx { display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s; }
+    .btn-vx-out { background:transparent;color:black;border:1px solid #dbdade;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;transition:all .15s; }
+    .btn-vx-out:hover { border-color:#7367f0;color:#7367f0; }
+    .btn-vx-save   { background:#28c76f;color:#fff; }
+    .btn-vx-save:hover { background:#22a85f; }
+    .btn-vx-update { background:#ff9f43;color:#fff; }
+    .btn-vx-update:hover { background:#e08930; }
+    .btn-vx-submit { background:#7367f0;color:#fff; }
+    .btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(115,103,240,.35); }
+    .badge-sent-ph { background:#d4f4e2;color:#1a6b3c;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600; }
 
     /* Doc info */
-    .quo-doc {
-        background: #fff; border-bottom: 1px solid #dbdade;
-        padding: .875rem 1.25rem;
-    }
-    .quo-field-grid {
-        display: grid; grid-template-columns: repeat(6, 1fr); gap: .625rem;
-    }
-    .quo-fld label {
-        display: block; font-size: .67rem; font-weight: 700;
-        color: black; text-transform: uppercase; letter-spacing: .5px;
-        margin-bottom: 3px;
-    }
-    .quo-fld input, .quo-fld textarea {
-        width: 100%; padding: .3rem .6rem; font-size: .8rem;
-        border: 1px solid #dbdade; border-radius: 6px;
-        color: #2c2738; background: #fff; transition: border-color .15s;
-    }
-    .quo-fld input:focus, .quo-fld textarea:focus {
-        outline: none; border-color: #7367f0;
-        box-shadow: 0 0 0 2px rgba(115,103,240,.12);
-    }
-    .quo-fld input[readonly], .quo-fld textarea[readonly] {
-        background: #f8f7fa; color: black;
-    }
-    .quo-fld textarea { resize: vertical; min-height: 52px; }
+    .quo-doc { background:#fff;border-bottom:1px solid #dbdade;padding:.875rem 1.25rem; }
+    .quo-field-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:.625rem; }
+    .quo-fld label { display:block;font-size:.67rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px; }
+    .quo-fld input,.quo-fld select,.quo-fld textarea { width:100%;padding:.3rem .6rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px;color:#2c2738;background:#fff;transition:border-color .15s; }
+    .quo-fld input:focus,.quo-fld select:focus,.quo-fld textarea:focus { outline:none;border-color:#7367f0;box-shadow:0 0 0 2px rgba(115,103,240,.12); }
+    .quo-fld input[readonly],.quo-fld textarea[readonly] { background:#f8f7fa;color:black; }
+    .quo-fld textarea[disabled] { background:#f8f7fa;color:#9ca3af;cursor:not-allowed; }
+    .quo-fld textarea { resize:vertical;min-height:44px;max-height:120px; }
 
     /* Table */
-    .quo-tbl-outer {
-        margin: .875rem 1.25rem;
-        border: 1px solid #dbdade; border-radius: 10px; overflow: hidden;
-    }
-    .quo-tbl-scroll { overflow-x: auto; }
-    .quo-tbl {
-        width: 100%; border-collapse: collapse;
-        font-size: .8rem; min-width: 960px;
-    }
-    .quo-tbl thead tr {
-        background: linear-gradient(90deg, #f3f1ff, #faf9ff);
-        border-bottom: 2px solid #e5e1fd;
-    }
-    .quo-tbl thead th {
-        padding: .5rem .75rem;
-        font-size: .67rem; font-weight: 700;
-        color: black; text-transform: uppercase;
-        letter-spacing: .4px; white-space: nowrap; text-align: center;
-    }
-    .quo-tbl thead th.th-l { text-align: left; }
-    .quo-tbl tbody tr { border-bottom: 1px solid #dbdade; transition: background .1s; }
-    .quo-tbl tbody tr:last-child { border-bottom: none; }
-    .quo-tbl tbody tr:hover { background: #faf9ff; }
-    .quo-tbl tbody td { padding: .45rem .6rem; vertical-align: middle; text-align: center; }
-    .quo-tbl tbody td.td-l { text-align: left; }
+    .quo-tbl-outer { margin:.875rem 1.25rem;border:1px solid #dbdade;border-radius:10px;overflow:hidden; }
+    .quo-tbl-scroll { overflow-x:auto; }
+    .quo-tbl { width:100%;border-collapse:collapse;font-size:.8rem;min-width:960px; }
+    .quo-tbl thead tr { background:linear-gradient(90deg,#f3f1ff,#faf9ff);border-bottom:2px solid #e5e1fd; }
+    .quo-tbl thead th { padding:.5rem .75rem;font-size:.67rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;text-align:center; }
+    .quo-tbl thead th.th-l { text-align:left; }
+    .quo-tbl tbody tr { border-bottom:1px solid #dbdade;transition:background .1s; }
+    .quo-tbl tbody tr:last-child { border-bottom:none; }
+    .quo-tbl tbody tr:hover { background:#faf9ff; }
+    .quo-tbl tbody td { padding:.45rem .6rem;vertical-align:middle;text-align:center; }
+    .quo-tbl tbody td.td-l { text-align:left; }
 
-    /* Inputs dalam table */
-    .tbl-inp {
-        width: 100%; padding: .3rem .5rem; font-size: .8rem;
-        border: 1px solid #dbdade; border-radius: 6px;
-        color: #2c2738; background: #fff;
-    }
-    .tbl-inp:focus { outline: none; border-color: #7367f0; box-shadow: 0 0 0 2px rgba(115,103,240,.12); }
-    .tbl-inp[readonly], .tbl-inp:disabled { background: #f8f7fa; color: black; cursor: not-allowed; }
-    .tbl-sel {
-        width: 100%; padding: .3rem .4rem; font-size: .8rem;
-        border: 1px solid #dbdade; border-radius: 6px;
-        color: #2c2738; background: #fff;
-    }
-    .tbl-sel:disabled { background: #f8f7fa; color: black; cursor: not-allowed; }
+    /* Table inputs */
+    .tbl-inp { width:100%;padding:.3rem .5rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px;color:#2c2738;background:#fff; }
+    .tbl-inp:focus { outline:none;border-color:#7367f0;box-shadow:0 0 0 2px rgba(115,103,240,.12); }
+    .tbl-inp[readonly],.tbl-inp:disabled { background:#f8f7fa;color:black;cursor:not-allowed; }
+    .tbl-sel { width:100%;padding:.3rem .4rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px;color:#2c2738;background:#fff; }
+    .tbl-sel:disabled { background:#f8f7fa;color:black;cursor:not-allowed; }
 
-    /* Item number badge */
-    .item-no-badge {
-        width: 24px; height: 24px;
-        background: #7367f0; color: #fff;
-        border-radius: 50%; font-size: 11px; font-weight: 700;
-        display: inline-flex; align-items: center; justify-content: center;
-    }
-
-    /* Photo */
-    .photo-thumb {
-        width: 44px; height: 44px; object-fit: cover;
-        border-radius: 6px; border: 1px solid #dbdade;
-        cursor: pointer; transition: transform .15s;
-    }
-    .photo-thumb:hover { transform: scale(1.08); }
-    .no-photo {
-        width: 44px; height: 44px; background: #f5f5f5;
-        border-radius: 6px; border: 1px dashed #dbdade;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 9px; color: black; text-align: center;
-        line-height: 1.3; margin: 0 auto;
-    }
+    .item-no-badge { width:24px;height:24px;background:#7367f0;color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center; }
+    .photo-thumb { width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid #dbdade;cursor:pointer;transition:transform .15s; }
+    .photo-thumb:hover { transform:scale(1.08); }
+    .no-photo { width:44px;height:44px;background:#f5f5f5;border-radius:6px;border:1px dashed #dbdade;display:flex;align-items:center;justify-content:center;font-size:9px;color:black;text-align:center;line-height:1.3;margin:0 auto; }
 
     /* Action bar */
-    .quo-action-bar {
-        margin: .5rem 1.25rem 1.25rem;
-        padding: .75rem 1.25rem;
-        background: #fff; border: 1px solid #dbdade;
-        border-radius: 10px;
-        display: flex; align-items: center;
-        justify-content: space-between; flex-wrap: wrap; gap: .5rem;
-    }
-    .badge-draft { background: #fff0e0; color: #854F0B; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
-    .badge-sent  { background: #d4f4e2; color: #1a6b3c; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+    .quo-action-bar { margin:.5rem 1.25rem 1.25rem;padding:.75rem 1.25rem;background:#fff;border:1px solid #dbdade;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .badge-draft { background:#fff0e0;color:#854F0B;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
+    .badge-sent  { background:#d4f4e2;color:#1a6b3c;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
 
-    @media (max-width: 640px) {
-        .quo-field-grid { grid-template-columns: 1fr 1fr; }
-        .quo-tbl-outer  { margin: .75rem .875rem; }
-        .quo-action-bar { margin: .5rem .875rem .875rem; }
-        .quo-ph, .quo-doc { padding-left: .875rem; padding-right: .875rem; }
+    @media (max-width:640px) {
+        .quo-field-grid { grid-template-columns:1fr 1fr; }
+        .quo-tbl-outer { margin:.75rem .875rem; }
+        .quo-action-bar { margin:.5rem .875rem .875rem; }
+        .quo-ph,.quo-doc { padding-left:.875rem;padding-right:.875rem; }
     }
+
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display:none; }
 </style>
 
 <div class="quo-wrap">
@@ -160,14 +81,11 @@
 
         @if($Header->idQuotation)
         <a href="/Buying/Quotation/print?id_quotation={{ $Header->idQuotation }}"
-           target="_blank"
-           class="btn-vx-out"
-           id="btnPrint"
-           style="text-decoration:none;">
+           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Print</span>
+            <span class="d-none d-sm-inline">Cetak</span>
         </a>
-        @endif        
+        @endif
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
@@ -181,7 +99,6 @@
             </button>
         @endif
 
-        {{-- Muncul via JS saat enterEditMode() --}}
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
             <i class="fa-solid fa-xmark fa-sm"></i> Batal
         </button>
@@ -194,11 +111,11 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Kirim Email</span>
+                <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         @elseif($mode === 'sent')
-            <span class="badge-sent">
+            <span class="badge-sent-ph">
                 <i class="fa-solid fa-circle-check fa-xs"></i> Quotation Sent
             </span>
         @endif
@@ -210,13 +127,11 @@
     <div class="quo-field-grid">
         <div class="quo-fld">
             <label>ID 编号</label>
-            {{-- <input readonly value="{{ $Header->idQuotation ?? '' }}" placeholder="Auto"> --}}
             <input readonly value="{{ $Header->idQuotation ?? '' }}">
         </div>
         <div class="quo-fld">
             <label>Trans date 日期</label>
-            <input type="date" id="transDate"
-                   value="{{ $Header->TransDate }}"
+            <input type="date" id="transDate" value="{{ $Header->TransDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="quo-fld">
@@ -240,8 +155,8 @@
         <div class="quo-fld">
             <label>Remarks 备注</label>
             <textarea id="remarksInput"
-                      {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                      placeholder="Optional remarks...">{{ $Header->Remarks }}</textarea>
+                      {{ $mode === 'sent' ? 'disabled' : ($mode !== 'create' && $mode !== 'edit' ? 'readonly' : '') }}
+                      placeholder="Catatan...">{{ $Header->Remarks }}</textarea>
         </div>
     </div>
 </div>
@@ -271,94 +186,43 @@
                     $chinesePhotos = json_decode($item->PhotoSupplier ?? '[]', true);
                     if (!is_array($chinesePhotos)) $chinesePhotos = $item->PhotoSupplier ? [$item->PhotoSupplier] : [];
                 @endphp
-                {{-- <tr data-ordinal="{{ $item->Ordinal }}" --}}
                 <tr data-ordinal="{{ $loop->iteration }}"
                     data-link-id="{{ $item->idRFQ }}"
-                    data-link-ord="{{ $item->OrdRFQ }}"
-                    {{-- data-link-detail="{{ $item->LinkDetail }}" --}}
-                    >
+                    data-link-ord="{{ $item->OrdRFQ }}">
 
-                    {{-- <td><span class="item-no-badge">{{ $item->Ordinal }}</span></td> --}}
                     <td><span class="item-no-badge">{{ $loop->iteration }}</span></td>
 
-                    {{-- Photo PI --}}
                     <td>
                         @if($item->PhotoPI)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                            <img class="photo-thumb" src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}" onclick="openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                         @else
                             <div class="no-photo">No<br>Photo</div>
                         @endif
                     </td>
-
-                    {{-- Photo Supplier --}}
                     <td>
                         @forelse($chinesePhotos as $photo)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                            <img class="photo-thumb" src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onclick="openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                         @empty
                             <div class="no-photo">No<br>Photo</div>
                         @endforelse
                     </td>
 
-                    <td class="td-l">
-                        <input class="tbl-inp item-product" readonly
-                               value="{{ $item->Product }}">
-                    </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-chinese" readonly
-                               value="{{ $item->ProductChinese }}">
-                    </td>
-                    <td>
-                        {{-- <input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" {{ $mode === 'sent' ? 'readonly' : '' }}> --}}
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" readonly>
-                    </td>
-                    <td>
-                        {{-- <select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" {{ $mode === 'sent' ? 'disabled' : '' }}> --}}
-                        <select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" disabled>
-                            @foreach($listuom as $uom)
-                            <option value="{{ $uom->SW }}"
-                                {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>
-                                {{ $uom->SW }}
-                            </option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        {{-- <select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}" {{ $mode === 'sent' ? 'disabled' : '' }}> --}}
-                        <select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}" disabled>
-                            @foreach($listcurrency as $cur)
-                            <option value="{{ $cur->SW }}"
-                                {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>
-                                {{ $cur->SW }}
-                            </option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right"
-                               class="tbl-inp item-price"
-                               data-ord="{{ $loop->iteration }}"
-                               value="{{ $item->Price }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-supplier"
-                               data-ord="{{ $loop->iteration }}"
-                               value="{{ $item->Supplier }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-note"
-                               data-ord="{{ $loop->iteration }}"
-                               value="{{ $item->Note ?? '' }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}
-                               placeholder="Optional...">
-                    </td>
+                    <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
+                    <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
+                    <td><input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" readonly></td>
+                    <td><select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" disabled>
+                        @foreach($listuom as $uom)
+                        <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
+                        @endforeach
+                    </select></td>
+                    <td><select class="tbl-sel item-currency" data-ord="{{ $loop->iteration }}" disabled>
+                        @foreach($listcurrency as $cur)
+                        <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
+                        @endforeach
+                    </select></td>
+                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
+                    <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional..."></td>
                 </tr>
                 @endforeach
             </tbody>
@@ -370,30 +234,22 @@
 <div class="quo-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
-            <span style="color:#28c76f;">
-                <i class="fa-solid fa-circle-check fa-sm"></i> Quotation sudah dikirim
-            </span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Quotation sudah dikirim</span>
         @elseif($mode === 'view')
-            <span class="badge-draft">Draft</span>
-            &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
+            <span class="badge-draft">Draft</span> &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
         @else
-            <span style="color:#7367f0;">
-                <i class="fa-solid fa-circle-info fa-xs"></i>
-                {{ $countItems }} item · isi data lalu simpan
-            </span>
+            <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i> {{ $countItems }} item · isi data lalu simpan</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
-        Ref RFQ: <strong style="color:#2c2738;">{{ $Header->CodeRFQ }}</strong>
-        &nbsp;·&nbsp; {{ $countItems }} items
+        Ref RFQ: <strong style="color:#2c2738;">{{ $Header->CodeRFQ }}</strong> · {{ $countItems }} items
     </div>
 </div>
 
-</div>{{-- end quo-wrap --}}
+</div>
 
 {{-- Lightbox --}}
-<div id="lbOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);
-     z-index:9999;align-items:center;justify-content:center;" onclick="closeLb()">
+<div id="lbOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center;" onclick="closeLb()">
     <span style="position:absolute;top:16px;right:20px;color:#fff;font-size:30px;cursor:pointer;">&times;</span>
     <img id="lbImg" src="" style="max-width:92vw;max-height:88vh;border-radius:8px;object-fit:contain;">
 </div>
@@ -411,9 +267,7 @@
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
-                            <tr><th>No</th><th>Product</th><th>Supplier</th>
-                                <th>Cur</th><th class="text-end">Qty</th>
-                                <th class="text-end">Price</th></tr>
+                            <tr><th>No</th><th>Product</th><th>Supplier</th><th>Cur</th><th class="text-end">Qty</th><th class="text-end">Price</th></tr>
                         </thead>
                         <tbody id="quoModalBody"></tbody>
                     </table>
@@ -431,82 +285,73 @@
 </div>
 
 <script>
-const ID_RFQ       = {{ $Header->idRFQ }};
-const ID_QUOTATION = {{ $Header->idQuotation ?? 'null' }};
-const INIT_MODE    = '{{ $mode }}';
-let   currentMode  = INIT_MODE;
+(function() {
+'use strict';
 
+var ID_RFQ       = {{ $Header->idRFQ }};
+var ID_QUOTATION = {{ $Header->idQuotation ?? 'null' }};
+var ID_PI        = '{{ $Header->PISW ?? '' }}';
+var INIT_MODE    = '{{ $mode }}';
+var currentMode  = INIT_MODE;
 
-// ── Kumpulkan data items dari DOM ──────────────────────────────
+// ── Collect items dari DOM ──
 function collectItems() {
-    const rows = [];
-    document.querySelectorAll('tbody tr[data-ordinal]').forEach(tr => {
-        const ord = tr.dataset.ordinal;
-
+    var rows = [];
+    document.querySelectorAll('tbody tr[data-ordinal]').forEach(function(tr) {
         rows.push({
-            ordinal         : parseInt(ord),
-            product         : tr.querySelector('.item-product')?.value  ?? '',
-            product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
-            qty             : parseFloat(tr.querySelector('.item-qty')?.value   ?? 0),
-            uom             : tr.querySelector('.item-uom')?.value      ?? '',
-            currency        : tr.querySelector('.item-currency')?.value ?? '',
-            price           : parseFloat(tr.querySelector('.item-price')?.value  ?? 0),
-            supplier        : tr.querySelector('.item-supplier')?.value ?? '',
-            note            : tr.querySelector('.item-note')?.value     ?? '',
-            // link fields disimpan di data attribute
-            link_id         : parseInt(tr.dataset.linkId   ?? 0),
-            link_ord        : parseInt(tr.dataset.linkOrd  ?? 0),
-            // link_detail     : parseInt(tr.dataset.linkDetail ?? 0),
+            ordinal         : parseInt(tr.dataset.ordinal),
+            product         : (tr.querySelector('.item-product') || {}).value || '',
+            product_chinese : (tr.querySelector('.item-chinese') || {}).value || '',
+            qty             : parseFloat((tr.querySelector('.item-qty') || {}).value || 0),
+            uom             : (tr.querySelector('.item-uom') || {}).value || '',
+            currency        : (tr.querySelector('.item-currency') || {}).value || '',
+            price           : parseFloat((tr.querySelector('.item-price') || {}).value || 0),
+            supplier        : (tr.querySelector('.item-supplier') || {}).value || '',
+            note            : (tr.querySelector('.item-note') || {}).value || '',
+            link_id         : parseInt(tr.dataset.linkId || 0),
+            link_ord        : parseInt(tr.dataset.linkOrd || 0),
         });
     });
     return rows;
 }
 
-// ── Build payload ──────────────────────────────────────────────
 function buildPayload() {
     return {
         id_rfq    : ID_RFQ,
-        trans_date: document.getElementById('transDate')?.value ?? '',
-        remarks   : document.getElementById('remarksInput')?.value ?? '',
+        trans_date: (document.getElementById('transDate') || {}).value || '',
+        remarks   : (document.getElementById('remarksInput') || {}).value || '',
         items     : collectItems(),
     };
 }
 
-// ── Mode management ───────────────────────────────────────────
+// ── Mode management ──
 function setFormDisabled(disabled) {
-    // document.querySelectorAll('.item-qty, .item-price, .item-supplier, .item-note')
-    document.querySelectorAll('.item-price, .item-supplier, .item-note')
-        .forEach(el => {
-            el.disabled = disabled;
-            el.readOnly = disabled;
-        });
-    // document.querySelectorAll('.item-uom, .item-currency')
-    //     .forEach(el => el.disabled = disabled);
-    const td = document.getElementById('transDate');
-    const rm = document.getElementById('remarksInput');
+    document.querySelectorAll('.item-price, .item-supplier, .item-note').forEach(function(el) {
+        el.disabled = disabled; el.readOnly = disabled;
+    });
+    var td = document.getElementById('transDate');
+    var rm = document.getElementById('remarksInput');
     if (td) td.readOnly = disabled;
-    if (rm) rm.readOnly = disabled;
+    if (rm) { rm.readOnly = disabled; rm.disabled = disabled; }
 }
+
+function hide(id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }
+function show(id) { var el = document.getElementById(id); if (el) el.classList.remove('d-none'); }
 
 function enterEditMode() {
     currentMode = 'edit';
-    
     setFormDisabled(false);
-    document.getElementById('btnEdit')?.classList.add('d-none');
-    document.getElementById('btnSubmit')?.classList.add('d-none');
-    document.getElementById('btnPrint')?.classList.add('d-none');
-    document.getElementById('btnCancelEdit')?.classList.remove('d-none');
-    document.getElementById('btnUpdate')?.classList.remove('d-none');
+    hide('btnEdit'); hide('btnSubmit'); hide('btnPrint');
+    show('btnCancelEdit'); show('btnUpdate');
 }
 
 function cancelEditMode() {
+    // Reload data dari server untuk buang perubahan
+    if (ID_PI) { klikProses(ID_PI); return; }
     currentMode = 'view';
     setFormDisabled(true);
-    document.getElementById('btnEdit')?.classList.remove('d-none');
-    document.getElementById('btnSubmit')?.classList.remove('d-none');
-    document.getElementById('btnPrint')?.classList.remove('d-none');
-    document.getElementById('btnCancelEdit')?.classList.add('d-none');
-    document.getElementById('btnUpdate')?.classList.add('d-none');
+    show('btnEdit'); show('btnSubmit'); show('btnPrint');
+    hide('btnCancelEdit'); hide('btnUpdate');
 }
 
 // Init
@@ -514,52 +359,30 @@ if (currentMode === 'view' || currentMode === 'sent') {
     setFormDisabled(true);
 }
 
-// ── Modal konfirmasi ──────────────────────────────────────────
+// ── Modal konfirmasi ──
 function openConfirmModal(mode) {
-    const cfg = {
-        save  : { title:'Simpan Draft Quotation', desc:'Data berikut akan disimpan:', btn:' Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
-        update: { title:'Update Quotation',       desc:'Data akan diperbarui:',       btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
-        submit: { title:'Submit & Kirim Quotation',desc:'Quotation dikirim ke buyer:',btn:'Kirim',        icon:'fa-paper-plane', fn: doSubmit },
+    var cfg = {
+        save  : { title:'Simpan Draft Quotation', desc:'Data berikut akan disimpan:',   btn:'Simpan Draft', icon:'fa-floppy-disk', fn:doSave },
+        update: { title:'Update Quotation',       desc:'Data akan diperbarui:',          btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
+        submit: { title:'Submit & Kirim',          desc:'Quotation dikirim ke buyer:',   btn:'Kirim',        icon:'fa-paper-plane', fn:doSubmit },
     };
-    const c = cfg[mode];
+    var c = cfg[mode];
     document.getElementById('quoModalTitle').textContent = c.title;
-    document.getElementById('quoModalDesc').textContent  = c.desc;
-    const btn = document.getElementById('quoModalAction');
-    btn.innerHTML = `<i class="fa-solid ${c.icon} fa-sm"></i>&nbsp; ${c.btn}`;
-    btn.onclick   = c.fn;
+    document.getElementById('quoModalDesc').textContent = c.desc;
+    var btn = document.getElementById('quoModalAction');
+    btn.innerHTML = '<i class="fa-solid ' + c.icon + ' fa-sm"></i>&nbsp; ' + c.btn;
+    btn.onclick = c.fn;
 
-    const tbody = document.getElementById('quoModalBody');
+    var tbody = document.getElementById('quoModalBody');
     tbody.innerHTML = '';
-    collectItems().forEach((item, i) => {
-        tbody.innerHTML += `<tr>
-            <td>${i+1}</td>
-            <td><div style="font-weight:500;">${item.product}</div>
-                <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
-            <td>${item.supplier}</td>
-            <td>${item.currency}</td>
-            <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})}<br>${item.uom}</td>
-            <td class="text-end fw-bold">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-        </tr>`;
+    collectItems().forEach(function(item, i) {
+        tbody.innerHTML += '<tr><td>' + (i+1) + '</td><td><div style="font-weight:500;">' + item.product + '</div><div style="font-size:.75rem;color:#aaa;">' + item.product_chinese + '</div></td><td>' + item.supplier + '</td><td>' + item.currency + '</td><td class="text-end">' + parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2}) + '<br>' + item.uom + '</td><td class="text-end fw-bold">' + parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2}) + '</td></tr>';
     });
 
-    const emailSec = document.getElementById('emailSection');
+    var emailSec = document.getElementById('emailSection');
     if (mode === 'submit') {
         emailSec.style.display = 'block';
-        emailSec.innerHTML = `
-            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
-                <label style="font-size:.72rem;font-weight:700;color:black;
-                       text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;">
-                    <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
-                    Kirim email ke buyer
-                </label>
-                <input type="text" id="quoEmailTo" class="form-control form-control-sm"
-                    placeholder="email1@buyer.com, email2@buyer.com"
-                    style="font-size:.8125rem;">
-                <div style="font-size:.72rem;color:black;margin-top:4px;">
-                    <i class="fa-solid fa-circle-info fa-xs"></i>
-                    Pisah koma untuk beberapa email. Kosongkan untuk tidak kirim email.
-                </div>
-            </div>`;
+        emailSec.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Kirim email ke buyer</label><input type="text" id="quoEmailTo" class="form-control form-control-sm" placeholder="email1@buyer.com, email2@buyer.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Pisah koma. Kosongkan untuk tidak kirim email.</div></div>';
     } else {
         emailSec.style.display = 'none';
         emailSec.innerHTML = '';
@@ -568,63 +391,60 @@ function openConfirmModal(mode) {
     new bootstrap.Modal(document.getElementById('quoModal')).show();
 }
 
-// ── AJAX: Simpan / Update ─────────────────────────────────────
+// ── AJAX: Save / Update ──
 function doSave() {
-    
     $.ajax({
-        type       : 'POST',
-        url        : '/Buying/Quotation/save',
-        contentType: 'application/json',
-        data       : JSON.stringify(buildPayload()),
-        headers    : { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        beforeSend : () => showBlockUI(),
-        success(res) {
+        type:'POST', url:'/Buying/Quotation/save',
+        contentType:'application/json',
+        data:JSON.stringify(buildPayload()),
+        headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
+        beforeSend:function(){ showBlockUI(); },
+        success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({
-                icon : res.success ? 'success' : 'error',
-                title: res.success ? 'Berhasil!' : 'Gagal',
-                text : res.message
-            }).then(() => { if (res.success) location.reload(); });
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Berhasil!':'Gagal', text:res.message })
+                .then(function(){ if (res.success) klikProses(ID_PI); });
         },
-        error(xhr) {
+        error:function(xhr) {
             hideBlockUI();
-            Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+            Swal.fire({ icon:'error', title:'Error', text:xhr?.responseJSON?.message ?? 'Server error' });
         }
     });
 }
 
-// ── AJAX: Submit ──────────────────────────────────────────────
+// ── AJAX: Submit ──
 function doSubmit() {
-    const emailRaw = document.getElementById('quoEmailTo')?.value?.trim() ?? '';
+    var emailRaw = (document.getElementById('quoEmailTo') || {}).value || '';
     $.ajax({
-        type       : 'POST',
-        url        : '/Buying/Quotation/submit',
-        contentType: 'application/json',
-        data       : JSON.stringify({ id_quotation: ID_QUOTATION, emails: emailRaw }),
-        headers    : { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        beforeSend : () => showBlockUI(),
-        success(res) {
+        type:'POST', url:'/Buying/Quotation/submit',
+        contentType:'application/json',
+        data:JSON.stringify({ id_quotation:ID_QUOTATION, emails:emailRaw.trim() }),
+        headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
+        beforeSend:function(){ showBlockUI(); },
+        success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({
-                icon : res.success ? 'success' : 'error',
-                title: res.success ? 'Quotation Dikirim!' : 'Gagal',
-                text : res.message
-            }).then(() => { if (res.success) location.reload(); });
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Quotation Dikirim!':'Gagal', text:res.message })
+                .then(function(){ if (res.success) klikProses(ID_PI); });
         },
-        error(xhr) {
+        error:function(xhr) {
             hideBlockUI();
-            Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+            Swal.fire({ icon:'error', title:'Error', text:xhr?.responseJSON?.message ?? 'Server error' });
         }
     });
 }
 
-// ── Lightbox ──────────────────────────────────────────────────
-function openLb(src) {
-    document.getElementById('lbImg').src = src;
-    document.getElementById('lbOverlay').style.display = 'flex';
-}
-function closeLb() { document.getElementById('lbOverlay').style.display = 'none'; }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+// ── Lightbox ──
+function openLb(src) { document.getElementById('lbImg').src=src; document.getElementById('lbOverlay').style.display='flex'; }
+function closeLb() { document.getElementById('lbOverlay').style.display='none'; }
+document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeLb(); });
+
+// Expose
+window.openLb = openLb;
+window.closeLb = closeLb;
+window.enterEditMode = enterEditMode;
+window.cancelEditMode = cancelEditMode;
+window.openConfirmModal = openConfirmModal;
+
+})();
 </script>

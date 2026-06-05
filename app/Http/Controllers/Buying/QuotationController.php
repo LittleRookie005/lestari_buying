@@ -78,6 +78,7 @@ class QuotationController extends Controller{
                 PI.ID       idPI,
                 DATE_FORMAT(IFNULL(Q.TransDate, CURDATE()), '%Y-%m-%d') TransDate,
                 IFNULL(Q.Remarks, '') Remarks,
+                R.RefNo AS PISW,
                 CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
                 CONCAT('RFQ/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodeRFQ,
                 Q.ID        idQuotation,

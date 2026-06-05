@@ -1,216 +1,233 @@
-{{-- INDEX BLADE QUOTATION --}}
-
+{{-- index.blade.php — Quotation --}}
 <?php $title = 'Quotation'; ?>
 @extends('layouts.app')
-@section('title', '$title')
+@section('title', $title)
 
 @section('Dashboard')
     <h2 class="m-0">{{ $title }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home </a></li>
-        <li class="breadcrumb-item">Buying </li>
-        <li class="breadcrumb-item active">{{ $title }} </li>
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
 
 @section('css')
 <style>
+.bootstrap-select .dropdown-menu { z-index: 2055 !important; min-width: 0 !important; }
+.bootstrap-select.show .dropdown-menu { width: 100% !important; max-width: 100% !important; }
+.bootstrap-select .dropdown-toggle {
+    height: calc(1.5em + 0.5rem + 2px) !important;
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    border-radius: 0.2rem !important;
+}
+.bootstrap-select .bs-searchbox input { pointer-events: auto !important; }
+.table-responsive { overflow-x: auto !important; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: none; }
 
-    .bootstrap-select .dropdown-menu {
-        z-index: 2055 !important;
-        min-width: 0 !important;
-    }
+:root {
+    --p: #7367f0;
+    --p-d: #5e50ee;
+    --p-l: #f5f3ff;
+    --p-xl: #ebe9fd;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #9ca3af;
+    --bg: #f9fafb;
+    --card: #ffffff;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+}
 
-    /* biar tidak terlalu lebar */
-    .bootstrap-select.show .dropdown-menu {
-        width: 100% !important;
-        max-width: 100% !important;
-    }   
-    
-    /* samakan tinggi dengan input form-control-sm */
-    .bootstrap-select .dropdown-toggle {
-        height: calc(1.5em + 0.5rem + 2px) !important;
-        padding: 0.25rem 0.5rem !important;
-        font-size: 0.875rem !important;
-        line-height: 1.5 !important;
-        border-radius: 0.2rem !important;
-    }    
+#cardIndex { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
+.so-wrap { padding: 1.5rem; }
+.so-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.so-left, .so-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.so-search-wrap { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: .3rem .75rem; box-shadow: var(--shadow); }
+.so-search-wrap i { color: var(--muted); font-size: .85rem; }
+.so-search { border: none; outline: none; font-size: .8125rem; color: var(--text); background: transparent; width: 220px; }
 
-    .bootstrap-select .bs-searchbox input {
-        pointer-events: auto !important;
-    }
+.filter-tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+.filter-tab { padding: .28rem .875rem; border-radius: 20px; font-size: .75rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); transition: all .15s; }
+.filter-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
+.filter-tab:hover:not(.active) { border-color: var(--p); color: var(--p); }
 
-    #addRowContainer button {
-        border-style: dashed;
-        color: #6c757d;
-        background: #f8f9fa;
-    }
+.so-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.so-table-wrap table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+.so-table-wrap thead tr { background: var(--bg); border-bottom: 1px solid var(--border); }
+.so-table-wrap thead th { padding: .625rem 1rem; font-size: .65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+.so-table-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; cursor: pointer; }
+.so-table-wrap tbody tr:last-child { border-bottom: none; }
+.so-table-wrap tbody tr:hover { background: var(--p-l); }
+.so-table-wrap tbody td { padding: .75rem 1rem; vertical-align: middle; color: var(--text); }
 
-    #addRowContainer button:hover {
-        background: #e9ecef;
-    }   
+.badge-null     { background: #f3f4f6; color: #6b7280; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+.badge-draft    { background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+.badge-sent     { background: #d4f4e2; color: #1a6b3c; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
 
-    .dropzone-row td {
-        background: #f8f9fb !important;
-        border-top: none !important;
-        border-bottom: 2px solid #e0e0e0 !important;
-    }
+.so-code { font-size: .72rem; color: var(--p-d); background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
+.so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-date { font-size: .78rem; color: var(--muted); }
 
-    .attachment-label {
-        font-size: 11px;
-        color: #6c757d;
-        margin-bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        font-weight: 500;
-    }
+.btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+.btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
-    .attachment-label span {
-        background: #e9ecef;
-        color: #495057;
-        padding: 1px 8px;
-        border-radius: 20px;
-        font-size: 10px;
-    }    
+.empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+.empty-state p { font-size: .875rem; }
 
-    .photo-cell img {
-        margin: 4px;
-    }
+#cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
 
-    .photo-cell {
-        padding: 4px !important;
-    }
-
-    .table-responsive {
-        overflow-x: auto !important;
-    }
-
-    .dz-button {
-        font-size: 12px !important;
-        color: #adb5bd !important;
-        font-weight: 400 !important;
-        border: none !important;
-        background: transparent !important;
-        padding: 0 !important;
-        width: 100% !important;
-    }
-
-    .dz-item {
-        min-height: unset !important;
-    }
-
-    .dz-item .dz-default.dz-message {
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-    }
-
-    .dz-item .dz-message svg,
-    .dz-item .dz-message > svg {
-        display: none !important;
-    }    
-
-    .dz-item ~ .dz-message svg,
-    .dz-item .dz-message > svg,
-    .dz-item > svg,
-    .dropzone > svg {
-        display: none !important;
-    }    
-
-    .dz-item .dz-default.dz-message::before {
-        display: none !important;
-        content: none !important;
-        background-image: none !important;
-    }    
-
-    #tabel1 th, #tabel1 td {
-        white-space: nowrap;
-        /* border: 1px solid black; */
-    }
-
-    #tabel2 th, #tabel2 td {
-        white-space: nowrap;
-        /* border: 1px solid black; */
-    }
-
-    .btn-addrow, .btn-delrow {
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        line-height: 1;
-        border-radius: 50%;
-        font-size: 12px;
-    }    
-
-    #tabel1 th:nth-child(1), #tabel1 td:nth-child(1) { min-width: 10px; }
-    #tabel1 th:nth-child(2), #tabel1 td:nth-child(2) { min-width: 30px; }
-    #tabel1 th:nth-child(3), #tabel1 td:nth-child(3) { min-width: 300px; }
-    #tabel1 th:nth-child(4), #tabel1 td:nth-child(4) { min-width: 300px; }
-    #tabel1 th:nth-child(5), #tabel1 td:nth-child(5) { min-width: 300px; }
-    #tabel1 th:nth-child(6), #tabel1 td:nth-child(6) { min-width: 100px; }
-    #tabel1 th:nth-child(7), #tabel1 td:nth-child(7) { min-width: 10px; }
-    #tabel1 th:nth-child(8), #tabel1 td:nth-child(8) { min-width: 10px; }
-    #tabel1 th:nth-child(9), #tabel1 td:nth-child(9) { min-width: 200px; }
-    #tabel1 th:nth-child(10), #tabel1 td:nth-child(10) { min-width: 300px; }
-    #tabel1 th:nth-child(10), #tabel1 td:nth-child(11) { min-width: 300px; }
-    #tabel1 th:nth-child(11), #tabel1 td:nth-child(12) { min-width: 300px; }
-
-    #tabel2 th:nth-child(1), #tabel2 td:nth-child(1) { max-width: 5px; }
-    #tabel2 th:nth-child(2), #tabel2 td:nth-child(2) { min-width: 200px; }
-    #tabel2 th:nth-child(3), #tabel2 td:nth-child(3) { min-width: 200px; }
-    #tabel2 th:nth-child(4), #tabel2 td:nth-child(4) { min-width: 200px; }
-    #tabel2 th:nth-child(5), #tabel2 td:nth-child(5) { min-width: 200px; }
-    #tabel2 th:nth-child(6), #tabel2 td:nth-child(6) { min-width: 20px; }
+@media (max-width:640px) { .so-wrap { padding: 1rem; } }
 </style>
 @endsection
 
 @section('container')
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                @include('Buying.Quotation.data')
+<div class="row">
+    <div class="col-md-12">
+
+        {{-- LAYER 1 : Index --}}
+        <div class="card" id="cardIndex">
+            <div class="so-wrap">
+                <div class="so-toolbar">
+                    <div class="so-left">
+                        <div class="so-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" class="so-search" id="searchInput" placeholder="Cari ref no, remarks..." oninput="filterTable()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setFilter('all',this)">Semua</div>
+                    <div class="filter-tab" onclick="setFilter('new',this)">Belum Diisi</div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
+                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                </div>
+
+                <div class="so-table-wrap">
+                    <div class="table-responsive">
+                        <table id="soTable">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Ref. No</th>
+                                    <th>Tanggal RFQ</th>
+                                    <th>Remarks</th>
+                                    <th style="text-align:center;">Status Quotation</th>
+                                    <th style="text-align:center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($dataRFI as $item)
+                                @php $sts = strtolower($item->Status ?? 'new'); @endphp
+                                <tr data-sw="{{ $item->SW }}"
+                                    data-status="{{ $sts === '' || $sts === 'null' ? 'new' : $sts }}"
+                                    data-search="{{ strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??'')) }}">
+                                    <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
+                                    <td><span class="so-code">{{ $item->Code }}</span></td>
+                                    <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
+                                    <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
+                                    <td style="text-align:center;">
+                                        @if($sts === 'sent')<span class="badge-sent">Sent</span>
+                                        @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
+                                        @elseif($sts === 'new')<span class="badge-null">Belum Diisi</span>
+                                        @else<span class="badge-sent">{{ $item->Status }}</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="6">
+                                    <div class="empty-state">
+                                        <div class="empty-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                                        <p>Belum ada RFQ yang bisa dibuat Quotation.</p>
+                                    </div>
+                                </td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
+
+        {{-- LAYER 2 : Form --}}
+        <div class="card d-none" id="cardForm">
+            @include('Buying.Quotation.data')
+        </div>
+
     </div>
+</div>
 @endsection
 
 @section('script')
 <script>
-    function klikProses(id_purchaseinquiry){
+let currentFilter = 'all';
 
-        data = {
-            id_purchaseinquiry: id_purchaseinquiry
+function setFilter(f, tab) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    filterTable();
+}
+
+function filterTable() {
+    const q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
+    document.querySelectorAll('#soTable tbody tr[data-sw]').forEach(row => {
+        const matchSearch = !q || row.dataset.search.includes(q);
+        const status = row.dataset.status;
+        let matchFilter = false;
+        if (currentFilter === 'all') matchFilter = true;
+        else if (currentFilter === 'new') matchFilter = (status === 'new' || status === '' || status === 'null');
+        else if (currentFilter === 'draft') matchFilter = (status === 'draft');
+        else if (currentFilter === 'sent') matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft');
+        row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+    });
+}
+
+function showForm() {
+    $('#cardIndex').addClass('d-none');
+    $('#cardForm').removeClass('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showIndex() {
+    $('#cardForm').addClass('d-none');
+    $('#cardIndex').removeClass('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function klikBack() {
+    $('#tampil').html('');
+    showIndex();
+}
+
+function klikProses(id_purchaseinquiry) {
+    showForm();
+    $.ajax({
+        type: 'GET',
+        url: "/Buying/Quotation/show",
+        data: { id_purchaseinquiry },
+        dataType: 'JSON',
+        beforeSend: () => showBlockUI(),
+        complete: () => hideBlockUI(),
+        success: function(data) {
+            $('#tampil').html(data.data.html);
+        },
+        error: function(xhr) {
+            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
         }
-
-        $.ajax({
-            type: 'GET',
-            url: "/Buying/Quotation/show",
-            data: data,
-            dataType: 'JSON',
-            beforeSend: function() {
-                showBlockUI();
-            },
-            complete: function() {
-                hideBlockUI();
-            },
-            success: function(data) {
-                $('#tampil').html(data.data.html);
-            },
-            error: function(xhr) {
-                let message = xhr?.responseJSON?.message == undefined ? "Server Error" : xhr?.responseJSON?.message
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: message,
-                })
-                return;
-            }
-        });
-    }
-
-    function klikBack(){
-        location.reload()
-    }
+    });
+}
 </script>
 @endsection
