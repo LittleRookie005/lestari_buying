@@ -100,7 +100,7 @@ class PurchaseOrderController extends Controller
         ", [$id_po]);
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'PO tidak ditemukan', null, null), 404);
+            return response()->json($this->SetReturn(false, 'PO not Found', null, null), 404);
         }
 
         $mode = match ($Header->StatusPO ?? null) {
@@ -249,7 +249,7 @@ class PurchaseOrderController extends Controller
 
         if (empty($payload['items'])) {
             return response()->json(
-                $this->SetReturn(false, 'Minimal 1 item harus dipilih.', null, null), 422
+                $this->SetReturn(false, 'At least one item must be selected.', null, null), 422
             );
         }
 
@@ -270,7 +270,7 @@ class PurchaseOrderController extends Controller
         }
 
         if (!empty($errors)) {
-            $message = 'Field berikut wajib diisi: ' . implode(', ', $errors);
+            $message = 'The following fields are required: ' . implode(', ', $errors);
             return response()->json(
                 $this->SetReturn(false, $message, null, null), 422
             );
@@ -295,7 +295,7 @@ class PurchaseOrderController extends Controller
                     DB::rollBack();
                     return response()->json($this->SetReturn(
                         false,
-                        "Item \"{$item['product']}\" sudah dipakai di PO lain.",
+                        "Item \"{$item['product']}\" is already used in another PO.",
                         null, null
                     ), 422);
                 }
@@ -306,13 +306,13 @@ class PurchaseOrderController extends Controller
                 if (!$existing) {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO tidak ditemukan.', null, null), 404
+                        $this->SetReturn(false, 'PO not found.', null, null), 404
                     );
                 }
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO sudah di-submit, tidak bisa diubah.', null, null), 422
+                        $this->SetReturn(false, 'PO has already been submitted and cannot be modified.', null, null), 422
                     );
                 }
                 DB::table('purchaseorder')->where('ID', $idPO)->update([
@@ -392,7 +392,7 @@ class PurchaseOrderController extends Controller
             }
 
             DB::commit();
-            $msg = $existing ? 'PO berhasil diperbarui.' : 'Draft PO berhasil disimpan.';
+            $msg = $existing ? 'PO updated successfully.' : 'Draft PO draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idPO' => $idPO], null));
 
         } catch (\Exception $e) {
@@ -414,12 +414,12 @@ class PurchaseOrderController extends Controller
             $po = DB::table('purchaseorder')->where('ID', $idPO)->first();
             if (!$po) {
                 return response()->json(
-                    $this->SetReturn(false, 'PO tidak ditemukan.', null, null), 404
+                    $this->SetReturn(false, 'PO not found.', null, null), 404
                 );
             }
             if ($po->Status === 'Sent') {
                 return response()->json(
-                    $this->SetReturn(false, 'PO sudah pernah di-submit.', null, null), 422
+                    $this->SetReturn(false, 'PO has already been submitted.', null, null), 422
                 );
             }
 
@@ -464,7 +464,7 @@ class PurchaseOrderController extends Controller
 
             DB::commit();
 
-            $msg = 'Purchase Order berhasil diproses.';
+            $msg = 'Purchase Order processed successfully.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -507,12 +507,12 @@ class PurchaseOrderController extends Controller
                                 new GeneralMail($data, $subject, 'Buying.PurchaseOrder.mail')
                             );
                         }
-                        $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Peringatan: email gagal — ' . $e->getMessage();
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Email tidak valid, dilewati.';
+                    $msg .= ' Invalid email address, skipped.';
                 }
             }
 

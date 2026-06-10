@@ -1,3 +1,5 @@
+{{-- data.blade.php --}}
+
 <div class="pi-index-wrap">
 
     {{-- ── Toolbar 工具栏 ── --}}

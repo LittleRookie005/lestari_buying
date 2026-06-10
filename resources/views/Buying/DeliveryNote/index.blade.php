@@ -1,3 +1,4 @@
+{{-- index.blade.php --}}
 <?php $title = 'Delivery Note 送货单'; ?>
 @extends('layouts.app')
 @section('title', $title)

@@ -9,7 +9,7 @@
         </button>
 
         <button class="btn-vx-out d-none" id="btnCetak" onclick="klikCetak()">
-            <i class="fa-solid fa-print fa-sm"></i> Cetak
+            <i class="fa-solid fa-print fa-sm"></i> Print
         </button>
 
         <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
@@ -28,7 +28,7 @@
     <div>
         <button class="btn-vx btn-vx-submit d-none" id="btnPosting" onclick="klikPosting()">
             <i class="fa-solid fa-paper-plane fa-sm"></i>
-            <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+            <span class="d-none d-sm-inline">Submit &amp; Send</span>
             <span class="d-sm-none">Submit</span>
         </button>
     </div>
@@ -56,7 +56,7 @@
     </div>
     <div>
         <span class="field-label">Remarks</span>
-        <textarea class="field-input field-textarea" id="catatan" rows="2" placeholder="Catatan / keterangan..."></textarea>
+        <textarea class="field-input field-textarea" id="catatan" rows="2"></textarea>
     </div>
 </div>
 
@@ -69,7 +69,7 @@
         {{-- Will be populated by klikProses() via AJAX --}}
         <div class="empty-state">
             <div class="empty-icon"><i class="fa-solid fa-hand-pointer"></i></div>
-            <p>Pilih Purchase Information dari daftar untuk mulai.</p>
+            <p>Please select a Purchase Information record from the list.</p>
         </div>
     </div>
 </div>

@@ -524,9 +524,11 @@
                         <button id="btnConfirm" class="btn-pi btn-pi-success d-none" onclick="konfirmasiTerima()">
                             <i class="fa-solid fa-circle-check"></i> Konfirmasi Diterima 确认收货
                         </button>
-                        <button class="btn-pi btn-pi-outline" onclick="cetakDoc()">
-                            <i class="fa-solid fa-print"></i> Cetak
-                        </button>
+                        @if (session('LevelUser') == "Superuser")
+                            <button class="btn-pi btn-pi-outline" onclick="cetakDoc()">
+                                <i class="fa-solid fa-print"></i> Cetak
+                            </button>
+                        @endif
                         <button class="btn-pi btn-pi-outline" onclick="resetResult()">
                             <i class="fa-solid fa-rotate-left"></i> Scan Lagi
                         </button>

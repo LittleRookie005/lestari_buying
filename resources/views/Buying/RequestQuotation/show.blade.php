@@ -182,7 +182,7 @@
         @if($mode === 'view' || $mode === 'sent')
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
-                <span class="d-none d-sm-inline">Cetak</span>
+                <span class="d-none d-sm-inline">Print</span>
             </button>
         @endif
 
@@ -192,7 +192,7 @@
                 <span class="d-none d-sm-inline">Reset</span>
             </button>
             <button class="btn-vx btn-vx-save" id="btnSave" disabled onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
             </button>
         @endif
 
@@ -208,7 +208,7 @@
             <span class="d-none d-sm-inline">Reset</span>
         </button>
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Batal
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" disabled onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
@@ -219,7 +219,7 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+                <span class="d-none d-sm-inline">Submit &amp; Send</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         @elseif($mode === 'sent')
@@ -234,7 +234,7 @@
 <div class="doc-info">
     <div class="row g-2 doc-info-grid" style="grid-template-columns:repeat(4,1fr);">
         <div class="col-6 col-md doc-field">
-            <label>Tanggal</label>
+            <label>TransDate</label>
             <div class="doc-val">{{ $Header->TransDate }}</div>
         </div>
         <div class="col-6 col-md doc-field">
@@ -254,7 +254,6 @@
         <div class="doc-field">
             <label>Remarks</label>
             <textarea id="rfqRemarks" class="rfq-remarks-input"
-                placeholder="Catatan / keterangan..."
                 {{ ($mode === 'sent') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
         </div>
     </div>
@@ -264,10 +263,10 @@
 <div class="summary-bar">
     <div class="d-flex gap-3 flex-wrap">
         <span>Total Item: <strong>{{ $countItems }}</strong></span>
-        <span>Dipilih: <strong id="selCount">0</strong> / <strong>{{ $countItems }}</strong></span>
-        <span>Penawaran masuk: <strong style="color:var(--vx-primary);">{{ $countDetails }}</strong></span>
+        <span>Selected: <strong id="selCount">0</strong> / <strong>{{ $countItems }}</strong></span>
+        <span>Received Quotations: <strong style="color:var(--vx-primary);">{{ $countDetails }}</strong></span>
     </div>
-    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Pilih 1 penawaran per item, lalu simpan atau submit</div>
+    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Select one quotation for each item, then save or submit.</div>
 </div>
 
 {{-- ── ITEMS ── --}}
@@ -278,18 +277,18 @@
         <table class="offer-table" style="min-width:700px;">
             <thead>
                 <tr>
-                    <th style="width:36px;">Pilih</th>
+                    <th style="width:36px;">Select</th>
                     <th style="width:36px;">No</th>
-                    <th style="width:60px;">Foto PI</th>
-                    <th style="width:80px;">Foto Supplier</th>
-                    <th class="th-l" style="min-width:100px;">Produk</th>
+                    <th style="width:60px;">Photo RPI</th>
+                    <th style="width:80px;">Photo Supplier</th>
+                    <th class="th-l" style="min-width:100px;">Product</th>
                     <th class="th-l" style="min-width:90px;">Chinese</th>
                     <th style="width:50px;">Qty</th>
                     <th style="width:50px;">UOM</th>
                     <th style="width:60px;">Cur.</th>
-                    <th style="width:90px;">Harga</th>
+                    <th style="width:90px;">Price</th>
                     <th class="th-l" style="min-width:100px;">Supplier</th>
-                    <th class="th-l" style="min-width:80px;">Catatan</th>
+                    <th class="th-l" style="min-width:80px;">Note</th>
                 </tr>
             </thead>
             <tbody>
@@ -300,7 +299,7 @@
                             <div class="item-no">{{ $item->Ordinal }}</div>
                             <div>
                                 <div class="item-title">{{ $item->Product }}</div>
-                                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} penawaran</div>
+                                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div>
                             </div>
                             <div class="item-qty" style="margin-left:auto;">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div>
                         </div>
@@ -340,7 +339,7 @@
                         <td>
                             <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
                                 <input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)">
-                                <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">Termurah</span>@endif</span>
+                                <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">Cheapest</span>@endif</span>
                             </div>
                         </td>
                         <td class="td-l">{{ $detail->Supplier }}</td>
@@ -359,7 +358,7 @@
             <div class="item-no">{{ $item->Ordinal }}</div>
             <div>
                 <div class="item-title">{{ $item->Product }}</div>
-                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} penawaran</div>
+                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} Offer</div>
             </div>
             <div class="item-qty">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div>
         </div>
@@ -378,14 +377,14 @@
                         @forelse($chinesePhotos as $photo)<img class="photo-thumb lg" src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">@empty<div class="no-photo lg">No<br>Photo</div>@endforelse
                     </div>
                     <div style="flex:1;min-width:0;"><div class="supplier-pill">{{ $detail->Supplier }}</div><div style="margin-top:3px;"><span class="badge-cur {{ $kursCls }}">{{ $detail->Kurs }}</span></div></div>
-                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ number_format($detail->Price, 2) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">Termurah</span></div>@endif</div>
+                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ number_format($detail->Price, 2) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">Cheapest</span></div>@endif</div>
                 </div>
                 <div class="offer-card-body">
                     <div class="oc-field"><label>No</label><div class="oc-val text-muted">{{ $item->Ordinal }}.{{ $detail->Ordinal }}</div></div>
-                    <div class="oc-field"><label>Produk</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
+                    <div class="oc-field"><label>Product</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
                     <div class="oc-field"><label>Qty</label><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
-                    <div class="oc-field"><label>Harga ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
-                    @if($detail->Note)<div class="oc-field full"><label>Catatan</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
+                    <div class="oc-field"><label>Price ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
+                    @if($detail->Note)<div class="oc-field full"><label>Note</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
                 </div>
             </div>
             @endforeach
@@ -405,14 +404,14 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="rfqModalTitle">Konfirmasi</h5>
+                <h5 class="modal-title fw-bold fs-6" id="rfqModalTitle">Confirmation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted mb-3" style="font-size:.8rem;" id="rfqModalDesc"></p>
                 <div class="table-responsive">
                     <table class="table table-bordered rfq-table">
-                        <thead><tr><th>No</th><th>Produk</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Harga</th></tr></thead>
+                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
                         <tbody id="rfqBody"></tbody>
                     </table>
                 </div>
@@ -420,9 +419,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
-                    <i class="fa-solid fa-xmark fa-sm"></i> Batal
+                    <i class="fa-solid fa-xmark fa-sm"></i> Cancel
                 </button>
-                <button class="btn-vx" id="rfqModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Konfirmasi</button>
+                <button class="btn-vx" id="rfqModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Confirm</button>
             </div>
         </div>
     </div>
@@ -569,9 +568,9 @@ function buildPayload() {
 
 function openConfirmModal(mode) {
     var cfg = {
-        save:   { title:'Simpan Draft RFQ', desc:'Pilihan berikut akan disimpan:', btn:'Simpan Draft', icon:'fa-floppy-disk', fn:doSave },
-        update: { title:'Update RFQ',       desc:'Data RFQ akan diperbarui:',      btn:'Update RFQ',   icon:'fa-floppy-disk', fn:doSave },
-        submit: { title:'Submit & Kirim',   desc:'RFQ akan dikirim ke supplier:',  btn:'Kirim',        icon:'fa-paper-plane', fn:doSubmit }
+        save:   { title:'Save RFQ Draft', desc:'The following selections will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn:doSave },
+        update: { title:'Update RFQ',       desc:'The RFQ data will be updated:',      btn:'Update RFQ',   icon:'fa-floppy-disk', fn:doSave },
+        submit: { title:'Submit & Send',   desc:'The RFQ will be sent to the suppliers:',  btn:'Submit & Send',        icon:'fa-paper-plane', fn:doSubmit }
     };
     var c = cfg[mode];
     document.getElementById('rfqModalTitle').textContent = c.title;
@@ -598,7 +597,7 @@ function openConfirmModal(mode) {
     var emailSection = document.getElementById('emailSection');
     if (mode === 'submit') {
         emailSection.style.display = 'block';
-        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Kirim Email Ke</label><input type="text" id="rfqEmailTo" class="form-control form-control-sm" placeholder="email1@supplier.com, email2@supplier.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Pisahkan dengan koma. Kosongkan untuk tidak kirim email.</div></div>';
+        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Send Email to</label><input type="text" id="rfqEmailTo" class="form-control form-control-sm" placeholder="email1@supplier.com, email2@supplier.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
     } else { emailSection.style.display = 'none'; emailSection.innerHTML = ''; }
 
     new bootstrap.Modal(document.getElementById('rfqModal')).show();
@@ -606,7 +605,7 @@ function openConfirmModal(mode) {
 
 function doSave() {
     $.ajax({ type:'POST', url:'/Buying/RequestQuotation/save', contentType:'application/json', data:JSON.stringify(buildPayload()), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'Berhasil!':'Gagal',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'Success!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }
@@ -614,7 +613,7 @@ function doSave() {
 function doSubmit() {
     var emailRaw = (document.getElementById('rfqEmailTo')||{}).value||'';
     $.ajax({ type:'POST', url:'/Buying/RequestQuotation/submit', contentType:'application/json', data:JSON.stringify({id_rfq:ID_RFQ,emails:emailRaw.trim()}), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'RFQ Dikirim!':'Gagal',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'RFQ Sent!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }

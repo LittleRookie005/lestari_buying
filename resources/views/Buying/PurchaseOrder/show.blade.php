@@ -95,7 +95,7 @@
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
             </button>
         @endif
 
@@ -106,7 +106,7 @@
         @endif
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Batal
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
@@ -117,7 +117,7 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+                <span class="d-none d-sm-inline">Submit &amp; Send</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         @elseif($mode === 'sent')
@@ -164,12 +164,12 @@
             <label>Supplier 供应商</label>
             <input type="text" id="supplier" value="{{ $Header->Supplier }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Nama supplier...">
+                   placeholder="Supplier Name...">
         </div>
         <div class="po-fld">
             <label>Currency 货币</label>
             <select id="currency" {{ $mode !== 'create' && $mode !== 'edit' ? 'disabled' : '' }}>
-                <option value="">— pilih —</option>
+                <option value="">— select —</option>
                 @foreach($listcurrency as $cu)
                     <option value="{{ $cu->ID }}" {{ $Header->Currency == $cu->ID ? 'selected' : '' }}>{{ $cu->SW }}</option>
                 @endforeach
@@ -184,7 +184,7 @@
         <div class="po-fld">
             <label>Payment terms 付款方式</label>
             <select id="paymentTerms" {{ $mode !== 'create' && $mode !== 'edit' ? 'disabled' : '' }}>
-                <option value="">— pilih —</option>
+                <option value="">— select —</option>
                 @foreach($listpaymentterm as $pt)
                     <option value="{{ $pt->ID }}" {{ $Header->PaymentTerm == $pt->ID ? 'selected' : '' }}>{{ $pt->DescriptionEN }}</option>
                 @endforeach
@@ -204,7 +204,7 @@
 
 {{-- ── Items Table ── --}}
 <div class="po-section-title">
-    <span>Items · <span id="itemCountLabel">{{ $countItems }}</span> baris</span>
+    <span>Items · <span id="itemCountLabel">{{ $countItems }}</span> rows</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
         <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari Quotation
@@ -317,7 +317,7 @@
     </div>
     <div class="po-empty-items" id="poEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
         <i class="fa-solid fa-box-open"></i>
-        Belum ada item. Klik <strong>Get Items dari Quotation</strong> untuk menambahkan.
+        No items found. <strong>Click Get Items from Quotation to add items. </strong>
     </div>
 </div>
 
@@ -325,13 +325,13 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> PO sudah dikirim</span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> PO has been sent.</span>
         @elseif($mode === 'view')
             <span class="badge-draft">Draft</span>
-            &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
+            &nbsp; Click <strong>Edit</strong> to modify the data
         @else
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Pilih item dari Quotation, isi data, lalu simpan</span>
+            Select items from the Quotation, fill in the details, then save</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -354,18 +354,17 @@
             <div class="modal-header">
                 <h5 class="modal-title fw-bold fs-6">
                     <i class="fa-solid fa-list-check me-2" style="color:#7367f0;"></i>
-                    Pilih Item dari Quotation
+                    Select Items from Quotation
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Centang item yang ingin dimasukkan ke PO ini. Item dari berbagai Quotation
-                    boleh digabung. Hanya item yang belum punya PO yang ditampilkan.
+                    Select the items to include in this PO. Items from different quotations can be combined. Only items that have not yet been assigned to a PO are shown.
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearch"
-                           placeholder="Cari product / supplier / kode quotation..."
+                           placeholder="Find product / supplier / quotation code..."
                            oninput="renderGiList()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItems()">
                         <i class="fa-solid fa-rotate fa-sm"></i> Refresh
@@ -390,20 +389,20 @@
                         </thead>
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
-                                Memuat data...
+                                Loading...
                             </td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div style="font-size:.75rem;color:#7367f0;margin-top:.5rem;">
                     <i class="fa-solid fa-circle-check fa-xs"></i>
-                    <span id="giSelCount">0</span> item dipilih
+                    <span id="giSelCount">0</span> item selected
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Tambahkan ke PO
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to PO
                 </button>
             </div>
         </div>
@@ -415,7 +414,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">Konfirmasi</h5>
+                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">Confirmation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -434,9 +433,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Batal
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
                 </button>
-                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; Konfirmasi</button>
+                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; Confirm</button>
             </div>
         </div>
     </div>
@@ -590,7 +589,7 @@
             },
             error() {
                 document.getElementById('giBody').innerHTML =
-                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>`;
+                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Failed memuat data.</td></tr>`;
             }
         });
     }
@@ -655,7 +654,7 @@
     function confirmGetItems() {
         const picked = [...document.querySelectorAll('.gi-row-chk:checked')].map(cb => cb.value);
         if (picked.length === 0) {
-            Swal.fire({ icon:'info', title:'Belum ada item', text:'Centang minimal 1 item.' });
+            Swal.fire({ icon:'info', title:'No items found.', text:'Select at least one item.' });
             return;
         }
         const already = existingLinkKeys();
@@ -675,7 +674,7 @@
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsModal'))?.hide();
         if (added > 0) {
-            Swal.fire({ icon:'success', title:'Ditambahkan', text:`${added} item masuk ke PO.`,
+            Swal.fire({ icon:'success', title:'Added', text:`${added} Items have been added to the PO.`,
                         timer:1400, showConfirmButton:false });
         }
     }
@@ -781,13 +780,13 @@
     function openConfirmModal(mode) {
         const items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
-            Swal.fire({ icon:'warning', title:'Item kosong', text:'Tambahkan minimal 1 item.' });
+            Swal.fire({ icon:'warning', title:'No Items', text:'Please add at least one item.' });
             return;
         }
         const cfg = {
-            save  : { title:'Simpan Draft PO', desc:'Data berikut akan disimpan:', btn:'Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
-            update: { title:'Update PO',       desc:'Data PO akan diperbarui:',    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
-            submit: { title:'Submit & Kirim PO',desc:'PO dikirim ke supplier:',    btn:'Kirim PO',     icon:'fa-paper-plane', fn: doSubmit },
+            save  : { title:'Save PO Draft', desc:'The following data will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
+            update: { title:'Update PO',       desc:'The PO data will be updated:',    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
+            submit: { title:'Submit & Send PO',desc:'The PO will be sent to the supplier:',    btn:'Send PO',     icon:'fa-paper-plane', fn: doSubmit },
         };
         const c = cfg[mode];
         document.getElementById('poModalTitle').textContent = c.title;
@@ -820,13 +819,13 @@
                     <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
                         letter-spacing:.5px;display:block;margin-bottom:6px;">
                         <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
-                        Kirim email ke supplier
+                        Send Email to Supplier
                     </label>
                     <input type="text" id="poEmailTo" class="form-control form-control-sm"
                         placeholder="email1@supplier.com, email2@supplier.com">
                     <div style="font-size:.72rem;color:black;margin-top:4px;">
                         <i class="fa-solid fa-circle-info fa-xs"></i>
-                        Pisah koma untuk beberapa email.
+                        Separate multiple email addresses with commas.
                     </div>
                 </div>`;
         } else {
@@ -849,10 +848,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Berhasil!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Success!', text: res.message })
                         .then(() => { klikProses(res.data.idPO); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error(xhr) {
@@ -875,10 +874,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'PO Dikirim!', text: res.message })
+                    Swal.fire({ icon:'success', title:'PO Sent!', text: res.message })
                         .then(() => { klikProses(ID_PO); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error(xhr) {

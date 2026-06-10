@@ -35,7 +35,6 @@ class DeliveryNoteController extends Controller{
             'SW'                => '',
             'TransDate'         => date('Y-m-d'),
             'Supplier'          => 'PT. Cinyie Jewellry Equipment Indonesia',
-            // 'DeliveryAddress'   => 'Sidoarjo - Indonesia',
             'DeliveryAddress'   => 'PT. Lestari Mulia Sentosa',
             'Active'            => 'A',
             'Remarks'           => '',
@@ -92,16 +91,15 @@ class DeliveryNoteController extends Controller{
         return response()->json(
             $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
         );
- 
-        // return view('Buying.DeliveryNote.show', compact('Header', 'items', 'countItems', 'mode'));
     }
 
+    // ── Available Items dari Purchase Invoice ─────────────────────
     public function availableItems(Request $request){
         $currentSJ = $request->get('current_sj', '');
  
         $items = DB::select("
         SELECT
-		A.ID AS IDPI,
+            A.ID AS IDPI,
             B.Ordinal AS OrdPI,
             A.SW AS CodePI,
             B.Product,
@@ -114,10 +112,53 @@ class DeliveryNoteController extends Controller{
         FROM
             purchaseinvoice A
             JOIN purchaseinvoiceitem B ON A.ID = B.IDM
-            LEFT JOIN surat_jalan_item C ON B.IDM = C.LinkID AND B.Ordinal = C.LinkOrd
+            LEFT JOIN surat_jalan_item C
+                ON C.SourceType = 'PI'
+                AND B.IDM = C.LinkID
+                AND B.Ordinal = C.LinkOrd
+            LEFT JOIN surat_jalan_item E
+                ON E.SourceType = 'PO'
+                AND B.LinkID = E.LinkID
+                AND B.LinkOrd = E.LinkOrd
             JOIN unit UU ON B.Unit = UU.ID
         WHERE
             C.IDM IS NULL
+            AND E.IDM IS NULL
+            AND A.Active = 'P'
+        ");
+ 
+        return response()->json([
+            'success' => true,
+            'data'    => ['items' => $items],
+        ]);
+    }
+
+    // ── Available Items dari Purchase Order ───────────────────────
+    public function availableItemsPO(Request $request){
+        $items = DB::select("
+        SELECT
+            A.ID AS IDPO,
+            B.Ordinal AS OrdPO,
+            A.SW AS CodePO,
+            B.Product,
+            B.ProductChinese,
+            B.Qty,
+            UU.SW AS UnitSW,
+            A.Supplier
+        FROM
+            purchaseorder A
+            JOIN purchaseorderitem B ON A.ID = B.IDM
+            LEFT JOIN surat_jalan_item C
+                ON C.SourceType = 'PO'
+                AND B.IDM = C.LinkID
+                AND B.Ordinal = C.LinkOrd
+            LEFT JOIN purchaseinvoiceitem D
+                ON B.IDM = D.LinkID
+                AND B.Ordinal = D.LinkOrd
+            JOIN unit UU ON B.Unit = UU.ID
+        WHERE
+            C.IDM IS NULL
+            AND D.IDM IS NULL
             AND A.Active = 'P'
         ");
  
@@ -145,11 +186,11 @@ class DeliveryNoteController extends Controller{
  
             if ($idSJ) {
                 DB::table('surat_jalan')->where('ID', $idSJ)->update($headerData);
-                DB::table('surat_jalan_item')->where('IDSJ', $idSJ)->delete();
+                DB::table('surat_jalan_item')->where('IDM', $idSJ)->delete();
             } else {
-                $headerData['Status']     = 'Draft';
+                $headerData['Status']    = 'Draft';
                 $headerData['UserName']  = $user;
-                $headerData['Active']  = 'A';
+                $headerData['Active']    = 'A';
 
                 $GenerateSW = DB::selectOne("
                     SELECT
@@ -167,20 +208,21 @@ class DeliveryNoteController extends Controller{
             }
     
             foreach ($items as $i => $item) {
-                $idUnit     = DB::table('unit')->where('SW', $item['uom'])->value('ID');
+                $idUnit = DB::table('unit')->where('SW', $item['uom'])->value('ID');
 
                 DB::table('surat_jalan_item')->insert([
                     'IDM'           => $idSJ,
-                    'Ordinal'        => $i + 1,
-                    'LinkID'         => $item['link_id'],
-                    'LinkOrd'        => $item['link_ord'],
-                    'Product'        => $item['product'] ?? '',
-                    'ProductChinese' => $item['product_chinese'] ?? '',
-                    'Qty'            => $item['qty'] ?? 0,
-                    'Unit'           => $idUnit,
-                    'Note'           => $item['note'] ?? '',
-                    'RefPO_ID'       => $item['refpo_id'],
-                    'RefPO_Ord'      => $item['refpo_ord'],
+                    'SourceType'    => $item['source_type'] ?? 'PI',
+                    'Ordinal'       => $i + 1,
+                    'LinkID'        => $item['link_id'],
+                    'LinkOrd'       => $item['link_ord'],
+                    'Product'       => $item['product'] ?? '',
+                    'ProductChinese'=> $item['product_chinese'] ?? '',
+                    'Qty'           => $item['qty'] ?? 0,
+                    'Unit'          => $idUnit,
+                    'Note'          => $item['note'] ?? '',
+                    'RefPO_ID'      => $item['refpo_id'],
+                    'RefPO_Ord'     => $item['refpo_ord'],
                 ]);
             }
  
@@ -250,9 +292,6 @@ class DeliveryNoteController extends Controller{
             )
             ->get();
  
-        // URL that the QR code will point to
-        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $id);
-        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $Header->SW);
         $verifyUrl = url('/scan/find/' . $Header->SW);
  
         return view('Buying.DeliveryNote.print', compact('Header', 'items', 'verifyUrl'));
@@ -273,8 +312,6 @@ class DeliveryNoteController extends Controller{
             )
             ->get();
  
-        // URL that the QR code will point to
-        // $verifyUrl = url('/Buying/DeliveryNote/verify/' . $id);
         $verifyUrl = url('/scan/find/' . $Header->SW);
  
         return view('Buying.DeliveryNote.packing', compact('Header', 'items', 'verifyUrl'));
@@ -330,6 +367,7 @@ class DeliveryNoteController extends Controller{
                 'qty'             => $item->Qty,
                 'uom'             => $item->UnitSW ?? '-',
                 'note'            => $item->Note ?? '',
+                'source_type'     => $item->SourceType ?? 'PI',
             ])->values(),
         ], null));
     }

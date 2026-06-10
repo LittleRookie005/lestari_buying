@@ -1,0 +1,638 @@
+
+
+<style>
+    :root {
+        --vx-primary:       #7367f0;
+        --vx-primary-l:     #ebe9fd;
+        --vx-primary-d:     #5e50ee;
+        --vx-success:       #28c76f;
+        --vx-success-l:     #d4f4e2;
+        --vx-warning:       #ff9f43;
+        --vx-warning-l:     #fff0e0;
+        --vx-danger:        #ea5455;
+        --vx-danger-l:      #fce4e4;
+        --vx-info:          #00cfe8;
+        --vx-info-l:        #d9f8fc;
+        --vx-body-bg:       #f8f7fa;
+        --vx-card:          #ffffff;
+        --vx-border:        #dbdade;
+        --vx-text:          #444050;
+        --vx-muted:         black;
+        --vx-heading:       #2c2738;
+        --vx-shadow-sm:     0 2px 8px rgba(34,41,47,.08);
+        --vx-radius:        6px;
+        --vx-radius-lg:     10px;
+    }
+    * { box-sizing: border-box; }
+
+    /* ── Top Bar (po-ph pattern) ── */
+    .rfq-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:var(--vx-card);border-bottom:1px solid var(--vx-border);flex-wrap:wrap;gap:.5rem; }
+    .rfq-ph-left { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
+    .rfq-ph .btn-vx { display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s; }
+    .rfq-ph .btn-vx-out { background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;transition:all .15s; }
+    .rfq-ph .btn-vx-out:hover { border-color:var(--vx-primary);color:var(--vx-primary); }
+    .rfq-ph .btn-vx-save { background:var(--vx-success);color:#fff; }
+    .rfq-ph .btn-vx-save:hover { background:#22a85f; }
+    .rfq-ph .btn-vx-save:disabled { background:#a8e6c3;cursor:not-allowed; }
+    .rfq-ph .btn-vx-update { background:var(--vx-warning);color:#fff; }
+    .rfq-ph .btn-vx-update:hover { background:#e68a2e; }
+    .rfq-ph .btn-vx-update:disabled { background:#ffd6a0;cursor:not-allowed; }
+    .rfq-ph .btn-vx-submit { background:var(--vx-primary);color:#fff; }
+    .rfq-ph .btn-vx-submit:hover { background:var(--vx-primary-d);box-shadow:0 4px 12px rgba(115,103,240,.35); }
+    .rfq-ph .badge-sent-ph { background:var(--vx-success-l);color:#1a6b3c;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600; }
+
+    /* ── Doc Info ── */
+    .doc-info { background:var(--vx-card);border-bottom:1px solid var(--vx-border);padding:.875rem 1.25rem; }
+    .doc-field label { font-size:.675rem;font-weight:700;color:var(--vx-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px;display:block; }
+    .doc-val { font-size:.875rem;font-weight:600;color:var(--vx-heading); }
+
+    /* Remarks input */
+    .rfq-remarks-input {
+        width:100%; padding:.4rem .7rem; font-size:.825rem;
+        border:1px solid var(--vx-border); border-radius:6px;
+        color:var(--vx-heading); background:#fff;
+        resize:vertical; min-height:44px; max-height:120px;
+        transition:border-color .15s, box-shadow .15s;
+    }
+    .rfq-remarks-input:focus { outline:none; border-color:var(--vx-primary); box-shadow:0 0 0 2px rgba(115,103,240,.12); }
+    .rfq-remarks-input:disabled { background:#f8f7fa; color:var(--vx-muted); cursor:not-allowed; }
+    .badge-status { display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
+    .bs-offer { background:var(--vx-primary-l);color:var(--vx-primary-d); }
+    .bs-sent { background:var(--vx-info-l);color:var(--vx-info); }
+    .bs-draft { background:var(--vx-warning-l);color:var(--vx-warning); }
+
+    /* ── Summary Bar ── */
+    .summary-bar { margin:.875rem 1.25rem 0;background:var(--vx-primary-l);border:1px solid #d0cbfb;border-radius:var(--vx-radius);padding:.5rem .875rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;font-size:.8rem;color:var(--vx-primary-d); }
+    .summary-bar .sum-hint { font-size:.72rem;color:var(--vx-primary);font-style:italic; }
+
+    /* ── Items ── */
+    .items-wrap { margin:.875rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:1rem; }
+
+    /* ── Item Group ── */
+    .item-group-header { background:linear-gradient(90deg,#f3f1ff,#faf9ff);border-bottom:1px solid #e5e1fd;padding:.625rem 1rem;display:flex;align-items:center;gap:.75rem; }
+    .item-no { width:28px;height:28px;background:var(--vx-primary);color:#fff;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .item-title { font-size:.875rem;font-weight:700;color:var(--vx-heading); }
+    .item-subtitle { font-size:.72rem;color:var(--vx-muted); }
+    .item-qty { margin-left:auto;font-size:.75rem;color:var(--vx-muted);white-space:nowrap; }
+    .item-qty strong { color:var(--vx-primary); }
+
+    /* ── Desktop Table ── */
+    .offer-table-wrap { overflow-x:auto; }
+    .offer-table { width:100%;border-collapse:collapse;font-size:.8125rem;min-width:640px; }
+    .offer-table thead tr { background:#fafafa;border-bottom:1px solid var(--vx-border); }
+    .offer-table thead th { padding:.45rem .75rem;font-size:.675rem;font-weight:700;color:var(--vx-muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;text-align:center; }
+    .offer-table thead th.th-l { text-align:left; }
+    .offer-table tbody tr { border-bottom:1px solid var(--vx-border);transition:background .12s;cursor:pointer; }
+    .offer-table tbody tr:last-child { border-bottom:none; }
+    .offer-table tbody tr:hover { background:#faf9ff; }
+    .offer-table tbody tr.sel-row { background:var(--vx-primary-l);border-left:3px solid var(--vx-primary); }
+    .offer-table tbody td { padding:.55rem .75rem;vertical-align:middle;text-align:center;color:var(--vx-text); }
+    .offer-table tbody td.td-l { text-align:left; }
+    .offer-table tbody tr.row-locked { cursor:default !important; }
+    .offer-table tbody tr.row-locked:hover { background:inherit !important; }
+
+    /* ── Mobile Cards ── */
+    .offer-cards { display:none;padding:.75rem;gap:.625rem;flex-direction:column; }
+    .offer-card { border:1.5px solid var(--vx-border);border-radius:var(--vx-radius);overflow:hidden;transition:border-color .15s,background .15s;cursor:pointer; }
+    .offer-card.sel-card { border-color:var(--vx-primary);background:var(--vx-primary-l); }
+    .offer-card.card-locked { cursor:default !important;pointer-events:none; }
+    .offer-card-top { display:flex;align-items:center;gap:.75rem;padding:.625rem .875rem;border-bottom:1px solid var(--vx-border); }
+    .offer-card.sel-card .offer-card-top { border-bottom-color:#d0cbfb; }
+    .offer-card-body { padding:.5rem .875rem .625rem;display:grid;grid-template-columns:1fr 1fr;gap:.375rem .75rem; }
+    .oc-field label { font-size:.65rem;font-weight:700;color:var(--vx-muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:1px; }
+    .oc-field .oc-val { font-size:.8rem;color:var(--vx-heading);font-weight:500; }
+    .oc-field.full { grid-column:span 2; }
+    .offer-card-photos { display:flex;gap:4px;align-items:center; }
+
+    /* ── Photo ── */
+    .photo-thumb { width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid var(--vx-border);cursor:pointer;transition:transform .15s,box-shadow .15s;flex-shrink:0; }
+    .photo-thumb:hover { transform:scale(1.08);box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+    .photo-thumb.lg { width:56px;height:56px; }
+    .no-photo { width:48px;height:48px;background:#f0f0f0;border-radius:4px;border:1px dashed var(--vx-border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--vx-muted);flex-shrink:0;text-align:center;line-height:1.3; }
+    .no-photo.lg { width:56px;height:56px; }
+    .multi-photo { display:flex;gap:3px;justify-content:center;flex-wrap:wrap; }
+
+    /* ── Badges ── */
+    .badge-cur { display:inline-block;background:var(--vx-primary-l);color:var(--vx-primary-d);border-radius:4px;padding:2px 8px;font-size:.72rem;font-weight:700; }
+    .badge-cur.rmb { background:#fff0f0;color:#c62828; }
+    .badge-cur.usd { background:#e8f5e9;color:#2e7d32; }
+    .badge-cur.sgd { background:#e3f2fd;color:#1565c0; }
+
+    /* ── Price ── */
+    .price-val { font-weight:700;font-size:.9375rem;color:var(--vx-heading); }
+    .price-val.cheap { color:var(--vx-success); }
+    .tag-cheap { display:inline-block;background:var(--vx-success-l);color:var(--vx-success);border-radius:10px;padding:1px 6px;font-size:.63rem;font-weight:700;margin-left:3px;vertical-align:middle; }
+    .supplier-pill { font-size:.78rem;font-weight:600;color:var(--vx-heading); }
+
+    /* ── Radio ── */
+    .radio-offer { width:18px;height:18px;accent-color:var(--vx-primary);cursor:pointer;flex-shrink:0; }
+    .radio-offer:disabled { pointer-events:none; }
+
+    /* ── Editable Input ── */
+    .input-edit { width:100%;border:1px solid var(--vx-border);border-radius:var(--vx-radius);padding:3px 6px;font-size:.8rem;color:var(--vx-heading);font-weight:600;text-align:center;background:#fff;transition:border-color .15s,box-shadow .15s;min-width:60px; }
+    .input-edit:focus { outline:none;border-color:var(--vx-primary);box-shadow:0 0 0 2px rgba(115,103,240,.15); }
+    .input-edit:disabled { background:#f5f5f5;color:var(--vx-muted);cursor:not-allowed; }
+
+    /* ── Lightbox ── */
+    .lb-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center; }
+    .lb-overlay.show { display:flex; }
+    .lb-overlay img { max-width:92vw;max-height:88vh;border-radius:8px;object-fit:contain; }
+    .lb-close { position:absolute;top:16px;right:20px;color:#fff;font-size:30px;cursor:pointer;opacity:.8;line-height:1; }
+    .lb-close:hover { opacity:1; }
+
+    /* ── RFQ Modal ── */
+    .rfq-table th { background:#fafafa;font-size:.72rem;color:var(--vx-muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700; }
+    .rfq-table td { font-size:.8125rem;vertical-align:middle; }
+
+    .item-group-mobile { display:none;background:var(--vx-card);border:1px solid var(--vx-border);border-radius:var(--vx-radius-lg);overflow:hidden;box-shadow:var(--vx-shadow-sm); }
+
+    /* ── Responsive ── */
+    @media (max-width:767px) {
+        .offer-table-wrap { display:none !important; }
+        .item-group-mobile { display:block !important; }
+        .offer-cards { display:flex !important; }
+        .summary-bar { flex-direction:column;align-items:flex-start;gap:2px; }
+        .sum-hint { display:none; }
+        .doc-info-grid { grid-template-columns:1fr 1fr !important; }
+    }
+    @media (min-width:768px) {
+        .item-group-mobile { display:none !important; }
+        .offer-table-wrap { display:block; }
+    }
+    @media (max-width:420px) {
+        .items-wrap { margin:.75rem .75rem 1rem; }
+        .summary-bar { margin:.75rem .75rem 0; }
+        .doc-info { padding:.75rem .875rem; }
+        .rfq-ph { padding-left:.875rem;padding-right:.875rem; }
+        .offer-card-body { grid-template-columns:1fr; }
+        .oc-field.full { grid-column:span 1; }
+    }
+</style>
+
+
+<div class="rfq-ph">
+    <div class="rfq-ph-left">
+        <button class="btn-vx-out" onclick="klikBack()">
+            <i class="fa-solid fa-arrow-left fa-sm"></i>
+            <span class="d-none d-sm-inline">Back</span>
+        </button>
+
+        <?php if($mode === 'view' || $mode === 'sent'): ?>
+            <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">Print</span>
+            </button>
+        <?php endif; ?>
+
+        <?php if($mode === 'create'): ?>
+            <button class="btn-vx-out" onclick="doReset()">
+                <i class="fa-solid fa-rotate-left fa-sm"></i>
+                <span class="d-none d-sm-inline">Reset</span>
+            </button>
+            <button class="btn-vx btn-vx-save" id="btnSave" disabled onclick="openConfirmModal('save')">
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+            </button>
+        <?php endif; ?>
+
+        <?php if($mode === 'view'): ?>
+            <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
+                <i class="fa-solid fa-pen fa-sm"></i> Edit
+            </button>
+        <?php endif; ?>
+
+        
+        <button class="btn-vx-out d-none" id="btnResetEdit" onclick="doReset()">
+            <i class="fa-solid fa-rotate-left fa-sm"></i>
+            <span class="d-none d-sm-inline">Reset</span>
+        </button>
+        <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+        </button>
+        <button class="btn-vx btn-vx-update d-none" id="btnUpdate" disabled onclick="openConfirmModal('update')">
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+        </button>
+    </div>
+
+    <div>
+        <?php if($mode === 'view'): ?>
+            <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
+                <i class="fa-solid fa-paper-plane fa-sm"></i>
+                <span class="d-none d-sm-inline">Submit &amp; Send</span>
+                <span class="d-sm-none">Submit</span>
+            </button>
+        <?php elseif($mode === 'sent'): ?>
+            <span class="badge-sent-ph">
+                <i class="fa-solid fa-circle-check fa-xs"></i> RFQ Sent
+            </span>
+        <?php endif; ?>
+    </div>
+</div>
+
+
+<div class="doc-info">
+    <div class="row g-2 doc-info-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="col-6 col-md doc-field">
+            <label>TransDate</label>
+            <div class="doc-val"><?php echo e($Header->TransDate); ?></div>
+        </div>
+        <div class="col-6 col-md doc-field">
+            <label>Ref. No</label>
+            <div class="doc-val" style="color:var(--vx-primary);"><?php echo e($Header->Code); ?></div>
+        </div>
+        <div class="col-6 col-md doc-field">
+            <label>Status</label>
+            <div class="doc-val"><span class="badge-status bs-offer"><?php echo e($Header->Status ?? 'New'); ?></span></div>
+        </div>
+        <div class="col-6 col-md doc-field">
+            <label>Entry</label>
+            <div class="doc-val" style="font-size:.78rem;color:var(--vx-muted);font-weight:400;"><?php echo e(session('UserEntry')); ?></div>
+        </div>
+    </div>
+    <div style="margin-top:.625rem;">
+        <div class="doc-field">
+            <label>Remarks</label>
+            <textarea id="rfqRemarks" class="rfq-remarks-input"
+                <?php echo e(($mode === 'sent') ? 'disabled' : ''); ?>><?php echo e($Header->Remarks ?? ''); ?></textarea>
+        </div>
+    </div>
+</div>
+
+
+<div class="summary-bar">
+    <div class="d-flex gap-3 flex-wrap">
+        <span>Total Item: <strong><?php echo e($countItems); ?></strong></span>
+        <span>Selected: <strong id="selCount">0</strong> / <strong><?php echo e($countItems); ?></strong></span>
+        <span>Received Quotations: <strong style="color:var(--vx-primary);"><?php echo e($countDetails); ?></strong></span>
+    </div>
+    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Select one quotation for each item, then save or submit.</div>
+</div>
+
+
+<div class="items-wrap" id="itemsWrap">
+
+    
+    <div class="offer-table-wrap" style="border:1px solid var(--vx-border);border-radius:var(--vx-radius-lg);overflow:hidden;">
+        <table class="offer-table" style="min-width:700px;">
+            <thead>
+                <tr>
+                    <th style="width:36px;">Select</th>
+                    <th style="width:36px;">No</th>
+                    <th style="width:60px;">Photo RPI</th>
+                    <th style="width:80px;">Photo Supplier</th>
+                    <th class="th-l" style="min-width:100px;">Product</th>
+                    <th class="th-l" style="min-width:90px;">Chinese</th>
+                    <th style="width:50px;">Qty</th>
+                    <th style="width:50px;">UOM</th>
+                    <th style="width:60px;">Cur.</th>
+                    <th style="width:90px;">Price</th>
+                    <th class="th-l" style="min-width:100px;">Supplier</th>
+                    <th class="th-l" style="min-width:80px;">Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <tr style="background:linear-gradient(90deg,#f3f1ff,#faf9ff);border-top:2px solid #e5e1fd;">
+                    <td colspan="12" style="padding:.5rem 1rem;">
+                        <div style="display:flex;align-items:center;gap:.625rem;">
+                            <div class="item-no"><?php echo e($item->Ordinal); ?></div>
+                            <div>
+                                <div class="item-title"><?php echo e($item->Product); ?></div>
+                                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> offers</div>
+                            </div>
+                            <div class="item-qty" style="margin-left:auto;">Qty: <strong><?php echo e($item->Qty); ?></strong> <?php echo e($item->UOM); ?></div>
+                        </div>
+                    </td>
+                </tr>
+                <?php $__currentLoopData = $item->Detail; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <?php
+                        $chinesePhotos = json_decode($detail->PhotoChinese ?? '[]', true);
+                        if (!is_array($chinesePhotos)) $chinesePhotos = $detail->PhotoChinese ? [$detail->PhotoChinese] : [];
+                        $kursCls = match(strtolower($detail->Kurs)) { 'usd'=>'usd', 'rmb','cny'=>'rmb', 'sgd'=>'sgd', default=>'' };
+                    ?>
+                    <tr data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>"
+                        onclick="selectRow('item_<?php echo e($item->Ordinal); ?>','<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>',this)">
+                        <td><input type="radio" class="radio-offer" name="item_<?php echo e($item->Ordinal); ?>" value="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>"></td>
+                        <td class="text-muted" style="font-size:.75rem;"><?php echo e($item->Ordinal); ?>.<?php echo e($detail->Ordinal); ?></td>
+                        <td>
+                            <?php if($item->Photo): ?>
+                                <img class="photo-thumb" src="<?php echo e(asset('upload/PurchaseInquiry/Photo/' . $item->Photo)); ?>" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
+                            <?php else: ?>
+                                <div class="no-photo">No<br>Photo</div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="multi-photo">
+                                <?php $__empty_1 = true; $__currentLoopData = $chinesePhotos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $photo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                                    <img class="photo-thumb" src="<?php echo e(asset('upload/SupplierOffer/Photo/' . $photo)); ?>" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                                    <div class="no-photo">No<br>Photo</div>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+                        <td class="td-l"><?php echo e($item->Product); ?></td>
+                        <td class="td-l"><?php echo e($item->ProdChinese); ?></td>
+                        <td><input type="number" class="input-edit qty-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($item->Qty); ?>" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','qty',this.value)"></td>
+                        <td><?php echo e($item->UOM); ?></td>
+                        <td><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($detail->Kurs); ?></span></td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
+                                <input type="number" class="input-edit price-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($detail->Price); ?>" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','price',this.value)">
+                                <span style="width:52px;flex-shrink:0;"><?php if($detail->IsCheapest): ?><span class="tag-cheap">Cheapest</span><?php endif; ?></span>
+                            </div>
+                        </td>
+                        <td class="td-l"><?php echo e($detail->Supplier); ?></td>
+                        <td class="td-l text-muted" style="font-size:.75rem;"><?php echo e($detail->Note ?? '-'); ?></td>
+                    </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </tbody>
+        </table>
+    </div>
+
+    
+    <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <div class="item-group-mobile" data-item="<?php echo e($item->Ordinal); ?>" style="margin-bottom:1rem;">
+        <div class="item-group-header">
+            <div class="item-no"><?php echo e($item->Ordinal); ?></div>
+            <div>
+                <div class="item-title"><?php echo e($item->Product); ?></div>
+                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> Offer</div>
+            </div>
+            <div class="item-qty">Qty: <strong><?php echo e($item->Qty); ?></strong> <?php echo e($item->UOM); ?></div>
+        </div>
+        <div class="offer-cards" style="display:flex;">
+            <?php $__currentLoopData = $item->Detail; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <?php
+                $kursCls = match(strtolower($detail->Kurs)) { 'usd'=>'usd', 'rmb','cny'=>'rmb', 'sgd'=>'sgd', default=>'' };
+                $chinesePhotos = json_decode($detail->PhotoChinese ?? '[]', true);
+                if (!is_array($chinesePhotos)) $chinesePhotos = $detail->PhotoChinese ? [$detail->PhotoChinese] : [];
+            ?>
+            <div class="offer-card" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" onclick="selectCard('item_<?php echo e($item->Ordinal); ?>','<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>',this)">
+                <div class="offer-card-top">
+                    <input type="radio" class="radio-offer" name="mob_item_<?php echo e($item->Ordinal); ?>" value="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" onclick="event.stopPropagation()">
+                    <div class="offer-card-photos">
+                        <?php if($item->Photo): ?><img class="photo-thumb lg" src="<?php echo e(asset('upload/PurchaseInquiry/Photo/' . $item->Photo)); ?>" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'"><?php else: ?><div class="no-photo lg">No<br>Photo</div><?php endif; ?>
+                        <?php $__empty_1 = true; $__currentLoopData = $chinesePhotos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $photo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><img class="photo-thumb lg" src="<?php echo e(asset('upload/SupplierOffer/Photo/' . $photo)); ?>" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'"><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><div class="no-photo lg">No<br>Photo</div><?php endif; ?>
+                    </div>
+                    <div style="flex:1;min-width:0;"><div class="supplier-pill"><?php echo e($detail->Supplier); ?></div><div style="margin-top:3px;"><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($detail->Kurs); ?></span></div></div>
+                    <div style="text-align:right;"><div class="price-val <?php echo e($detail->IsCheapest ? 'cheap' : ''); ?>"><?php echo e(number_format($detail->Price, 2)); ?></div><?php if($detail->IsCheapest): ?><div><span class="tag-cheap">Cheapest</span></div><?php endif; ?></div>
+                </div>
+                <div class="offer-card-body">
+                    <div class="oc-field"><label>No</label><div class="oc-val text-muted"><?php echo e($item->Ordinal); ?>.<?php echo e($detail->Ordinal); ?></div></div>
+                    <div class="oc-field"><label>Product</label><div class="oc-val"><?php echo e($item->ProdChinese); ?></div></div>
+                    <div class="oc-field"><label>Qty</label><input type="number" class="input-edit qty-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($item->Qty); ?>" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','qty',this.value)"></div>
+                    <div class="oc-field"><label>Price (<?php echo e($detail->Kurs); ?>)</label><input type="number" class="input-edit price-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($detail->Price); ?>" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','price',this.value)"></div>
+                    <?php if($detail->Note): ?><div class="oc-field full"><label>Note</label><div class="oc-val text-muted"><?php echo e($detail->Note); ?></div></div><?php endif; ?>
+                </div>
+            </div>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </div>
+    </div>
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+</div>
+
+
+<div class="lb-overlay" id="lbOverlay" onclick="closeLb()">
+    <span class="lb-close">&times;</span>
+    <img id="lbImg" src="" alt="Preview">
+</div>
+
+
+<div class="modal fade" id="rfqModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="border-radius:10px;">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold fs-6" id="rfqModalTitle">Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3" style="font-size:.8rem;" id="rfqModalDesc"></p>
+                <div class="table-responsive">
+                    <table class="table table-bordered rfq-table">
+                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
+                        <tbody id="rfqBody"></tbody>
+                    </table>
+                </div>
+                <div id="emailSection" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
+                    <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+                </button>
+                <button class="btn-vx" id="rfqModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+var TOTAL     = <?php echo e($countItems); ?>;
+var ID_RFQ    = <?php echo e($Header->idRFQ ?? 'null'); ?>;
+var ID_PI     = '<?php echo e($Header->SW); ?>';
+var INIT_MODE = '<?php echo e($mode); ?>';
+
+var sel  = {};
+var data = <?php echo json_encode($jsData, 15, 512) ?>;
+var saved = <?php echo json_encode($savedSelections ?? [], 15, 512) ?>;
+var currentMode = INIT_MODE;
+
+// ── INIT ──
+(function init() {
+    if (currentMode === 'view' || currentMode === 'sent') {
+        restoreSaved();
+        setAllDisabled(true);
+    }
+    updateUI();
+})();
+
+function restoreSaved() {
+    Object.keys(saved).forEach(function(rowKey) {
+        var s = saved[rowKey];
+        if (!data[rowKey]) return;
+        var d = data[rowKey];
+        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Qty; });
+        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Price; });
+        data[rowKey].qty = parseFloat(s.Qty);
+        data[rowKey].harga_raw = parseFloat(s.Price);
+        sel[d.item] = Object.assign({}, data[rowKey], { key: rowKey });
+        highlightRow(rowKey, true);
+    });
+}
+
+function highlightRow(rowKey, checked) {
+    var tr = document.querySelector('tr[data-row="'+rowKey+'"]');
+    if (tr) { tr.classList.toggle('sel-row', checked); var r = tr.querySelector('input[type=radio]'); if (r) r.checked = checked; }
+    var card = document.querySelector('.offer-card[data-row="'+rowKey+'"]');
+    if (card) { card.classList.toggle('sel-card', checked); var r2 = card.querySelector('input[type=radio]'); if (r2) r2.checked = checked; }
+}
+
+function setAllDisabled(disabled) {
+    document.querySelectorAll('.radio-offer').forEach(function(el) { el.disabled = disabled; el.style.cursor = disabled ? 'not-allowed' : 'pointer'; el.style.opacity = disabled ? '0.4' : '1'; });
+    document.querySelectorAll('.qty-input, .price-input').forEach(function(el) { el.disabled = disabled; });
+    document.querySelectorAll('tr[data-row]').forEach(function(r) { r.classList.toggle('row-locked', disabled); });
+    document.querySelectorAll('.offer-card').forEach(function(c) { c.classList.toggle('card-locked', disabled); c.style.pointerEvents = disabled ? 'none' : ''; c.style.cursor = disabled ? 'default' : 'pointer'; });
+    var remarks = document.getElementById('rfqRemarks');
+    if (remarks) remarks.disabled = disabled;
+}
+
+function canSelect() { return currentMode === 'create' || currentMode === 'edit'; }
+
+function selectRow(name, val, tr) {
+    if (!canSelect()) return;
+    var d = data[val]; sel[d.item] = Object.assign({}, d, { key: val });
+    document.querySelectorAll('tr[data-row]').forEach(function(r) { if (data[r.dataset.row] && data[r.dataset.row].item === d.item) r.classList.remove('sel-row'); });
+    tr.classList.add('sel-row'); tr.querySelector('input[type=radio]').checked = true; updateUI();
+}
+
+function selectCard(name, val, card) {
+    if (!canSelect()) return;
+    var d = data[val]; sel[d.item] = Object.assign({}, d, { key: val });
+    card.closest('.offer-cards').querySelectorAll('.offer-card').forEach(function(c) { c.classList.remove('sel-card'); });
+    card.classList.add('sel-card'); card.querySelector('input[type=radio]').checked = true; updateUI();
+}
+
+function enterEditMode() {
+    currentMode = 'edit';
+    setAllDisabled(false);
+    hide('btnEdit'); hide('btnSubmit'); hide('btnPrint');
+    show('btnResetEdit'); show('btnCancelEdit'); show('btnUpdate');
+    updateUI();
+}
+
+function cancelEditMode() {
+    currentMode = 'view';
+    hardReset(); restoreSaved(); setAllDisabled(true);
+    show('btnEdit'); show('btnSubmit'); show('btnPrint');
+    hide('btnResetEdit'); hide('btnCancelEdit'); hide('btnUpdate');
+}
+
+function hide(id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }
+function show(id) { var el = document.getElementById(id); if (el) el.classList.remove('d-none'); }
+
+function doReset() {
+    if (!canSelect()) return;
+    hardReset(); updateUI();
+}
+
+function hardReset() {
+    document.querySelectorAll('.radio-offer').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('tr[data-row]').forEach(function(r) { r.classList.remove('sel-row'); });
+    document.querySelectorAll('.offer-card').forEach(function(c) { c.classList.remove('sel-card'); });
+    Object.keys(data).forEach(function(rowKey) {
+        var d = data[rowKey];
+        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.qty_original; });
+        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.price_original; });
+        data[rowKey].qty = d.qty_original; data[rowKey].harga_raw = d.price_original;
+    });
+    for (var k in sel) delete sel[k];
+}
+
+function updateUI() {
+    var cnt = Object.keys(sel).length;
+    var elCount = document.getElementById('selCount');
+    if (elCount) elCount.textContent = cnt;
+    var allSelected = cnt === TOTAL;
+    var btnSave = document.getElementById('btnSave');
+    var btnUpdate = document.getElementById('btnUpdate');
+    if (btnSave) btnSave.disabled = !allSelected;
+    if (btnUpdate) btnUpdate.disabled = !allSelected;
+}
+
+function updateSel(rowKey, field, value) {
+    var d = data[rowKey]; if (!d) return;
+    if (field === 'qty') data[rowKey].qty = parseFloat(value) || 0;
+    if (field === 'price') data[rowKey].harga_raw = parseFloat(value) || 0;
+    if (sel[d.item] && sel[d.item].key === rowKey) {
+        if (field === 'qty') sel[d.item].qty = parseFloat(value) || 0;
+        if (field === 'price') sel[d.item].harga_raw = parseFloat(value) || 0;
+    }
+}
+
+function buildPayload() {
+    return {
+        id_purchaseinquiry: ID_PI,
+        remarks: (document.getElementById('rfqRemarks') || {}).value || '',
+        selections: Object.keys(sel).sort(function(a,b){return a-b;}).map(function(itemNo) {
+            var d = sel[itemNo];
+            var qtyEl = document.querySelector('.qty-input[data-row="'+d.key+'"]');
+            var prEl  = document.querySelector('.price-input[data-row="'+d.key+'"]');
+            return { item_ordinal:d.item, link_id:d.linkID, link_ord:d.linkOrd, detail_ordinal:d.detailOrd, supplier:d.supplier, currency:d.cur, qty:qtyEl?parseFloat(qtyEl.value):d.qty, price:prEl?parseFloat(prEl.value):d.harga_raw, product:d.produk, product_chinese:d.chinese, uom:d.uom };
+        })
+    };
+}
+
+function openConfirmModal(mode) {
+    var cfg = {
+        save:   { title:'Save RFQ Draft', desc:'The following selections will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn:doSave },
+        update: { title:'Update RFQ',       desc:'The RFQ data will be updated:',      btn:'Update RFQ',   icon:'fa-floppy-disk', fn:doSave },
+        submit: { title:'Submit & Send',   desc:'The RFQ will be sent to the suppliers:',  btn:'Submit & Send',        icon:'fa-paper-plane', fn:doSubmit }
+    };
+    var c = cfg[mode];
+    document.getElementById('rfqModalTitle').textContent = c.title;
+    document.getElementById('rfqModalDesc').textContent = c.desc;
+    var btn = document.getElementById('rfqModalAction');
+    btn.innerHTML = '<i class="fa-solid '+c.icon+' fa-sm"></i> '+c.btn;
+    btn.onclick = c.fn;
+
+    var tbody = document.getElementById('rfqBody'); tbody.innerHTML = '';
+    var rows = (mode === 'submit' && currentMode === 'view') ? Object.values(saved) : Object.keys(sel).sort(function(a,b){return a-b;}).map(function(k){return sel[k];});
+
+    rows.forEach(function(d, i) {
+        var rowKey = d.key || null;
+        var produk = d.produk || d.Product || '';
+        var chinese = d.chinese || d.ProductChinese || '';
+        var sup = d.supplier || d.Supplier || '';
+        var cur = d.cur || d.Currency || '';
+        var uom = d.uom || d.UOM || '';
+        var qty = rowKey ? parseFloat((document.querySelector('.qty-input[data-row="'+rowKey+'"]')||{}).value || d.qty || d.Qty || 0) : parseFloat(d.Qty || d.qty || 0);
+        var price = rowKey ? parseFloat((document.querySelector('.price-input[data-row="'+rowKey+'"]')||{}).value || d.harga_raw || d.Price || 0) : parseFloat(d.Price || d.harga_raw || 0);
+        tbody.innerHTML += '<tr><td>'+(i+1)+'</td><td><div style="font-weight:500;">'+produk+'</div><div style="font-size:.75rem;color:var(--vx-muted);">'+chinese+'</div></td><td>'+sup+'</td><td><span class="badge-cur '+cur.toLowerCase()+'">'+cur+'</span></td><td style="text-align:right;">'+qty.toLocaleString('id-ID',{minimumFractionDigits:2})+' '+uom+'</td><td style="text-align:right;font-weight:700;">'+price.toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>';
+    });
+
+    var emailSection = document.getElementById('emailSection');
+    if (mode === 'submit') {
+        emailSection.style.display = 'block';
+        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Send Email to</label><input type="text" id="rfqEmailTo" class="form-control form-control-sm" placeholder="email1@supplier.com, email2@supplier.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
+    } else { emailSection.style.display = 'none'; emailSection.innerHTML = ''; }
+
+    new bootstrap.Modal(document.getElementById('rfqModal')).show();
+}
+
+function doSave() {
+    $.ajax({ type:'POST', url:'/Buying/RequestQuotation/save', contentType:'application/json', data:JSON.stringify(buildPayload()), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
+        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'Success!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+    });
+}
+
+function doSubmit() {
+    var emailRaw = (document.getElementById('rfqEmailTo')||{}).value||'';
+    $.ajax({ type:'POST', url:'/Buying/RequestQuotation/submit', contentType:'application/json', data:JSON.stringify({id_rfq:ID_RFQ,emails:emailRaw.trim()}), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
+        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'RFQ Sent!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+    });
+}
+
+function doPrint() { window.open('/Buying/RequestQuotation/print?id_rfq='+ID_RFQ, '_blank'); }
+
+function openLb(src) { document.getElementById('lbImg').src=src; document.getElementById('lbOverlay').classList.add('show'); }
+function closeLb() { document.getElementById('lbOverlay').classList.remove('show'); }
+document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeLb(); });
+
+// Expose to global
+window.selectRow = selectRow;
+window.selectCard = selectCard;
+window.updateSel = updateSel;
+window.openLb = openLb;
+window.closeLb = closeLb;
+window.doReset = doReset;
+window.enterEditMode = enterEditMode;
+window.cancelEditMode = cancelEditMode;
+window.openConfirmModal = openConfirmModal;
+window.doPrint = doPrint;
+
+})();
+</script><?php /**PATH /var/www/lestari_buying/resources/views/Buying/RequestQuotation/show.blade.php ENDPATH**/ ?>

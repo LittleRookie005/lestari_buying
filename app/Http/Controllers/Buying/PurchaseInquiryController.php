@@ -381,26 +381,76 @@ class PurchaseInquiryController extends Controller{
     public function print(Request $request){
         $id = $request->id;
 
-        $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?",[$id]);
+        // $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?",[$id]);
+
+        // if (!$getHeader) {
+        //     $data = $this->SetReturn(false, "Data Not Found", null, null);
+        //     return response()->json($data, 404);
+        // }
+        // $Header = $getHeader[0];
+
+        // $items = FacadesDB::select("
+        // SELECT
+        //     A.*,
+        //     B.SW UOM
+        // FROM
+        //     `purchaseinquiryitem` A
+        //     JOIN unit B ON A.Unit = B.ID
+        // WHERE
+        //     A.IDM = ?
+        // ",[$Header->ID]);
+
+        // return view('Buying.PurchaseInquiry.print',compact('Header','items'));
+
+        $getHeader = FacadesDB::select("
+            SELECT
+                A.SW, A.ID AS idPI,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                B.ID, A.TransDate, A.Remarks, B.Remarks RemakrsSupp, A.Status AS StatusOffer
+            FROM purchaseinquiry A
+            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
+            WHERE A.SW = ?
+        ", [$id]);
 
         if (!$getHeader) {
-            $data = $this->SetReturn(false, "Data Not Found", null, null);
-            return response()->json($data, 404);
+            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
         }
         $Header = $getHeader[0];
 
         $items = FacadesDB::select("
-        SELECT
-            A.*,
-            B.SW UOM
-        FROM
-            `purchaseinquiryitem` A
+            SELECT
+                A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
+                C.Product AS ProdChinese,
+                A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
+                C.IDM AS idSupplierOffer,
+                C.Ordinal AS OrdSupOffer
+            FROM purchaseinquiryitem A
+            LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
             JOIN unit B ON A.Unit = B.ID
-        WHERE
-            A.IDM = ?
-        ",[$Header->ID]);
+            WHERE A.IDM = ?
+        ", [$Header->idPI]);
 
-        return view('Buying.PurchaseInquiry.print',compact('Header','items'));
+        foreach ($items as $key => $value) {
+            if ($value->idSupplierOffer) {
+                $getDetail = FacadesDB::select("
+                    SELECT
+                        A.Ordinal, A.Supplier,
+                        A.Photo AS PhotoChinese,
+                        A.Currency, A.Price, A.Note,
+                        A.Data AS DataChinese,
+                        A.LinkID, A.LinkOrd,
+                        B.SW AS Kurs
+                    FROM supplierofferitemdetail A
+                    JOIN unit B ON A.Currency = B.ID
+                    WHERE A.LinkID = ? AND A.LinkOrd = ?
+                ", [$value->idSupplierOffer, $value->OrdSupOffer]);
+                $items[$key]->Detail = $getDetail ?: [];
+            } else {
+                $items[$key]->Detail = [];
+            }
+        }
+
+        return view('Buying.PurchaseInquiry.print', compact('items', 'Header'));        
     }
 
     // public function submit(Request $request){

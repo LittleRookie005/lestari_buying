@@ -1,3 +1,4 @@
+{{-- show.blade.php --}}
 <style>
     .po-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     .po-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:#fff;border-bottom:1px solid #dbdade;flex-wrap:wrap;gap:.5rem; }
@@ -10,8 +11,6 @@
     .btn-vx-update { background:#ff9f43;color:#fff; }
     .btn-vx-submit { background:#7367f0;color:#fff; }
     .btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(115,103,240,.35); }
-    .btn-vx-getitems { background:#7367f0;color:#fff; }
-    .btn-vx-getitems:hover { background:#5e50ee; }
     .btn-vx-receive { background:#00cfe8;color:#fff; }
     .btn-vx-receive:hover { background:#00b8d4; }
     .po-doc { background:#fff;border-bottom:1px solid #dbdade;padding:.875rem 1.25rem; }
@@ -43,7 +42,11 @@
     .btn-del-row { background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center; }
     .btn-del-row:hover { background:#dc2626;color:#fff; }
     .pi-tag { font-size:.66rem;font-weight:700;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:4px;white-space:nowrap; }
+    .po-tag { font-size:.66rem;font-weight:700;color:#854f0b;background:#fff0e0;padding:1px 6px;border-radius:4px;white-space:nowrap; }
     .quo-tag { font-size:.66rem;font-weight:700;color:#1e40af;background:#dbeafe;padding:1px 6px;border-radius:4px;white-space:nowrap; }
+    .src-badge { font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:3px;display:inline-block;margin-bottom:2px; }
+    .src-badge-pi { background:#d1fae5;color:#065f46; }
+    .src-badge-po { background:#fff0e0;color:#854f0b; }
     .po-action-bar { margin:.5rem 1.25rem 1.25rem;padding:.75rem 1.25rem;background:#fff;border:1px solid #dbdade;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
     .badge-draft { background:#fff0e0;color:#854F0B;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
     .badge-submitted { background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
@@ -59,6 +62,43 @@
     .po-summary-item .val { font-size:1rem;font-weight:700;color:#2c2738; }
     .po-summary-item .val.grand { color:#7367f0;font-size:1.15rem; }
 
+    /* Get Items Dropdown */
+    .gi-dropdown { position:relative;display:inline-block; }
+    .gi-dropdown-btn {
+        display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;
+        border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;
+        border:none;white-space:nowrap;transition:all .15s;
+        background:#7367f0;color:#fff;
+    }
+    .gi-dropdown-btn:hover { background:#5e50ee; }
+    .gi-dropdown-btn .caret { font-size:.6rem;margin-left:2px;transition:transform .2s; }
+    .gi-dropdown.open .caret { transform:rotate(180deg); }
+    .gi-dropdown-menu {
+        display:none;position:absolute;right:0;top:calc(100% + 4px);
+        background:#fff;border:1px solid #dbdade;border-radius:8px;
+        box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;min-width:220px;
+        overflow:hidden;
+    }
+    .gi-dropdown.open .gi-dropdown-menu { display:block; }
+    .gi-dropdown-item {
+        display:flex;align-items:center;gap:.625rem;padding:.625rem .875rem;
+        cursor:pointer;transition:background .1s;border:none;background:none;
+        width:100%;text-align:left;font-size:.8rem;color:#2c2738;
+    }
+    .gi-dropdown-item:hover { background:#f5f3ff; }
+    .gi-dropdown-item:first-child { border-bottom:1px solid #f0f0f3; }
+    .gi-dropdown-item i.gi-icon {
+        width:28px;height:28px;border-radius:6px;display:flex;
+        align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;
+    }
+    .gi-icon-pi { background:#d1fae5;color:#065f46; }
+    .gi-icon-po { background:#fff0e0;color:#854f0b; }
+    .gi-dropdown-item .gi-label { font-weight:600;line-height:1.2; }
+    .gi-dropdown-item .gi-sub { font-size:.68rem;color:#a8aaae;line-height:1.2; }
+    .gi-dropdown-item.disabled {
+        opacity:.45;cursor:not-allowed;pointer-events:none;
+    }
+
     /* Get Items Modal */
     .gi-toolbar { display:flex;gap:.5rem;align-items:center;margin-bottom:.75rem;flex-wrap:wrap; }
     .gi-search { flex:1;min-width:160px;padding:.35rem .7rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px; }
@@ -70,11 +110,16 @@
     .gi-scroll { max-height:46vh;overflow:auto;border:1px solid #dbdade;border-radius:8px; }
     .gi-chk { width:15px;height:15px;accent-color:#7367f0;cursor:pointer; }
 
+    /* Get Items PO Modal header color */
+    .gi-tbl-po thead th { background:#fff8ee;color:#b45309;border-bottom:2px solid #fde68a; }
+    .gi-chk-po { accent-color:#ff9f43; }
+
     @media (max-width:640px) {
         .po-field-grid { grid-template-columns:1fr 1fr; }
         .po-field-grid-4 { grid-template-columns:1fr; }
         .po-tbl-outer,.po-action-bar,.po-summary { margin-left:.875rem;margin-right:.875rem; }
         .po-ph,.po-doc { padding-left:.875rem;padding-right:.875rem; }
+        .gi-dropdown-menu { min-width:200px; }
     }
 
     input::-webkit-outer-spin-button,
@@ -98,24 +143,11 @@
             <span class="d-none d-sm-inline">Print</span>
         </a>
         <a href="/Buying/DeliveryNote/packing?id_sj={{ $Header->ID }}"
-           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
+           target="_blank" class="btn-vx-out" id="btnPacking" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">Packing List</span>
         </a>
         @endif
-
-        {{-- @if($Header->ID)
-        <a href="/Buying/DeliveryNote/print?id_sj={{ $Header->ID }}"
-           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
-            <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Print</span>
-        </a>
-        <a href="/Buying/DeliveryNote/packing?id_sj={{ $Header->ID }}"
-           target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
-            <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Packing List</span>
-        </a>
-        @endif --}}
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
@@ -144,12 +176,6 @@
                 <span class="d-none d-sm-inline">Submit Surat Jalan</span>
                 <span class="d-sm-none">Submit</span>
             </button>
-        {{-- @elseif($mode === 'submitted')
-            <button class="btn-vx btn-vx-receive" id="btnReceive" onclick="openConfirmModal('receive')">
-                <i class="fa-solid fa-box-open fa-sm"></i>
-                <span class="d-none d-sm-inline">Konfirmasi Diterima</span>
-                <span class="d-sm-none">Terima</span>
-            </button> --}}
         @elseif($mode === 'received')
             <span class="badge-received">
                 <i class="fa-solid fa-circle-check fa-xs"></i> Barang Diterima
@@ -217,19 +243,41 @@
 {{-- ── Items Table ── --}}
 <div class="po-section-title">
     <span>Items Surat Jalan · <span id="itemCountLabel">{{ $countItems }}</span> baris</span>
-    <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
-            onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari Purchase Invoice
-    </button>
+
+    {{-- Dropdown Get Items --}}
+    <div class="gi-dropdown" id="giDropdown">
+        <button class="gi-dropdown-btn" id="btnGetItems" type="button" onclick="toggleGiDropdown()">
+            <i class="fa-solid fa-list-check fa-sm"></i>
+            <span>Get Items</span>
+            <i class="fa-solid fa-chevron-down caret"></i>
+        </button>
+        <div class="gi-dropdown-menu" id="giDropdownMenu">
+            <button class="gi-dropdown-item" id="giOptPI" onclick="openGetItemsModal()">
+                <i class="fa-solid fa-file-invoice gi-icon gi-icon-pi"></i>
+                <div>
+                    <div class="gi-label">From Invoice (PI)</div>
+                    <div class="gi-sub">采购发票</div>
+                </div>
+            </button>
+            <button class="gi-dropdown-item" id="giOptPO" onclick="openGetItemsPOModal()">
+                <i class="fa-solid fa-cart-shopping gi-icon gi-icon-po"></i>
+                <div>
+                    <div class="gi-label">From Purchase Order</div>
+                    <div class="gi-sub">采购订单</div>
+                </div>
+            </button>
+        </div>
+    </div>
 </div>
+
 <div class="po-tbl-outer">
     <div class="po-tbl-scroll">
         <table class="po-tbl">
             <thead>
                 <tr>
                     <th style="width:36px">No.</th>
-                    <th style="width:100px">Ref PI</th>
-                    <th style="width:88px">Ref PO</th>
+                    <th style="width:60px">Source</th>
+                    <th style="width:100px">Ref</th>
                     <th class="th-l" style="min-width:180px">Product</th>
                     <th class="th-l" style="min-width:150px">Chinese 中文</th>
                     <th style="min-width:80px">Qty</th>
@@ -240,19 +288,32 @@
             </thead>
             <tbody id="sjItemsBody">
                 @foreach($items as $item)
+                @php $srcType = $item->SourceType ?? 'PI'; @endphp
                 <tr data-ordinal="{{ $loop->iteration }}"
+                    data-source-type="{{ $srcType }}"
                     data-link-id="{{ $item->LinkID }}"
                     data-link-ord="{{ $item->LinkOrd }}"
                     data-refpo-id="{{ $item->RefPO_ID ?? '' }}"
                     data-refpo-ord="{{ $item->RefPO_Ord ?? '' }}">
 
                     <td><span class="item-no-badge">{{ $loop->iteration }}</span></td>
-                    <td><span class="pi-tag">PI #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span></td>
+
                     <td>
-                        @if($item->RefPO_ID)
-                        <span class="quo-tag">PO #{{ $item->RefPO_ID }}-{{ $item->RefPO_Ord }}</span>
+                        @if($srcType === 'PO')
+                            <span class="src-badge src-badge-po">PO</span>
                         @else
-                        <span style="color:#ccc;font-size:.72rem;">-</span>
+                            <span class="src-badge src-badge-pi">PI</span>
+                        @endif
+                    </td>
+
+                    <td>
+                        @if($srcType === 'PO')
+                            <span class="po-tag">PO #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span>
+                        @else
+                            <span class="pi-tag">PI #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span>
+                            @if($item->RefPO_ID)
+                                <br><span class="quo-tag" style="font-size:.6rem;">PO #{{ $item->RefPO_ID }}-{{ $item->RefPO_Ord }}</span>
+                            @endif
                         @endif
                     </td>
 
@@ -284,7 +345,7 @@
     </div>
     <div class="po-empty-items" id="sjEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
         <i class="fa-solid fa-truck-ramp-box"></i>
-        没有项目。请点击 <strong>Get Items dari Purchase Invoice</strong> 添加项目。
+        没有项目。请点击 <strong>Get Items</strong> 添加项目。
     </div>
 </div>
 
@@ -319,7 +380,7 @@
             &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
         @else
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Pilih item dari Purchase Invoice, isi data, lalu simpan</span>
+            Pilih item dari Purchase Invoice atau Purchase Order, isi data, lalu simpan</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -329,7 +390,9 @@
 
 </div>
 
-{{-- ── Modal: Get Items dari Purchase Invoice ── --}}
+{{-- ══════════════════════════════════════════════════════════════════
+     Modal: Get Items dari Purchase Invoice
+     ══════════════════════════════════════════════════════════════════ --}}
 <div class="modal fade" id="getItemsModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
@@ -360,7 +423,7 @@
                             <tr>
                                 <th style="width:34px;text-align:center;">
                                     <input type="checkbox" class="gi-chk" id="giCheckAll"
-                                           onchange="giToggleAll(this)">
+                                           onchange="giToggleAll(this, 'pi')">
                                 </th>
                                 <th style="width:96px;">Ref PI</th>
                                 <th style="width:80px;">Ref PO</th>
@@ -393,6 +456,72 @@
     </div>
 </div>
 
+{{-- ══════════════════════════════════════════════════════════════════
+     Modal: Get Items dari Purchase Order
+     ══════════════════════════════════════════════════════════════════ --}}
+<div class="modal fade" id="getItemsPOModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="border-radius:10px;">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold fs-6">
+                    <i class="fa-solid fa-cart-shopping me-2" style="color:#ff9f43;"></i>
+                    Select Purchase Order Items / 选择采购订单项目
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
+                    Select PO items to include in this Surat Jalan.
+                    Only items not yet assigned to a Surat Jalan are shown. <br>
+                    选择要加入送货单的采购订单项目。仅显示尚未分配到送货单的项目。
+                </p>
+                <div class="gi-toolbar">
+                    <input type="text" class="gi-search" id="giSearchPO"
+                           placeholder="搜索产品 / 供应商 / PO..."
+                           oninput="renderGiListPO()">
+                    <button class="btn-vx-out" type="button" onclick="loadGiItemsPO()">
+                        <i class="fa-solid fa-rotate fa-sm"></i> Refresh
+                    </button>
+                </div>
+                <div class="gi-scroll">
+                    <table class="gi-tbl gi-tbl-po">
+                        <thead>
+                            <tr>
+                                <th style="width:34px;text-align:center;">
+                                    <input type="checkbox" class="gi-chk gi-chk-po" id="giCheckAllPO"
+                                           onchange="giToggleAll(this, 'po')">
+                                </th>
+                                <th style="width:96px;">Ref PO</th>
+                                <th>Product</th>
+                                <th>Chinese</th>
+                                <th style="width:70px;text-align:right;">Qty</th>
+                                <th style="width:50px;">UOM</th>
+                                <th>Supplier</th>
+                            </tr>
+                        </thead>
+                        <tbody id="giBodyPO">
+                            <tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">
+                                Loading data... / 正在加载数据...
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size:.75rem;color:#ff9f43;margin-top:.5rem;">
+                    <i class="fa-solid fa-circle-check fa-xs"></i>
+                    <span id="giSelCountPO">0</span> items selected / 已选择项目
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-sm" style="background:#ff9f43;color:#fff;border-color:#ff9f43;"
+                        onclick="confirmGetItemsPO()">
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Surat Jalan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Modal konfirmasi ── --}}
 <div class="modal fade" id="sjModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
@@ -408,8 +537,9 @@
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
+                                <th>Source</th>
                                 <th>Product</th>
-                                <th>Ref PI</th>
+                                <th>Ref</th>
                                 <th class="text-end">Qty</th>
                                 <th>UOM</th>
                                 <th>Note</th>
@@ -436,12 +566,57 @@
     var INIT_MODE = '{{ $mode }}';
     var currentMode = INIT_MODE;
 
-    var giItems = [];
+    var giItems   = [];
+    var giItemsPO = [];
+
+    // ══════════════════════════════════════════════════════════════
+    //  Dropdown Get Items
+    // ══════════════════════════════════════════════════════════════
+
+    function toggleGiDropdown() {
+        var dd = document.getElementById('giDropdown');
+        dd.classList.toggle('open');
+        if (dd.classList.contains('open')) refreshDropdownState();
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        var dd = document.getElementById('giDropdown');
+        if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+    });
+
+    function getExistingSourceType() {
+        var rows = document.querySelectorAll('#sjItemsBody tr');
+        if (rows.length === 0) return null;
+        return rows[0].dataset.sourceType || 'PI';
+    }
+
+    function refreshDropdownState() {
+        var src = getExistingSourceType();
+        var optPI = document.getElementById('giOptPI');
+        var optPO = document.getElementById('giOptPO');
+
+        optPI.classList.remove('disabled');
+        optPO.classList.remove('disabled');
+
+        if (src === 'PO') {
+            optPI.classList.add('disabled');
+            optPI.title = 'Sudah ada item dari PO, tidak bisa campur dengan Invoice';
+        } else if (src === 'PI') {
+            optPO.classList.add('disabled');
+            optPO.title = 'Sudah ada item dari Invoice, tidak bisa campur dengan PO';
+        } else {
+            optPI.title = '';
+            optPO.title = '';
+        }
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
 
     function recalcSummary() {
-        let totalQty = 0;
-        const rows = document.querySelectorAll('#sjItemsBody tr');
-        rows.forEach(tr => {
+        var totalQty = 0;
+        var rows = document.querySelectorAll('#sjItemsBody tr');
+        rows.forEach(function(tr) {
             totalQty += parseFloat(tr.querySelector('.item-qty')?.value || 0);
         });
         document.getElementById('summaryTotalItems').textContent = rows.length;
@@ -449,13 +624,13 @@
     }
 
     function renumberRows() {
-        const rows = document.querySelectorAll('#sjItemsBody tr');
-        rows.forEach((tr, i) => {
+        var rows = document.querySelectorAll('#sjItemsBody tr');
+        rows.forEach(function(tr, i) {
             tr.dataset.ordinal = i + 1;
-            const badge = tr.querySelector('.item-no-badge');
+            var badge = tr.querySelector('.item-no-badge');
             if (badge) badge.textContent = i + 1;
         });
-        const cnt = rows.length;
+        var cnt = rows.length;
         document.getElementById('itemCountLabel').textContent  = cnt;
         document.getElementById('itemCountFooter').textContent = cnt;
         document.getElementById('sjEmptyItems').style.display  = cnt > 0 ? 'none' : '';
@@ -467,15 +642,16 @@
         renumberRows();
     }
 
-    function linkKey(id, ord) {
-        const a = (id  === null || id  === undefined || id  === '') ? '' : String(id).trim();
-        const b = (ord === null || ord === undefined || ord === '') ? '' : String(ord).trim();
-        return a + '-' + b;
+    function linkKey(srcType, id, ord) {
+        var a = (id  === null || id  === undefined || id  === '') ? '' : String(id).trim();
+        var b = (ord === null || ord === undefined || ord === '') ? '' : String(ord).trim();
+        return (srcType || 'PI') + '-' + a + '-' + b;
     }
+
     function existingLinkKeys() {
-        const keys = new Set();
-        document.querySelectorAll('#sjItemsBody tr').forEach(tr => {
-            keys.add(linkKey(tr.dataset.linkId, tr.dataset.linkOrd));
+        var keys = new Set();
+        document.querySelectorAll('#sjItemsBody tr').forEach(function(tr) {
+            keys.add(linkKey(tr.dataset.sourceType, tr.dataset.linkId, tr.dataset.linkOrd));
         });
         return keys;
     }
@@ -484,156 +660,320 @@
         return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
-    function appendItemRow(it) {
-        const piId  = it.IDPI  ?? it.LinkID  ?? '';
-        const piOrd = it.OrdPI ?? it.LinkOrd ?? '';
-        const poId  = it.RefPO_ID  ?? it.LinkPO_ID  ?? '';
-        const poOrd = it.RefPO_Ord ?? it.LinkPO_Ord ?? '';
+    // ── Source guard ────────────────────────────────────────────
 
-        const tr = document.createElement('tr');
-        tr.dataset.linkId   = piId;
-        tr.dataset.linkOrd  = piOrd;
-        tr.dataset.refpoId  = poId;
-        tr.dataset.refpoOrd = poOrd;
+    function canUseSource(wantedSrc) {
+        var existing = getExistingSourceType();
+        if (existing === null) return true;
+        if (existing === wantedSrc) return true;
 
-        const poRef = poId
-            ? `<span class="quo-tag">PO #${poId}-${poOrd}</span>`
-            : `<span style="color:#ccc;font-size:.72rem;">-</span>`;
+        var fromLabel = wantedSrc === 'PO' ? 'Purchase Order' : 'Invoice';
+        var hasLabel  = existing  === 'PO' ? 'Purchase Order' : 'Invoice';
+        Swal.fire({
+            icon: 'warning',
+            title: 'Tidak Bisa Dicampur',
+            html: 'Surat Jalan ini sudah berisi item dari <strong>' + hasLabel + '</strong>.<br>' +
+                  'Tidak bisa menambah item dari <strong>' + fromLabel + '</strong>.<br><br>' +
+                  '<span style="font-size:.8rem;color:#a8aaae;">送货单不能混合来源。请清除现有项目后再切换来源。</span>',
+        });
+        return false;
+    }
 
-        tr.innerHTML = `
-            <td><span class="item-no-badge">0</span></td>
-            <td><span class="pi-tag">PI #${piId}-${piOrd}</span></td>
-            <td>${poRef}</td>
-            <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
-            <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-            <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-                       value="${it.Qty ?? 0}" readonly></td>
-            <td><input class="tbl-inp item-uom" readonly value="${escAttr(it.UnitSW ?? it.Unit ?? '')}"></td>
-            <td class="td-l"><input class="tbl-inp item-note" value="" placeholder="Optional..."></td>
-            <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
-                    <i class="fa-solid fa-trash"></i></button></td>
-        `;
+    // ── Append row (PI source) ──────────────────────────────────
+
+    function appendItemRowPI(it) {
+        var piId  = it.IDPI  ?? it.LinkID  ?? '';
+        var piOrd = it.OrdPI ?? it.LinkOrd ?? '';
+        var poId  = it.RefPO_ID  ?? it.LinkPO_ID  ?? '';
+        var poOrd = it.RefPO_Ord ?? it.LinkPO_Ord ?? '';
+
+        var tr = document.createElement('tr');
+        tr.dataset.sourceType = 'PI';
+        tr.dataset.linkId     = piId;
+        tr.dataset.linkOrd    = piOrd;
+        tr.dataset.refpoId    = poId;
+        tr.dataset.refpoOrd   = poOrd;
+
+        var poRef = poId
+            ? '<br><span class="quo-tag" style="font-size:.6rem;">PO #' + poId + '-' + poOrd + '</span>'
+            : '';
+
+        tr.innerHTML =
+            '<td><span class="item-no-badge">0</span></td>' +
+            '<td><span class="src-badge src-badge-pi">PI</span></td>' +
+            '<td><span class="pi-tag">PI #' + piId + '-' + piOrd + '</span>' + poRef + '</td>' +
+            '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
+            '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
+            '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
+            '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? it.Unit ?? '') + '"></td>' +
+            '<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="Optional..."></td>' +
+            '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
+
         document.getElementById('sjItemsBody').appendChild(tr);
     }
 
+    // ── Append row (PO source) ──────────────────────────────────
+
+    function appendItemRowPO(it) {
+        var poId  = it.IDPO  ?? '';
+        var poOrd = it.OrdPO ?? '';
+
+        var tr = document.createElement('tr');
+        tr.dataset.sourceType = 'PO';
+        tr.dataset.linkId     = poId;
+        tr.dataset.linkOrd    = poOrd;
+        tr.dataset.refpoId    = poId;
+        tr.dataset.refpoOrd   = poOrd;
+
+        tr.innerHTML =
+            '<td><span class="item-no-badge">0</span></td>' +
+            '<td><span class="src-badge src-badge-po">PO</span></td>' +
+            '<td><span class="po-tag">PO #' + poId + '-' + poOrd + '</span></td>' +
+            '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
+            '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
+            '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
+            '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? '') + '"></td>' +
+            '<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="Optional..."></td>' +
+            '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
+
+        document.getElementById('sjItemsBody').appendChild(tr);
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    //  GET ITEMS dari Purchase Invoice
+    // ══════════════════════════════════════════════════════════════
+
     function openGetItemsModal() {
+        document.getElementById('giDropdown').classList.remove('open');
+        if (!canUseSource('PI')) return;
         new bootstrap.Modal(document.getElementById('getItemsModal')).show();
         loadGiItems();
     }
 
     function loadGiItems() {
         document.getElementById('giBody').innerHTML =
-            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>`;
+            '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>';
         $.ajax({
             type: 'GET', url: '/Buying/DeliveryNote/availableItems',
             data: { current_sj: ID_SJ ?? '' },
             dataType: 'JSON',
-            success(res) {
+            success: function(res) {
                 giItems = res.success ? (res.data.items || []) : [];
                 renderGiList();
             },
-            error() {
+            error: function() {
                 document.getElementById('giBody').innerHTML =
-                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>`;
+                    '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>';
             }
         });
     }
 
     function renderGiList() {
-        const q       = document.getElementById('giSearch').value.toLowerCase();
-        const already = existingLinkKeys();
-        const body    = document.getElementById('giBody');
+        var q       = document.getElementById('giSearch').value.toLowerCase();
+        var already = existingLinkKeys();
+        var body    = document.getElementById('giBody');
         body.innerHTML = '';
 
-        const filtered = giItems.filter(it => {
-            if (already.has(linkKey(it.IDPI, it.OrdPI))) return false;
+        var filtered = giItems.filter(function(it) {
+            if (already.has(linkKey('PI', it.IDPI, it.OrdPI))) return false;
             if (!q) return true;
-            const hay = (it.Product + ' ' + it.ProductChinese + ' ' +
-                         it.Supplier + ' ' + it.CodePI + ' ' + it.CodePO).toLowerCase();
+            var hay = (it.Product + ' ' + it.ProductChinese + ' ' +
+                       it.Supplier + ' ' + it.CodePI).toLowerCase();
             return hay.includes(q);
         });
 
         if (filtered.length === 0) {
             body.innerHTML =
-                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available. / 没有可用项目。</td></tr>`;
-            updateGiCount();
+                '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available. / 没有可用项目。</td></tr>';
+            updateGiCount('pi');
             return;
         }
 
-        filtered.forEach(it => {
-            const key = linkKey(it.IDPI, it.OrdPI);
-            const poRef = it.LinkPO_ID
-                ? `<span class="quo-tag">PO #${it.LinkPO_ID}-${it.LinkPO_Ord}</span>`
+        filtered.forEach(function(it) {
+            var key = linkKey('PI', it.IDPI, it.OrdPI);
+            var poRef = it.LinkPO_ID
+                ? '<span class="quo-tag">PO #' + it.LinkPO_ID + '-' + it.LinkPO_Ord + '</span>'
                 : '-';
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="text-align:center;">
-                    <input type="checkbox" class="gi-chk gi-row-chk"
-                           value="${key}" onchange="updateGiCount()">
-                </td>
-                <td><span class="pi-tag">${it.CodePI ?? ('PI #' + it.IDPI)}</span><br>
-                    <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdPI}</span></td>
-                <td>${poRef}</td>
-                <td>${escAttr(it.Product)}</td>
-                <td>${escAttr(it.ProductChinese)}</td>
-                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
-                <td>${escAttr(it.UnitSW)}</td>
-                <td>${escAttr(it.Supplier)}</td>
-            `;
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td style="text-align:center;">' +
+                    '<input type="checkbox" class="gi-chk gi-row-chk-pi" value="' + key + '" onchange="updateGiCount(\'pi\')">' +
+                '</td>' +
+                '<td><span class="pi-tag">' + (it.CodePI ?? ('PI #' + it.IDPI)) + '</span><br>' +
+                    '<span style="font-size:.66rem;color:#a8aaae;">item ' + it.OrdPI + '</span></td>' +
+                '<td>' + poRef + '</td>' +
+                '<td>' + escAttr(it.Product) + '</td>' +
+                '<td>' + escAttr(it.ProductChinese) + '</td>' +
+                '<td style="text-align:right;">' + Number(it.Qty).toLocaleString('id-ID') + '</td>' +
+                '<td>' + escAttr(it.UnitSW) + '</td>' +
+                '<td>' + escAttr(it.Supplier) + '</td>';
             body.appendChild(tr);
         });
+
         document.getElementById('giCheckAll').checked = false;
-        updateGiCount();
-    }
-
-    function giToggleAll(master) {
-        document.querySelectorAll('.gi-row-chk').forEach(cb => { cb.checked = master.checked; });
-        updateGiCount();
-    }
-
-    function updateGiCount() {
-        const n = document.querySelectorAll('.gi-row-chk:checked').length;
-        document.getElementById('giSelCount').textContent = n;
+        updateGiCount('pi');
     }
 
     function confirmGetItems() {
-        const picked = [...document.querySelectorAll('.gi-row-chk:checked')].map(cb => cb.value);
+        var picked = [];
+        document.querySelectorAll('.gi-row-chk-pi:checked').forEach(function(cb) { picked.push(cb.value); });
         if (picked.length === 0) {
             Swal.fire({ icon:'info', title:'No Items 没有项目', text:'Select at least 1 item.\n请至少选择 1 个项目。' });
             return;
         }
-        const already = existingLinkKeys();
-        let added = 0;
-        picked.forEach(key => {
+        var already = existingLinkKeys();
+        var added = 0;
+        picked.forEach(function(key) {
             if (already.has(key)) return;
-            const it = giItems.find(x => linkKey(x.IDPI, x.OrdPI) === key);
-            if (it) { appendItemRow(it); added++; }
+            var it = giItems.find(function(x) { return linkKey('PI', x.IDPI, x.OrdPI) === key; });
+            if (it) { appendItemRowPI(it); added++; }
         });
         renumberRows();
 
         if ((currentMode === 'create' || currentMode === 'edit') && added > 0) {
-            const first = giItems.find(x => linkKey(x.IDPI, x.OrdPI) === picked[0]);
+            var first = giItems.find(function(x) { return linkKey('PI', x.IDPI, x.OrdPI) === picked[0]; });
             if (first) autofillHeader(first);
         }
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsModal'))?.hide();
         if (added > 0) {
             Swal.fire({ icon:'success', title:'Success 成功',
-                text:`${added} items added to Surat Jalan.\n已添加 ${added} 个项目到送货单。`,
+                text: added + ' items added from Invoice.\n已从发票添加 ' + added + ' 个项目。',
                 timer:1400, showConfirmButton:false });
         }
     }
 
+    // ══════════════════════════════════════════════════════════════
+    //  GET ITEMS dari Purchase Order
+    // ══════════════════════════════════════════════════════════════
+
+    function openGetItemsPOModal() {
+        document.getElementById('giDropdown').classList.remove('open');
+        if (!canUseSource('PO')) return;
+        new bootstrap.Modal(document.getElementById('getItemsPOModal')).show();
+        loadGiItemsPO();
+    }
+
+    function loadGiItemsPO() {
+        document.getElementById('giBodyPO').innerHTML =
+            '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>';
+        $.ajax({
+            type: 'GET', url: '/Buying/DeliveryNote/availableItemsPO',
+            dataType: 'JSON',
+            success: function(res) {
+                giItemsPO = res.success ? (res.data.items || []) : [];
+                renderGiListPO();
+            },
+            error: function() {
+                document.getElementById('giBodyPO').innerHTML =
+                    '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>';
+            }
+        });
+    }
+
+    function renderGiListPO() {
+        var q       = document.getElementById('giSearchPO').value.toLowerCase();
+        var already = existingLinkKeys();
+        var body    = document.getElementById('giBodyPO');
+        body.innerHTML = '';
+
+        var filtered = giItemsPO.filter(function(it) {
+            if (already.has(linkKey('PO', it.IDPO, it.OrdPO))) return false;
+            if (!q) return true;
+            var hay = (it.Product + ' ' + it.ProductChinese + ' ' +
+                       it.Supplier + ' ' + it.CodePO).toLowerCase();
+            return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+            body.innerHTML =
+                '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available. / 没有可用项目。</td></tr>';
+            updateGiCount('po');
+            return;
+        }
+
+        filtered.forEach(function(it) {
+            var key = linkKey('PO', it.IDPO, it.OrdPO);
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td style="text-align:center;">' +
+                    '<input type="checkbox" class="gi-chk gi-chk-po gi-row-chk-po" value="' + key + '" onchange="updateGiCount(\'po\')">' +
+                '</td>' +
+                '<td><span class="po-tag">' + (it.CodePO ?? ('PO #' + it.IDPO)) + '</span><br>' +
+                    '<span style="font-size:.66rem;color:#a8aaae;">item ' + it.OrdPO + '</span></td>' +
+                '<td>' + escAttr(it.Product) + '</td>' +
+                '<td>' + escAttr(it.ProductChinese) + '</td>' +
+                '<td style="text-align:right;">' + Number(it.Qty).toLocaleString('id-ID') + '</td>' +
+                '<td>' + escAttr(it.UnitSW) + '</td>' +
+                '<td>' + escAttr(it.Supplier) + '</td>';
+            body.appendChild(tr);
+        });
+
+        document.getElementById('giCheckAllPO').checked = false;
+        updateGiCount('po');
+    }
+
+    function confirmGetItemsPO() {
+        var picked = [];
+        document.querySelectorAll('.gi-row-chk-po:checked').forEach(function(cb) { picked.push(cb.value); });
+        if (picked.length === 0) {
+            Swal.fire({ icon:'info', title:'No Items 没有项目', text:'Select at least 1 item.\n请至少选择 1 个项目。' });
+            return;
+        }
+        var already = existingLinkKeys();
+        var added = 0;
+        picked.forEach(function(key) {
+            if (already.has(key)) return;
+            var it = giItemsPO.find(function(x) { return linkKey('PO', x.IDPO, x.OrdPO) === key; });
+            if (it) { appendItemRowPO(it); added++; }
+        });
+        renumberRows();
+
+        if ((currentMode === 'create' || currentMode === 'edit') && added > 0) {
+            var first = giItemsPO.find(function(x) { return linkKey('PO', x.IDPO, x.OrdPO) === picked[0]; });
+            if (first) autofillHeader(first);
+        }
+
+        bootstrap.Modal.getInstance(document.getElementById('getItemsPOModal'))?.hide();
+        if (added > 0) {
+            Swal.fire({ icon:'success', title:'Success 成功',
+                text: added + ' items added from PO.\n已从订单添加 ' + added + ' 个项目。',
+                timer:1400, showConfirmButton:false });
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    //  Shared functions
+    // ══════════════════════════════════════════════════════════════
+
+    function giToggleAll(master, type) {
+        var selector = type === 'po' ? '.gi-row-chk-po' : '.gi-row-chk-pi';
+        document.querySelectorAll(selector).forEach(function(cb) { cb.checked = master.checked; });
+        updateGiCount(type);
+    }
+
+    function updateGiCount(type) {
+        if (type === 'po') {
+            var n = document.querySelectorAll('.gi-row-chk-po:checked').length;
+            document.getElementById('giSelCountPO').textContent = n;
+        } else {
+            var n = document.querySelectorAll('.gi-row-chk-pi:checked').length;
+            document.getElementById('giSelCount').textContent = n;
+        }
+    }
+
     function autofillHeader(it) {
-        const sup = document.getElementById('supplier');
+        var sup = document.getElementById('supplier');
         if (sup && !sup.value.trim()) sup.value = it.Supplier ?? '';
     }
 
     function collectItems() {
-        const rows = [];
-        document.querySelectorAll('#sjItemsBody tr').forEach(tr => {
+        var rows = [];
+        document.querySelectorAll('#sjItemsBody tr').forEach(function(tr) {
+            var srcType = tr.dataset.sourceType || 'PI';
             rows.push({
                 ordinal         : parseInt(tr.dataset.ordinal),
+                source_type     : srcType,
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
                 qty             : parseFloat(tr.querySelector('.item-qty')?.value ?? 0),
@@ -661,15 +1001,15 @@
 
     function setFormDisabled(disabled) {
         ['supplier','deliveryAddress','remarksInput','transDate']
-            .forEach(id => {
-                const el = document.getElementById(id);
+            .forEach(function(id) {
+                var el = document.getElementById(id);
                 if (!el) return;
                 el.readOnly = disabled;
             });
         document.querySelectorAll('.item-note')
-            .forEach(el => { el.readOnly = disabled; });
+            .forEach(function(el) { el.readOnly = disabled; });
         document.querySelectorAll('.btn-del-row')
-            .forEach(el => el.style.display = disabled ? 'none' : '');
+            .forEach(function(el) { el.style.display = disabled ? 'none' : ''; });
     }
 
     function enterEditMode() {
@@ -680,6 +1020,7 @@
         document.getElementById('btnCancelEdit')?.classList.remove('d-none');
         document.getElementById('btnUpdate')?.classList.remove('d-none');
         document.getElementById('btnPrint')?.classList.add('d-none');
+        document.getElementById('btnPacking')?.classList.add('d-none');
         document.getElementById('btnGetItems')?.classList.remove('d-none');
     }
 
@@ -696,64 +1037,76 @@
 
     recalcSummary();
 
+    // ══════════════════════════════════════════════════════════════
+    //  Confirm Modal (save / update / submit / receive)
+    // ══════════════════════════════════════════════════════════════
+
     function openConfirmModal(mode) {
-        const items = collectItems();
+        var items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
             Swal.fire({ icon:'warning', title:'No Items 没有项目', text:'Add at least 1 item.\n请至少添加 1 个项目。' });
             return;
         }
-        const cfg = {
+        var cfg = {
             save   : { title:'Simpan Draft Surat Jalan',       desc:'Data berikut akan disimpan:',                 btn:'Simpan Draft',        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
             update : { title:'Update Surat Jalan',             desc:'Data Surat Jalan akan diperbarui:',           btn:'Update',              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
             submit : { title:'Submit Surat Jalan',             desc:'Surat Jalan akan disubmit:',                  btn:'Submit',              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
             receive: { title:'Konfirmasi Penerimaan Barang',   desc:'Barang berikut akan dikonfirmasi diterima:',  btn:'Konfirmasi Diterima', icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
         };
-        const c = cfg[mode];
+        var c = cfg[mode];
         document.getElementById('sjModalTitle').textContent = c.title;
         document.getElementById('sjModalDesc').textContent  = c.desc;
-        const btn = document.getElementById('sjModalAction');
-        btn.innerHTML = `<i class="fa-solid ${c.icon} fa-sm"></i>&nbsp; ${c.btn}`;
+        var btn = document.getElementById('sjModalAction');
+        btn.innerHTML = '<i class="fa-solid ' + c.icon + ' fa-sm"></i>&nbsp; ' + c.btn;
         btn.onclick   = c.fn;
         btn.style.background = c.color;
         btn.style.borderColor = c.color;
 
-        const tbody = document.getElementById('sjModalBody');
+        var tbody = document.getElementById('sjModalBody');
         tbody.innerHTML = '';
-        let sumQty = 0;
+        var sumQty = 0;
 
-        items.forEach((item, i) => {
+        items.forEach(function(item, i) {
             sumQty += item.qty;
-            tbody.innerHTML += `<tr>
-                <td>${i+1}</td>
-                <td><div style="font-weight:500;">${item.product}</div>
-                    <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
-                <td><span class="pi-tag">PI #${item.link_id}-${item.link_ord}</span></td>
-                <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID')}</td>
-                <td>${item.uom}</td>
-                <td>${item.note || '-'}</td>
-            </tr>`;
+            var srcLabel = item.source_type === 'PO'
+                ? '<span class="src-badge src-badge-po">PO</span>'
+                : '<span class="src-badge src-badge-pi">PI</span>';
+            var refLabel = item.source_type === 'PO'
+                ? '<span class="po-tag">PO #' + item.link_id + '-' + item.link_ord + '</span>'
+                : '<span class="pi-tag">PI #' + item.link_id + '-' + item.link_ord + '</span>';
+
+            tbody.innerHTML += '<tr>' +
+                '<td>' + (i+1) + '</td>' +
+                '<td>' + srcLabel + '</td>' +
+                '<td><div style="font-weight:500;">' + item.product + '</div>' +
+                    '<div style="font-size:.75rem;color:#aaa;">' + item.product_chinese + '</div></td>' +
+                '<td>' + refLabel + '</td>' +
+                '<td class="text-end">' + parseFloat(item.qty).toLocaleString('id-ID') + '</td>' +
+                '<td>' + item.uom + '</td>' +
+                '<td>' + (item.note || '-') + '</td>' +
+            '</tr>';
         });
 
-        document.getElementById('sjModalFoot').innerHTML = `
-            <tr class="table-light">
-                <td colspan="3" class="text-end fw-bold" style="font-size:.75rem;">Total</td>
-                <td class="text-end fw-bold" style="color:#7367f0;">${sumQty.toLocaleString('id-ID')}</td>
-                <td colspan="2"></td>
-            </tr>`;
+        document.getElementById('sjModalFoot').innerHTML =
+            '<tr class="table-light">' +
+                '<td colspan="4" class="text-end fw-bold" style="font-size:.75rem;">Total</td>' +
+                '<td class="text-end fw-bold" style="color:#7367f0;">' + sumQty.toLocaleString('id-ID') + '</td>' +
+                '<td colspan="2"></td>' +
+            '</tr>';
 
-        const recSec = document.getElementById('receiveSection');
+        var recSec = document.getElementById('receiveSection');
         if (mode === 'receive') {
             recSec.style.display = 'block';
-            recSec.innerHTML = `
-                <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
-                    <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
-                        letter-spacing:.5px;display:block;margin-bottom:6px;">
-                        <i class="fa-solid fa-user-check fa-xs" style="color:#00cfe8;margin-right:4px;"></i>
-                        Diterima Oleh / 签收人
-                    </label>
-                    <input type="text" id="sjReceivedBy" class="form-control form-control-sm"
-                        placeholder="Nama penerima barang...">
-                </div>`;
+            recSec.innerHTML =
+                '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">' +
+                    '<label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;' +
+                        'letter-spacing:.5px;display:block;margin-bottom:6px;">' +
+                        '<i class="fa-solid fa-user-check fa-xs" style="color:#00cfe8;margin-right:4px;"></i>' +
+                        'Diterima Oleh / 签收人' +
+                    '</label>' +
+                    '<input type="text" id="sjReceivedBy" class="form-control form-control-sm"' +
+                        ' placeholder="Nama penerima barang...">' +
+                '</div>';
         } else {
             recSec.style.display = 'none';
             recSec.innerHTML = '';
@@ -768,18 +1121,18 @@
             contentType: 'application/json',
             data: JSON.stringify(buildPayload()),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            beforeSend: () => showBlockUI(),
-            success(res) {
+            beforeSend: function() { showBlockUI(); },
+            success: function(res) {
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:'Berhasil!', text: res.message })
-                        .then(() => { klikProses(res.data.idSJ); });
+                        .then(function() { klikProses(res.data.idSJ); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });
                 }
             },
-            error(xhr) {
+            error: function(xhr) {
                 hideBlockUI();
                 Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
             }
@@ -792,18 +1145,18 @@
             contentType: 'application/json',
             data: JSON.stringify({ id_sj: ID_SJ }),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            beforeSend: () => showBlockUI(),
-            success(res) {
+            beforeSend: function() { showBlockUI(); },
+            success: function(res) {
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:'Surat Jalan Disubmit!', text: res.message })
-                        .then(() => { klikProses(ID_SJ); });
+                        .then(function() { klikProses(ID_SJ); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });
                 }
             },
-            error(xhr) {
+            error: function(xhr) {
                 hideBlockUI();
                 Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
             }
@@ -811,7 +1164,7 @@
     }
 
     function doReceive() {
-        const receivedBy = document.getElementById('sjReceivedBy')?.value?.trim() ?? '';
+        var receivedBy = document.getElementById('sjReceivedBy')?.value?.trim() ?? '';
         if (!receivedBy) {
             Swal.fire({ icon:'warning', title:'Wajib Diisi', text:'Nama penerima barang harus diisi.' });
             return;
@@ -821,18 +1174,18 @@
             contentType: 'application/json',
             data: JSON.stringify({ id_sj: ID_SJ, received_by: receivedBy }),
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            beforeSend: () => showBlockUI(),
-            success(res) {
+            beforeSend: function() { showBlockUI(); },
+            success: function(res) {
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:'Barang Diterima!', text: res.message })
-                        .then(() => { klikProses(ID_SJ); });
+                        .then(function() { klikProses(ID_SJ); });
                 } else {
                     Swal.fire({ icon:'error', title:'Gagal', text: res.message });
                 }
             },
-            error(xhr) {
+            error: function(xhr) {
                 hideBlockUI();
                 Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
             }

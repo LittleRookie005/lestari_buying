@@ -14,76 +14,76 @@
 
 @section('css')
 <style>
-.bootstrap-select .dropdown-menu { z-index: 2055 !important; min-width: 0 !important; }
-.bootstrap-select.show .dropdown-menu { width: 100% !important; max-width: 100% !important; }
-.bootstrap-select .dropdown-toggle {
-    height: calc(1.5em + 0.5rem + 2px) !important;
-    padding: 0.25rem 0.5rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    border-radius: 0.2rem !important;
-}
-.bootstrap-select .bs-searchbox input { pointer-events: auto !important; }
-.table-responsive { overflow-x: auto !important; }
-input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: none; }
+    .bootstrap-select .dropdown-menu { z-index: 2055 !important; min-width: 0 !important; }
+    .bootstrap-select.show .dropdown-menu { width: 100% !important; max-width: 100% !important; }
+    .bootstrap-select .dropdown-toggle {
+        height: calc(1.5em + 0.5rem + 2px) !important;
+        padding: 0.25rem 0.5rem !important;
+        font-size: 0.875rem !important;
+        line-height: 1.5 !important;
+        border-radius: 0.2rem !important;
+    }
+    .bootstrap-select .bs-searchbox input { pointer-events: auto !important; }
+    .table-responsive { overflow-x: auto !important; }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: none; }
 
-:root {
-    --p: #7367f0;
-    --p-d: #5e50ee;
-    --p-l: #f5f3ff;
-    --p-xl: #ebe9fd;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --border: #e5e7eb;
-    --text: #111827;
-    --muted: #9ca3af;
-    --bg: #f9fafb;
-    --card: #ffffff;
-    --radius: 12px;
-    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-}
+    :root {
+        --p: #7367f0;
+        --p-d: #5e50ee;
+        --p-l: #f5f3ff;
+        --p-xl: #ebe9fd;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #9ca3af;
+        --bg: #f9fafb;
+        --card: #ffffff;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    }
 
-#cardIndex { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
-.so-wrap { padding: 1.5rem; }
-.so-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
-.so-left, .so-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.so-search-wrap { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: .3rem .75rem; box-shadow: var(--shadow); }
-.so-search-wrap i { color: var(--muted); font-size: .85rem; }
-.so-search { border: none; outline: none; font-size: .8125rem; color: var(--text); background: transparent; width: 220px; }
+    #cardIndex { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .so-wrap { padding: 1.5rem; }
+    .so-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+    .so-left, .so-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .so-search-wrap { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: .3rem .75rem; box-shadow: var(--shadow); }
+    .so-search-wrap i { color: var(--muted); font-size: .85rem; }
+    .so-search { border: none; outline: none; font-size: .8125rem; color: var(--text); background: transparent; width: 220px; }
 
-.filter-tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
-.filter-tab { padding: .28rem .875rem; border-radius: 20px; font-size: .75rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); transition: all .15s; }
-.filter-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
-.filter-tab:hover:not(.active) { border-color: var(--p); color: var(--p); }
+    .filter-tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+    .filter-tab { padding: .28rem .875rem; border-radius: 20px; font-size: .75rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); transition: all .15s; }
+    .filter-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
+    .filter-tab:hover:not(.active) { border-color: var(--p); color: var(--p); }
 
-.so-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.so-table-wrap table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
-.so-table-wrap thead tr { background: var(--bg); border-bottom: 1px solid var(--border); }
-.so-table-wrap thead th { padding: .625rem 1rem; font-size: .65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
-.so-table-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; cursor: pointer; }
-.so-table-wrap tbody tr:last-child { border-bottom: none; }
-.so-table-wrap tbody tr:hover { background: var(--p-l); }
-.so-table-wrap tbody td { padding: .75rem 1rem; vertical-align: middle; color: var(--text); }
+    .so-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .so-table-wrap table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+    .so-table-wrap thead tr { background: var(--bg); border-bottom: 1px solid var(--border); }
+    .so-table-wrap thead th { padding: .625rem 1rem; font-size: .65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+    .so-table-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; cursor: pointer; }
+    .so-table-wrap tbody tr:last-child { border-bottom: none; }
+    .so-table-wrap tbody tr:hover { background: var(--p-l); }
+    .so-table-wrap tbody td { padding: .75rem 1rem; vertical-align: middle; color: var(--text); }
 
-.badge-null     { background: #f3f4f6; color: #6b7280; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
-.badge-draft    { background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
-.badge-sent     { background: #d4f4e2; color: #1a6b3c; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+    .badge-null     { background: #f3f4f6; color: #6b7280; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+    .badge-draft    { background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+    .badge-sent     { background: #d4f4e2; color: #1a6b3c; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
 
-.so-code { font-size: .72rem; color: var(--p-d); background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
-.so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.so-date { font-size: .78rem; color: var(--muted); }
+    .so-code { font-size: .72rem; color: var(--p-d); background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
+    .so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .so-date { font-size: .78rem; color: var(--muted); }
 
-.btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
-.btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
+    .btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+    .btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
-.empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
-.empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
-.empty-state p { font-size: .875rem; }
+    .empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+    .empty-state p { font-size: .875rem; }
 
-#cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
+    #cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
 
-@media (max-width:640px) { .so-wrap { padding: 1rem; } }
+    @media (max-width:640px) { .so-wrap { padding: 1rem; } }
 </style>
 @endsection
 
@@ -98,14 +98,14 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: no
                     <div class="so-left">
                         <div class="so-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="so-search" id="searchInput" placeholder="Cari ref no, remarks..." oninput="filterTable()">
+                            <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()">
                         </div>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="setFilter('all',this)">Semua</div>
-                    <div class="filter-tab" onclick="setFilter('new',this)">Belum Diisi</div>
+                    <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
+                    <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
                     <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
                 </div>
@@ -117,10 +117,10 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: no
                                 <tr>
                                     <th>No.</th>
                                     <th>Ref. No</th>
-                                    <th>Tanggal RFQ</th>
+                                    <th>TransDate RFQ</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status Quotation</th>
-                                    <th style="text-align:center;">Aksi</th>
+                                    <th style="text-align:center;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -136,7 +136,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: no
                                     <td style="text-align:center;">
                                         @if($sts === 'sent')<span class="badge-sent">Sent</span>
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
-                                        @elseif($sts === 'new')<span class="badge-null">Belum Diisi</span>
+                                        @elseif($sts === 'new')<span class="badge-null">Not Created</span>
                                         @else<span class="badge-sent">{{ $item->Status }}</span>
                                         @endif
                                     </td>
@@ -150,7 +150,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { display: no
                                 <tr><td colspan="6">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-file-invoice"></i></div>
-                                        <p>Belum ada RFQ yang bisa dibuat Quotation.</p>
+                                        <p>No RFQ available to create a quotation.</p>
                                     </div>
                                 </td></tr>
                                 @endforelse

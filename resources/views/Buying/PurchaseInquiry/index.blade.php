@@ -221,7 +221,7 @@ input::-webkit-inner-spin-button { display: none; }
                     <div class="pi-left">
                         <div class="pi-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="pi-search" id="searchInput" placeholder="Cari code PI, remarks..." oninput="filterTable()">
+                            <input type="text" class="pi-search" id="searchInput" placeholder="Find code PI, remarks..." oninput="filterTable()">
                         </div>
                     </div>
                     <div class="pi-right">
@@ -234,7 +234,7 @@ input::-webkit-inner-spin-button { display: none; }
                 </div>
 
                 <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="setFilter('all',this)">Semua</div>
+                    <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
                     <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
                     <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
@@ -247,12 +247,12 @@ input::-webkit-inner-spin-button { display: none; }
                                 <tr>
                                     <th>No.</th>
                                     <th>Code PI</th>
-                                    <th>Tanggal</th>
-                                    <th>Dibuat Oleh</th>
+                                    <th>TransDate</th>
+                                    <th>Created By</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Items</th>
                                     <th style="text-align:center;">Status</th>
-                                    <th style="text-align:center;">Aksi</th>
+                                    <th style="text-align:center;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -285,7 +285,8 @@ input::-webkit-inner-spin-button { display: none; }
                                 <tr><td colspan="8">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-file-circle-plus"></i></div>
-                                        <p>Belum ada Purchase Inquiry.</p>
+                                        {{-- <p>Belum ada Purchase Inquiry.</p> --}}
+                                        <p>No Purchase Request Information Available</p>
                                     </div>
                                 </td></tr>
                                 @endforelse
@@ -551,7 +552,7 @@ function klikBaru() {
 ══════════════════════════════════════════ */
 function klikLihat() {
     let idcari = $('#idcari').val();
-    if (!idcari) return Swal.fire({ icon:'error', title:'Oops...', text:'ID tidak boleh kosong.' });
+    if (!idcari) return Swal.fire({ icon:'error', title:'Oops...', text:'ID cannot be null.' });
 
     $.ajax({
         type:'GET', url:'/Buying/PurchaseInquiry/show', data:{ idcari }, dataType:'JSON',
@@ -578,7 +579,8 @@ function klikLihat() {
             $('.currency').selectpicker();
 
             // Buttons based on status
-            let isFinal = (h.Status === 'Sent' || h.Status === 'Rejected');
+            // let isFinal = (h.Status === 'Sent' || h.Status === 'Rejected');
+            let isFinal = (h.Status != 'Draft');
             setButtons({
                 btnBatal: true,
                 btnSimpan: false,
@@ -751,7 +753,7 @@ function klikSimpan() {
         complete:   () => hideBlockUI(),
         success(res) {
             $('#idcari').val(res.data.id_purchaseinquiry);
-            Swal.fire({ icon:'success', title:'Tersimpan', text: res.message })
+            Swal.fire({ icon:'success', title:'Success', text: res.message })
             .then(r => { if (r.isConfirmed) klikLihat(); });
         },
         error(xhr) { Swal.fire({ icon:'error', title:'Oops...', text: xhr.responseJSON?.message ?? 'Error' }); }
@@ -766,14 +768,14 @@ function klikCetak() {
 /* ── klikPosting ── */
 function klikPosting() {
     let id = $('#id_purchaseinquiry').val();
-    if (!id) return Swal.fire({ icon:'error', title:'Oops...', text:'Data tidak ditemukan.' });
+    if (!id) return Swal.fire({ icon:'error', title:'Oops...', text:'Data not found.' });
 
     Swal.fire({
-        title: 'Submit Purchase Inquiry',
+        title: 'Submit Purchase Information',
         html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Supplier" required>',
         showCancelButton: true,
-        confirmButtonText: 'Submit & Kirim Email',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Submit & Send Email',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#6366f1',
         cancelButtonColor: '#6b7280',
         buttonsStyling: false,
@@ -784,7 +786,7 @@ function klikPosting() {
         },
         preConfirm: () => {
             let email = document.getElementById('swal_email').value;
-            if (!email) { Swal.showValidationMessage('Email tidak boleh kosong'); return false; }
+            if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
             return { email };
         }
     }).then(result => {

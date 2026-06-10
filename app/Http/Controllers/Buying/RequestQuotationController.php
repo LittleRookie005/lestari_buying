@@ -303,7 +303,7 @@ class RequestQuotationController extends Controller{
             }
 
             DB::commit();
-            $msg = $existing ? 'RFQ berhasil diperbarui.' : 'Draft RFQ berhasil disimpan.';
+            $msg = $existing ? 'RFQ updated successfully.' : 'RFQ draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idRFQ' => $idRFQ], null));
         } catch (\Exception $e) {
             DB::rollBack();
@@ -322,10 +322,10 @@ class RequestQuotationController extends Controller{
         try {
             $rfq = DB::table('requestquotation')->where('ID', $idRFQ)->first();
             if (!$rfq) {
-                return response()->json($this->SetReturn(false, 'RFQ tidak ditemukan.', null, null), 404);
+                return response()->json($this->SetReturn(false, 'RFQ not found.', null, null), 404);
             }
             if ($rfq->Status === 'Sent') {
-                return response()->json($this->SetReturn(false, 'RFQ sudah pernah di-submit.', null, null), 422);
+                return response()->json($this->SetReturn(false, 'RFQ has already been submitted.', null, null), 422);
             }
 
             // Ambil semua items dengan join unit
@@ -372,7 +372,7 @@ class RequestQuotationController extends Controller{
             DB::commit();
 
             // ── Kirim email pakai GeneralMail (sama seperti SupplierOffer) ──
-            $msg = 'RFQ berhasil diproses.';
+            $msg = 'RFQ processed successfully.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -406,12 +406,12 @@ class RequestQuotationController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.RequestQuotation.mail')
                             );
                         }
-                        $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Peringatan: email gagal terkirim — ' . $e->getMessage();
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Email tidak valid, dilewati.';
+                    $msg .= ' Invalid email address, skipped.';
                 }
             }
 

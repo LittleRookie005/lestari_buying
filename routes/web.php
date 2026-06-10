@@ -12,6 +12,7 @@ use App\Http\Controllers\Buying\QuotationController;
 use App\Http\Controllers\Buying\PurchaseOrderController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
 use App\Http\Controllers\Buying\DeliveryNoteController;
+use App\Http\Controllers\Buying\RPIFinalController;
 
 // GeneralAffair
 use App\Http\Controllers\GeneralAffair\AssetManagementController;
@@ -62,6 +63,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/SupplierOffer/update', [SupplierOfferController::class, 'update']);
     Route::post('/Buying/SupplierOffer/submit', [SupplierOfferController::class, 'submit']);
 
+    Route::prefix('Buying/RPIFinal')->group(function () {
+        Route::get('/',       [RPIFinalController::class, 'index']);
+        Route::get('/show',   [RPIFinalController::class, 'show']);
+        Route::post('/save',  [RPIFinalController::class, 'store']);
+        Route::post('/submit',[RPIFinalController::class, 'submit']);
+        Route::get('/print',  [RPIFinalController::class, 'print']);
+    });    
 
     // ================== Request for Quotation RFQ ==================
     Route::get('/Buying/RequestQuotation', [RequestQuotationController::class, 'index']);
@@ -112,6 +120,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/DeliveryNote/packing', [DeliveryNoteController::class, 'packing']);
     Route::post('/Buying/DeliveryNote/save', [DeliveryNoteController::class, 'store']);
     Route::post('/Buying/DeliveryNote/submit', [DeliveryNoteController::class, 'submit']);
+    Route::get('/Buying/DeliveryNote/availableItemsPO', [DeliveryNoteController::class, 'availableItemsPO']);
 
     Route::get('/scan',[DeliveryNoteController::class, 'scanIndex']);
     Route::get('/scan/find',    [DeliveryNoteController::class, 'scanFind']);

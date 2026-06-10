@@ -92,7 +92,7 @@ class QuotationController extends Controller{
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, 'Data tidak ditemukan', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Data not found', null, null), 404);
         }
         $Header = $getHeader[0];
 
@@ -189,14 +189,14 @@ class QuotationController extends Controller{
             $rfq = DB::table('requestquotation')->where('ID', $idRFQ)->first();
             if (!$rfq) {
                 return response()->json(
-                    $this->SetReturn(false, 'RFQ tidak ditemukan.', null, null), 404
+                    $this->SetReturn(false, 'RFQ not found.', null, null), 404
                 );
             }
 
             if ($existing) {
                 if ($existing->Status === 'Sent') {
                     return response()->json(
-                        $this->SetReturn(false, 'Quotation sudah di-submit, tidak bisa diubah.', null, null), 422
+                        $this->SetReturn(false, 'Quotation has already been submitted and cannot be modified.', null, null), 422
                     );
                 }
                 DB::table('quotation')->where('ID', $existing->ID)->update([
@@ -239,7 +239,7 @@ class QuotationController extends Controller{
             }
 
             DB::commit();
-            $msg = $existing ? 'Quotation berhasil diperbarui.' : 'Draft quotation berhasil disimpan.';
+            $msg = $existing ? 'Quotation updated successfully.' : 'Quotation draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idQuo' => $idQuo], null));
 
         } catch (\Exception $e) {
@@ -261,12 +261,12 @@ class QuotationController extends Controller{
             $quo = DB::table('quotation')->where('ID', $idQuo)->first();
             if (!$quo) {
                 return response()->json(
-                    $this->SetReturn(false, 'Quotation tidak ditemukan.', null, null), 404
+                    $this->SetReturn(false, 'Quotation not found.', null, null), 404
                 );
             }
             if ($quo->Status === 'Sent') {
                 return response()->json(
-                    $this->SetReturn(false, 'Quotation sudah pernah di-submit.', null, null), 422
+                    $this->SetReturn(false, 'Quotation has already been submitted.', null, null), 422
                 );
             }
 
@@ -311,7 +311,7 @@ class QuotationController extends Controller{
             DB::commit();
 
             // ── Kirim email pakai GeneralMail (sama seperti RFQ) ──
-            $msg = 'Quotation berhasil diproses.';
+            $msg = 'Quotation processed successfully.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -345,12 +345,12 @@ class QuotationController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.Quotation.mail')
                             );
                         }
-                        $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Peringatan: email gagal terkirim — ' . $e->getMessage();
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Email tidak valid, dilewati.';
+                    $msg .= ' Invalid email address, skipped.';
                 }
             }
 

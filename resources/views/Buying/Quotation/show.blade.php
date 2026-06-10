@@ -83,13 +83,13 @@
         <a href="/Buying/Quotation/print?id_quotation={{ $Header->idQuotation }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Cetak</span>
+            <span class="d-none d-sm-inline">Print</span>
         </a>
         @endif
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
             </button>
         @endif
 
@@ -100,7 +100,7 @@
         @endif
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Batal
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
@@ -111,7 +111,7 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+                <span class="d-none d-sm-inline">Submit &amp; Send</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         @elseif($mode === 'sent')
@@ -156,7 +156,7 @@
             <label>Remarks 备注</label>
             <textarea id="remarksInput"
                       {{ $mode === 'sent' ? 'disabled' : ($mode !== 'create' && $mode !== 'edit' ? 'readonly' : '') }}
-                      placeholder="Catatan...">{{ $Header->Remarks }}</textarea>
+                      placeholder="Remarks...">{{ $Header->Remarks }}</textarea>
         </div>
     </div>
 </div>
@@ -234,11 +234,11 @@
 <div class="quo-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Quotation sudah dikirim</span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Quotation has been sent</span>
         @elseif($mode === 'view')
-            <span class="badge-draft">Draft</span> &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
+            <span class="badge-draft">Draft</span> &nbsp; Press <strong>Edit</strong> to modify the data
         @else
-            <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i> {{ $countItems }} item · isi data lalu simpan</span>
+            <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i> {{ $countItems }} items · fill in the data and save</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -259,7 +259,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="quoModalTitle">Konfirmasi</h5>
+                <h5 class="modal-title fw-bold fs-6" id="quoModalTitle">Confirmation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -276,9 +276,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Batal
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
                 </button>
-                <button class="btn btn-primary btn-sm" id="quoModalAction">&nbsp; Konfirmasi</button>
+                <button class="btn btn-primary btn-sm" id="quoModalAction">&nbsp; Confirm</button>
             </div>
         </div>
     </div>
@@ -362,9 +362,9 @@ if (currentMode === 'view' || currentMode === 'sent') {
 // ── Modal konfirmasi ──
 function openConfirmModal(mode) {
     var cfg = {
-        save  : { title:'Simpan Draft Quotation', desc:'Data berikut akan disimpan:',   btn:'Simpan Draft', icon:'fa-floppy-disk', fn:doSave },
-        update: { title:'Update Quotation',       desc:'Data akan diperbarui:',          btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
-        submit: { title:'Submit & Kirim',          desc:'Quotation dikirim ke buyer:',   btn:'Kirim',        icon:'fa-paper-plane', fn:doSubmit },
+        save  : { title:'Save Quotation Draft', desc:'The following data will be saved:',   btn:'Save Draft', icon:'fa-floppy-disk', fn:doSave },
+        update: { title:'Update Quotation',       desc:'The data will be updated:',          btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
+        submit: { title:'Submit & Send',          desc:'The quotation will be sent to the buyer:',   btn:'Send',        icon:'fa-paper-plane', fn:doSubmit },
     };
     var c = cfg[mode];
     document.getElementById('quoModalTitle').textContent = c.title;
@@ -382,7 +382,7 @@ function openConfirmModal(mode) {
     var emailSec = document.getElementById('emailSection');
     if (mode === 'submit') {
         emailSec.style.display = 'block';
-        emailSec.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Kirim email ke buyer</label><input type="text" id="quoEmailTo" class="form-control form-control-sm" placeholder="email1@buyer.com, email2@buyer.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Pisah koma. Kosongkan untuk tidak kirim email.</div></div>';
+        emailSec.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Send Email to</label><input type="text" id="quoEmailTo" class="form-control form-control-sm" placeholder="email1@buyer.com, email2@buyer.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
     } else {
         emailSec.style.display = 'none';
         emailSec.innerHTML = '';
@@ -402,7 +402,7 @@ function doSave() {
         success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Berhasil!':'Gagal', text:res.message })
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Success!':'Failed', text:res.message })
                 .then(function(){ if (res.success) klikProses(ID_PI); });
         },
         error:function(xhr) {
@@ -424,7 +424,7 @@ function doSubmit() {
         success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Quotation Dikirim!':'Gagal', text:res.message })
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Quotation Sent!':'Failed', text:res.message })
                 .then(function(){ if (res.success) klikProses(ID_PI); });
         },
         error:function(xhr) {

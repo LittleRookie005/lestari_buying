@@ -104,7 +104,7 @@
 
     {{-- ── Filter tabs ── --}}
     <div class="filter-tabs">
-        <div class="filter-tab active" onclick="setFilter('all', this)">Semua</div>
+        <div class="filter-tab active" onclick="setFilter('all', this)">All</div>
         <div class="filter-tab" onclick="setFilter('draft', this)">Draft</div>
         <div class="filter-tab" onclick="setFilter('sent', this)">Sent</div>
     </div>
@@ -117,12 +117,12 @@
                     <tr>
                         <th>No.</th>
                         <th style="text-align:center;">Code PO</th>
-                        <th>Tanggal</th>
+                        <th>TransDate</th>
                         <th>Supplier</th>
                         <th style="text-align:center;">Items</th>
-                        <th style="text-align:right;">Total Nilai</th>
+                        <th style="text-align:right;">Total Value</th>
                         <th style="text-align:center;">Status</th>
-                        <th style="text-align:center;">Aksi</th>
+                        <th style="text-align:center;">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -158,7 +158,7 @@
                                     style="padding:.25rem .625rem;font-size:.75rem;"
                                     onclick="klikProses({{ $q->ID }})">
                                 <i class="fa-solid fa-arrow-right fa-xs"></i>
-                                Proses
+                                Process
                             </button>
                         </td>
                     </tr>
@@ -167,7 +167,7 @@
                         <td colspan="8">
                             <div class="empty-state">
                                 <i class="fa-solid fa-inbox"></i>
-                                Belum ada Purchase Order yang dibuat.
+                                No Purchase Order has been created.
                             </div>
                         </td>
                     </tr>

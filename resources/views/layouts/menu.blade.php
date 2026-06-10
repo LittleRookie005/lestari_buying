@@ -82,6 +82,12 @@
                             </a>
                         </li>
                         <li class="menu-item">
+                            <a href="/Buying/RPIFinal" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-circle-check"></i>
+                                <div>Purchase Information Final</div>
+                            </a>
+                        </li>                        
+                        <li class="menu-item">
                             <a href="/Buying/RequestQuotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-send"></i>
                                 <div>Request Quotation</div>
@@ -115,22 +121,24 @@
                 </ul>
             </li>
 
-            <!-- GeneralAffair -->
-            <li class="menu-item">
-                <a href="javascript:void(0)" class="menu-link menu-toggle">
-                    <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                    <div data-i18n="General Affair">General Affair</div>
-                </a>
+            @if (session('LevelUser') == "Superuser")
+                <!-- GeneralAffair -->
+                <li class="menu-item">
+                    <a href="javascript:void(0)" class="menu-link menu-toggle">
+                        <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                        <div data-i18n="General Affair">General Affair</div>
+                    </a>
 
-                <ul class="menu-sub">              
-                    <li class="menu-item">
-                        <a href="/GeneralAffair/AssetManagement" class="menu-link">
-                            <i class="menu-icon tf-icons ti ti-message-question"></i>
-                            <div>Asset Management</div>
-                        </a>
-                    </li>                                                      
-                </ul>
-            </li>
+                    <ul class="menu-sub">              
+                        <li class="menu-item">
+                            <a href="/GeneralAffair/AssetManagement" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-message-question"></i>
+                                <div>Asset Management</div>
+                            </a>
+                        </li>                                                      
+                    </ul>
+                </li>
+            @endif
 
             <!-- Manajemen Konten -->
             {{-- <li class="menu-item">

@@ -44,7 +44,7 @@ class SupplierOfferController extends Controller
                 A.TransDate,
                 B.Remarks,
                 B.Status,
-                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code
             FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
             WHERE A.Active = 'P'
@@ -68,7 +68,7 @@ class SupplierOfferController extends Controller
                 A.SW,
                 A.TransDate AS PITransDate,
                 A.Remarks AS PIRemarks,
-                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
                 A.ID AS idPI,
                 B.ID,
                 B.TransDate,
@@ -432,7 +432,7 @@ class SupplierOfferController extends Controller
                 B.ID AS idPurchaseInquiry,
                 B.SW,
                 A.TransDate,
-                CONCAT('PI/', B.SWYear, '/', LPAD(B.SWMonth, 2, '0'), '/', LPAD(B.SWOrdinal, 3, '0')) Code,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
                 A.Status,
                 A.Remarks
             FROM supplieroffer A
@@ -595,7 +595,7 @@ class SupplierOfferController extends Controller
         $getHeader = FacadesDB::select("
             SELECT
                 A.SW, A.ID AS idPI,
-                CONCAT('PI/', A.SWYear, '/', LPAD(A.SWMonth, 2, '0'), '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
                 B.ID, B.TransDate, B.Remarks, B.Status AS StatusOffer
             FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
