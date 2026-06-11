@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -186,19 +187,24 @@
     <div class="surat-meta">
         <table>
             <tr>
-                <td class="meta-label">Ref. No (PI) · 参考号</td>
+                <td class="meta-label">To · 收件人</td>
                 <td class="meta-sep">:</td>
-                <td class="meta-value"><strong><?php echo e($Header->CODE ?? '-'); ?></strong></td>
+                <td class="meta-value">PT. Cinyie Jewellry Equipment Indonesia</td>
+            </tr>
+            <tr>
+                <td class="meta-label">RFQ ID · 单据号</td>
+                <td class="meta-sep">:</td>
+                <td class="meta-value"><?php echo e($Header->CodeRFQ ?? '-'); ?></td>
+            </tr>
+            <tr>
+                <td class="meta-label">Ref. No (RPI) · 参考号</td>
+                <td class="meta-sep">:</td>
+                <td class="meta-value"><strong><?php echo e($Header->CodeRPI ?? '-'); ?></strong></td>
             </tr>
             <tr>
                 <td class="meta-label">TransDate · 日期</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></td>
-            </tr>
-            <tr>
-                <td class="meta-label">RFQ ID · 单据号</td>
-                <td class="meta-sep">:</td>
-                <td class="meta-value"><?php echo e($Header->idRFQ ?? '-'); ?></td>
             </tr>
             
             <?php if(!empty($Header->Remarks)): ?>
@@ -295,7 +301,7 @@
         
         <div class="footer-print">
             Printed: <?php echo e(now()->format('d M Y, H:i')); ?> WIB ·
-            <?php echo e($Header->CODE ?? ''); ?> · RFQ-<?php echo e($Header->idRFQ ?? ''); ?>
+            RFQ-<?php echo e($Header->CodeRFQ ?? ''); ?>
 
         </div>
     </div>

@@ -1,5 +1,5 @@
 
-<?php $title = 'RPI Final'; ?>
+<?php $title = 'Purchase Information Final'; ?>
 
 <?php $__env->startSection('title', $title); ?>
 
@@ -157,6 +157,7 @@
                                     <th>No.</th>
                                     <th>Ref. No</th>
                                     <th>TransDate RPI</th>
+                                    <th>TransDate RPI Final</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status</th>
                                     <th style="text-align:center;">Action</th>
@@ -171,6 +172,7 @@
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
+                                    <td><span class="so-date"><?php echo e($item->TransDateFinal ? date('d M Y', strtotime($item->TransDateFinal)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
                                         <?php if($sts === 'final'): ?><span class="badge-final">Final</span>

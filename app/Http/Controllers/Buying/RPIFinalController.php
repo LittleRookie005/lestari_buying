@@ -12,6 +12,9 @@ use Carbon\Carbon;
 
 use Illuminate\Support\Facades\DB as FacadesDB;
 
+use App\Mail\GeneralMail;
+use Illuminate\Support\Facades\Mail;
+
 class RPIFinalController extends Controller{
     private function SetReturn($success,$message,$data,$error){
         $data_return = [
@@ -24,28 +27,40 @@ class RPIFinalController extends Controller{
     }
 
     public function index(){
-        $tanggal = date('Y-m-d');
+        $today = date('Y-m-d');
 
         $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $dataRFI = FacadesDB::select("
-        SELECT
-            A.SW,
-            A.TransDate,
-            C.Remarks,
-            C.`Status`,
-            CONCAT(CASE WHEN C.ID IS NOT NULL THEN 'RPIF/' ELSE 'PI/' END,SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code
-        FROM
-            purchaseinquiry A
-            JOIN supplieroffer B ON A.SW = B.RefNo
-            LEFT JOIN rpifinal C ON A.Sw = C.RefNo
-        WHERE
-            A.Active = 'P'
-            AND B.Active = 'P'
-        ORDER BY
-            C.ID DESC, C.TransDate DESC, B.TransDate DESC
+            SELECT
+                A.SW,
+                A.TransDate,
+                C.Remarks,
+                C.`Status`,
+                C.TransDate TransDateFinal,
+                CONCAT(
+                    'RPI ', 
+                    LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ), 
+                    '/', 
+                    LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ), 
+                    '/', 
+                    A.SWYear, '/', 
+                    LPAD( A.SWOrdinal, 3, '0' ),
+                    CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE '' END 
+                    ) Code
+            FROM
+                purchaseinquiry A
+                JOIN supplieroffer B ON A.SW = B.RefNo
+                LEFT JOIN rpifinal C ON A.Sw = C.RefNo 
+            WHERE
+                A.Active = 'P' 
+                AND B.Active = 'P' 
+            ORDER BY
+                C.ID DESC,
+            C.TransDate DESC,
+            B.TransDate DESC
         ");
 
-        return view('Buying.RPIFinal.index',compact('tanggal','listuom','dataRFI'));
+        return view('Buying.RPIFinal.index',compact('today','listuom','dataRFI'));
     }
 
     public function show(Request $request){
@@ -60,7 +75,16 @@ class RPIFinalController extends Controller{
             DATE_FORMAT(IFNULL(C.TransDate, CURDATE()), '%d %M %Y') TransDate,
             C.Remarks Remarks,
             C.`Status` Status,
-            CONCAT(CASE WHEN C.ID IS NOT NULL THEN 'RPIF/' ELSE 'PI/' END,SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
+            CONCAT(
+                'RPI ', 
+                LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ), 
+                '/', 
+                LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ), 
+                '/', 
+                A.SWYear, '/', 
+                LPAD( A.SWOrdinal, 3, '0' ),
+                CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE '' END 
+            ) Code,
             A.ID idPI,
             B.Status StatusOffer,
             B.ID idSO,
@@ -147,7 +171,7 @@ class RPIFinalController extends Controller{
 
         $countItems = count($items);
 
-        // Ambil pilihan RPI Final yang sudah tersimpan
+        // Retrieve saved RPI Final selections
         $savedSelections = [];
         if ($Header->idRPIF) {
             $rows = FacadesDB::select("
@@ -186,15 +210,15 @@ class RPIFinalController extends Controller{
                 return [
                     $item->Ordinal . '-' . $detail->Ordinal => [
                         'item'      => (int) $item->Ordinal,
-                        'produk'    => $item->Product,
-                        'chinese'   => $item->ProdChinese,
+                        'product_name' => $item->Product,
+                        'chinese_name' => $item->ProdChinese,
                         'qty'       => (float) $item->Qty,
                         'qty_original'   => (float) $item->Qty,
                         'uom'       => $item->UOM,
                         'supplier'  => $detail->Supplier,
                         'cur'       => $detail->Kurs,
-                        'harga'     => number_format($detail->Price, 2),
-                        'harga_raw' => (float) $detail->Price,
+                        'price_fmt'    => number_format($detail->Price, 2),
+                        'price_raw'    => (float) $detail->Price,
                         'price_original' => (float) $detail->Price,
                         'linkID'    => (int) ($detail->LinkID ?? 0),
                         'linkOrd'   => (int) ($detail->LinkOrd ?? 0),
@@ -203,7 +227,7 @@ class RPIFinalController extends Controller{
                 ];
             });
         })->all();        
-
+        // dd($items);
         $returnHTML = view('Buying.RPIFinal.show', compact(
             'Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'
         ))->render();
@@ -215,11 +239,11 @@ class RPIFinalController extends Controller{
         ], null), 200);        
     }
 
-    // ── Simpan Draft / Update Draft ────────────────────────────────
+    // ── Save Draft / Update Draft ────────────────────────────────
     public function store(Request $request){
         $payload = $request->json()->all();
         $idPI    = $payload['id_purchaseinquiry'];
-        $remarks = $payload['remarks'] ?? '';
+        $remarks = $payload['remarks'] ?? null;
 
         DB::beginTransaction();
         try {
@@ -276,10 +300,11 @@ class RPIFinalController extends Controller{
         }
     }    
 
-    // ── Finalize RPI: ubah status menjadi Final ───────────────────
+    // ── Finalize RPI: update status + send email ───────────────────
     public function submit(Request $request){
         $payload  = $request->json()->all();
         $idRPIF   = $payload['id_rpif'];
+        $emailRaw = $payload['emails'] ?? '';
 
         DB::beginTransaction();
         try {
@@ -291,6 +316,40 @@ class RPIFinalController extends Controller{
                 return response()->json($this->SetReturn(false, 'RPI Final has already been finalized.', null, null), 422);
             }
 
+            // Get all items with unit join
+            $items = FacadesDB::select("
+                SELECT
+                    R.Ordinal, R.Product, R.ProductChinese,
+                    R.Qty, R.Price, R.Supplier, R.Note,
+                    UC.SW AS CurrencySW,
+                    UU.SW AS UnitSW
+                FROM rpifinalitem R
+                JOIN unit UC ON R.Currency = UC.ID
+                JOIN unit UU ON R.Unit     = UU.ID
+                WHERE R.IDM = ?
+                ORDER BY R.Ordinal
+            ", [$idRPIF]);
+
+            // Get PI info for email header
+            $piInfo = FacadesDB::select("
+                SELECT
+                    CONCAT(
+                        'RPI ',
+                        DAY ( A.TransDate ),
+                        '/',
+                        LPAD( MONTH ( A.TransDate ), 2, '0' ),
+                        '/',
+                    LPAD( B.SWOrdinal, 3, '0' ), ' - F') AS Code,
+                    A.TransDate,
+                    A.Remarks 
+                FROM
+                    rpifinal A
+                    JOIN purchaseinquiry B ON A.RefNo = B.SW
+                WHERE
+                    RefNo = ?
+            ", [$rpif->RefNo]);
+            $pi = $piInfo[0] ?? null;
+
             // Update status
             DB::table('rpifinal')
                 ->where('ID', $idRPIF)
@@ -301,15 +360,57 @@ class RPIFinalController extends Controller{
 
             DB::table('supplieroffer')
                 ->where('RefNo', $rpif->RefNo)
-                ->update(['Status' => 'RPI Finalized']);
+                ->update(['Status' => 'RPI Final']);
 
             DB::table('purchaseinquiry')
                 ->where('SW', $rpif->RefNo)
-                ->update(['Status' => 'RPI Finalized']);
+                ->update(['Status' => 'RPI Final']);
 
             DB::commit();
 
+            // ── Send email via GeneralMail ──
             $msg = 'RPI Final has been finalized successfully.';
+            if (!empty(trim($emailRaw))) {
+                $emailList = array_values(array_filter(
+                    array_map('trim', explode(',', $emailRaw)),
+                    fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+                ));
+
+                if (!empty($emailList)) {
+                    $data = [
+                        'refno'   => $pi?->Code ?? '-',
+                        'date' => $pi?->TransDate ?? now()->toDateString(),
+                        'remarks' => $pi?->Remarks ?? null,
+                        'items'   => collect($items)->map(fn($i) => [
+                            'product_name'  => $i->Product,
+                            'prod_chinese'  => $i->ProductChinese,
+                            'qty'           => $i->Qty,
+                            'unit_label'    => $i->UnitSW,
+                            'supplier'      => $i->Supplier,
+                            'currency_label'=> $i->CurrencySW,
+                            'price'         => $i->Price,
+                            'note'          => $i->Note,
+                        ])->toArray(),
+                        '_attach_files' => [],
+                    ];
+
+                    $subject = 'RPI Final - ' . ($pi?->Code ?? '') . ' - ' . ($pi?->TransDate ?? '');
+
+                    try {
+                        foreach ($emailList as $email) {
+                            Mail::to($email)->send(
+                                new GeneralMail($data, $subject, 'Buying.RPIFinal.mail')
+                            );
+                        }
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                    } catch (\Exception $e) {
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                    }
+                } else {
+                    $msg .= ' Invalid email address, skipped.';
+                }
+            }
+
             return response()->json($this->SetReturn(true, $msg, null, null));
 
         } catch (\Exception $e) {
@@ -329,12 +430,12 @@ class RPIFinalController extends Controller{
                 A.STATUS,
                 A.Remarks,
                 CONCAT(
-                    'PI/',
-                    B.SWYear,
+                    'RPI ',
+                    DAY ( A.TransDate ),
                     '/',
-                    LPAD( B.SWMonth, 2, '0' ),
+                    LPAD( MONTH ( A.TransDate ), 2, '0' ),
                     '/',
-                LPAD( B.SWOrdinal, 3, '0' )) CODE 
+                LPAD( B.SWOrdinal, 3, '0' ), ' - F') AS CODE
             FROM
                 rpifinal A
                 JOIN purchaseinquiry B ON A.RefNo = B.SW 

@@ -5,267 +5,199 @@ namespace App\Http\Controllers\Buying;
 use App\Mail\GeneralMail;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
-// use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Validator;
 
 use Illuminate\Support\Facades\DB as FacadesDB;
-
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
-
-use App\Models\erp\purchaseinquiry;
-use App\Models\erp\purchaseinquiryitem;
-
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Mail\Message;
 
 class RequestQuotationController extends Controller{
     private function SetReturn($success,$message,$data,$error){
-        $data_return = [
+        return [
             "success"=>$success,
             "message"=>$message,
             "data"=>$data,
             "error"=>$error
         ];
-        return $data_return;
     }
 
     public function index(){
         $tanggal = date('Y-m-d');
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
-        $dataRFI = FacadesDB::select("
+        // Hanya tampilkan PI yang sudah punya RPI Final status 'Final'
+        $dataRFQ = FacadesDB::select("
         SELECT
             A.SW,
             A.TransDate,
-            C.Remarks,
-            C.`Status`,
-            CONCAT(CASE WHEN C.ID IS NOT NULL THEN 'RFQ/' ELSE 'PI/' END,SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code
+            F.Remarks  AS RPIFRemarks,
+            R.Remarks  AS RFQRemarks,
+            R.`Status` AS RFQStatus,
+            F.ID       AS idRPIF,
+            R.ID       AS idRFQ,
+            CASE WHEN R.ID IS NOT NULL THEN 
+						CONCAT(
+                'RFQ ',
+                R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')
+            ) ELSE 
+            CONCAT(
+                'RPI ',
+                A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')
+            ) END AS Code
         FROM
             purchaseinquiry A
-            JOIN supplieroffer B ON A.SW = B.RefNo
-            LEFT JOIN requestquotation C ON A.Sw = C.RefNo
+            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status = 'Final' AND F.Active = 'P'
+            LEFT JOIN requestquotation R ON A.SW = R.RefNo
         WHERE
             A.Active = 'P'
-            AND B.Active = 'P'
         ORDER BY
-            C.ID DESC, C.TransDate DESC, B.TransDate DESC
+            R.ID DESC, R.TransDate DESC, F.TransDate DESC
         ");
 
-        return view('Buying.RequestQuotation.index',compact('tanggal','listuom','dataRFI'));
+        return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ'));
     }
 
     public function show(Request $request){
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
-        $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
-
         $getHeader = FacadesDB::select("
         SELECT
             A.SW,
-            DATE_FORMAT(IFNULL(C.TransDate, CURDATE()), '%d %M %Y') TransDate,
-            C.Remarks Remarks,
-            C.`Status` Status,
-            CONCAT(CASE WHEN C.ID IS NOT NULL THEN 'RFQ/' ELSE 'PI/' END,SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code,
-            A.ID idPI,
-            B.Status StatusOffer,
-            B.ID idSO,
-            C.ID idRFQ
+            DATE_FORMAT(IFNULL(R.TransDate, CURDATE()), '%d %M %Y') TransDate,
+            R.Remarks,
+            R.`Status`,
+            CASE WHEN R.ID IS NOT NULL THEN 
+						CONCAT(
+                'RFQ ',
+                R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')
+            ) ELSE 
+            CONCAT(
+                'RPI ',
+                A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')
+            ) END AS Code,
+            A.ID   idPI,
+            F.ID   idRPIF,
+            R.ID   idRFQ
         FROM
             purchaseinquiry A
-            JOIN supplieroffer B ON A.SW = B.RefNo
-            LEFT JOIN requestquotation C ON A.SW = C.RefNo
+            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status = 'Final' AND F.Active = 'P'
+            LEFT JOIN requestquotation R ON A.SW = R.RefNo
         WHERE
             A.SW = ?
             AND A.Active = 'P'
-            AND B.Active = 'P'
         ",[$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            $data = $this->SetReturn(false, "Data Not Found", null, null);
-            return response()->json($data, 404);
+            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
         }
         $Header = $getHeader[0];
 
+        // create = belum ada RFQ, view = Draft, sent = sudah dikirim
         $mode = match($Header->Status) {
             'Draft' => 'view',
             'Sent'  => 'sent',
-            default => 'create',   // null atau apapun selain dua di atas
-        };        
+            default => 'create',
+        };
 
+        // Ambil items dari rpifinalitem (data sudah final, read-only)
         $items = FacadesDB::select("
-        SELECT
-            A.Photo,
-            A.Qty,
-            A.Unit,
-            B.SW UOM,
-            A.Product,
-            C.Product ProdChinese,
-            A.IDM,
-            A.Ordinal,
-            C.IDM idSupplierOffer,
-            A.Data,
-            C.Ordinal OrdSupOffer
-        FROM
-            `purchaseinquiryitem` A
-            JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
-            JOIN unit B ON A.Unit = B.ID
-        WHERE
-            A.IDM = ?
-        ",[$Header->idPI]);
-        
-        $countDetails = 0;
-        foreach ($items as $key => $value) {
-            $getDetail = FacadesDB::select("
-                SELECT
-                    A.Ordinal,
-                    A.Supplier,
-                    A.Photo PhotoChinese,
-                    A.Currency,
-                    A.Price,
-                    A.Note,
-                    A.Data DataChinese,
-                    A.LinkID,
-                    A.LinkOrd,
-                    B.SW Kurs
-                FROM
-                    `supplierofferitemdetail` A
-                    JOIN unit B ON A.Currency = B.ID
-                WHERE
-                    LinkID = ?
-                    AND LinkOrd = ?
-            ", [$value->idSupplierOffer, $value->OrdSupOffer]);
+            SELECT
+                R.Ordinal,
+                R.Product,
+                R.ProductChinese,
+                R.Qty,
+                R.Price,
+                R.Supplier,
+                R.Note,
+                UC.SW AS CurrencySW,
+                UU.SW AS UnitSW,
+                R.LinkID,
+                R.LinkOrd,
+                R.LinkDetail,
+                SD.Photo AS PhotoChinese,
+                PI.Photo AS PhotoPI
+            FROM rpifinalitem R
+            JOIN unit UC ON R.Currency = UC.ID
+            JOIN unit UU ON R.Unit     = UU.ID
+            LEFT JOIN supplierofferitemdetail SD
+                ON R.LinkID = SD.LinkID AND R.LinkOrd = SD.LinkOrd AND R.LinkDetail = SD.Ordinal
+            LEFT JOIN supplierofferitem SI
+                ON SD.LinkID = SI.IDM AND SD.LinkOrd = SI.Ordinal
+            LEFT JOIN purchaseinquiryitem PI
+                ON SI.LinkID = PI.IDM AND SI.LinkOrd = PI.Ordinal
+            WHERE R.IDM = ?
+            ORDER BY R.Ordinal
+        ", [$Header->idRPIF]);
 
-            if ($getDetail) {
-                $items[$key]->Detail = $getDetail;
-                $countDetails += count($getDetail);
-                $items[$key]->CountOffers = count($getDetail);
-
-                // ── Tandai harga termurah ──
-                $minPrice = min(array_map(fn($d) => (float)$d->Price, $getDetail));
-                foreach ($items[$key]->Detail as $dk => $detail) {
-                    $items[$key]->Detail[$dk]->IsCheapest = ((float)$detail->Price === $minPrice);
-                }                
-            }else{
-                $items[$key]->Detail = [];
-                $items[$key]->CountOffers = 0;
-            }
-        }
-        // dd($items);
         $countItems = count($items);
 
-        // Ambil pilihan RFQ yang sudah tersimpan (untuk restore saat edit)
-        $savedSelections = [];
-        if ($Header->idRFQ) {
-            $rows = FacadesDB::select("
-                SELECT 
-                    R.LinkOrd,
-                    R.LinkDetail,
-                    R.Qty,
-                    R.Price,
-                    R.Supplier,
-                    R.Product,
-                    R.ProductChinese,
-                    UC.SW  AS CurrencySW,
-                    UU.SW  AS UnitSW
-                FROM requestquotationitem R
-                JOIN unit UC ON R.Currency = UC.ID
-                JOIN unit UU ON R.Unit     = UU.ID
-                WHERE R.IDM = ?
-                ORDER BY R.Ordinal
-            ", [$Header->idRFQ]);
-
-            foreach ($rows as $r) {
-                // Key = "LinkOrd-LinkDetail" harus sama persis dengan key jsData
-                // jsData key dibentuk dari: $item->Ordinal . '-' . $detail->Ordinal
-                // LinkOrd   = ordinal baris PI  = $item->Ordinal
-                // LinkDetail = ordinal detail SO = $detail->Ordinal
-                $savedSelections["{$r->LinkOrd}-{$r->LinkDetail}"] = [
-                    'Qty'           => $r->Qty,
-                    'Price'         => $r->Price,
-                    'Supplier'      => $r->Supplier,
-                    'Product'       => $r->Product,
-                    'ProductChinese'=> $r->ProductChinese,
-                    'Currency'      => $r->CurrencySW,  // string: "USD", "RMB", dll
-                    'UOM'           => $r->UnitSW,       // string: "PCS", "SET", dll
-                ];
-            }
-        }       
-
-        $jsData = collect($items)->flatMap(function($item) {
-            return collect($item->Detail)->mapWithKeys(function($detail) use ($item) {
-                return [
-                    $item->Ordinal . '-' . $detail->Ordinal => [
-                        'item'      => (int) $item->Ordinal,
-                        'produk'    => $item->Product,
-                        'chinese'   => $item->ProdChinese,
-                        'qty'       => (float) $item->Qty,
-                        'qty_original'   => (float) $item->Qty,
-                        'uom'       => $item->UOM,
-                        'supplier'  => $detail->Supplier,
-                        'cur'       => $detail->Kurs,
-                        'harga'     => number_format($detail->Price, 2),
-                        'harga_raw' => (float) $detail->Price,
-                        'price_original' => (float) $detail->Price,
-                        'linkID'    => (int) ($detail->LinkID ?? 0),
-                        'linkOrd'   => (int) ($detail->LinkOrd ?? 0),
-                        'detailOrd' => (int) $detail->Ordinal,
-                    ]
-                ];
-            });
-        })->all();        
-
-        // $returnHTML = view('Buying.RequestQuotation.show',compact('Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'))->render();
-
-        // $data_return = [
-        //     'html' => $returnHTML,
-        // ];
-
-        // $data = $this->SetReturn(true, "Success", $data_return, null);
-        // return response()->json($data, 200);
-
         $returnHTML = view('Buying.RequestQuotation.show', compact(
-            'Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'
+            'Header','items','countItems','mode'
         ))->render();
- 
+
         return response()->json($this->SetReturn(true, "Success", [
             'html'   => $returnHTML,
             'items'  => $items,
             'header' => $Header,
-        ], null), 200);        
+        ], null), 200);
     }
 
- // ── Simpan Draft / Update Draft ────────────────────────────────
+    // ── Simpan Draft: copy items dari rpifinalitem ────────────────
     public function store(Request $request){
         $payload = $request->json()->all();
         $idPI    = $payload['id_purchaseinquiry'];
-        $remarks = $payload['remarks'] ?? '';
-        // $idSO    = $payload['id_so'];
+        $remarks = $payload['remarks'] ?? null;
+        $tanggal = now()->toDateString();
+
+        $getID = FacadesDB::selectOne("
+        SELECT
+            CASE                
+            WHEN
+            MAX( SWOrdinal ) IS NULL THEN
+                '1' ELSE MAX( SWOrdinal )+ 1 
+                END AS ID,
+            DATE_FORMAT( '$tanggal', '%y' ) AS tahun,
+            LPad( MONTH ( '$tanggal' ), 2, '0' ) AS bulan,
+            CONCAT(
+                DATE_FORMAT( '$tanggal', '%y' ),
+                LPad( MONTH ( '$tanggal' ), 2, '0' ),
+            LPad( CASE WHEN MAX( SWOrdinal ) IS NULL THEN '1' ELSE MAX( SWOrdinal )+ 1 END, 3, '0' )) Counter1,
+            '$tanggal' tglNow 
+        FROM
+            requestquotation 
+        WHERE
+            SWYear = DATE_FORMAT( '$tanggal', '%y' ) 
+            AND SWMonth = MONTH (
+            '$tanggal')
+        ");
+
+        $SW = $getID->Counter1;
+        $SWOrdinal = $getID->ID;
+        $SWYear = $getID->tahun;
+        $SWMonth = date("n", strtotime($tanggal));
 
         DB::beginTransaction();
         try {
+            // Cari rpifinal yang sudah Final
+            $rpif = DB::table('rpifinal')
+                ->where('RefNo', $idPI)
+                ->where('Status', 'Final')
+                ->first();
+
+            if (!$rpif) {
+                return response()->json($this->SetReturn(false, 'RPI Final not found or not yet finalized.', null, null), 404);
+            }
+
             $existing = DB::table('requestquotation')->where('RefNo', $idPI)->first();
 
             if ($existing) {
-                // Update header, jangan ubah status jika sudah Sent
                 if ($existing->Status !== 'Sent') {
                     DB::table('requestquotation')
                         ->where('ID', $existing->ID)
-                        ->update(
-                            [
-                                'TransDate' => now()->toDateString(),
-                                'Remarks'   => $remarks
-                            ]
-                        );
+                        ->update([
+                            'TransDate' => now()->toDateString(),
+                            'Remarks'   => $remarks
+                        ]);
                 }
                 $idRFQ = $existing->ID;
                 // Hapus detail lama
@@ -273,32 +205,35 @@ class RequestQuotationController extends Controller{
             } else {
                 $idRFQ = DB::table('requestquotation')->insertGetId([
                     'RefNo'     => $idPI,
-                    'UserName'   => session('UserEntry'),
+                    'UserName'  => session('UserEntry'),
                     'TransDate' => now()->toDateString(),
                     'Status'    => 'Draft',
                     'Active'    => 'A',
-                    'Remarks'   => $remarks
+                    'Remarks'   => $remarks,
+                    'SW'        => $SW,
+                    'SWYear'    => $SWYear,
+                    'SWMonth'   => $SWMonth,
+                    'SWOrdinal' => $SWOrdinal
                 ]);
             }
 
-            // Insert detail pilihan
-            foreach ($payload['selections'] as $i => $sel) {
-                $idUOM = DB::table('unit')->where('SW', $sel['uom'])->first()->ID;
-                $idCurrency = DB::table('unit')->where('SW', $sel['currency'])->first()->ID;
+            // Copy items dari rpifinalitem → requestquotationitem
+            $rpifItems = DB::table('rpifinalitem')->where('IDM', $rpif->ID)->orderBy('Ordinal')->get();
 
+            foreach ($rpifItems as $item) {
                 DB::table('requestquotationitem')->insert([
-                    'IDM'           => $idRFQ,
-                    'Ordinal'       => $i + 1,
-                    'Product'       => $sel['product'],
-                    'ProductChinese'=> $sel['product_chinese'],
-                    'Qty'           => $sel['qty'],
-                    'Unit'           => $idUOM,
-                    'Currency'      => $idCurrency,
-                    'Price'         => $sel['price'],
-                    'Supplier'      => $sel['supplier'],
-                    'LinkID'        => $sel['link_id'],
-                    'LinkOrd'       => $sel['link_ord'],
-                    'LinkDetail' => $sel['detail_ordinal'],
+                    'IDM'            => $idRFQ,
+                    'Ordinal'        => $item->Ordinal,
+                    'Product'        => $item->Product,
+                    'ProductChinese' => $item->ProductChinese,
+                    'Qty'            => $item->Qty,
+                    'Unit'           => $item->Unit,
+                    'Currency'       => $item->Currency,
+                    'Price'          => $item->Price,
+                    'Supplier'       => $item->Supplier,
+                    'LinkID'         => $item->LinkID,
+                    'LinkOrd'        => $item->LinkOrd,
+                    'LinkDetail'     => $item->LinkDetail,
                 ]);
             }
 
@@ -309,8 +244,7 @@ class RequestQuotationController extends Controller{
             DB::rollBack();
             return response()->json($this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500);
         }
-    }    
-
+    }
 
     // ── Submit RFQ: ubah status + kirim email ─────────────────────
     public function submit(Request $request){
@@ -328,7 +262,7 @@ class RequestQuotationController extends Controller{
                 return response()->json($this->SetReturn(false, 'RFQ has already been submitted.', null, null), 422);
             }
 
-            // Ambil semua items dengan join unit
+            // Ambil items untuk email
             $items = FacadesDB::select("
                 SELECT
                     R.Ordinal, R.Product, R.ProductChinese,
@@ -345,25 +279,20 @@ class RequestQuotationController extends Controller{
             // Ambil info PI untuk header email
             $piInfo = FacadesDB::select("
                 SELECT
-                    CONCAT('RFQ/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) AS Code,
+                    CONCAT('RFQ ',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) AS Code,
                     TransDate, Remarks
-                FROM purchaseinquiry WHERE SW = ?
-            ", [$rfq->RefNo]);
+                FROM requestquotation WHERE SW = ?
+            ", [$rfq->SW]);
             $pi = $piInfo[0] ?? null;
 
             // Update status
             DB::table('requestquotation')
                 ->where('ID', $idRFQ)
-                ->update(
-                    [
-                        'Status' => 'Sent',
-                        'Active' => 'P'
-                    ]
-                );
+                ->update(['Status' => 'Sent', 'Active' => 'P']);
 
-            DB::table('supplieroffer')
-                ->where('RefNo', $rfq->RefNo)
-                ->update(['Status' => 'RFQ Sent']);
+            // DB::table('rpifinal')
+            //     ->where('RefNo', $rfq->RefNo)
+            //     ->update(['Status' => 'RFQ Sent']);
 
             DB::table('purchaseinquiry')
                 ->where('SW', $rfq->RefNo)
@@ -371,8 +300,8 @@ class RequestQuotationController extends Controller{
 
             DB::commit();
 
-            // ── Kirim email pakai GeneralMail (sama seperti SupplierOffer) ──
-            $msg = 'RFQ processed successfully.';
+            // ── Kirim email ──
+            $msg = 'RFQ submitted successfully.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -380,11 +309,10 @@ class RequestQuotationController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
-                    // Susun $data untuk blade — ikuti struktur GeneralMail
                     $data = [
                         'refno'   => $pi?->Code ?? '-',
                         'tanggal' => $pi?->TransDate ?? now()->toDateString(),
-                        'catatan' => $pi?->Remarks ?? null,
+                        'catatan' => $rfq->Remarks ?? null,
                         'items'   => collect($items)->map(fn($i) => [
                             'product_name'  => $i->Product,
                             'prod_chinese'  => $i->ProductChinese,
@@ -434,15 +362,17 @@ class RequestQuotationController extends Controller{
                 A.STATUS,
                 A.Remarks,
                 CONCAT(
-                    'PI/',
-                    B.SWYear,
+                    'RPI ',
+                    DAY ( B.TransDate ),
                     '/',
-                    LPAD( B.SWMonth, 2, '0' ),
+                    LPAD( MONTH ( B.TransDate ), 2, '0' ),
                     '/',
-                LPAD( B.SWOrdinal, 3, '0' )) CODE 
+                LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS CodeRPI,
+                CONCAT('RFQ ',A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')) AS CodeRFQ
             FROM
                 requestquotation A
-                JOIN purchaseinquiry B ON A.RefNo = B.SW 
+                JOIN rpifinal B ON A.RefNo = B.RefNo
+                JOIN purchaseinquiry C ON B.RefNo = C.SW
             WHERE
                 A.ID = ?
         ", [$id_rfq]);
@@ -465,9 +395,12 @@ class RequestQuotationController extends Controller{
                 D.Photo PhotoPI
             FROM
                 requestquotationitem A
-                JOIN supplierofferitemdetail C ON A.LinkID = C.LinkID AND A.LinkOrd = C.LinkOrd AND A.LinkDetail = C.Ordinal
-                JOIN supplierofferitem B ON C.LinkID = B.IDM AND C.LinkOrd = B.Ordinal
-                JOIN purchaseinquiryitem D ON B.LinkID = D.IDM AND B.LinkOrd = D.Ordinal
+                JOIN supplierofferitemdetail C
+                    ON A.LinkID = C.LinkID AND A.LinkOrd = C.LinkOrd AND A.LinkDetail = C.Ordinal
+                JOIN supplierofferitem B
+                    ON C.LinkID = B.IDM AND C.LinkOrd = B.Ordinal
+                JOIN purchaseinquiryitem D
+                    ON B.LinkID = D.IDM AND B.LinkOrd = D.Ordinal
                 JOIN unit UU ON A.Unit = UU.ID
                 JOIN unit UC ON A.Currency = UC.ID
             WHERE
@@ -476,11 +409,6 @@ class RequestQuotationController extends Controller{
                 A.Ordinal
         ", [$id_rfq]);
 
-        // Wrap tiap item dengan Detail array agar cocok dengan struktur blade print
-        // foreach ($items as $key => $item) {
-        //     $items[$key]->Detail = [$item]; // 1 detail per item di RFQ
-        // }
-
         return view('Buying.RequestQuotation.print', compact('Header', 'items'));
-    }    
+    }
 }

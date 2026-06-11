@@ -221,9 +221,10 @@
                         <option value="<?php echo e($cur->SW); ?>" <?php echo e($cur->SW === $item->CurrencySW ? 'selected' : ''); ?>><?php echo e($cur->SW); ?></option>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </select></td>
-                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Price); ?>" <?php echo e($mode === 'sent' ? 'readonly' : ''); ?>></td>
-                    <td class="td-l"><input class="tbl-inp item-supplier" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Supplier); ?>" <?php echo e($mode === 'sent' ? 'readonly' : ''); ?>></td>
-                    <td class="td-l"><input class="tbl-inp item-note" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Note ?? ''); ?>" <?php echo e($mode === 'sent' ? 'readonly' : ''); ?> placeholder="Optional..."></td>
+                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Price); ?>" readonly></td>
+                    <td class="td-l"><input class="tbl-inp item-supplier" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Supplier); ?>" readonly></td>
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Note ?? ''); ?>" readonly placeholder="Optional..."></td>
+                    
                 </tr>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </tbody>

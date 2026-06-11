@@ -308,7 +308,7 @@
                                 <div class="item-title">{{ $item->Product }}</div>
                                 <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div>
                             </div>
-                            <div class="item-qty" style="margin-left:auto;">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div>
+                            {{-- <div class="item-qty" style="margin-left:auto;">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div> --}}
                         </div>
                     </td>
                 </tr>
@@ -422,6 +422,7 @@
                         <tbody id="rpifBody"></tbody>
                     </table>
                 </div>
+                <div id="emailSection" style="display:none;"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
@@ -464,7 +465,7 @@ function restoreSaved() {
         document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Qty; });
         document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Price; });
         data[rowKey].qty = parseFloat(s.Qty);
-        data[rowKey].harga_raw = parseFloat(s.Price);
+        data[rowKey].price_raw = parseFloat(s.Price);
         sel[d.item] = Object.assign({}, data[rowKey], { key: rowKey });
         highlightRow(rowKey, true);
     });
@@ -533,7 +534,7 @@ function hardReset() {
         var d = data[rowKey];
         document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.qty_original; });
         document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.price_original; });
-        data[rowKey].qty = d.qty_original; data[rowKey].harga_raw = d.price_original;
+        data[rowKey].qty = d.qty_original; data[rowKey].price_raw = d.price_original;
     });
     for (var k in sel) delete sel[k];
 }
@@ -552,10 +553,10 @@ function updateUI() {
 function updateSel(rowKey, field, value) {
     var d = data[rowKey]; if (!d) return;
     if (field === 'qty') data[rowKey].qty = parseFloat(value) || 0;
-    if (field === 'price') data[rowKey].harga_raw = parseFloat(value) || 0;
+    if (field === 'price') data[rowKey].price_raw = parseFloat(value) || 0;
     if (sel[d.item] && sel[d.item].key === rowKey) {
         if (field === 'qty') sel[d.item].qty = parseFloat(value) || 0;
-        if (field === 'price') sel[d.item].harga_raw = parseFloat(value) || 0;
+        if (field === 'price') sel[d.item].price_raw = parseFloat(value) || 0;
     }
 }
 
@@ -567,7 +568,7 @@ function buildPayload() {
             var d = sel[itemNo];
             var qtyEl = document.querySelector('.qty-input[data-row="'+d.key+'"]');
             var prEl  = document.querySelector('.price-input[data-row="'+d.key+'"]');
-            return { item_ordinal:d.item, link_id:d.linkID, link_ord:d.linkOrd, detail_ordinal:d.detailOrd, supplier:d.supplier, currency:d.cur, qty:qtyEl?parseFloat(qtyEl.value):d.qty, price:prEl?parseFloat(prEl.value):d.harga_raw, product:d.produk, product_chinese:d.chinese, uom:d.uom };
+            return { item_ordinal:d.item, link_id:d.linkID, link_ord:d.linkOrd, detail_ordinal:d.detailOrd, supplier:d.supplier, currency:d.cur, qty:qtyEl?parseFloat(qtyEl.value):d.qty, price:prEl?parseFloat(prEl.value):d.price_raw, product:d.product_name, product_chinese:d.chinese_name, uom:d.uom };
         })
     };
 }
@@ -597,34 +598,80 @@ function openConfirmModal(mode) {
 
     rows.forEach(function(d, i) {
         var rowKey = d.key || null;
-        var produk = d.produk || d.Product || '';
-        var chinese = d.chinese || d.ProductChinese || '';
+        var produk = d.product_name || d.Product || '';
+        var chinese = d.chinese_name || d.ProductChinese || '';
         var sup = d.supplier || d.Supplier || '';
         var cur = d.cur || d.Currency || '';
         var uom = d.uom || d.UOM || '';
         var qty = rowKey ? parseFloat((document.querySelector('.qty-input[data-row="'+rowKey+'"]')||{}).value || d.qty || d.Qty || 0) : parseFloat(d.Qty || d.qty || 0);
-        var price = rowKey ? parseFloat((document.querySelector('.price-input[data-row="'+rowKey+'"]')||{}).value || d.harga_raw || d.Price || 0) : parseFloat(d.Price || d.harga_raw || 0);
+        var price = rowKey ? parseFloat((document.querySelector('.price-input[data-row="'+rowKey+'"]')||{}).value || d.price_raw || d.Price || 0) : parseFloat(d.Price || d.price_raw || 0);
         tbody.innerHTML += '<tr><td>'+(i+1)+'</td><td><div style="font-weight:500;">'+produk+'</div><div style="font-size:.75rem;color:var(--vx-muted);">'+chinese+'</div></td><td>'+sup+'</td><td><span class="badge-cur '+cur.toLowerCase()+'">'+cur+'</span></td><td style="text-align:right;">'+qty.toLocaleString('id-ID',{minimumFractionDigits:2})+' '+uom+'</td><td style="text-align:right;font-weight:700;">'+price.toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>';
     });
+
+    var emailSection = document.getElementById('emailSection');
+    if (mode === 'finalize') {
+        emailSection.style.display = 'block';
+        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> Send Email Notification (Optional)</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
+    } else { emailSection.style.display = 'none'; emailSection.innerHTML = ''; }
 
     new bootstrap.Modal(document.getElementById('rpifModal')).show();
 }
 
 function doSave() {
-    $.ajax({ type:'POST', url:'/Buying/RPIFinal/save', contentType:'application/json', data:JSON.stringify(buildPayload()), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'Success!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+    $.ajax({ 
+        type: 'POST', 
+        url: '/Buying/RPIFinal/save', 
+        contentType: 'application/json', 
+        data: JSON.stringify(buildPayload()), 
+        headers:{
+            'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')
+        }, 
+        beforeSend: function(){
+            showBlockUI();
+        },
+        success: function(res){ 
+            hideBlockUI(); 
+            bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
+            Swal.fire({
+                icon:res.success?'success':'error',
+                title:res.success?'Success!':'Failed',
+                text:res.message
+            }).then(
+                function(){if(res.success) klikProses(ID_PI);
+            }); 
+        },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }
 
 function doFinalize() {
-    $.ajax({ type:'POST', url:'/Buying/RPIFinal/submit', contentType:'application/json', data:JSON.stringify({id_rpif:ID_RPIF}), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'RPI Finalized!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+    var emailRaw = (document.getElementById('rpifEmailTo')||{}).value||'';
+    $.ajax({ 
+        type:'POST', 
+        url:'/Buying/RPIFinal/submit', 
+        contentType:'application/json', 
+        data:JSON.stringify({id_rpif:ID_RPIF,emails:emailRaw.trim()}), 
+        headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, 
+        beforeSend:function(){
+            showBlockUI();
+        },
+        success:function(res){ 
+            hideBlockUI(); 
+            bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
+            Swal.fire({
+                icon:res.success?'success':'error',
+                title:res.success?'RPI Finalized!':'Failed',
+                text:res.message}).then(function(){
+                    if(res.success) klikProses(ID_PI);
+                }); 
+            },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }
 
-function doPrint() { window.open('/Buying/RPIFinal/print?id_rpif='+ID_RPIF, '_blank'); }
+function doPrint() { 
+    window.open('/Buying/RPIFinal/print?id_rpif='+ID_RPIF, '_blank'); 
+}
 
 function openLb(src) { document.getElementById('lbImg').src=src; document.getElementById('lbOverlay').classList.add('show'); }
 function closeLb() { document.getElementById('lbOverlay').classList.remove('show'); }

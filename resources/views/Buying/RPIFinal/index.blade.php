@@ -1,5 +1,5 @@
 {{-- index.blade.php — RPI Final --}}
-<?php $title = 'RPI Final'; ?>
+<?php $title = 'Purchase Information Final'; ?>
 @extends('layouts.app')
 @section('title', $title)
 
@@ -157,6 +157,7 @@
                                     <th>No.</th>
                                     <th>Ref. No</th>
                                     <th>TransDate RPI</th>
+                                    <th>TransDate RPI Final</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status</th>
                                     <th style="text-align:center;">Action</th>
@@ -171,6 +172,7 @@
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
+                                    <td><span class="so-date">{{ $item->TransDateFinal ? date('d M Y', strtotime($item->TransDateFinal)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;">
                                         @if($sts === 'final')<span class="badge-final">Final</span>

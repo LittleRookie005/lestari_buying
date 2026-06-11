@@ -8,59 +8,49 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
-// use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Validator;
 
 use Illuminate\Support\Facades\DB as FacadesDB;
-
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
-
-use App\Models\erp\purchaseinquiry;
-use App\Models\erp\purchaseinquiryitem;
-
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Mail\Message;
 
 class QuotationController extends Controller{
     private function SetReturn($success,$message,$data,$error){
-        $data_return = [
+        return [
             "success"=>$success,
             "message"=>$message,
             "data"=>$data,
             "error"=>$error
         ];
-        return $data_return;
     }
 
     // ── LIST ──────────────────────────────────────────────────────
     public function index(Request $request){
+        // Hanya tampilkan RFQ yang sudah Sent, LEFT JOIN quotation
         $dataRFI = DB::select("
             SELECT
                 A.SW,
                 A.TransDate,
                 D.Remarks,
                 D.`Status`,
-                CONCAT('RFQ/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code
+                CASE WHEN D.ID IS NOT NULL THEN 
+                    CONCAT('QUO ',D.SWYear,'/',LPAD(D.SWMonth,2,'0'),'/',LPAD(D.SWOrdinal,3,'0'))
+                ELSE 
+                    CONCAT('RFQ ',C.SWYear,'/',LPAD(C.SWMonth,2,'0'),'/',LPAD(C.SWOrdinal,3,'0'))
+                END AS Code
             FROM
                 purchaseinquiry A
-                JOIN supplieroffer B ON A.SW = B.RefNo
-                JOIN requestquotation C ON B.RefNo = C.RefNo
+                JOIN requestquotation C ON A.SW = C.RefNo
                 LEFT JOIN quotation D ON C.RefNo = D.RefNo
             WHERE
                 A.Active = 'P'
-                AND B.Active = 'P'
                 AND C.Active = 'P'
+                AND C.Status = 'Sent'
             ORDER BY
-                C.TransDate DESC
+                D.ID DESC, C.TransDate DESC
         ");
 
-        return view('Buying.Quotation.index',compact('dataRFI'));
+        return view('Buying.Quotation.index', compact('dataRFI'));
     }
 
     public function show(Request $request){
@@ -69,7 +59,6 @@ class QuotationController extends Controller{
         $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
-        // Header RFQ + PI info
         $getHeader = FacadesDB::select("
             SELECT
                 R.ID        idRFQ,
@@ -79,16 +68,28 @@ class QuotationController extends Controller{
                 DATE_FORMAT(IFNULL(Q.TransDate, CURDATE()), '%Y-%m-%d') TransDate,
                 IFNULL(Q.Remarks, '') Remarks,
                 R.RefNo AS PISW,
-                CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
-                CONCAT('RFQ/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodeRFQ,
+                CONCAT(
+                    'RPI ',
+                    DAY ( RF.TransDate ),
+                    '/',
+                    LPAD( MONTH ( RF.TransDate ), 2, '0' ),
+                    '/',
+                LPAD( PI.SWOrdinal, 3, '0' ), ' - F') AS CodePI,
+                CONCAT('RFQ ',R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
+                CASE WHEN Q.ID IS NOT NULL THEN
+                    CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0'))
+                ELSE NULL END AS CodeQuo,
                 Q.ID        idQuotation,
                 Q.Status    StatusQuotation,
                 Q.UserName,
                 DATE_FORMAT(Q.EntryDate,'%d %M %Y') EntryDate
             FROM requestquotation R
             JOIN purchaseinquiry PI ON R.RefNo = PI.SW
+            JOIN rpifinal RF ON PI.SW = RF.RefNo
             LEFT JOIN quotation Q ON R.RefNo = Q.RefNo
             WHERE PI.SW = ?
+              AND R.Active = 'P'
+              AND R.Status IN ('Sent','Quotation Sent')
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
@@ -96,15 +97,13 @@ class QuotationController extends Controller{
         }
         $Header = $getHeader[0];
 
-        // Mode berdasarkan status quotation
         $mode = match($Header->StatusQuotation ?? null) {
             'Draft' => 'view',
             'Sent'  => 'sent',
             default => 'create',
         };
 
-        // Ambil items dari requestquotationitem sebagai base data
-        // Jika sudah ada quotationitem, ambil dari sana (override)
+        // Ambil items: dari quotationitem jika sudah ada, dari requestquotationitem jika belum
         if ($Header->idQuotation) {
             $items = FacadesDB::select("
                 SELECT
@@ -121,19 +120,15 @@ class QuotationController extends Controller{
                     SOD.Photo PhotoSupplier
                 FROM quotationitem QI
                 JOIN requestquotationitem RFQI ON QI.LinkID = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                JOIN requestquotation RFQ ON RFQ.ID = RFQI.IDM AND RFQ.Active = 'P'
-                JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                JOIN supplierofferitem SOI ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                JOIN supplieroffer SO ON SOI.IDM = SO.ID AND SO.Active = 'P'
-                JOIN purchaseinquiryitem PII ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
+                LEFT JOIN supplierofferitem SOI ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
+                LEFT JOIN purchaseinquiryitem PII ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
                 JOIN unit UC ON QI.Currency = UC.ID
                 JOIN unit UU ON QI.Unit = UU.ID
-                WHERE
-                    QI.IDM = ?
+                WHERE QI.IDM = ?
                 ORDER BY QI.Ordinal
             ", [$Header->idQuotation]);
         } else {
-            // Belum ada quotation: ambil dari rfqitem sebagai base
             $items = FacadesDB::select("
                 SELECT
                     RFQI.IDM idRFQ, RFQI.Ordinal OrdRFQ,
@@ -147,15 +142,12 @@ class QuotationController extends Controller{
                     UU.ID  UnitID,
                     PII.Photo PhotoPI,
                     SOD.Photo PhotoSupplier
-                FROM 
-                    requestquotationitem RFQI
-                    JOIN requestquotation RFQ ON RFQ.ID = RFQI.IDM AND RFQ.Active = 'P'
-                    JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                    JOIN supplierofferitem SOI ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                    JOIN supplieroffer SO ON SOI.IDM = SO.ID AND SO.Active = 'P'
-                    JOIN purchaseinquiryitem PII ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
-                    JOIN unit UC ON RFQI.Currency = UC.ID
-                    JOIN unit UU ON RFQI.Unit = UU.ID
+                FROM requestquotationitem RFQI
+                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
+                LEFT JOIN supplierofferitem SOI ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
+                LEFT JOIN purchaseinquiryitem PII ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+                JOIN unit UC ON RFQI.Currency = UC.ID
+                JOIN unit UU ON RFQI.Unit = UU.ID
                 WHERE RFQI.IDM = ?
                 ORDER BY RFQI.Ordinal
             ", [$Header->idRFQ]);
@@ -180,18 +172,38 @@ class QuotationController extends Controller{
         $transDate = $payload['trans_date'];
         $remarks  = $payload['remarks'] ?? '';
         $items    = $payload['items'] ?? [];
+        $tanggal  = now()->toDateString();
+
+        // Generate SW
+        $getID = FacadesDB::selectOne("
+            SELECT
+                CASE WHEN MAX(SWOrdinal) IS NULL THEN '1' ELSE MAX(SWOrdinal)+1 END AS ID,
+                DATE_FORMAT('$tanggal', '%y') AS tahun,
+                LPAD(MONTH('$tanggal'), 2, '0') AS bulan,
+                CONCAT(
+                    DATE_FORMAT('$tanggal', '%y'),
+                    LPAD(MONTH('$tanggal'), 2, '0'),
+                    LPAD(CASE WHEN MAX(SWOrdinal) IS NULL THEN '1' ELSE MAX(SWOrdinal)+1 END, 3, '0')
+                ) Counter1,
+                '$tanggal' tglNow
+            FROM quotation
+            WHERE SWYear = DATE_FORMAT('$tanggal', '%y')
+              AND SWMonth = MONTH('$tanggal')
+        ");
+
+        $SW = $getID->Counter1;
+        $SWOrdinal = $getID->ID;
+        $SWYear = $getID->tahun;
+        $SWMonth = date("n", strtotime($tanggal));
 
         DB::beginTransaction();
         try {
-            $existing = DB::table('quotation')->where('LinkID', $idRFQ)->first();
-
-            // Cek RFQ
             $rfq = DB::table('requestquotation')->where('ID', $idRFQ)->first();
             if (!$rfq) {
-                return response()->json(
-                    $this->SetReturn(false, 'RFQ not found.', null, null), 404
-                );
+                return response()->json($this->SetReturn(false, 'RFQ not found.', null, null), 404);
             }
+
+            $existing = DB::table('quotation')->where('LinkID', $idRFQ)->first();
 
             if ($existing) {
                 if ($existing->Status === 'Sent') {
@@ -214,6 +226,10 @@ class QuotationController extends Controller{
                     'Active'    => 'A',
                     'Status'    => 'Draft',
                     'LinkID'    => $idRFQ,
+                    'SW'        => $SW,
+                    'SWYear'    => $SWYear,
+                    'SWMonth'   => $SWMonth,
+                    'SWOrdinal' => $SWOrdinal,
                 ]);
             }
 
@@ -244,13 +260,11 @@ class QuotationController extends Controller{
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(
-                $this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500
-            );
+            return response()->json($this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500);
         }
     }
 
-    // ── Submit: ubah status + kirim email ke buyer ────────────────
+    // ── Submit: ubah status + kirim email ──────────────────────────
     public function submit(Request $request){
         $payload  = $request->json()->all();
         $idQuo    = $payload['id_quotation'];
@@ -260,17 +274,13 @@ class QuotationController extends Controller{
         try {
             $quo = DB::table('quotation')->where('ID', $idQuo)->first();
             if (!$quo) {
-                return response()->json(
-                    $this->SetReturn(false, 'Quotation not found.', null, null), 404
-                );
+                return response()->json($this->SetReturn(false, 'Quotation not found.', null, null), 404);
             }
             if ($quo->Status === 'Sent') {
-                return response()->json(
-                    $this->SetReturn(false, 'Quotation has already been submitted.', null, null), 422
-                );
+                return response()->json($this->SetReturn(false, 'Quotation has already been submitted.', null, null), 422);
             }
 
-            // Ambil semua items dengan join unit
+            // Ambil items untuk email
             $items = FacadesDB::select("
                 SELECT
                     QI.Ordinal, QI.Product, QI.ProductChinese,
@@ -284,13 +294,12 @@ class QuotationController extends Controller{
                 ORDER BY QI.Ordinal
             ", [$idQuo]);
 
-            // Ambil info PI untuk header email
+            // Info untuk header email
             $piInfo = FacadesDB::select("
                 SELECT
-                    CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) AS Code,
-                    PI.TransDate, PI.Remarks
+                    CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0')) AS Code,
+                    Q.TransDate, Q.Remarks
                 FROM quotation Q
-                JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
                 WHERE Q.ID = ?
             ", [$idQuo]);
             $pi = $piInfo[0] ?? null;
@@ -298,20 +307,27 @@ class QuotationController extends Controller{
             // Update status quotation
             DB::table('quotation')
                 ->where('ID', $idQuo)
-                ->update([
-                    'Status' => 'Sent',
-                    'Active' => 'P',
-                ]);
+                ->update(['Status' => 'Sent', 'Active' => 'P']);
 
-            // Update status PI
+            // Update status requestquotation
+            DB::table('requestquotation')
+                ->where('RefNo', $quo->RefNo)
+                ->update(['Status' => 'Quotation Sent']);
+
+            // Update status rpifinal
+            DB::table('rpifinal')
+                ->where('RefNo', $quo->RefNo)
+                ->update(['Status' => 'Quotation Sent']);
+
+            // Update status purchaseinquiry
             DB::table('purchaseinquiry')
                 ->where('SW', $quo->RefNo)
                 ->update(['Status' => 'Quotation Sent']);
 
             DB::commit();
 
-            // ── Kirim email pakai GeneralMail (sama seperti RFQ) ──
-            $msg = 'Quotation processed successfully.';
+            // ── Kirim email ──
+            $msg = 'Quotation submitted successfully.';
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -319,11 +335,10 @@ class QuotationController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
-                    // Susun $data untuk blade — ikuti struktur GeneralMail
                     $data = [
                         'refno'   => $pi?->Code ?? '-',
                         'tanggal' => $pi?->TransDate ?? now()->toDateString(),
-                        'catatan' => $pi?->Remarks ?? null,
+                        'catatan' => $quo->Remarks ?? null,
                         'items'   => collect($items)->map(fn($i) => [
                             'product_name'   => $i->Product,
                             'prod_chinese'   => $i->ProductChinese,
@@ -358,13 +373,10 @@ class QuotationController extends Controller{
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(
-                $this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500
-            );
+            return response()->json($this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500);
         }
     }
 
-    // Di QuotationController.php
     public function print(Request $request){
         $id_quotation = $request->id_quotation;
 
@@ -377,9 +389,11 @@ class QuotationController extends Controller{
                 Q.Status    StatusQuotation,
                 Q.UserName,
                 CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
-                CONCAT('RFQ/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodeRFQ
+                CONCAT('RFQ/',R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
+                CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0')) CodeQuo
             FROM quotation Q
             JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
+            JOIN requestquotation R ON Q.RefNo = R.RefNo
             WHERE Q.ID = ?
         ", [$id_quotation]);
 
@@ -396,13 +410,11 @@ class QuotationController extends Controller{
             FROM quotationitem QI
             JOIN requestquotationitem RFQI
                 ON QI.LinkID = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-            JOIN supplierofferitemdetail SOD
-                ON RFQI.LinkID = SOD.LinkID
-                AND RFQI.LinkOrd = SOD.LinkOrd
-                AND RFQI.LinkDetail = SOD.Ordinal
-            JOIN supplierofferitem SOI
+            LEFT JOIN supplierofferitemdetail SOD
+                ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
+            LEFT JOIN supplierofferitem SOI
                 ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-            JOIN purchaseinquiryitem PII
+            LEFT JOIN purchaseinquiryitem PII
                 ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
             JOIN unit UC ON QI.Currency = UC.ID
             JOIN unit UU ON QI.Unit     = UU.ID

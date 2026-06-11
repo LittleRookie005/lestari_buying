@@ -57,7 +57,7 @@ class LoginController extends Controller
                 $company_name = "Cinyie Jewellry Equipment Indonesia PT";
                 $logo = "favicon_supplier.png";
             }else{
-                $company_name = "Lestari Mulia Sentosa";
+                $company_name = "PT. Lestari Mulia Sentosa";
                 $logo = "favicon.png";
             }
             $request->session()->put('Company', $company_name);

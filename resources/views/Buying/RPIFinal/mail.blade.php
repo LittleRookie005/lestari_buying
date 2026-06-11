@@ -1,10 +1,12 @@
+{{-- mail.blade.php — RPI Final --}}
+
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>Request for Quotation</title>
+<title>RPI Final</title>
 <style type="text/css">
     /* ── Client resets ── */
     body, table, td, p, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
@@ -12,7 +14,6 @@
     img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
     body { margin:0 !important; padding:0 !important; background-color:#f4f4f7; }
 
-    /* ── Responsive: hanya untuk Gmail mobile & Apple Mail ── */
     @media only screen and (max-width: 600px) {
         .email-container { width:100% !important; }
         .mobile-pad      { padding:16px !important; }
@@ -39,7 +40,7 @@
 
     {{-- ══ HEADER ══ --}}
     <tr>
-        <td style="background-color:#7367f0;padding:28px 32px;text-align:center;">
+        <td style="background-color:#28c76f;padding:28px 32px;text-align:center;">
             <p style="margin:0;font-family:Arial,Helvetica,sans-serif;
                       font-size:22px;font-weight:700;color:#ffffff;
                       letter-spacing:1px;">
@@ -55,27 +56,27 @@
     {{-- ══ DOC BANNER ══ --}}
     <tr>
         <td class="doc-banner mobile-pad"
-            style="background-color:#faf9ff;border-bottom:2px solid #ebe9fd;
+            style="background-color:#f0fdf4;border-bottom:2px solid #bbf7d0;
                    padding:14px 32px;">
             <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                     <td style="font-family:Arial,Helvetica,sans-serif;">
                         <p style="margin:0;font-size:18px;font-weight:700;
-                                  color:#7367f0;">
+                                  color:#16a34a;">
                             {{ $data['refno'] }}
                         </p>
                         <p style="margin:3px 0 0;font-size:12px;color:#999999;">
-                            Date: {{ \Carbon\Carbon::parse($data['tanggal'])->format('d F Y') }}
+                            Date: {{ \Carbon\Carbon::parse($data['date'])->format('d F Y') }}
                         </p>
                     </td>
                     <td align="right" style="vertical-align:middle;">
                         <span class="mobile-badge"
-                              style="display:inline-block;background-color:#7367f0;
+                              style="display:inline-block;background-color:#28c76f;
                                      color:#ffffff;border-radius:20px;
                                      padding:4px 14px;font-family:Arial,Helvetica,sans-serif;
                                      font-size:10px;font-weight:700;letter-spacing:0.5px;
                                      white-space:nowrap;">
-                            REQUEST FOR QUOTATION &nbsp;&#183;&nbsp; 询价单
+                            RPI FINAL &nbsp;&#183;&nbsp; 采购询价最终确认
                         </span>
                     </td>
                 </tr>
@@ -94,17 +95,17 @@
             </p>
             <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;
                     font-size:13px;line-height:1.7;color:#555555;">
-                Thank you for your previous offer. Based on our evaluation, we would like to
-                proceed and kindly request your <strong>official quotation</strong>
-                for the items listed below.
+                Based on our evaluation of received supplier offers, the following items
+                have been <strong>finalized</strong> with the selected suppliers and agreed pricing.
+                Please review the details below.
             </p>
             <p style="margin:0 0 16px;font-family:Arial,Helvetica,sans-serif;
                     font-size:12px;color:#999999;">
-                感谢您之前的报价。经过评估，我们希望继续推进，请提供以下产品的正式报价单。
+                根据对供应商报价的评估，以下产品已与选定供应商及商定价格完成最终确认。请查阅以下详细信息。
             </p>
 
             {{-- Remarks --}}
-            @if(!empty($data['catatan']) && $data['catatan'] !== '-')
+            @if(!empty($data['remarks']) && $data['remarks'] !== '-')
             <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
                    style="margin-bottom:16px;">
                 <tr>
@@ -112,7 +113,7 @@
                                border-radius:0 4px 4px 0;padding:10px 14px;
                                font-family:Arial,Helvetica,sans-serif;
                                font-size:12px;color:#7a5c00;">
-                        <strong>Remarks / 备注:</strong> {{ $data['catatan'] }}
+                        <strong>Remarks / 备注:</strong> {{ $data['remarks'] }}
                     </td>
                 </tr>
             </table>
@@ -121,12 +122,12 @@
             {{-- ── Items Table ── --}}
             <table class="tbl-item" role="presentation" cellpadding="0" cellspacing="0"
                    width="100%"
-                   style="border-collapse:collapse;border:1px solid #ebe9fd;
+                   style="border-collapse:collapse;border:1px solid #bbf7d0;
                           border-radius:8px;overflow:hidden;margin-bottom:16px;">
 
                 {{-- Table Header --}}
                 <thead>
-                    <tr style="background-color:#7367f0;">
+                    <tr style="background-color:#28c76f;">
                         <td style="padding:10px 10px;font-family:Arial,Helvetica,sans-serif;
                                    font-size:10px;font-weight:700;color:#ffffff;
                                    text-transform:uppercase;letter-spacing:0.5px;
@@ -177,7 +178,7 @@
                 <tbody>
                     @foreach($data['items'] as $i => $item)
                     @php
-                        $bgRow  = ($i % 2 === 0) ? '#ffffff' : '#faf9ff';
+                        $bgRow  = ($i % 2 === 0) ? '#ffffff' : '#f0fdf4';
                         $curKey = strtolower($item['currency_label'] ?? '');
                         [$curBg, $curTxt] = match($curKey) {
                             'usd'        => ['#e8f5e9', '#2e7d32'],
@@ -187,11 +188,11 @@
                         };
                     @endphp
                     <tr style="background-color:{{ $bgRow }};
-                               border-bottom:1px solid #f0effe;">
+                               border-bottom:1px solid #dcfce7;">
                         {{-- No --}}
                         <td style="padding:10px;text-align:center;vertical-align:middle;">
                             <span style="display:inline-block;width:22px;height:22px;
-                                         background-color:#7367f0;color:#ffffff;
+                                         background-color:#28c76f;color:#ffffff;
                                          border-radius:50%;font-family:Arial,Helvetica,sans-serif;
                                          font-size:11px;font-weight:700;
                                          line-height:22px;text-align:center;">
@@ -252,26 +253,24 @@
             {{-- Info box --}}
             <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td style="background-color:#faf9ff;border:1px solid #ebe9fd;
+                    <td style="background-color:#f0fdf4;border:1px solid #bbf7d0;
                             border-radius:8px;padding:14px 18px;">
                         <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;
                                 font-size:12px;color:#555555;line-height:1.7;">
-                            &#128203; Please provide your <strong>official quotation</strong>
-                            including unit price, valid period, lead time, and payment terms
-                            for each item above.
+                            &#9989; The items above have been <strong>finalized</strong>.
+                            This selection will proceed to the Request for Quotation (RFQ) stage.
                         </p>
                         <p style="margin:0 0 10px;font-family:Arial,Helvetica,sans-serif;
                                 font-size:11px;color:#aaaaaa;">
-                            请提供正式报价单，包含单价、报价有效期、交货期及付款方式。
+                            以上产品已最终确认，将进入正式询价（RFQ）阶段。
                         </p>
                         <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;
                                 font-size:12px;color:#555555;line-height:1.7;">
-                            &#128231; Please reply to this email with your quotation attached
-                            or contact our purchasing team directly.
+                            &#128231; For any questions or adjustments, please contact the purchasing team directly.
                         </p>
                         <p style="margin:0;font-family:Arial,Helvetica,sans-serif;
                                 font-size:11px;color:#aaaaaa;">
-                            请回复此邮件并附上报价单，或直接联系我们的采购团队。
+                            如有任何疑问或需要调整，请直接联系采购团队。
                         </p>
                     </td>
                 </tr>
@@ -282,10 +281,10 @@
 
     {{-- ══ FOOTER ══ --}}
     <tr>
-        <td style="background-color:#f8f7fa;border-top:1px solid #ebe9fd;
+        <td style="background-color:#f0fdf4;border-top:1px solid #bbf7d0;
                    padding:18px 32px;text-align:center;">
             <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;
-                      font-size:13px;font-weight:700;color:#7367f0;">
+                      font-size:13px;font-weight:700;color:#28c76f;">
                 ERP System
             </p>
             <p style="margin:0 0 2px;font-family:Arial,Helvetica,sans-serif;

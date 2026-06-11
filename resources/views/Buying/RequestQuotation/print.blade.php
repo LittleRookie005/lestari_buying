@@ -190,19 +190,24 @@
     <div class="surat-meta">
         <table>
             <tr>
-                <td class="meta-label">Ref. No (PI) · 参考号</td>
+                <td class="meta-label">To · 收件人</td>
                 <td class="meta-sep">:</td>
-                <td class="meta-value"><strong>{{ $Header->CODE ?? '-' }}</strong></td>
+                <td class="meta-value">PT. Cinyie Jewellry Equipment Indonesia</td>
+            </tr>
+            <tr>
+                <td class="meta-label">RFQ ID · 单据号</td>
+                <td class="meta-sep">:</td>
+                <td class="meta-value">{{ $Header->CodeRFQ ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Ref. No (RPI) · 参考号</td>
+                <td class="meta-sep">:</td>
+                <td class="meta-value"><strong>{{ $Header->CodeRPI ?? '-' }}</strong></td>
             </tr>
             <tr>
                 <td class="meta-label">TransDate · 日期</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</td>
-            </tr>
-            <tr>
-                <td class="meta-label">RFQ ID · 单据号</td>
-                <td class="meta-sep">:</td>
-                <td class="meta-value">{{ $Header->idRFQ ?? '-' }}</td>
             </tr>
             {{-- <tr>
                 <td class="meta-label">Status · 状态</td>
@@ -305,7 +310,7 @@
         {{-- <div class="footer-note">Dokumen ini dicetak secara otomatis oleh sistem dan sah tanpa tanda tangan basah.</div> --}}
         <div class="footer-print">
             Printed: {{ now()->format('d M Y, H:i') }} WIB ·
-            {{ $Header->CODE ?? '' }} · RFQ-{{ $Header->idRFQ ?? '' }}
+            RFQ-{{ $Header->CodeRFQ ?? '' }}
         </div>
     </div>
 

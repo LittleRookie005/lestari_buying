@@ -220,9 +220,12 @@
                         <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
                         @endforeach
                     </select></td>
-                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
+                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" readonly></td>
+                    <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" readonly></td>
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" readonly placeholder="Optional..."></td>
+                    {{-- <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
                     <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
-                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional..."></td>
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional..."></td> --}}
                 </tr>
                 @endforeach
             </tbody>

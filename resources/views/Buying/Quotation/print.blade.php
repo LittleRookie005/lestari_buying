@@ -161,10 +161,11 @@
     {{-- ══ KOP SURAT ══ --}}
     <div class="kop-surat">
         {{-- <div class="kop-logo"><img src="{{ asset('assets/images/logo.png') }}" alt="Logo"></div> --}}
-        <div class="kop-logo-placeholder">LOGO</div>
+        {{-- <div class="kop-logo-placeholder">LOGO</div> --}}
+        <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div>
         <div class="kop-text">
             <div class="kop-company">PT. Cinyie Jewellry Equipment Indonesia</div>
-            <div class="kop-company-cn">金益珠宝设备印度尼西亚有限公司</div>
+            {{-- <div class="kop-company-cn">金益珠宝设备印度尼西亚有限公司</div> --}}
             {{-- <div class="kop-address">
                 Jl. Contoh Alamat No. 123, Kawasan Industri, Kota, Provinsi, Indonesia<br>
                 Telp: (021) 1234-5678 · Fax: (021) 1234-5679 · Email: purchasing@lestarimulia.co.id

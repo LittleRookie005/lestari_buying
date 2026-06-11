@@ -161,10 +161,11 @@
     
     <div class="kop-surat">
         
-        <div class="kop-logo-placeholder">LOGO</div>
+        
+        <div class="kop-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
         <div class="kop-text">
             <div class="kop-company">PT. Cinyie Jewellry Equipment Indonesia</div>
-            <div class="kop-company-cn">金益珠宝设备印度尼西亚有限公司</div>
+            
             
         </div>
     </div>
