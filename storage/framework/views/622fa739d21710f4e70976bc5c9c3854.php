@@ -151,7 +151,8 @@
         
         <?php elseif($mode === 'sent'): ?>
             <span class="badge-sent-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> RFQ Sent
+                <i class="fa-solid fa-circle-check fa-xs"></i> <?php echo e($Header->Status); ?>
+
             </span>
         <?php endif; ?>
     </div>

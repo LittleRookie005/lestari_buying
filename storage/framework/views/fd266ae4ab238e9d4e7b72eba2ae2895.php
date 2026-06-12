@@ -118,7 +118,7 @@
             <a href="/Buying/DeliveryNote/print?id_sj=<?php echo e($Header->idSJ); ?>"
             target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
                 <i class="fa-solid fa-print fa-sm"></i>
-                <span class="d-none d-sm-inline">Surat Jalan</span>
+                <span class="d-none d-sm-inline">Delivery Note</span>
             </a>
             <a href="/Buying/DeliveryNote/packing?id_sj=<?php echo e($Header->idSJ); ?>"
             target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
@@ -129,7 +129,7 @@
 
         <?php if($mode === 'create'): ?>
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
             </button>
         <?php endif; ?>
 
@@ -140,7 +140,7 @@
         <?php endif; ?>
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Batal
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
@@ -151,7 +151,7 @@
         <?php if($mode === 'view'): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Kirim</span>
+                <span class="d-none d-sm-inline">Submit &amp; Sent</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         <?php elseif($mode === 'sent'): ?>
@@ -241,10 +241,10 @@
 
 
 <div class="po-section-title">
-    <span>Items · <span id="itemCountLabel"><?php echo e($countItems); ?></span> baris</span>
+    <span>Items · <span id="itemCountLabel"><?php echo e($countItems); ?></span> row</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari PO
+        <i class="fa-solid fa-list-check fa-sm"></i> Get Items from PO
     </button>
 </div>
 <div class="po-tbl-outer">
@@ -280,18 +280,17 @@
 
                     <td>
                         <input type="number" style="text-align:center" class="tbl-inp item-qty"
-                               value="<?php echo e($item->Qty); ?>" oninput="recalcTotal(this)"
-                               <?php echo e($mode === 'sent' ? 'readonly' : ''); ?>>
+                               value="<?php echo e($item->Qty); ?>" oninput="recalcTotal(this)" readonly>
                     </td>
                     <td>
-                        <select class="tbl-sel item-uom" <?php echo e($mode === 'sent' ? 'disabled' : ''); ?>>
+                        <select class="tbl-sel item-uom" disabled>
                             <?php $__currentLoopData = $listuom; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $uom): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <option value="<?php echo e($uom->SW); ?>" <?php echo e($uom->SW === ($item->UnitSW ?? $item->Unit) ? 'selected' : ''); ?>><?php echo e($uom->SW); ?></option>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </select>
                     </td>
                     <td>
-                        <select class="tbl-sel item-currency" <?php echo e($mode === 'sent' ? 'disabled' : ''); ?>>
+                        <select class="tbl-sel item-currency" disabled>
                             <?php $__currentLoopData = $listcurrency; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cur): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <option value="<?php echo e($cur->SW); ?>" <?php echo e($cur->SW === ($item->CurrencySW ?? $item->Currency) ? 'selected' : ''); ?>><?php echo e($cur->SW); ?></option>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -299,9 +298,9 @@
                     </td>
                     <td>
                         <input type="number" style="text-align:right" class="tbl-inp item-price"
-                               value="<?php echo e($item->Price); ?>" oninput="recalcTotal(this)"
-                               <?php echo e($mode === 'sent' ? 'readonly' : ''); ?>>
+                               value="<?php echo e($item->Price); ?>" oninput="recalcTotal(this)" readonly>
                     </td>
+                        
                     <td>
                         <input type="number" style="text-align:right" class="tbl-inp item-discount"
                                value="<?php echo e($item->Discount ?? 0); ?>" oninput="recalcTotal(this)"
@@ -335,10 +334,10 @@
 
 
 <div class="po-section-title">
-    <span>Additional Charges 附加费用 · <span id="chargeCountLabel"><?php echo e(count($charges ?? [])); ?></span> baris</span>
+    <span>Additional Charges 附加费用 · <span id="chargeCountLabel"><?php echo e(count($charges ?? [])); ?></span> row</span>
     <?php if($mode !== 'sent'): ?>
     <button class="btn-add-charge" id="btnAddCharge" type="button" onclick="addChargeRow()">
-        <i class="fa-solid fa-plus fa-sm"></i> Tambah Biaya
+        <i class="fa-solid fa-plus fa-sm"></i> Add Charges
     </button>
     <?php endif; ?>
 </div>
@@ -387,7 +386,7 @@
     </div>
     <div class="ch-empty" id="chargesEmpty" style="<?php echo e(count($charges ?? []) > 0 ? 'display:none;' : ''); ?>">
         <i class="fa-solid fa-receipt" style="font-size:1.5rem;display:block;margin-bottom:.4rem;"></i>
-        Belum ada biaya tambahan. 没有附加费用。
+        No additional charges. 没有附加费用。
     </div>
 </div>
 
@@ -417,13 +416,13 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         <?php if($mode === 'sent'): ?>
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Invoice sudah dikirim</span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Invoice has been sent.</span>
         <?php elseif($mode === 'view'): ?>
             <span class="badge-draft">Draft</span>
-            &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
+            &nbsp; Click <strong>Edit</strong> to modify the data.
         <?php else: ?>
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Pilih item dari PO, isi data, lalu simpan</span>
+            Select items from the PO, fill in the details, then save.</span>
         <?php endif; ?>
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -511,7 +510,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">Konfirmasi</h5>
+                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">Confirmation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -535,9 +534,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Batal
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
                 </button>
-                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; Konfirmasi</button>
+                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; Confirm</button>
             </div>
         </div>
     </div>
@@ -684,6 +683,8 @@
 
     // ── Tambah baris item ke tabel Invoice ────────────────────────
     function appendItemRow(it) {
+        // const disabled ='disabled';
+        // const ro       = 'readonly';
         const disabled = currentMode === 'sent' ? 'disabled' : '';
         const ro       = currentMode === 'sent' ? 'readonly' : '';
         const qty      = it.Qty ?? 0;
@@ -694,6 +695,26 @@
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot ?? it.LinkID ?? '';
         tr.dataset.linkOrd = it.OrdQuot ?? it.LinkOrd ?? '';
+        // tr.innerHTML = `
+        //     <td><span class="item-no-badge">0</span></td>
+        //     <td><span class="quo-tag">PO #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
+        //     <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
+        //     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
+        //     <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
+        //                value="${qty}" oninput="recalcTotal(this)" ${ro}></td>
+        //     <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW ?? it.Unit)}</select></td>
+        //     <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW ?? it.Currency)}</select></td>
+        //     <td><input type="number" style="text-align:right" class="tbl-inp item-price"
+        //                value="${price}" oninput="recalcTotal(this)" ${ro}></td>
+        //     <td><input type="number" style="text-align:right" class="tbl-inp item-discount"
+        //                value="${discount}" oninput="recalcTotal(this)" ${ro} placeholder="0"></td>
+        //     <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+        //                readonly value="${total}"></td>
+        //     <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
+        //                placeholder="Optional..."></td>
+        //     <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
+        //             <i class="fa-solid fa-trash"></i></button></td>
+        // `;
         tr.innerHTML = `
             <td><span class="item-no-badge">0</span></td>
             <td><span class="quo-tag">PO #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
@@ -725,7 +746,7 @@
 
     function loadGiItems() {
         document.getElementById('giBody').innerHTML =
-            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>`;
+            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Load Data...</td></tr>`;
         $.ajax({
             type: 'GET', url: '/Buying/PurchaseInvoice/availableItems',
             data: { current_inv: ID_INV ?? '' },
@@ -736,7 +757,7 @@
             },
             error() {
                 document.getElementById('giBody').innerHTML =
-                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>`;
+                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Failed to load data..</td></tr>`;
             }
         });
     }
@@ -987,9 +1008,9 @@
             return;
         }
         const cfg = {
-            save  : { title:'Simpan Draft Invoice', desc:'Data berikut akan disimpan:',      btn:'Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
-            update: { title:'Update Invoice',       desc:'Data Invoice akan diperbarui:',     btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
-            submit: { title:'Submit & Kirim Invoice',desc:'Invoice dikirim ke supplier:',     btn:'Kirim Invoice',icon:'fa-paper-plane', fn: doSubmit },
+            save  : { title:'Save Invoice Draft', desc:'The following data will be saved:',      btn:'Simpan Draft', icon:'fa-floppy-disk', fn: doSave },
+            update: { title:'Update Invoice',       desc:'The invoice data will be updated:',     btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
+            submit: { title:'Submit & Send Invoice',desc:'The invoice will be sent to the supplier:',     btn:'Send Invoice',icon:'fa-paper-plane', fn: doSubmit },
         };
         const c = cfg[mode];
         document.getElementById('poModalTitle').textContent = c.title;
@@ -1083,13 +1104,13 @@
                     <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
                         letter-spacing:.5px;display:block;margin-bottom:6px;">
                         <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
-                        Kirim email ke supplier
+                        Send Email to Supplier
                     </label>
                     <input type="text" id="poEmailTo" class="form-control form-control-sm"
                         placeholder="email1@supplier.com, email2@supplier.com">
                     <div style="font-size:.72rem;color:black;margin-top:4px;margin-bottom:12px;">
                         <i class="fa-solid fa-circle-info fa-xs"></i>
-                        Pisah koma untuk beberapa email.
+                        Separate multiple email addresses with commas.
                     </div>
  
                     
@@ -1100,11 +1121,11 @@
                             <div>
                                 <div style="font-size:.8rem;font-weight:700;color:#065f46;">
                                     <i class="fa-solid fa-truck-ramp-box fa-sm"></i> &nbsp;
-                                    Auto-generate Surat Jalan & Packing List
+                                    Auto-generate Delivery Note & Packing List
                                 </div>
                                 <div style="font-size:.68rem;color:#888;margin-top:2px;line-height:1.4;">
-                                    Otomatis buat Surat Jalan dan Packing List dari data Invoice ini.
-                                    Dokumen akan tersedia untuk dicetak setelah submit.
+                                    Automatically generate a Delivery Note and Packing List based on this invoice.
+                                    The documents will be available for printing once the invoice has been submitted.
                                     <br>自动生成送货单和装箱单。
                                 </div>
                             </div>
@@ -1132,10 +1153,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Berhasil!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Success!', text: res.message })
                         .then(() => { klikProses(res.data.idInv); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error(xhr) {
@@ -1161,14 +1182,14 @@
                 if (res.success) {
                     let msg = res.message;
                     // if (res.data?.sjCreated) {
-                    //     msg += '\n\nSurat Jalan & Packing List berhasil dibuat.';
+                    //     msg += '\n\nSurat Jalan & Packing List Success dibuat.';
                     // }
 
                     // Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: res.message })
-                    Swal.fire({ icon:'success', title:'Invoice Dikirim!', text: msg })
+                    Swal.fire({ icon:'success', title:'Invoice Sent!', text: msg })
                         .then(() => { klikProses(ID_INV); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error(xhr) {

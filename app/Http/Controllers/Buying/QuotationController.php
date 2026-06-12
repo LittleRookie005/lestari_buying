@@ -33,10 +33,11 @@ class QuotationController extends Controller{
                 A.TransDate,
                 D.Remarks,
                 D.`Status`,
+                D.TransDate DateQuo,
                 CASE WHEN D.ID IS NOT NULL THEN 
-                    CONCAT('QUO ',D.SWYear,'/',LPAD(D.SWMonth,2,'0'),'/',LPAD(D.SWOrdinal,3,'0'))
+                    CONCAT('QUO ',LPAD(DAY(D.TransDate),2,'0'),'/',LPAD(D.SWMonth,2,'0'), '/',D.SWYear,'/',LPAD(D.SWOrdinal,3,'0'))
                 ELSE 
-                    CONCAT('RFQ ',C.SWYear,'/',LPAD(C.SWMonth,2,'0'),'/',LPAD(C.SWOrdinal,3,'0'))
+                    CONCAT('RFQ ',LPAD(DAY(C.TransDate),2,'0'),'/' ,LPAD(C.SWMonth,2,'0'),'/',C.SWYear,'/',LPAD(C.SWOrdinal,3,'0'))
                 END AS Code
             FROM
                 purchaseinquiry A
@@ -45,7 +46,7 @@ class QuotationController extends Controller{
             WHERE
                 A.Active = 'P'
                 AND C.Active = 'P'
-                AND C.Status = 'Sent'
+                AND C.Status <> 'Rejected'
             ORDER BY
                 D.ID DESC, C.TransDate DESC
         ");
@@ -75,9 +76,9 @@ class QuotationController extends Controller{
                     LPAD( MONTH ( RF.TransDate ), 2, '0' ),
                     '/',
                 LPAD( PI.SWOrdinal, 3, '0' ), ' - F') AS CodePI,
-                CONCAT('RFQ ',R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
+                CONCAT('RFQ ',LPAD(DAY(R.TransDate),2,'0'),'/' ,LPAD(R.SWMonth,2,'0'),'/',R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
                 CASE WHEN Q.ID IS NOT NULL THEN
-                    CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0'))
+                    CONCAT('QUO ',LPAD(DAY(Q.TransDate),2,'0'),'/',LPAD(Q.SWMonth,2,'0'), '/',Q.SWYear,'/',LPAD(Q.SWOrdinal,3,'0'))
                 ELSE NULL END AS CodeQuo,
                 Q.ID        idQuotation,
                 Q.Status    StatusQuotation,
@@ -297,7 +298,7 @@ class QuotationController extends Controller{
             // Info untuk header email
             $piInfo = FacadesDB::select("
                 SELECT
-                    CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0')) AS Code,
+                    CONCAT('QUO ',LPAD(DAY(Q.TransDate),2,'0'),'/',LPAD(Q.SWMonth,2,'0'), '/',Q.SWYear,'/',LPAD(Q.SWOrdinal,3,'0')) AS Code,
                     Q.TransDate, Q.Remarks
                 FROM quotation Q
                 WHERE Q.ID = ?
@@ -315,9 +316,9 @@ class QuotationController extends Controller{
                 ->update(['Status' => 'Quotation Sent']);
 
             // Update status rpifinal
-            DB::table('rpifinal')
-                ->where('RefNo', $quo->RefNo)
-                ->update(['Status' => 'Quotation Sent']);
+            // DB::table('rpifinal')
+            //     ->where('RefNo', $quo->RefNo)
+            //     ->update(['Status' => 'Quotation Sent']);
 
             // Update status purchaseinquiry
             DB::table('purchaseinquiry')
@@ -388,12 +389,19 @@ class QuotationController extends Controller{
                 Q.Remarks,
                 Q.Status    StatusQuotation,
                 Q.UserName,
-                CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
-                CONCAT('RFQ/',R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
-                CONCAT('QUO/',Q.SWYear,'/',LPAD(Q.SWMonth,2,'0'),'/',LPAD(Q.SWOrdinal,3,'0')) CodeQuo
+                CONCAT(
+                    'RPI ',
+                    DAY ( RPI.TransDate ),
+                    '/',
+                    LPAD( MONTH ( RPI.TransDate ), 2, '0' ),
+                    '/',
+                LPAD( PI.SWOrdinal, 3, '0' ), ' - F') AS CodePI,
+                CONCAT('RFQ ',LPAD(DAY(R.TransDate),2,'0'),'/' ,LPAD(R.SWMonth,2,'0'),'/',R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
+                CONCAT('QUO ',LPAD(DAY(Q.TransDate),2,'0'),'/',LPAD(Q.SWMonth,2,'0'), '/',Q.SWYear,'/',LPAD(Q.SWOrdinal,3,'0')) CodeQuo
             FROM quotation Q
             JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
             JOIN requestquotation R ON Q.RefNo = R.RefNo
+            JOIN rpifinal RPI ON R.RefNo = RPI.RefNo
             WHERE Q.ID = ?
         ", [$id_quotation]);
 

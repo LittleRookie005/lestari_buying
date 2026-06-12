@@ -151,7 +151,7 @@
 
         <?php if($mode === 'create'): ?>
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Simpan Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
             </button>
         <?php endif; ?>
 
@@ -162,7 +162,7 @@
         <?php endif; ?>
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Batal
+            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
@@ -173,12 +173,12 @@
         <?php if($mode === 'view'): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit Surat Jalan</span>
+                <span class="d-none d-sm-inline">Submit Delivery Note</span>
                 <span class="d-sm-none">Submit</span>
             </button>
         <?php elseif($mode === 'received'): ?>
             <span class="badge-received">
-                <i class="fa-solid fa-circle-check fa-xs"></i> Barang Diterima
+                <i class="fa-solid fa-circle-check fa-xs"></i> Received
             </span>
         <?php endif; ?>
     </div>
@@ -188,15 +188,15 @@
 <div class="po-doc">
     <div class="po-field-grid">
         <div class="po-fld">
-            <label>SJ ID</label>
+            <label>Delivery Note ID</label>
             <input readonly value="<?php echo e($Header->ID ?? ''); ?>">
         </div>
         <div class="po-fld">
-            <label>Kode Surat Jalan</label>
+            <label>Delivery Note Code</label>
             <input readonly value="<?php echo e($Header->SW ?? ''); ?>">
         </div>
         <div class="po-fld">
-            <label>Tanggal SJ 发货日期</label>
+            <label>Delivery Note Date 发货日期</label>
             <input type="date" id="transDate" value="<?php echo e($Header->TransDate); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>>
         </div>
@@ -209,7 +209,7 @@
             <input readonly value="<?php echo e($Header->UserName ?? session('UserEntry')); ?>">
         </div>
         <div class="po-fld">
-            <label>Tanggal Diterima 收货日期</label>
+            <label>Received Date 收货日期</label>
             <input type="date" id="receivedDate" value="<?php echo e($Header->ReceivedDate ?? ''); ?>" readonly>
         </div>
     </div>
@@ -223,28 +223,28 @@
                    placeholder="Supplier Name...">
         </div>
         <div class="po-fld">
-            <label>Alamat Pengiriman 送货地址</label>
+            <label>Delivery Address 送货地址</label>
             <input type="text" id="deliveryAddress" value="<?php echo e($Header->DeliveryAddress ?? ''); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>
 
                    placeholder="Alamat tujuan pengiriman...">
         </div>
         <div class="po-fld">
-            <label>Diterima Oleh 签收人</label>
+            <label>Received By 签收人</label>
             <input type="text" id="receivedBy" value="<?php echo e($Header->ReceivedBy ?? ''); ?>" readonly>
         </div>
     </div>
     <div class="po-field" style="margin-top:.625rem">
         <div class="po-fld">
             <label>Remarks 备注</label>
-            <textarea id="remarksInput" <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?> placeholder="Catatan tambahan..."><?php echo e($Header->Remarks); ?></textarea>
+            <textarea id="remarksInput" <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?> placeholder="Additional Notes..."><?php echo e($Header->Remarks); ?></textarea>
         </div>
     </div>
 </div>
 
 
 <div class="po-section-title">
-    <span>Items Surat Jalan · <span id="itemCountLabel"><?php echo e($countItems); ?></span> baris</span>
+    <span>Items · <span id="itemCountLabel"><?php echo e($countItems); ?></span> rows</span>
 
     
     <div class="gi-dropdown" id="giDropdown">
@@ -370,20 +370,20 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         <?php if($mode === 'received'): ?>
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Barang sudah diterima
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Goods have been received
             <?php if($Header->ReceivedBy): ?>
-                oleh <strong><?php echo e($Header->ReceivedBy); ?></strong>
+                by <strong><?php echo e($Header->ReceivedBy); ?></strong>
             <?php endif; ?>
             </span>
         <?php elseif($mode === 'submitted'): ?>
-            <span class="badge-submitted"><i class="fa-solid fa-truck fa-xs"></i> Dalam Pengiriman</span>
-            &nbsp; Pencet <strong>Konfirmasi Diterima</strong> jika barang sudah sampai
+            <span class="badge-submitted"><i class="fa-solid fa-truck fa-xs"></i> In Transit</span>
+            &nbsp; Click <strong>Confirm Receipt</strong> once the goods have arrived
         <?php elseif($mode === 'view'): ?>
             <span class="badge-draft">Draft</span>
-            &nbsp; Pencet <strong>Edit</strong> untuk mengubah data
+            &nbsp; Click <strong>Edit</strong> to modify the data
         <?php else: ?>
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Pilih item dari Purchase Invoice atau Purchase Order, isi data, lalu simpan</span>
+            Select items from a Purchase Invoice or Purchase Order, fill in the details, then save</span>
         <?php endif; ?>
     </div>
     <div style="font-size:.75rem;color:black;">
@@ -448,9 +448,9 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Surat Jalan
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Delivery Note
                 </button>
             </div>
         </div>
@@ -470,8 +470,8 @@
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Select PO items to include in this Surat Jalan.
-                    Only items not yet assigned to a Surat Jalan are shown. <br>
+                    Select PO items to include in this Delivery Note.
+                    Only items not yet assigned to a Delivery Note are shown. <br>
                     选择要加入送货单的采购订单项目。仅显示尚未分配到送货单的项目。
                 </p>
                 <div class="gi-toolbar">
@@ -514,7 +514,7 @@
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
                 <button class="btn btn-sm" style="background:#ff9f43;color:#fff;border-color:#ff9f43;"
                         onclick="confirmGetItemsPO()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Surat Jalan
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Delivery Note
                 </button>
             </div>
         </div>
@@ -526,7 +526,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="sjModalTitle">Konfirmasi</h5>
+                <h5 class="modal-title fw-bold fs-6" id="sjModalTitle">Confirmation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -552,9 +552,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Batal
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
                 </button>
-                <button class="btn btn-primary btn-sm" id="sjModalAction">&nbsp; Konfirmasi</button>
+                <button class="btn btn-primary btn-sm" id="sjModalAction">&nbsp; Confirm</button>
             </div>
         </div>
     </div>
@@ -600,10 +600,10 @@
 
         if (src === 'PO') {
             optPI.classList.add('disabled');
-            optPI.title = 'Sudah ada item dari PO, tidak bisa campur dengan Invoice';
+            optPI.title = 'PO items already exist and cannot be combined with Invoice items.';
         } else if (src === 'PI') {
             optPO.classList.add('disabled');
-            optPO.title = 'Sudah ada item dari Invoice, tidak bisa campur dengan PO';
+            optPO.title = 'Items from an Invoice already exist and cannot be mixed with PO items.';
         } else {
             optPI.title = '';
             optPO.title = '';
@@ -670,9 +670,9 @@
         var hasLabel  = existing  === 'PO' ? 'Purchase Order' : 'Invoice';
         Swal.fire({
             icon: 'warning',
-            title: 'Tidak Bisa Dicampur',
-            html: 'Surat Jalan ini sudah berisi item dari <strong>' + hasLabel + '</strong>.<br>' +
-                  'Tidak bisa menambah item dari <strong>' + fromLabel + '</strong>.<br><br>' +
+            title: 'Cannot Be Mixed',
+            html: 'This Delivery Note already contains items from <strong>' + hasLabel + '</strong>.<br>' +
+                  'Items from <strong>' + fromLabel + '</strong> cannot be added.<br><br>' +
                   '<span style="font-size:.8rem;color:#a8aaae;">送货单不能混合来源。请清除现有项目后再切换来源。</span>',
         });
         return false;
@@ -751,7 +751,7 @@
 
     function loadGiItems() {
         document.getElementById('giBody').innerHTML =
-            '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>';
+            '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Loading Data...</td></tr>';
         $.ajax({
             type: 'GET', url: '/Buying/DeliveryNote/availableItems',
             data: { current_sj: ID_SJ ?? '' },
@@ -762,7 +762,7 @@
             },
             error: function() {
                 document.getElementById('giBody').innerHTML =
-                    '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>';
+                    '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;"Failed to load data.</td></tr>';
             }
         });
     }
@@ -855,7 +855,7 @@
 
     function loadGiItemsPO() {
         document.getElementById('giBodyPO').innerHTML =
-            '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>';
+            '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">Loading Data...</td></tr>';
         $.ajax({
             type: 'GET', url: '/Buying/DeliveryNote/availableItemsPO',
             dataType: 'JSON',
@@ -865,7 +865,7 @@
             },
             error: function() {
                 document.getElementById('giBodyPO').innerHTML =
-                    '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#dc2626;">Gagal memuat data.</td></tr>';
+                    '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#dc2626;">Failed load data.</td></tr>';
             }
         });
     }
@@ -1047,10 +1047,10 @@
             return;
         }
         var cfg = {
-            save   : { title:'Simpan Draft Surat Jalan',       desc:'Data berikut akan disimpan:',                 btn:'Simpan Draft',        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
-            update : { title:'Update Surat Jalan',             desc:'Data Surat Jalan akan diperbarui:',           btn:'Update',              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
-            submit : { title:'Submit Surat Jalan',             desc:'Surat Jalan akan disubmit:',                  btn:'Submit',              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
-            receive: { title:'Konfirmasi Penerimaan Barang',   desc:'Barang berikut akan dikonfirmasi diterima:',  btn:'Konfirmasi Diterima', icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
+            save   : { title:'Save Delivery Note Draft',       desc:'The following data will be saved:',                 btn:'Save Draft',        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
+            update : { title:'Update Delivery Note',             desc:'The Delivery Note data will be updated:',           btn:'Update',              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
+            submit : { title:'Submit Delivery Note',             desc:'The Delivery Note will be submitted:',                  btn:'Submit',              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
+            receive: { title:'Confirm Goods Receipt',   desc:'The following goods will be confirmed as received:',  btn:'Confirm Receipt', icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
         };
         var c = cfg[mode];
         document.getElementById('sjModalTitle').textContent = c.title;
@@ -1104,7 +1104,7 @@
                         'Diterima Oleh / 签收人' +
                     '</label>' +
                     '<input type="text" id="sjReceivedBy" class="form-control form-control-sm"' +
-                        ' placeholder="Nama penerima barang...">' +
+                        ' placeholder="Recipient Name...">' +
                 '</div>';
         } else {
             recSec.style.display = 'none';
@@ -1125,10 +1125,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Berhasil!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Success!', text: res.message })
                         .then(function() { klikProses(res.data.idSJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error: function(xhr) {
@@ -1149,10 +1149,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Surat Jalan Disubmit!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Delivery Note Submitted!', text: res.message })
                         .then(function() { klikProses(ID_SJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error: function(xhr) {
@@ -1165,7 +1165,7 @@
     function doReceive() {
         var receivedBy = document.getElementById('sjReceivedBy')?.value?.trim() ?? '';
         if (!receivedBy) {
-            Swal.fire({ icon:'warning', title:'Wajib Diisi', text:'Nama penerima barang harus diisi.' });
+            Swal.fire({ icon:'warning', title:'Required Field', text:'Receiver name is required.' });
             return;
         }
         $.ajax({
@@ -1178,10 +1178,10 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Barang Diterima!', text: res.message })
+                    Swal.fire({ icon:'success', title:'Goods Received!', text: res.message })
                         .then(function() { klikProses(ID_SJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Gagal', text: res.message });
+                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
                 }
             },
             error: function(xhr) {

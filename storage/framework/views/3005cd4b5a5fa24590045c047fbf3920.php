@@ -91,7 +91,7 @@
     <div class="po-toolbar">
         <div class="po-toolbar-left">
             <input type="text" class="po-search" id="searchInput"
-                   placeholder="Cari code PO / supplier..."
+                   placeholder="Find code PO / supplier..."
                    oninput="filterTable()">
         </div>
         <div class="po-toolbar-right">

@@ -153,7 +153,7 @@
         {{-- Badge — when already sent --}}
         @elseif($mode === 'sent')
             <span class="badge-sent-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> RFQ Sent
+                <i class="fa-solid fa-circle-check fa-xs"></i> {{ $Header->Status }}
             </span>
         @endif
     </div>

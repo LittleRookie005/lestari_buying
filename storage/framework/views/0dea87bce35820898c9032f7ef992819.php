@@ -616,21 +616,60 @@ function openConfirmModal(mode) {
 }
 
 function doSave() {
-    $.ajax({ type:'POST', url:'/Buying/RPIFinal/save', contentType:'application/json', data:JSON.stringify(buildPayload()), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'Success!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+    $.ajax({ 
+        type: 'POST', 
+        url: '/Buying/RPIFinal/save', 
+        contentType: 'application/json', 
+        data: JSON.stringify(buildPayload()), 
+        headers:{
+            'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')
+        }, 
+        beforeSend: function(){
+            showBlockUI();
+        },
+        success: function(res){ 
+            hideBlockUI(); 
+            bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
+            Swal.fire({
+                icon:res.success?'success':'error',
+                title:res.success?'Success!':'Failed',
+                text:res.message
+            }).then(
+                function(){if(res.success) klikProses(ID_PI);
+            }); 
+        },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }
 
 function doFinalize() {
     var emailRaw = (document.getElementById('rpifEmailTo')||{}).value||'';
-    $.ajax({ type:'POST', url:'/Buying/RPIFinal/submit', contentType:'application/json', data:JSON.stringify({id_rpif:ID_RPIF,emails:emailRaw.trim()}), headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, beforeSend:function(){showBlockUI();},
-        success:function(res){ hideBlockUI(); bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); Swal.fire({icon:res.success?'success':'error',title:res.success?'RPI Finalized!':'Failed',text:res.message}).then(function(){if(res.success) klikProses(ID_PI);}); },
+    $.ajax({ 
+        type:'POST', 
+        url:'/Buying/RPIFinal/submit', 
+        contentType:'application/json', 
+        data:JSON.stringify({id_rpif:ID_RPIF,emails:emailRaw.trim()}), 
+        headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')}, 
+        beforeSend:function(){
+            showBlockUI();
+        },
+        success:function(res){ 
+            hideBlockUI(); 
+            bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
+            Swal.fire({
+                icon:res.success?'success':'error',
+                title:res.success?'RPI Finalized!':'Failed',
+                text:res.message}).then(function(){
+                    if(res.success) klikProses(ID_PI);
+                }); 
+            },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
     });
 }
 
-function doPrint() { window.open('/Buying/RPIFinal/print?id_rpif='+ID_RPIF, '_blank'); }
+function doPrint() { 
+    window.open('/Buying/RPIFinal/print?id_rpif='+ID_RPIF, '_blank'); 
+}
 
 function openLb(src) { document.getElementById('lbImg').src=src; document.getElementById('lbOverlay').classList.add('show'); }
 function closeLb() { document.getElementById('lbOverlay').classList.remove('show'); }

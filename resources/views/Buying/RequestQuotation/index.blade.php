@@ -97,7 +97,8 @@
                                 <tr>
                                     <th>No.</th>
                                     <th>Ref. No</th>
-                                    <th>Date</th>
+                                    <th>Date RFQ</th>
+                                    <th>Date RPI Final</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status</th>
                                     <th style="text-align:center;">Action</th>
@@ -112,11 +113,18 @@
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
+                                    <td><span class="so-date">{{ $item->DateRPIF ? date('d M Y', strtotime($item->DateRPIF)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->RFQRemarks ?? $item->RPIFRemarks }}">{{ $item->RFQRemarks ?? $item->RPIFRemarks ?? '-' }}</div></td>
                                     <td style="text-align:center;">
-                                        @if($sts === 'sent')<span class="badge-sent">Sent</span>
+                                        {{-- @if($sts === 'sent')<span class="badge-sent">Sent</span>
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
                                         @else<span class="badge-null">Not Created</span>
+                                        @endif --}}
+                                        @if($sts==='Sent')<span class="badge-sent">Sent</span>
+                                        @elseif($sts==='Rejected')<span class="badge-rejected">Rejected</span>
+                                        @elseif($sts==='Draft')<span class="badge-draft">Draft</span>
+                                        @elseif($sts === 'new')<span class="badge-null">Not Created</span>
+                                        @else<span class="badge-sent">{{ $item->RFQStatus }}</span>
                                         @endif
                                     </td>
                                     <td style="text-align:center;">
@@ -126,7 +134,7 @@
                                     </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="6">
+                                <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-paper-plane"></i></div>
                                         <p>No finalized RPI available for Request Quotation.</p>
@@ -160,15 +168,41 @@ function setFilter(f, tab) {
     filterTable();
 }
 
+// function filterTable() {
+//     var q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
+//     document.querySelectorAll('#soTable tbody tr[data-sw]').forEach(function(row) {
+        
+//         var matchSearch = !q || row.dataset.search.includes(q);
+//         var status = row.dataset.status;
+//         var matchFilter = currentFilter === 'all' ||
+//             (currentFilter === 'new' && (status === 'new' || status === '' || status === 'null')) ||
+//             (currentFilter === 'draft' && status === 'draft') ||
+//             (currentFilter === 'sent' && status === 'sent');
+//         row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+//     });
+// }
+
 function filterTable() {
-    var q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
-    document.querySelectorAll('#soTable tbody tr[data-sw]').forEach(function(row) {
-        var matchSearch = !q || row.dataset.search.includes(q);
-        var status = row.dataset.status;
-        var matchFilter = currentFilter === 'all' ||
-            (currentFilter === 'new' && (status === 'new' || status === '' || status === 'null')) ||
-            (currentFilter === 'draft' && status === 'draft') ||
-            (currentFilter === 'sent' && status === 'sent');
+    const q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
+    document.querySelectorAll('#soTable tbody tr[data-sw]').forEach(row => {
+        const matchSearch = !q || row.dataset.search.includes(q);
+        // const matchFilter = currentFilter === 'all' || row.dataset.status === currentFilter;
+        const status = row.dataset.status;
+ 
+        let matchFilter = false;
+        if (currentFilter === 'all') {
+            matchFilter = true;
+        } else if (currentFilter === 'new') {
+            matchFilter = (status === 'new' || status === '' || status === 'null');
+        } else if (currentFilter === 'draft') {
+            matchFilter = (status === 'draft');
+        } else if (currentFilter === 'rejected') {
+            matchFilter = (status === 'rejected');
+        } else if (currentFilter === 'sent') {
+            // Sent = everything except new, draft, rejected
+            matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
+        }
+
         row.style.display = (matchSearch && matchFilter) ? '' : 'none';
     });
 }

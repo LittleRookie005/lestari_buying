@@ -207,7 +207,7 @@
     <span>Items · <span id="itemCountLabel">{{ $countItems }}</span> rows</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari Quotation
+        <i class="fa-solid fa-list-check fa-sm"></i> Get Items from Quotation
     </button>
 </div>
 <div class="po-tbl-outer">
@@ -270,6 +270,37 @@
                     <td>
                         <input type="number" style="text-align:center" class="tbl-inp item-qty"
                                value="{{ $item->Qty }}" oninput="recalcTotal(this)"
+                               readonly>
+                    </td>
+                    <td>
+                        <select class="tbl-sel item-uom" disabled>
+                            @foreach($listuom as $uom)
+                            <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
+                            @endforeach
+                        </select>
+                    </td>
+                    <td>
+                        <select class="tbl-sel item-currency" disabled>
+                            @foreach($listcurrency as $cur)
+                            <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
+                            @endforeach
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" style="text-align:right" class="tbl-inp item-price"
+                               value="{{ $item->Price }}" oninput="recalcTotal(this)"
+                               readonly>
+                    </td>
+                    <td>
+                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+                               readonly value="{{ number_format($item->Total, 2, '.', '') }}">
+                    </td>
+                    <td class="td-l">
+                        <input class="tbl-inp item-supplier" value="{{ $item->Supplier }}" readonly>
+                    </td>
+                    {{-- <td>
+                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
+                               value="{{ $item->Qty }}" oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td>
                     <td>
@@ -298,7 +329,7 @@
                     <td class="td-l">
                         <input class="tbl-inp item-supplier" value="{{ $item->Supplier }}"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td>
+                    </td> --}}
                     <td class="td-l">
                         <input class="tbl-inp item-note" value="{{ $item->Note ?? '' }}"
                                {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional...">
@@ -536,8 +567,10 @@
 
     // ── Tambah baris item ke tabel PO ─────────────────────────────
     function appendItemRow(it) {
-        const disabled = currentMode === 'sent' ? 'disabled' : '';
-        const ro       = currentMode === 'sent' ? 'readonly' : '';
+        const disabled = 'disabled';
+        const ro       = 'readonly';
+        // const disabled = currentMode === 'sent' ? 'disabled' : '';
+        // const ro       = currentMode === 'sent' ? 'readonly' : '';
         const total    = (parseFloat(it.Qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot;
@@ -558,11 +591,32 @@
             <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
                        readonly value="${total}"></td>
             <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
-            <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
+            <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
                        placeholder="Optional..."></td>
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
                     <i class="fa-solid fa-trash"></i></button></td>
         `;
+        // tr.innerHTML = `
+        //     <td><span class="item-no-badge">0</span></td>
+        //     <td><span class="quo-tag">QUO #${it.IDQuot}-${it.OrdQuot}</span></td>
+        //     <td>${photoCellPI(it.PhotoPI)}</td>
+        //     <td>${photoCellSupplier(it.PhotoSupplier)}</td>
+        //     <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
+        //     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
+        //     <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
+        //                value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
+        //     <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
+        //     <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
+        //     <td><input type="number" style="text-align:right" class="tbl-inp item-price"
+        //                value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
+        //     <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+        //                readonly value="${total}"></td>
+        //     <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
+        //     <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
+        //                placeholder="Optional..."></td>
+        //     <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
+        //             <i class="fa-solid fa-trash"></i></button></td>
+        // `;
         document.getElementById('poItemsBody').appendChild(tr);
     }
 
@@ -611,7 +665,7 @@
 
         if (filtered.length === 0) {
             body.innerHTML =
-                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Tidak ada item tersedia.</td></tr>`;
+                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available.</td></tr>`;
             updateGiCount();
             return;
         }

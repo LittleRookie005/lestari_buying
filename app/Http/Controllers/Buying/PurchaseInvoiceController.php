@@ -115,7 +115,7 @@ class PurchaseInvoiceController extends Controller{
         ", [$id_inv]);
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Invoice not found.', null, null), 404);
         }
 
         $mode = match ($Header->Status ?? null) {
@@ -330,7 +330,7 @@ class PurchaseInvoiceController extends Controller{
 
         if (empty($payload['items'])) {
             return response()->json(
-                $this->SetReturn(false, 'Minimal 1 item harus dipilih.', null, null), 422
+                $this->SetReturn(false, 'Please select at least one item.', null, null), 422
             );
         }
 
@@ -349,7 +349,7 @@ class PurchaseInvoiceController extends Controller{
             }
         }
         if (!empty($errors)) {
-            $message = 'Field berikut wajib diisi: ' . implode(', ', $errors);
+            $message = 'The following fields are required:' . implode(', ', $errors);
             return response()->json(
                 $this->SetReturn(false, $message, null, null), 422
             );
@@ -426,8 +426,8 @@ class PurchaseInvoiceController extends Controller{
                     DB::rollBack();
                     return response()->json($this->SetReturn(
                         false,
-                        "Item \"{$item['product']}\": qty melebihi sisa PO. " .
-                        "Sisa tersedia: {$qtyPending}, qty diinput: {$qtyInput}.",
+                        "Item \"{$item['product']}\": quantity exceeds the remaining PO quantity. " .
+                        "Available quantity: {$qtyPending}, entered quantity: {$qtyInput}.",
                         null, null
                     ), 422);
                 }
@@ -457,13 +457,13 @@ class PurchaseInvoiceController extends Controller{
                 if (!$existing) {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404
+                        $this->SetReturn(false, 'Invoice not found.', null, null), 404
                     );
                 }
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'Invoice sudah di-submit, tidak bisa diubah.', null, null), 422
+                        $this->SetReturn(false, 'Invoice has already been submitted and cannot be modified.', null, null), 422
                     );
                 }
 
@@ -575,7 +575,7 @@ class PurchaseInvoiceController extends Controller{
             }
 
             DB::commit();
-            $msg = $existing ? 'Invoice berhasil diperbarui.' : 'Draft Invoice berhasil disimpan.';
+            $msg = $existing ? 'Invoice updated successfully.' : 'Invoice draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idInv' => $idInv], null));
 
         } catch (\Exception $e) {
@@ -957,7 +957,7 @@ class PurchaseInvoiceController extends Controller{
 
         if (!$idInv) {
             return response()->json(
-                $this->SetReturn(false, 'ID Invoice tidak ditemukan.', null, null), 422
+                $this->SetReturn(false, 'ID Invoice not found.', null, null), 422
             );
         }
 
@@ -967,13 +967,13 @@ class PurchaseInvoiceController extends Controller{
             if (!$inv) {
                 DB::rollBack();
                 return response()->json(
-                    $this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404
+                    $this->SetReturn(false, 'Invoice not found.', null, null), 404
                 );
             }
             if ($inv->Status === 'Sent') {
                 DB::rollBack();
                 return response()->json(
-                    $this->SetReturn(false, 'Invoice sudah pernah di-submit.', null, null), 422
+                    $this->SetReturn(false, 'Invoice has already been submitted.', null, null), 422
                 );
             }
 
@@ -1128,9 +1128,9 @@ class PurchaseInvoiceController extends Controller{
             DB::commit();
 
             // ── Kirim email (di luar transaksi agar tidak rollback data) ──
-            $msg = 'Invoice berhasil diproses.';
+            $msg = 'Invoice processed successfully.';
             if ($sjCreated) {
-                $msg .= ' Surat Jalan & Packing List berhasil dibuat.';
+                $msg .= ' Delivery Note and Packing List created successfully.';
             }
 
             if (!empty(trim($emailRaw))) {
@@ -1190,17 +1190,17 @@ class PurchaseInvoiceController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.PurchaseInvoice.mail')
                             );
                         }
-                        $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
                         \Log::warning('Invoice email failed', [
                             'invoice' => $Header->SW,
                             'emails'  => $emailList,
                             'error'   => $e->getMessage(),
                         ]);
-                        $msg .= ' Peringatan: email gagal dikirim — ' . $e->getMessage();
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Format email tidak valid, dilewati.';
+                    $msg .= ' Invalid email address, skipped.';
                 }
             }
 
@@ -1220,7 +1220,7 @@ class PurchaseInvoiceController extends Controller{
                 'trace'  => $e->getTraceAsString(),
             ]);
             return response()->json(
-                $this->SetReturn(false, 'Terjadi kesalahan: ' . $e->getMessage(), null, $e->getMessage()), 500
+                $this->SetReturn(false, 'An error occurred: ' . $e->getMessage(), null, $e->getMessage()), 500
             );
         }
     }

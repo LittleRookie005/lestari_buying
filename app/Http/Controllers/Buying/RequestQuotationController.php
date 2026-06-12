@@ -29,20 +29,21 @@ class RequestQuotationController extends Controller{
         $dataRFQ = FacadesDB::select("
         SELECT
             A.SW,
-            A.TransDate,
+            R.TransDate,
             F.Remarks  AS RPIFRemarks,
             R.Remarks  AS RFQRemarks,
             R.`Status` AS RFQStatus,
             F.ID       AS idRPIF,
             R.ID       AS idRFQ,
+						F.TransDate AS DateRPIF,
             CASE WHEN R.ID IS NOT NULL THEN 
 						CONCAT(
-                'RFQ ',
-                R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')
+                'RFQ ', DAY(R.TransDate), '/',LPAD(R.SWMonth,2,'0') ,'/',
+                R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')
             ) ELSE 
             CONCAT(
-                'RPI ',
-                A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')
+                'RPI ', DAY(F.TransDate), '/',LPAD(MONTH(F.TransDate),2,'0'),'/',
+                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F'
             ) END AS Code
         FROM
             purchaseinquiry A
@@ -68,12 +69,12 @@ class RequestQuotationController extends Controller{
             R.`Status`,
             CASE WHEN R.ID IS NOT NULL THEN 
 						CONCAT(
-                'RFQ ',
-                R.SWYear,'/',LPAD(R.SWMonth,2,'0'),'/',LPAD(R.SWOrdinal,3,'0')
+                'RFQ ', DAY(R.TransDate), '/',LPAD(R.SWMonth,2,'0') ,'/',
+                R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')
             ) ELSE 
             CONCAT(
-                'RPI ',
-                A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')
+                'RPI ', DAY(F.TransDate), '/',LPAD(MONTH(F.TransDate),2,'0'),'/',
+                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F'
             ) END AS Code,
             A.ID   idPI,
             F.ID   idRPIF,
@@ -96,6 +97,7 @@ class RequestQuotationController extends Controller{
         $mode = match($Header->Status) {
             'Draft' => 'view',
             'Sent'  => 'sent',
+            'Quotation Sent' => 'sent',
             default => 'create',
         };
 
@@ -279,7 +281,7 @@ class RequestQuotationController extends Controller{
             // Ambil info PI untuk header email
             $piInfo = FacadesDB::select("
                 SELECT
-                    CONCAT('RFQ ',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) AS Code,
+                    CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/' ,LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) AS Code,
                     TransDate, Remarks
                 FROM requestquotation WHERE SW = ?
             ", [$rfq->SW]);
@@ -368,7 +370,7 @@ class RequestQuotationController extends Controller{
                     LPAD( MONTH ( B.TransDate ), 2, '0' ),
                     '/',
                 LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS CodeRPI,
-                CONCAT('RFQ ',A.SWYear,'/',LPAD(A.SWMonth,2,'0'),'/',LPAD(A.SWOrdinal,3,'0')) AS CodeRFQ
+                CONCAT('RFQ ',LPAD(DAY(A.TransDate),2,'0'),'/' ,LPAD(A.SWMonth,2,'0'),'/',A.SWYear,'/',LPAD(A.SWOrdinal,3,'0')) AS CodeRFQ
             FROM
                 requestquotation A
                 JOIN rpifinal B ON A.RefNo = B.RefNo

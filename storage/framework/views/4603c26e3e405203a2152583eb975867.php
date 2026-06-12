@@ -117,6 +117,7 @@
                                 <tr>
                                     <th>No.</th>
                                     <th>Ref. No</th>
+                                    <th>TransDate Quot</th>
                                     <th>TransDate RFQ</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status Quotation</th>
@@ -131,6 +132,7 @@
                                     data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
+                                    <td><span class="so-date"><?php echo e($item->DateQuo ? date('d M Y', strtotime($item->DateQuo)) : '-'); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
@@ -147,7 +149,7 @@
                                     </td>
                                 </tr>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                                <tr><td colspan="6">
+                                <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-file-invoice"></i></div>
                                         <p>No RFQ available to create a quotation.</p>

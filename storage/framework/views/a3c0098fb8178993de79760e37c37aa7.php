@@ -8,14 +8,14 @@
             <div class="pi-search-box">
                 <i class="fa-solid fa-magnifying-glass pi-search-icon"></i>
                 <input type="text" class="pi-search" id="searchInput"
-                       placeholder="Search surat jalan / supplier..."
+                       placeholder="Find delivery note / supplier..."
                        oninput="filterTable()">
             </div>
         </div>
         <div class="pi-toolbar-right">
             <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" title="新建送货单">
                 <i class="fa-solid fa-plus fa-sm"></i>
-                <span>New Surat Jalan</span>
+                <span>Add Delivery Note</span>
             </button>
         </div>
     </div>
@@ -48,7 +48,7 @@
                     <tr>
                         <th>#</th>
                         <th style="text-align:center;">
-                            <span class="th-en">Surat Jalan</span>
+                            <span class="th-en">Delivery Note</span>
                             <span class="th-cn">送货单号</span>
                         </th>
                         <th>
@@ -87,7 +87,7 @@
 
                         <td class="td-num" data-label="No."><?php echo e($loop->iteration); ?></td>
 
-                        <td style="text-align:center;" data-label="Surat Jalan">
+                        <td style="text-align:center;" data-label="Delivery Note">
                             <span class="sj-chip"><?php echo e($q->CodeSJ ?? '-'); ?></span>
                         </td>
 
@@ -146,7 +146,7 @@
                                 <div class="empty-sub">还没有创建送货单</div>
                                 <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" style="margin-top:1rem;">
                                     <i class="fa-solid fa-plus fa-sm"></i>
-                                    <span>Create First Surat Jalan</span>
+                                    <span>Create First Delivery Note</span>
                                 </button>
                             </div>
                         </td>

@@ -89,10 +89,10 @@
 
         /* ══ TABLE ══ */
         .items-table { width:100%; border-collapse:collapse; font-size:6pt; margin-bottom:10px; }
-        .items-table thead tr { background:#222; color:#fff; }
+        /* .items-table thead tr { background:#222; color:#fff; } */
         .items-table thead th {
             padding:3px 2px; text-align:center; font-weight:600;
-            font-size:6pt; border:1px solid #111;
+            font-size:6pt; border:1px solid #ddd;
             white-space:nowrap; vertical-align:middle;
         }
         .items-table thead th .cn {

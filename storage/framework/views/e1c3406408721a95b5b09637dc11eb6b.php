@@ -135,12 +135,12 @@
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>>
         </div>
         <div class="quo-fld">
-            <label>Ref. no (RFQ)</label>
-            <input readonly value="<?php echo e($Header->CodeRFQ); ?>">
+            <label>Ref. no (Quo)</label>
+            <input readonly value="<?php echo e($Header->CodeQuo); ?>">
         </div>
         <div class="quo-fld">
-            <label>Ref. no (PI)</label>
-            <input readonly value="<?php echo e($Header->CodePI); ?>">
+            <label>Ref. no (RFQ)</label>
+            <input readonly value="<?php echo e($Header->CodeRFQ); ?>">
         </div>
         <div class="quo-fld">
             <label>Status 状态</label>
@@ -169,7 +169,7 @@
             <thead>
                 <tr>
                     <th style="width:36px">No.</th>
-                    <th style="width:54px">Photo PI<br><span style="font-size:9px;opacity:.7">购买图片</span></th>
+                    <th style="width:54px">Photo RPI<br><span style="font-size:9px;opacity:.7">购买图片</span></th>
                     <th style="width:64px">Photo supplier<br><span style="font-size:9px;opacity:.7">供应商图片</span></th>
                     <th class="th-l" style="min-width:120px">Product name<br><span style="font-size:9px;opacity:.7">英文名称</span></th>
                     <th class="th-l" style="min-width:120px">Chinese name<br><span style="font-size:9px;opacity:.7">中文名称</span></th>

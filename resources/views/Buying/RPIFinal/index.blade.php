@@ -188,7 +188,7 @@
                                     </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="6">
+                                <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-clipboard-check"></i></div>
                                         <p>No Purchase Request Information is available for RPI Final.</p>

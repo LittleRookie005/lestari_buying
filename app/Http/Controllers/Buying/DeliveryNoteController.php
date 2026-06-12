@@ -65,7 +65,7 @@ class DeliveryNoteController extends Controller{
         $Header = DB::table('surat_jalan')->where('ID', $id)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Invoice not found.', null, null), 404);
         }
  
         $items = DB::table('surat_jalan_item as sji')
@@ -230,7 +230,7 @@ class DeliveryNoteController extends Controller{
  
             return response()->json([
                 'success' => true,
-                'message' => 'Surat Jalan berhasil disimpan.',
+                'message' => 'Delivery Note saved successfully.',
                 'data'    => ['idSJ' => $idSJ],
             ]);
  
@@ -238,7 +238,7 @@ class DeliveryNoteController extends Controller{
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan: ' . $e->getMessage(),
+                'message' => 'Failed to save:' . $e->getMessage(),
             ], 500);
         }
     }
@@ -254,7 +254,7 @@ class DeliveryNoteController extends Controller{
  
         return response()->json([
             'success' => true,
-            'message' => 'Surat Jalan berhasil disubmit.',
+            'message' => 'Delivery Note submitted successfully.',
         ]);
     }
 
@@ -272,7 +272,7 @@ class DeliveryNoteController extends Controller{
  
         return response()->json([
             'success' => true,
-            'message' => 'Barang telah dikonfirmasi diterima.',
+            'message' => 'Goods receipt has been confirmed.',
         ]);
     }
 
@@ -324,17 +324,17 @@ class DeliveryNoteController extends Controller{
     public function scanFind(Request $request){
         $code = strtoupper(trim($request->get('code', '')));
         if (!$code) {
-            return response()->json($this->SetReturn(false, 'Kode tidak boleh kosong.', null, null), 422);
+            return response()->json($this->SetReturn(false, 'QRCode is required.', null, null), 422);
         }
 
         $Header = DB::table('surat_jalan')->where('SW', $code)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Dokumen tidak ditemukan.', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
         }
 
         if ($Header->Active == "A") {
-            return response()->json($this->SetReturn(false, 'Dokumen Belum Di Submit', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Document has not been submitted.', null, null), 404);
         }
 
         $items = DB::table('surat_jalan_item as sji')
@@ -380,15 +380,15 @@ class DeliveryNoteController extends Controller{
         $Header = DB::table('surat_jalan')->where('ID', $id)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Dokumen tidak ditemukan.', null, null), 404);
+            return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
         }
 
         if ($Header->Status === 'Received') {
-            return response()->json($this->SetReturn(false, 'Dokumen sudah pernah dikonfirmasi.', null, null), 422);
+            return response()->json($this->SetReturn(false, 'The document has already been confirmed.', null, null), 422);
         }
 
         if ($Header->Status !== 'Submitted') {
-            return response()->json($this->SetReturn(false, 'Dokumen belum disubmit, tidak bisa dikonfirmasi.', null, null), 422);
+            return response()->json($this->SetReturn(false, 'The document has not been submitted and cannot be confirmed.', null, null), 422);
         }
 
         DB::table('surat_jalan')->where('ID', $id)->update([
@@ -397,7 +397,7 @@ class DeliveryNoteController extends Controller{
             'ReceivedBy'   => $receivedBy,
         ]);
 
-        return response()->json($this->SetReturn(true, 'Barang berhasil dikonfirmasi diterima.', [
+        return response()->json($this->SetReturn(true, 'Goods receipt confirmed successfully.', [
             'received_by'   => $receivedBy,
             'received_date' => now()->format('d M Y'),
         ], null));

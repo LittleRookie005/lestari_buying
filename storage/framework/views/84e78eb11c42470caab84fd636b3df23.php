@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Jalan - <?php echo e($Header->SW ?? ''); ?></title>
+    <title>Delivery Note - <?php echo e($Header->SW ?? ''); ?></title>
 
     <style>
         /* ── Reset & Base ── */
@@ -331,8 +331,8 @@
     
     <div class="doc-title-bar">
         <div>
-            <span class="doc-title">Surat Jalan</span>
-            <span class="doc-title-cn">送货单 / Delivery Note</span>
+            <span class="doc-title">Delivery Note</span>
+            <span class="doc-title-cn">送货单</span>
         </div>
         <div class="doc-code"><?php echo e($Header->SW ?? '-'); ?></div>
     </div>
@@ -340,29 +340,23 @@
     
     <div class="info-grid">
         <div class="info-block">
-            <div class="info-label">No. Surat Jalan <span class="cn">送货单号</span></div>
+            <div class="info-label">Delivery Note No. <span class="cn">送货单号</span></div>
             <div class="info-value" style="font-family:'Courier New',monospace;letter-spacing:.5px;"><?php echo e($Header->SW ?? '-'); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Tanggal <span class="cn">日期</span></div>
+            <div class="info-label">TransDate <span class="cn">日期</span></div>
             <div class="info-value"><?php echo e($Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></div>
         </div>
         <div class="info-block">
             <div class="info-label">Supplier <span class="cn">供应商</span></div>
             <div class="info-value supplier"><?php echo e($Header->Supplier ?? '-'); ?></div>
         </div>
+        
         <div class="info-block">
-            <div class="info-label">Status <span class="cn">状态</span></div>
-            <div class="info-value"><?php echo e($Header->Status ?? 'Draft'); ?></div>
-        </div>
-        <div class="info-block">
-            <div class="info-label">Alamat Pengiriman <span class="cn">送货地址</span></div>
+            <div class="info-label">Delivery Address <span class="cn">送货地址</span></div>
             <div class="info-value"><?php echo e($Header->DeliveryAddress ?: '-'); ?></div>
         </div>
-        <div class="info-block">
-            <div class="info-label">Diterima Oleh <span class="cn">签收人</span></div>
-            <div class="info-value"><?php echo e($Header->ReceivedBy ?: '-'); ?></div>
-        </div>
+        
     </div>
 
     
@@ -434,7 +428,7 @@
     <div class="sig-grid">
         <div class="sig-box">
             <div class="sig-title">
-                Dibuat Oleh
+                Created By
                 <span class="cn">制单人</span>
             </div>
             <div>
@@ -444,7 +438,7 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Pengirim / Driver
+                Driver
                 <span class="cn">发货人</span>
             </div>
             <div>
@@ -454,7 +448,7 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Penerima Barang
+                Goods Recipient
                 <span class="cn">收货人</span>
             </div>
             <div>
@@ -463,7 +457,7 @@
             </div>
         </div>
     </div>
-
+    <br>
     
     <div class="doc-footer">
         <div class="footer-left">
