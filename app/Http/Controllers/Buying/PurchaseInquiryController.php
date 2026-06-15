@@ -27,6 +27,8 @@ use App\Models\erp\purchaseinquiryitem;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Mail\Message;
 
+use App\Helpers\StatusTracker;
+
 class PurchaseInquiryController extends Controller{
     private function SetReturn($success,$message,$data,$error){
         $data_return = [
@@ -52,12 +54,13 @@ class PurchaseInquiryController extends Controller{
                 A.UserName,
                 A.Remarks,
                 A.Status,
-                COUNT(B.IDM) AS TotalItem
+                COUNT(B.IDM) AS TotalItem,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code
             FROM purchaseinquiry A
             LEFT JOIN purchaseinquiryitem B ON A.ID = B.IDM
             GROUP BY A.ID, A.SW, A.TransDate, A.UserName, A.Remarks, A.Status
             ORDER BY A.ID DESC
-        ");
+        ");           
     
         return view('Buying.PurchaseInquiry.index', compact(
             'tanggal', 'listuom', 'listcurrency', 'listPI'
@@ -169,6 +172,8 @@ class PurchaseInquiryController extends Controller{
             }
 
             $data_send = ["id_purchaseinquiry" => $SW];
+
+            StatusTracker::onSave('PI', $id_purchaseinquiry);
         
             FacadesDB::commit();
 
@@ -220,6 +225,7 @@ class PurchaseInquiryController extends Controller{
                 $file = $request->file('gambar.' . $key) ?? null;
 
                 if ($file && $file->isValid()) {
+                    // dd("iya");
                     $imageName = $SW . '_' . $ordinal . '.jpg';
                     $path      = public_path('upload/PurchaseInquiry/Photo');
                     $fullPath  = $path . '/' . $imageName;
@@ -233,6 +239,7 @@ class PurchaseInquiryController extends Controller{
                 } else {
                     // tidak ada upload baru → pakai foto lama
                     $imageName = $existingPhoto;
+                    // dd("tidak");
                 }
 
                 // baca attachment dengan dot notation
@@ -290,7 +297,7 @@ class PurchaseInquiryController extends Controller{
             $data = $this->SetReturn(false, "Update Failed", null, [["error" => $e->getMessage()]]);
             return response()->json($data, 500);
         }
-    }    
+    }
 
     public function show(Request $request){
         $idcari = $request->idcari;
@@ -365,13 +372,35 @@ class PurchaseInquiryController extends Controller{
             }else{
                 $items[$key]->Detail = [];
             }
-        }        
+        }
+
+        
+        $dataFinal = FacadesDB::selectOne("
+            SELECT
+                C.ID idRPIFinal,
+                CONCAT(
+                    'RPI ',
+                    DAY ( C.TransDate ),
+                    '/',
+                    LPAD( MONTH ( C.TransDate ), 2, '0' ),
+                    '/',
+                    LPAD( A.SWOrdinal, 3, '0' ),
+                    ' - F' 
+                ) AS CODE 
+            FROM
+                `purchaseinquiry` A
+                JOIN supplieroffer B ON A.SW = B.RefNo
+                JOIN rpifinal C ON B.RefNo = C.RefNo 
+            WHERE
+                A.ID = ?
+        ",[$Header->ID]);  
 
         $returnHTML = view('Buying.PurchaseInquiry.show',compact('items','listuom','listcurrency'))->render();
 
         $data_return = [
             'html' => $returnHTML,
             'header' => $Header,
+            'dataFinal' => $dataFinal,
         ];
 
         $data = $this->SetReturn(true, "Success", $data_return, null);
@@ -504,7 +533,7 @@ class PurchaseInquiryController extends Controller{
     public function submit(Request $request){
         $id_purchaseinquiry = $request->id_purchaseinquiry;
         // $email_tujuan       = "izzifajrin05@gmail.com";
-        $email_tujuan       = $request->email_tujuan;
+        $emailRaw       = $request->email_tujuan ?? '';
 
         $getHeader = FacadesDB::select("SELECT *, CONCAT('PI/',SWYear,'/',LPAD(SWMonth,2,'0'),'/',LPAD(SWOrdinal,3,'0')) Code FROM `purchaseinquiry` WHERE SW = ?", [$id_purchaseinquiry]);
         if (!$getHeader) {
@@ -554,7 +583,7 @@ class PurchaseInquiryController extends Controller{
         FacadesDB::beginTransaction();
         try {
             purchaseinquiry::where('ID', $getHeader->ID)->update([
-                "Status" => "Sent",
+                "Status" => "Submitted",
                 "Active" => "P",
                 "TransDate" => date('Y-m-d')
             ]);
@@ -565,15 +594,42 @@ class PurchaseInquiryController extends Controller{
                 'images' => $images,
                 '_attach_files' => $attachFilePaths,
             ];
+            
+            $msg = 'Submit Success';
+            if (!empty(trim($emailRaw))) {
+                $emailList = array_values(array_filter(
+                    array_map('trim', explode(',', $emailRaw)),
+                    fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+                ));
 
-            $subject = 'Request for Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
+                if (!empty($emailList)) {
 
-            Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.PurchaseInquiry.mail'));
+                    $subject = 'Request for Purchase Information - ' . $getHeader->Code . ' - ' . $getHeader->TransDate;
+
+                    try {
+                        foreach ($emailList as $email) {
+                            Mail::to($email)->send(
+                                new GeneralMail($data, $subject, 'Buying.PurchaseInquiry.mail')
+                            );
+                        }
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                    } catch (\Exception $e) {
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                    }
+
+                    // Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.PurchaseInquiry.mail'));
+                } else {
+                    $msg .= ' Invalid email address, skipped.';
+                }
+            }
+
+            StatusTracker::onSubmit('PI', $getHeader->ID);
 
             FacadesDB::commit();
 
             $data_send = ["id_purchaseinquiry" => $SW];
-            $result = $this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, $data_send, null);
+            $result = $this->SetReturn(true, $msg, null, null);
+            // $result = $this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, $data_send, null);
             return response()->json($result, 200);
 
         } catch (Exception $e) {

@@ -114,7 +114,7 @@
                 <span class="d-none d-sm-inline">Submit &amp; Send</span>
                 <span class="d-sm-none">Submit</span>
             </button>
-        <?php elseif($mode === 'sent'): ?>
+        <?php elseif($mode === 'submitted'): ?>
             <span class="badge-sent-ph">
                 <i class="fa-solid fa-circle-check fa-xs"></i> Quotation Sent
             </span>
@@ -155,7 +155,7 @@
         <div class="quo-fld">
             <label>Remarks 备注</label>
             <textarea id="remarksInput"
-                      <?php echo e($mode === 'sent' ? 'disabled' : ($mode !== 'create' && $mode !== 'edit' ? 'readonly' : '')); ?>
+                      <?php echo e($mode === 'submitted' ? 'disabled' : ($mode !== 'create' && $mode !== 'edit' ? 'readonly' : '')); ?>
 
                       placeholder="Remarks..."><?php echo e($Header->Remarks); ?></textarea>
         </div>
@@ -223,7 +223,7 @@
                     </select></td>
                     <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Price); ?>" readonly></td>
                     <td class="td-l"><input class="tbl-inp item-supplier" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Supplier); ?>" readonly></td>
-                    <td class="td-l"><input class="tbl-inp item-note" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Note ?? ''); ?>" readonly placeholder="Optional..."></td>
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="<?php echo e($loop->iteration); ?>" value="<?php echo e($item->Note ?? ''); ?>" placeholder="Optional..."></td>
                     
                 </tr>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -235,7 +235,7 @@
 
 <div class="quo-action-bar">
     <div style="font-size:.8rem;color:black;">
-        <?php if($mode === 'sent'): ?>
+        <?php if($mode === 'submitted'): ?>
             <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Quotation has been sent</span>
         <?php elseif($mode === 'view'): ?>
             <span class="badge-draft">Draft</span> &nbsp; Press <strong>Edit</strong> to modify the data
@@ -328,7 +328,7 @@ function buildPayload() {
 
 // ── Mode management ──
 function setFormDisabled(disabled) {
-    document.querySelectorAll('.item-price, .item-supplier, .item-note').forEach(function(el) {
+    document.querySelectorAll('.item-price, .item-supplier').forEach(function(el) {
         el.disabled = disabled; el.readOnly = disabled;
     });
     var td = document.getElementById('transDate');
@@ -337,12 +337,20 @@ function setFormDisabled(disabled) {
     if (rm) { rm.readOnly = disabled; rm.disabled = disabled; }
 }
 
+function setNoteEditable(editable) {
+    document.querySelectorAll('.item-note').forEach(function(el) {
+        el.disabled = !editable;
+        el.readOnly = !editable;
+    });
+}
+
 function hide(id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }
 function show(id) { var el = document.getElementById(id); if (el) el.classList.remove('d-none'); }
 
 function enterEditMode() {
     currentMode = 'edit';
-    setFormDisabled(false);
+    // setFormDisabled(false);
+    setNoteEditable(true);
     hide('btnEdit'); hide('btnSubmit'); hide('btnPrint');
     show('btnCancelEdit'); show('btnUpdate');
 }
@@ -352,13 +360,17 @@ function cancelEditMode() {
     if (ID_PI) { klikProses(ID_PI); return; }
     currentMode = 'view';
     setFormDisabled(true);
+    setNoteEditable(false);
     show('btnEdit'); show('btnSubmit'); show('btnPrint');
     hide('btnCancelEdit'); hide('btnUpdate');
 }
 
 // Init
-if (currentMode === 'view' || currentMode === 'sent') {
+if (currentMode === 'view' || currentMode === 'submitted') {
     setFormDisabled(true);
+    setNoteEditable(false);
+}else{
+    setNoteEditable(true); 
 }
 
 // ── Modal konfirmasi ──

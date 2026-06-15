@@ -130,7 +130,7 @@
                     <tr data-id="<?php echo e($q->ID); ?>"
                         data-status-po="<?php echo e(strtolower($q->StatusPO ?? 'draft')); ?>"
                         data-search="<?php echo e(strtolower($q->Supplier . ' ' . $q->CodePO)); ?>"
-                        id="row-<?php echo e($q->ID); ?>">
+                        id="row-<?php echo e($q->ID); ?>" onclick="klikProses(<?php echo e($q->ID); ?>)">
 
                         <td style="color:var(--po-muted);font-size:.78rem;"><?php echo e($loop->iteration); ?></td>
                         <td style="text-align:center;">
@@ -149,8 +149,10 @@
                         <td style="text-align:center;">
                             <?php if($q->StatusPO === 'Sent'): ?>
                                 <span class="badge-po-sent">Sent</span>
-                            <?php else: ?>
+                            <?php elseif($q->StatusPO === 'Draft'): ?>
                                 <span class="badge-po-draft">Draft</span>
+                            <?php else: ?>
+                                <span class="badge-po-sent"><?php echo e($q->StatusPO); ?></span>
                             <?php endif; ?>
                         </td>
                         <td style="text-align:center;">

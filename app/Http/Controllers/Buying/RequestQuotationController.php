@@ -12,6 +12,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB as FacadesDB;
 use Illuminate\Support\Facades\Mail;
 
+use App\Helpers\StatusTracker;
+
 class RequestQuotationController extends Controller{
     private function SetReturn($success,$message,$data,$error){
         return [
@@ -47,12 +49,12 @@ class RequestQuotationController extends Controller{
             ) END AS Code
         FROM
             purchaseinquiry A
-            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status = 'Final' AND F.Active = 'P'
+            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
             LEFT JOIN requestquotation R ON A.SW = R.RefNo
         WHERE
             A.Active = 'P'
         ORDER BY
-            R.ID DESC, R.TransDate DESC, F.TransDate DESC
+            CASE WHEN R.ID IS NULL THEN 0 ELSE 1 END ASC,F.ID DESC, R.ID DESC, R.TransDate DESC, F.TransDate DESC
         ");
 
         return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ'));
@@ -81,7 +83,7 @@ class RequestQuotationController extends Controller{
             R.ID   idRFQ
         FROM
             purchaseinquiry A
-            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status = 'Final' AND F.Active = 'P'
+            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
             LEFT JOIN requestquotation R ON A.SW = R.RefNo
         WHERE
             A.SW = ?
@@ -94,12 +96,18 @@ class RequestQuotationController extends Controller{
         $Header = $getHeader[0];
 
         // create = belum ada RFQ, view = Draft, sent = sudah dikirim
-        $mode = match($Header->Status) {
-            'Draft' => 'view',
-            'Sent'  => 'sent',
-            'Quotation Sent' => 'sent',
-            default => 'create',
-        };
+        // $mode = match($Header->Status) {
+        //     'Draft' => 'view',
+        //     'Submitted'  => 'submitted',
+        //     'Quotation Sent' => 'sent',
+        //     default => 'create',
+        // };
+
+        $mode = match (true) {
+            empty($Header->Status) => 'create',
+            $Header->Status === 'Draft' => 'view',
+            default => 'submitted',
+        };        
 
         // Ambil items dari rpifinalitem (data sudah final, read-only)
         $items = FacadesDB::select("
@@ -183,7 +191,7 @@ class RequestQuotationController extends Controller{
             // Cari rpifinal yang sudah Final
             $rpif = DB::table('rpifinal')
                 ->where('RefNo', $idPI)
-                ->where('Status', 'Final')
+                ->whereIn('Status', ['Submitted','Closed'])
                 ->first();
 
             if (!$rpif) {
@@ -193,7 +201,7 @@ class RequestQuotationController extends Controller{
             $existing = DB::table('requestquotation')->where('RefNo', $idPI)->first();
 
             if ($existing) {
-                if ($existing->Status !== 'Sent') {
+                if ($existing->Status !== 'Submitted') {
                     DB::table('requestquotation')
                         ->where('ID', $existing->ID)
                         ->update([
@@ -239,6 +247,12 @@ class RequestQuotationController extends Controller{
                 ]);
             }
 
+            // DB::table('rpifinal')
+            //     ->where('RefNo', $idPI)
+            //     ->update(['Status' => 'Quoted']);
+
+            StatusTracker::onSave('RFQ', $idRFQ);
+
             DB::commit();
             $msg = $existing ? 'RFQ updated successfully.' : 'RFQ draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idRFQ' => $idRFQ], null));
@@ -260,7 +274,7 @@ class RequestQuotationController extends Controller{
             if (!$rfq) {
                 return response()->json($this->SetReturn(false, 'RFQ not found.', null, null), 404);
             }
-            if ($rfq->Status === 'Sent') {
+            if ($rfq->Status === 'Submitted') {
                 return response()->json($this->SetReturn(false, 'RFQ has already been submitted.', null, null), 422);
             }
 
@@ -290,15 +304,17 @@ class RequestQuotationController extends Controller{
             // Update status
             DB::table('requestquotation')
                 ->where('ID', $idRFQ)
-                ->update(['Status' => 'Sent', 'Active' => 'P']);
+                ->update(['Status' => 'Submitted', 'Active' => 'P']);
 
             // DB::table('rpifinal')
             //     ->where('RefNo', $rfq->RefNo)
             //     ->update(['Status' => 'RFQ Sent']);
 
-            DB::table('purchaseinquiry')
-                ->where('SW', $rfq->RefNo)
-                ->update(['Status' => 'RFQ Sent']);
+            // DB::table('purchaseinquiry')
+            //     ->where('SW', $rfq->RefNo)
+            //     ->update(['Status' => 'RFQ Sent']);
+
+            StatusTracker::onSubmit('RFQ', $idRFQ);
 
             DB::commit();
 

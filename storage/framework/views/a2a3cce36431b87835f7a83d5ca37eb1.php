@@ -201,7 +201,9 @@
                 <th style="width:4%">UOM<span class="th-cn">单位</span></th>
                 <th style="width:5%">Curr<span class="th-cn">货币</span></th>
                 <th style="width:8%">Price<span class="th-cn">单价</span></th>
-                <th>Supplier<span class="th-cn">供应商</span></th>
+                <?php if(session('LevelUser') == "Superuser"): ?>
+                    <th>Supplier<span class="th-cn">供应商</span></th>
+                <?php endif; ?>
                 <th>Note<span class="th-cn">说明</span></th>
             </tr>
         </thead>
@@ -257,7 +259,9 @@
                         <?php endif; ?>
                         <td><span class="badge-currency"><?php echo e($detail->Kurs ?? '-'); ?></span></td>
                         <td><span class="price-val"><?php echo e(isset($detail->Price) ? number_format($detail->Price, 2) : '-'); ?></span></td>
-                        <td class="td-left"><?php echo e($detail->Supplier ?? '-'); ?></td>
+                        <?php if(session('LevelUser') == "Superuser"): ?>
+                            <td class="td-left"><?php echo e($detail->Supplier ?? '-'); ?></td>
+                        <?php endif; ?>
                         <td class="td-left"><?php echo e($detail->Note ?? '-'); ?></td>
                     </tr>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

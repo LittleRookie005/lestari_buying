@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB as FacadesDB;
 use Illuminate\Support\Facades\Mail;
 
+use App\Helpers\StatusTracker;
+
 class QuotationController extends Controller{
     private function SetReturn($success,$message,$data,$error){
         return [
@@ -48,7 +50,7 @@ class QuotationController extends Controller{
                 AND C.Active = 'P'
                 AND C.Status <> 'Rejected'
             ORDER BY
-                D.ID DESC, C.TransDate DESC
+                CASE WHEN D.ID IS NULL THEN 0 ELSE 1 END ASC, C.ID DESC, D.ID DESC, C.TransDate DESC
         ");
 
         return view('Buying.Quotation.index', compact('dataRFI'));
@@ -90,7 +92,6 @@ class QuotationController extends Controller{
             LEFT JOIN quotation Q ON R.RefNo = Q.RefNo
             WHERE PI.SW = ?
               AND R.Active = 'P'
-              AND R.Status IN ('Sent','Quotation Sent')
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
@@ -98,11 +99,17 @@ class QuotationController extends Controller{
         }
         $Header = $getHeader[0];
 
-        $mode = match($Header->StatusQuotation ?? null) {
-            'Draft' => 'view',
-            'Sent'  => 'sent',
-            default => 'create',
-        };
+        // $mode = match($Header->StatusQuotation ?? null) {
+        //     'Draft' => 'view',
+        //     'Submitted'  => 'submitted',
+        //     default => 'create',
+        // };
+
+        $mode = match (true) {
+            empty($Header->StatusQuotation) => 'create',
+            $Header->StatusQuotation === 'Draft' => 'view',
+            default => 'submitted',
+        };   
 
         // Ambil items: dari quotationitem jika sudah ada, dari requestquotationitem jika belum
         if ($Header->idQuotation) {
@@ -207,7 +214,7 @@ class QuotationController extends Controller{
             $existing = DB::table('quotation')->where('LinkID', $idRFQ)->first();
 
             if ($existing) {
-                if ($existing->Status === 'Sent') {
+                if ($existing->Status === 'Submitted') {
                     return response()->json(
                         $this->SetReturn(false, 'Quotation has already been submitted and cannot be modified.', null, null), 422
                     );
@@ -255,6 +262,8 @@ class QuotationController extends Controller{
                 ]);
             }
 
+            StatusTracker::onSave('QTN', $idQuo);
+
             DB::commit();
             $msg = $existing ? 'Quotation updated successfully.' : 'Quotation draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idQuo' => $idQuo], null));
@@ -277,7 +286,7 @@ class QuotationController extends Controller{
             if (!$quo) {
                 return response()->json($this->SetReturn(false, 'Quotation not found.', null, null), 404);
             }
-            if ($quo->Status === 'Sent') {
+            if ($quo->Status === 'Submitted') {
                 return response()->json($this->SetReturn(false, 'Quotation has already been submitted.', null, null), 422);
             }
 
@@ -311,9 +320,9 @@ class QuotationController extends Controller{
                 ->update(['Status' => 'Sent', 'Active' => 'P']);
 
             // Update status requestquotation
-            DB::table('requestquotation')
-                ->where('RefNo', $quo->RefNo)
-                ->update(['Status' => 'Quotation Sent']);
+            // DB::table('requestquotation')
+            //     ->where('RefNo', $quo->RefNo)
+            //     ->update(['Status' => 'Quotation Sent']);
 
             // Update status rpifinal
             // DB::table('rpifinal')
@@ -321,9 +330,11 @@ class QuotationController extends Controller{
             //     ->update(['Status' => 'Quotation Sent']);
 
             // Update status purchaseinquiry
-            DB::table('purchaseinquiry')
-                ->where('SW', $quo->RefNo)
-                ->update(['Status' => 'Quotation Sent']);
+            // DB::table('purchaseinquiry')
+            //     ->where('SW', $quo->RefNo)
+            //     ->update(['Status' => 'Quotation Sent']);
+
+            StatusTracker::onSubmit('QTN', $idQuo);
 
             DB::commit();
 

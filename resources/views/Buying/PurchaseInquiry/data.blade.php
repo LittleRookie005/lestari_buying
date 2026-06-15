@@ -12,6 +12,10 @@
             <i class="fa-solid fa-print fa-sm"></i> Print
         </button>
 
+        <button class="btn-vx-out d-none" id="btnCetakFinal" onclick="klikPrintFinal()">
+            <i class="fa-solid fa-print fa-sm"></i> Print RPI Final
+        </button>
+
         <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> Save
         </button>
@@ -77,7 +81,9 @@
                         <th>UOM</th>
                         <th>Currency</th>
                         <th>Price</th>
-                        <th>Supplier</th>
+                        @if (session('LevelUser') == "Superuser")
+                            <th>Supplier</th>
+                        @endif
                         <th>Remarks</th>
                         <th>Attachment</th>
                         <th>Att. Supplier</th>

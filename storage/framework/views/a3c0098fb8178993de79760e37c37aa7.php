@@ -83,7 +83,7 @@
                     <tr data-id="<?php echo e($q->ID); ?>"
                         data-status="<?php echo e(strtolower($q->StatusSJ ?? 'draft')); ?>"
                         data-search="<?php echo e(strtolower(($q->Supplier ?? '') . ' ' . ($q->CodeSJ ?? ''))); ?>"
-                        id="row-<?php echo e($q->ID); ?>">
+                        id="row-<?php echo e($q->ID); ?>" onclick="klikProses(<?php echo e($q->ID); ?>)">
 
                         <td class="td-num" data-label="No."><?php echo e($loop->iteration); ?></td>
 

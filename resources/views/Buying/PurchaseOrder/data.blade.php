@@ -130,7 +130,7 @@
                     <tr data-id="{{ $q->ID }}"
                         data-status-po="{{ strtolower($q->StatusPO ?? 'draft') }}"
                         data-search="{{ strtolower($q->Supplier . ' ' . $q->CodePO) }}"
-                        id="row-{{ $q->ID }}">
+                        id="row-{{ $q->ID }}" onclick="klikProses({{ $q->ID }})">
 
                         <td style="color:var(--po-muted);font-size:.78rem;">{{ $loop->iteration }}</td>
                         <td style="text-align:center;">
@@ -149,8 +149,10 @@
                         <td style="text-align:center;">
                             @if($q->StatusPO === 'Sent')
                                 <span class="badge-po-sent">Sent</span>
-                            @else
+                            @elseif($q->StatusPO === 'Draft')
                                 <span class="badge-po-draft">Draft</span>
+                            @else
+                                <span class="badge-po-sent">{{ $q->StatusPO }}</span>
                             @endif
                         </td>
                         <td style="text-align:center;">

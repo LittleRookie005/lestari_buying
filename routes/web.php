@@ -20,6 +20,8 @@ use App\Http\Controllers\GeneralAffair\AssetManagementController;
 // SETTING
 use App\Http\Controllers\Admin\Setting\UsersController;
 
+use App\Http\Controllers\Api\TimelineController;
+
 
 //!!  ------------------------ Tanpa middleware ------------------------ !!
 // login
@@ -31,6 +33,9 @@ Route::get('/logout', 'DashboardController@logout')->name('dashboard.logout');
 Route::get('/infopurchaseinformation', 'DashboardController@infopurchaseinformation')->name('dashboard.infopurchaseinformation');
 Route::get('/infodetailPI', 'DashboardController@infodetailPI')->name('dashboard.infodetailPI');
 Route::get('/printPI', 'DashboardController@printPI')->name('dashboard.printPI');
+Route::get('/infodetailPO', 'DashboardController@infodetailPO')->name('dashboard.infodetailPO');
+
+Route::get('/api/timeline/{module}/{id}', [TimelineController::class, 'show']);
 
 Route::get('/welcome', function () {
     return view('welcome');
@@ -142,7 +147,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/printLabel',       'printLabel');
     });
 });
-
 
 
 Route::group(['middleware' => ['auth', 'ceklevel:1']], function () {

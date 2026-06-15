@@ -74,7 +74,8 @@
     <div class="letterhead">
         <div class="lh-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
         <div class="lh-info">
-            <div class="lh-company">PT. Cinyie Jewellry Equipment Indonesia</div>
+            
+            <div class="lh-company"><?php echo session('Company'); ?></div>
             
         </div>
     </div>
@@ -109,7 +110,9 @@
                 <th style="width:4%">UOM<span class="th-sub">单位</span></th>
                 <th style="width:5%">Cur.<span class="th-sub">货币</span></th>
                 <th style="width:8%">Unit Price<span class="th-sub">单价</span></th>
-                <th class="th-l" style="min-width:60px;">Supplier<span class="th-sub">供应商</span></th>
+                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                    <th class="th-l" style="min-width:60px;">Supplier<span class="th-sub">供应商</span></th>
+                <?php endif; ?>
                 <th class="th-l" style="min-width:50px;">Note<span class="th-sub">说明</span></th>
             </tr>
         </thead>
@@ -145,7 +148,9 @@
                 <td><?php echo e($item->Unit ?? '-'); ?></td>
                 <td><span class="cur-badge"><?php echo e($item->Currency ?? '-'); ?></span></td>
                 <td class="td-r"><span class="price"><?php echo e(number_format($item->Price, 2)); ?></span></td>
-                <td class="td-l" style="font-size:6pt;color:#555;"><?php echo e($item->Supplier ?? '-'); ?></td>
+                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                    <td class="td-l" style="font-size:6pt;color:#555;"><?php echo e($item->Supplier ?? '-'); ?></td>
+                <?php endif; ?>                    
                 <td class="td-l" style="font-size:6pt;color:#888;"><?php echo e($item->Note ?? '-'); ?></td>
             </tr>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

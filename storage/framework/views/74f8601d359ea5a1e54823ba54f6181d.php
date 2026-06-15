@@ -87,7 +87,7 @@
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                 </div>
 
                 <div class="so-table-wrap">
@@ -109,7 +109,7 @@
                                 <?php $sts = strtolower($item->RFQStatus ?? 'new'); ?>
                                 <tr data-sw="<?php echo e($item->SW); ?>"
                                     data-status="<?php echo e($sts === '' || $sts === 'null' ? 'new' : $sts); ?>"
-                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??''))); ?>">
+                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->SW); ?>')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
@@ -117,7 +117,7 @@
                                     <td><div class="so-remarks-text" title="<?php echo e($item->RFQRemarks ?? $item->RPIFRemarks); ?>"><?php echo e($item->RFQRemarks ?? $item->RPIFRemarks ?? '-'); ?></div></td>
                                     <td style="text-align:center;">
                                         
-                                        <?php if($sts==='Sent'): ?><span class="badge-sent">Sent</span>
+                                        <?php if($sts==='Submitted'): ?><span class="badge-sent">Submitted</span>
                                         <?php elseif($sts==='Rejected'): ?><span class="badge-rejected">Rejected</span>
                                         <?php elseif($sts==='Draft'): ?><span class="badge-draft">Draft</span>
                                         <?php elseif($sts === 'new'): ?><span class="badge-null">Not Created</span>
@@ -131,7 +131,7 @@
                                     </td>
                                 </tr>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                                <tr><td colspan="6">
+                                <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-paper-plane"></i></div>
                                         <p>No finalized RPI available for Request Quotation.</p>
@@ -195,7 +195,7 @@ function filterTable() {
             matchFilter = (status === 'draft');
         } else if (currentFilter === 'rejected') {
             matchFilter = (status === 'rejected');
-        } else if (currentFilter === 'sent') {
+        } else if (currentFilter === 'submitted') {
             // Sent = everything except new, draft, rejected
             matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
@@ -238,6 +238,11 @@ function klikProses(id_purchaseinquiry) {
         }
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
 
 </script>
 <?php $__env->stopSection(); ?>

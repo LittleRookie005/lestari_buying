@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Controller;
 use App\Mail\GeneralMail;
 
+use App\Helpers\StatusTracker;
+
 class DeliveryNoteController extends Controller{
 
     private function SetReturn($success, $message, $data, $error){
@@ -225,6 +227,8 @@ class DeliveryNoteController extends Controller{
                     'RefPO_Ord'     => $item['refpo_ord'],
                 ]);
             }
+
+            StatusTracker::onSave('SJ', $idSJ);
  
             DB::commit();
  
@@ -251,6 +255,8 @@ class DeliveryNoteController extends Controller{
             'Status'     => 'Submitted',
             'Active'    => 'P'
         ]);
+
+        StatusTracker::onSubmit('SJ', $idSJ);
  
         return response()->json([
             'success' => true,
@@ -269,6 +275,8 @@ class DeliveryNoteController extends Controller{
             'UserUpdate'   => session('UserEntry'),
             'updated_at'   => now(),
         ]);
+
+        StatusTracker::onConfirmSJ($idSJ, 'Received');
  
         return response()->json([
             'success' => true,
@@ -396,6 +404,8 @@ class DeliveryNoteController extends Controller{
             'ReceivedDate' => now()->toDateString(),
             'ReceivedBy'   => $receivedBy,
         ]);
+
+        StatusTracker::onConfirmSJ($id, 'Received');
 
         return response()->json($this->SetReturn(true, 'Goods receipt confirmed successfully.', [
             'received_by'   => $receivedBy,

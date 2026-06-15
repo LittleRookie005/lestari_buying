@@ -338,8 +338,8 @@
             <i class="fa-solid fa-qrcode"></i>
         </div>
         <div>
-            <h4>Scan Surat Jalan</h4>
-            <small>扫描送货单 · Scan QR Code untuk melihat & konfirmasi penerimaan</small>
+            <h4>Scan Delivery Note</h4>
+            <small>扫描送货单 · Scan the QR Code to view and confirm receipt.</small>
         </div>
     </div>
 
@@ -356,7 +356,7 @@
                 
                 <div class="mode-toggle">
                     <div class="mode-tab active" id="tabCamera" onclick="setMode('camera')">
-                        <i class="fa-solid fa-camera"></i> Kamera
+                        <i class="fa-solid fa-camera"></i> Camera
                     </div>
                     <div class="mode-tab" id="tabManual" onclick="setMode('manual')">
                         <i class="fa-solid fa-keyboard"></i> Manual
@@ -374,12 +374,12 @@
                         <div class="vf-line" id="vfLine"></div>
                         <div class="vf-idle" id="vfIdle">
                             <i class="fa-solid fa-qrcode"></i>
-                            <small>Kamera belum aktif</small>
+                            <small>Camera is not active.</small>
                         </div>
                     </div>
                     <div class="cam-controls">
                         <button class="btn-pi btn-pi-primary" id="btnStart" onclick="startCamera()">
-                            <i class="fa-solid fa-play"></i> Mulai Scan
+                            <i class="fa-solid fa-play"></i> Start Scanning
                         </button>
                         <button class="btn-pi btn-pi-outline d-none" id="btnStop" onclick="stopCamera()">
                             <i class="fa-solid fa-stop"></i> Stop
@@ -389,14 +389,14 @@
                         </button>
                     </div>
                     <div class="cam-status-row">
-                        <small class="form-hint" id="camHint">Arahkan kamera ke QR Code dokumen</small>
+                        <small class="form-hint" id="camHint">Point the camera at the document QR Code.</small>
                     </div>
                 </div>
 
                 
                 <div id="manualSec" style="display:none;">
                     <label style="font-size:.78rem;font-weight:600;color:var(--pi-text);margin-bottom:.375rem;display:block;">
-                        Nomor Dokumen 文件编号
+                        Doc. No 文件编号
                     </label>
                     <div class="manual-group">
                         <div class="manual-input-wrap">
@@ -409,7 +409,7 @@
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
-                    <div class="form-hint">Ketik nomor dokumen lalu tekan Enter atau klik cari</div>
+                    <div class="form-hint">Enter the document number and press Enter or click Search.</div>
                 </div>
 
             </div>
@@ -418,7 +418,7 @@
         
         <div class="scan-card" id="resultCard">
             <div class="scan-card-header">
-                <h5><i class="fa-solid fa-file-lines"></i> Hasil Scan 扫描结果</h5>
+                <h5><i class="fa-solid fa-file-lines"></i> Scan Result 扫描结果</h5>
                 <span id="docTypeBadge" style="display:none;" class="badge-pi badge-submitted"></span>
             </div>
             <div class="scan-card-body" id="resultBody">
@@ -428,8 +428,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-qrcode"></i>
                     </div>
-                    <div class="state-title">Belum ada hasil scan</div>
-                    <div class="state-sub">Aktifkan kamera atau input manual untuk mencari dokumen</div>
+                    <div class="state-title">No scan results yet.</div>
+                    <div class="state-sub">Enable the camera or enter manually to search for a document.</div>
                 </div>
 
                 
@@ -437,8 +437,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-circle-notch fa-spin"></i>
                     </div>
-                    <div class="state-title">Mencari dokumen...</div>
-                    <div class="state-sub">Mohon tunggu 请稍候</div>
+                    <div class="state-title">Searching for document...</div>
+                    <div class="state-sub">Please wait. 请稍候</div>
                 </div>
 
                 
@@ -446,10 +446,10 @@
                     <div class="state-icon state-icon-error">
                         <i class="fa-solid fa-xmark"></i>
                     </div>
-                    <div class="state-title" id="errTitle">Dokumen tidak ditemukan</div>
+                    <div class="state-title" id="errTitle">Document not found.</div>
                     <div class="state-sub" id="errSub"></div>
                     <button class="btn-pi btn-pi-outline" style="margin-top:1rem;" onclick="resetResult()">
-                        <i class="fa-solid fa-rotate-left"></i> Scan Lagi
+                        <i class="fa-solid fa-rotate-left"></i> Scan Again
                     </button>
                 </div>
 
@@ -468,11 +468,11 @@
                     
                     <div class="info-grid" id="infoGrid">
                         <div class="info-cell">
-                            <div class="info-cell-label">No. Dokumen</div>
+                            <div class="info-cell-label">Doc. No</div>
                             <div class="info-cell-val mono" id="rDocNo">-</div>
                         </div>
                         <div class="info-cell">
-                            <div class="info-cell-label">Tanggal</div>
+                            <div class="info-cell-label">TransDate</div>
                             <div class="info-cell-val" id="rDate">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
@@ -480,7 +480,7 @@
                             <div class="info-cell-val" id="rSupplier">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
-                            <div class="info-cell-label">Alamat Pengiriman 收货地址</div>
+                            <div class="info-cell-label">Delivery Address 收货地址</div>
                             <div class="info-cell-val" id="rAddress">-</div>
                         </div>
                     </div>
@@ -494,10 +494,10 @@
                             <thead>
                                 <tr>
                                     <th style="width:28px;">#</th>
-                                    <th>Produk 产品</th>
+                                    <th>Product 产品</th>
                                     <th style="text-align:right;width:60px;">Qty</th>
-                                    <th style="text-align:center;width:44px;">Sat</th>
-                                    <th style="width:90px;">Keterangan</th>
+                                    <th style="text-align:center;width:44px;">UOM</th>
+                                    <th style="width:90px;">Note</th>
                                 </tr>
                             </thead>
                             <tbody id="itemsTbody"></tbody>
@@ -507,7 +507,7 @@
                     
                     <div id="remarksWrap" style="display:none;">
                         <div class="remarks-box">
-                            <div class="remarks-label">Keterangan / 备注</div>
+                            <div class="remarks-label">Note / 备注</div>
                             <div id="rRemarks"></div>
                         </div>
                     </div>
@@ -515,15 +515,15 @@
                     
                     <div class="action-row">
                         <button id="btnConfirm" class="btn-pi btn-pi-success d-none" onclick="konfirmasiTerima()">
-                            <i class="fa-solid fa-circle-check"></i> Konfirmasi Diterima 确认收货
+                            <i class="fa-solid fa-circle-check"></i> Confirm Receipt 确认收货
                         </button>
                         <?php if(session('LevelUser') == "Superuser"): ?>
                             <button class="btn-pi btn-pi-outline" onclick="cetakDoc()">
-                                <i class="fa-solid fa-print"></i> Cetak
+                                <i class="fa-solid fa-print"></i> Print
                             </button>
                         <?php endif; ?>
                         <button class="btn-pi btn-pi-outline" onclick="resetResult()">
-                            <i class="fa-solid fa-rotate-left"></i> Scan Lagi
+                            <i class="fa-solid fa-rotate-left"></i> Scan Again
                         </button>
                     </div>
 
@@ -537,13 +537,13 @@
     
     <div class="scan-card history-card d-none">
         <div class="scan-card-header">
-            <h5><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Scan 扫描历史</h5>
+            <h5><i class="fa-solid fa-clock-rotate-left"></i> History Scan 扫描历史</h5>
             <button class="btn-pi btn-pi-outline" style="padding:.3rem .75rem;font-size:.75rem;" onclick="clearHistory()">
-                <i class="fa-solid fa-trash-can"></i> Hapus
+                <i class="fa-solid fa-trash-can"></i> Delete
             </button>
         </div>
         <div>
-            <div class="history-empty" id="historyEmpty">Belum ada riwayat scan sesi ini · 暂无扫描记录</div>
+            <div class="history-empty" id="historyEmpty">No scan history in this session yet · 暂无扫描记录</div>
             <ul class="history-list" id="historyList"></ul>
         </div>
     </div>
@@ -585,7 +585,7 @@ function startCamera() {
     document.getElementById('btnStop').classList.remove('d-none');
     document.getElementById('btnFlip').classList.remove('d-none');
     setCamStatus('Scanning...', 'badge-success');
-    document.getElementById('camHint').textContent = 'Sedang memindai... 正在扫描';
+    document.getElementById('camHint').textContent = 'Scanning... 正在扫描';
     scanning = true;
 
     html5QrCode = new Html5Qrcode("reader");
@@ -595,8 +595,8 @@ function startCamera() {
         (decoded) => { stopCamera(); doSearch(decoded); },
         () => {}
     ).catch(err => {
-        setCamStatus('Akses ditolak', 'badge-danger');
-        document.getElementById('camHint').textContent = 'Izin kamera ditolak. Gunakan mode manual.';
+        setCamStatus('Access Denied', 'badge-danger');
+        document.getElementById('camHint').textContent = 'Camera permission denied. Please use manual mode.';
         resetCamButtons();
         scanning = false;
     });
@@ -608,7 +608,7 @@ function stopCamera() {
             scanning = false;
             document.getElementById('vfIdle').style.display = 'flex';
             document.getElementById('vfLine').style.display = 'none';
-            document.getElementById('camHint').textContent = 'Arahkan kamera ke QR Code dokumen';
+            document.getElementById('camHint').textContent = 'Point the camera at the document QR Code.';
             setCamStatus('Standby', 'badge-secondary');
             resetCamButtons();
         });
@@ -660,12 +660,12 @@ function doSearch(code) {
                 renderResult(res.data);
                 updateHistory(code, 'success', res.data.status);
             } else {
-                showError(res.message || 'Dokumen tidak ditemukan', 'Kode: ' + code);
+                showError(res.message || 'Document not Found', 'Code: ' + code);
                 updateHistory(code, 'error', null);
             }
         },
         error(xhr) {
-            const msg = xhr?.responseJSON?.message || 'Dokumen tidak ditemukan';
+            const msg = xhr?.responseJSON?.message || 'Document not Found';
             showError(msg, 'Kode: ' + code);
             updateHistory(code, 'error', null);
         }
@@ -681,7 +681,7 @@ function renderResult(data) {
 
     // Doc type badge
     const badge = document.getElementById('docTypeBadge');
-    badge.textContent = 'Surat Jalan';
+    badge.textContent = 'Delivery Note';
     badge.className   = 'badge-pi badge-submitted';
     badge.style.display = '';
 
@@ -696,18 +696,18 @@ function renderResult(data) {
     if (status === 'received') {
         alert.className = 'status-alert received';
         icon.className  = 'fa-solid fa-circle-check';
-        title.textContent = 'Sudah Diterima 已收货';
-        desc.textContent  = `Diterima oleh: ${data.received_by || '-'} · ${data.received_date || '-'}`;
+        title.textContent = 'Received 已收货';
+        desc.textContent  = `Received By: ${data.received_by || '-'} · ${data.received_date || '-'}`;
     } else if (status === 'submitted') {
         alert.className = 'status-alert submitted';
         icon.className  = 'fa-solid fa-truck';
-        title.textContent = 'Dalam Pengiriman 运送中';
-        desc.textContent  = 'Barang sudah dikirim, belum dikonfirmasi diterima';
+        title.textContent = 'In Transit 运送中';
+        desc.textContent  = 'Goods have been shipped and are awaiting receipt confirmation.';
     } else {
         alert.className = 'status-alert pending';
         icon.className  = 'fa-solid fa-clock';
         title.textContent = 'Draft 草稿';
-        desc.textContent  = 'Dokumen belum disubmit';
+        desc.textContent  = 'Document has not been submitted yet.';
     }
 
     // Info cells
@@ -759,12 +759,12 @@ function renderResult(data) {
 // ─────────────────────────────────────────
 function konfirmasiTerima() {
     Swal.fire({
-        title: 'Konfirmasi Penerimaan',
-        html: `Tandai <strong>${currentSW}</strong> sebagai <strong>Sudah Diterima</strong>?<br><small style="color:#888;">确认收货此送货单</small>`,
+        title: 'Confirm Receipt',
+        html: `Mark <strong>${currentSW}</strong> as <strong>Received</strong>?<br><small style="color:#888;">确认收货此送货单</small>`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>Ya, Konfirmasi',
-        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>Batal',
+        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>Yes, Confirm',
+        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>Cancel',
         confirmButtonColor: '#28c76f',
         cancelButtonColor: '#ea5455',
         reverseButtons: true,
@@ -797,9 +797,9 @@ function konfirmasiTerima() {
                     // Update alert → received
                     document.getElementById('statusAlert').className = 'status-alert received';
                     document.getElementById('statusIcon').className  = 'fa-solid fa-circle-check';
-                    document.getElementById('statusTitle').textContent = 'Sudah Diterima 已收货';
+                    document.getElementById('statusTitle').textContent = 'Received 已收货';
                     document.getElementById('statusDesc').textContent  =
-                        `Diterima oleh: ${res.data.received_by} · ${res.data.received_date}`;
+                        `Received By: ${res.data.received_by} · ${res.data.received_date}`;
 
                     // Update chip status
                     const chipRow = document.getElementById('chipRow');
@@ -810,17 +810,17 @@ function konfirmasiTerima() {
 
                     Swal.fire({
                         icon: 'success',
-                        title: 'Berhasil! 成功',
+                        title: 'Success! 成功',
                         text: res.message,
                         timer: 2000,
                         showConfirmButton: false,
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+                    Swal.fire({ icon: 'error', title: 'Failed', text: res.message });
                 }
             },
             error(xhr) {
-                Swal.fire({ icon: 'error', title: 'Error', text: xhr?.responseJSON?.message || 'Terjadi kesalahan.' });
+                Swal.fire({ icon: 'error', title: 'Error', text: xhr?.responseJSON?.message || 'An error occurred.' });
             }
         });
     });

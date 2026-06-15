@@ -87,7 +87,7 @@
                         data-status="<?php echo e(strtolower($q->StatusPI ?? 'draft')); ?>"
                         data-payment="<?php echo e(strtolower($q->PaymentStatus ?? 'unpaid')); ?>"
                         data-search="<?php echo e(strtolower(($q->Supplier ?? '') . ' ' . ($q->CodePI ?? ''))); ?>"
-                        id="row-<?php echo e($q->ID); ?>">
+                        id="row-<?php echo e($q->ID); ?>" onclick="klikProses(<?php echo e($q->ID); ?>)">
 
                         <td class="td-num" data-label="No."><?php echo e($loop->iteration); ?></td>
 

@@ -236,7 +236,7 @@ input::-webkit-inner-spin-button { display: none; }
                 <div class="filter-tabs">
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                     <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
                 </div>
 
@@ -246,7 +246,7 @@ input::-webkit-inner-spin-button { display: none; }
                             <thead>
                                 <tr>
                                     <th>No.</th>
-                                    <th>Code PI</th>
+                                    <th>Code RPI</th>
                                     <th>TransDate</th>
                                     <th>Created By</th>
                                     <th>Remarks</th>
@@ -257,15 +257,15 @@ input::-webkit-inner-spin-button { display: none; }
                             </thead>
                             <tbody>
                                 @forelse($listPI as $pi)
-                                <tr data-sw="{{ $pi->SW }}" data-status="{{ strtolower($pi->Status) }}" data-search="{{ strtolower($pi->SW.' '.($pi->Remarks??'').' '.($pi->UserName??'')) }}">
+                                <tr data-sw="{{ $pi->SW }}" data-status="{{ strtolower($pi->Status) }}" data-search="{{ strtolower($pi->SW.' '.($pi->Remarks??'').' '.($pi->UserName??'')) }}" onclick="klikProses('{{ $pi->SW }}')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
-                                    <td><span class="pi-code">{{ $pi->SW }}</span></td>
+                                    <td><span class="pi-code">{{ $pi->Code }}</span></td>
                                     <td><span class="pi-date">{{ date('d M Y', strtotime($pi->TransDate)) }}</span></td>
                                     <td><span class="pi-user">{{ $pi->UserName ?? '-' }}</span></td>
                                     <td><div class="pi-remarks-text" title="{{ $pi->Remarks }}">{{ $pi->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;"><span class="pi-items-pill">{{ $pi->TotalItem ?? 0 }} item</span></td>
                                     <td style="text-align:center;">
-                                        @if($pi->Status==='Sent')<span class="badge-sent">Sent</span>
+                                        @if($pi->Status==='Submitted')<span class="badge-sent">Submitted</span>
                                         @elseif($pi->Status==='Rejected')<span class="badge-rejected">Rejected</span>
                                         @elseif($pi->Status==='Draft')<span class="badge-draft">Draft</span>
                                         @else<span class="badge-sent">{{ $pi->Status }}</span>
@@ -308,9 +308,12 @@ input::-webkit-inner-spin-button { display: none; }
 
 @section('script')
 <script>
+window.userLevel = @json(session('LevelUser'));
+
 
 let currentFilter = 'all';
 let currentMode = 'index'; // 'index' | 'add' | 'view' | 'edit'
+var dataFinalId = null;
 
 function setFilter(f, tab) {
     currentFilter = f;
@@ -318,6 +321,12 @@ function setFilter(f, tab) {
     tab.classList.add('active');
     filterTable();
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);  // atau nama fungsi detail-nya
+});
+
 
 function filterTable() {
     const q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
@@ -335,7 +344,7 @@ function filterTable() {
             matchFilter = (status === 'draft');
         } else if (currentFilter === 'rejected') {
             matchFilter = (status === 'rejected');
-        } else if (currentFilter === 'sent') {
+        } else if (currentFilter === 'submitted') {
             // Sent = everything except new, draft, rejected
             matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
@@ -360,7 +369,7 @@ function showIndex() {
 
 /* ── Button visibility helper ── */
 function setButtons(cfg) {
-    ['btnBatal','btnSimpan','btnUbah','btnPosting','btnCetak','btnAddRow'].forEach(id => {
+    ['btnBatal','btnSimpan','btnUbah','btnPosting','btnCetak','btnCetakFinal','btnAddRow'].forEach(id => {
         let el = document.getElementById(id);
         if (!el) return;
         if (cfg[id] === true) el.classList.remove('d-none');
@@ -399,50 +408,154 @@ function autoResizeAllInputs() {
 }
 
 /* ── Image preview ── */
+// $(document).on('change', '.gambar', function() {
+//     let files = this.files;
+//     let previewId = '#preview_' + $(this).attr('id');
+//     $(previewId).html('').addClass('d-none');
+
+//     // Sembunyikan preview gambar lama jika ada file baru dipilih
+//     let rowIdx = $(this).attr('id').replace('gambar_', '');
+//     if (files.length > 0) {
+//         $('#preview_old_' + rowIdx).hide();
+//     } else {
+//         $('#preview_old_' + rowIdx).show();
+//     }
+
+//     if (!files.length) return;
+//     $(previewId).removeClass('d-none');
+//     Array.from(files).forEach(file => {
+//         if (!file.type.startsWith('image/')) return;
+//         let reader = new FileReader();
+//         reader.onload = e => {
+//             $(previewId).append(`<div><a href="${e.target.result}" data-lightbox="img">
+//                 <img src="${e.target.result}" style="max-width:90px;max-height:90px;border-radius:6px;border:1px solid #e5e7eb;margin:2px;">
+//             </a></div>`);
+//         };
+//         reader.readAsDataURL(file);
+//     });
+// });
+
 $(document).on('change', '.gambar', function() {
     let files = this.files;
-    let previewId = '#preview_' + $(this).attr('id');
-    $(previewId).html('').addClass('d-none');
-    if (!files.length) return;
-    $(previewId).removeClass('d-none');
+    let inputId = $(this).attr('id');                    // e.g. "gambar_1"
+    let rowIdx  = inputId.replace('gambar_', '');
+    let $newPreview = $('#preview_' + inputId);          // preview gambar baru
+    let $oldPreview = $('#preview_old_' + rowIdx);       // preview gambar lama
+
+    $newPreview.html('').addClass('d-none');
+
+    if (!files.length) {
+        // Kalau file dibatalkan, tampilkan lagi gambar lama
+        $oldPreview.show();
+        return;
+    }
+
     Array.from(files).forEach(file => {
         if (!file.type.startsWith('image/')) return;
         let reader = new FileReader();
         reader.onload = e => {
-            $(previewId).append(`<div><a href="${e.target.result}" data-lightbox="img">
-                <img src="${e.target.result}" style="max-width:90px;max-height:90px;border-radius:6px;border:1px solid #e5e7eb;margin:2px;">
-            </a></div>`);
+            $newPreview.removeClass('d-none').append(`
+                <div>
+                    <div style="font-size:.68rem;color:var(--muted);margin-bottom:2px;text-align:center;">
+                        <i class="fa-solid fa-arrow-down" style="color:var(--success);"></i> New Photo
+                    </div>
+                    <a href="${e.target.result}" data-lightbox="img-new-${rowIdx}">
+                        <img src="${e.target.result}" 
+                            style="max-width:90px;max-height:90px;border-radius:6px;
+                                   border:2px solid var(--success);margin:2px;">
+                    </a>
+                </div>`);
         };
         reader.readAsDataURL(file);
     });
 });
 
 /* ── File preview ── */
+// $(document).on('change', '.data', function() {
+//     let files = this.files;
+//     let previewId = '#preview_' + $(this).attr('id');
+//     $(previewId).html('').addClass('d-none');
+//     if (!files.length) return;
+//     $(previewId).removeClass('d-none');
+//     Array.from(files).forEach(file => {
+//         let ext = file.name.split('.').pop().toLowerCase();
+//         if (file.type.startsWith('image/')) {
+//             let reader = new FileReader();
+//             reader.onload = e => {
+//                 $(previewId).append(`<a href="${e.target.result}" data-lightbox="att">
+//                     <img src="${e.target.result}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;">
+//                 </a>`);
+//             };
+//             reader.readAsDataURL(file);
+//         } else {
+//             let iconMap = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+//             let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+//             let icon  = iconMap[ext]  ?? 'fa-file';
+//             let color = colorMap[ext] ?? '#9ca3af';
+//             $(previewId).append(`<div style="width:50px;height:50px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
+//                 <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+//                 <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
+//             </div>`);
+//         }
+//     });
+// });
+
 $(document).on('change', '.data', function() {
     let files = this.files;
-    let previewId = '#preview_' + $(this).attr('id');
-    $(previewId).html('').addClass('d-none');
-    if (!files.length) return;
-    $(previewId).removeClass('d-none');
+    let inputId  = $(this).attr('id');               // e.g. "data_1"
+    let rowIdx   = inputId.replace('data_', '');
+    let $newPreview = $('#preview_' + inputId);      // preview attachment baru
+    let $oldPreview = $('#preview_old_data_' + rowIdx); // preview attachment lama
+
+    $newPreview.html('').addClass('d-none');
+
+    if (!files.length) {
+        // File dibatalkan → tampilkan lagi attachment lama
+        $oldPreview.show();
+        return;
+    }
+
+    // Ada file baru → kasih tanda bahwa attachment lama akan diganti
+    if ($oldPreview.length && $oldPreview.children().length) {
+        $oldPreview.find('> div:first-child').html(`
+            <i class="fa-solid fa-paperclip"></i> Current Attachments
+            <span style="font-size:.65rem;color:var(--danger);margin-left:4px;">
+                <i class="fa-solid fa-arrow-right"></i> will be replaced
+            </span>`);
+    }
+
+    let iconMap  = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+    let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+
+    $newPreview.removeClass('d-none');
+    $newPreview.append(`
+        <div class="w-100" style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
+            <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> New Attachments
+        </div>`);
+
     Array.from(files).forEach(file => {
         let ext = file.name.split('.').pop().toLowerCase();
         if (file.type.startsWith('image/')) {
             let reader = new FileReader();
             reader.onload = e => {
-                $(previewId).append(`<a href="${e.target.result}" data-lightbox="att">
-                    <img src="${e.target.result}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;">
-                </a>`);
+                $newPreview.append(`
+                    <a href="${e.target.result}" data-lightbox="new-data-${rowIdx}">
+                        <img src="${e.target.result}" 
+                            style="width:50px;height:50px;object-fit:cover;border-radius:4px;
+                                   border:2px solid var(--success);">
+                    </a>`);
             };
             reader.readAsDataURL(file);
         } else {
-            let iconMap = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
-            let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
             let icon  = iconMap[ext]  ?? 'fa-file';
             let color = colorMap[ext] ?? '#9ca3af';
-            $(previewId).append(`<div style="width:50px;height:50px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
-                <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
-                <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
-            </div>`);
+            $newPreview.append(`
+                <div style="width:50px;height:50px;border:2px solid var(--success);border-radius:4px;
+                            background:#f9fafb;display:flex;flex-direction:column;
+                            align-items:center;justify-content:center;gap:2px;">
+                    <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+                    <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
+                </div>`);
         }
     });
 });
@@ -452,10 +565,27 @@ let dataCurrency = @json($listcurrency);
 
 /* ── newRow ── */
 function newRow() {
-    let rowCount = $('#tabel1 tbody tr').length + 1;
+    let $targetTbody;
+    if (currentMode === 'edit') {
+        $targetTbody = $('#tampilSection #tabel1 > tbody');
+    } else {
+        $targetTbody = $('#tableInputSection #tabel1 > tbody');
+    }
+
+    // let rowCount = $('#tabel1 tbody tr').length + 1;
+    let rowCount = $targetTbody.find('tr').length + 1;
     let opts = '', opts2 = '';
     dataUom.forEach(v      => opts  += `<option value="${v.ID}">${v.SW}</option>`);
     dataCurrency.forEach(v => opts2 += `<option value="${v.ID}">${v.SW}</option>`);
+    let supplierColumn = '';
+
+    if (window.userLevel == "Superuser") {
+        supplierColumn = `
+            <td class="m-0 p-1 align-middle">
+                <input type="text" class="form-control form-control-sm text-center supplier" name="supplier[]" id="supplier_${rowCount}" value="" disabled>
+            </td>
+        `;
+    }
 
     let row = `
     <tr class="baris" id="baris_${rowCount}">
@@ -491,9 +621,9 @@ function newRow() {
         <td class="m-0 p-1 align-middle">
             <input type="text" class="form-control form-control-sm text-center price" name="price[]" id="price_${rowCount}" value="" disabled>
         </td>
-        <td class="m-0 p-1 align-middle">
-            <input type="text" class="form-control form-control-sm text-center supplier" name="supplier[]" id="supplier_${rowCount}" value="" disabled>
-        </td>
+
+        ${supplierColumn}
+
         <td class="m-0 p-1 align-middle">
             <input type="text" class="form-control form-control-sm text-center note" name="note[]" id="note_${rowCount}" value="">
         </td>
@@ -511,7 +641,8 @@ function newRow() {
         </td>
     </tr>`;
 
-    $("#tabel1 > tbody").append(row);
+    // $("#tabel1 > tbody").append(row);
+    $targetTbody.append(row);
     $(`#unit_${rowCount}`).selectpicker();
     $(`#currency_${rowCount}`).selectpicker();
 }
@@ -575,20 +706,43 @@ function klikLihat() {
 
             // Render items from show.blade
             $('#tampil').html(res.data.html);
+
+            // Cache bust: update src DAN href lightbox
+            $('#tampil').find('img').each(function() {
+                let src = $(this).attr('src');
+                if (src) {
+                    let busted = src.split('?')[0] + '?v=' + Date.now();
+                    $(this).attr('src', busted);
+
+                    // Update href parent <a> jika ada (untuk lightbox)
+                    let $a = $(this).closest('a[data-lightbox]');
+                    if ($a.length) {
+                        let href = ($a.attr('href') ?? '').split('?')[0];
+                        $a.attr('href', href + '?v=' + Date.now());
+                    }
+                }
+            });
+
             $('.unit').selectpicker();
             $('.currency').selectpicker();
 
             // Buttons based on status
             // let isFinal = (h.Status === 'Sent' || h.Status === 'Rejected');
             let isFinal = (h.Status != 'Draft');
+            let hasDataFinal = !!res.data.dataFinal;
             setButtons({
                 btnBatal: true,
                 btnSimpan: false,
                 btnUbah: !isFinal,
                 btnPosting: !isFinal,
                 btnCetak: true,
+                btnCetakFinal: hasDataFinal,
                 btnAddRow: false
             });
+
+            if (res.data.dataFinal) {
+                dataFinalId = res.data.dataFinal.idRPIFinal;  // atau field ID yang sesuai
+            }
 
             // Read-only everything
             $("input[name='product_name[]'],input[name='product_chinese_name[]'],input[name='qty[]'],input[name='note[]']").prop('readonly', true);
@@ -622,30 +776,138 @@ function klikUbah() {
     // Enable fields
     $('#tanggal,#catatan').prop('disabled', false);
     $('#btnAddRow').prop('disabled', false);
+    $('#newrow').prop('disabled', false);
+
+    // Make photo cells editable
+    // let rowIndex = 1;
+    // $('#tampilSection #tabel1 tbody tr').each(function() {
+    //     let $td = $(this).find('.photo-cell');
+    //     if ($td.length === 0) return;
+    //     let existingPhoto = $td.find('input[name="existing_photo[]"]').val() ?? '';
+    //     $td.html(`
+    //         <input class="form-control form-control-sm gambar" name="gambar[]" type="file" id="gambar_${rowIndex}" accept="image/*">
+    //         <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_gambar_${rowIndex}"></div>
+    //         <input type="hidden" name="existing_photo[]" value="${existingPhoto}">`);
+    //     rowIndex++;
+    // });
 
     // Make photo cells editable
     let rowIndex = 1;
     $('#tampilSection #tabel1 tbody tr').each(function() {
         let $td = $(this).find('.photo-cell');
         if ($td.length === 0) return;
+
         let existingPhoto = $td.find('input[name="existing_photo[]"]').val() ?? '';
+        let existingImgSrc = ($td.find('img').attr('src') ?? '').split('?')[0];
+
+        // Build preview gambar lama
+        let oldPreviewHtml = '';
+        if (existingPhoto) {
+            oldPreviewHtml = `
+                <div id="preview_old_${rowIndex}" class="text-center mb-1">
+                    <div style="font-size:.68rem;color:var(--muted);margin-bottom:2px;">
+                        <i class="fa-solid fa-image" style="color:var(--muted);"></i> Current Photo
+                    </div>
+                    <a href="${existingImgSrc}?v=${Date.now()}" data-lightbox="img-old-${rowIndex}">
+                        <img src="${existingImgSrc}?v=${Date.now()}" 
+                            style="max-width:90px;max-height:90px;border-radius:6px;
+                                border:1px solid var(--border);"
+                            onerror="this.src='/assets/images/no-photos.jpg'">
+                    </a>
+                </div>`;
+        } else {
+            oldPreviewHtml = `<div id="preview_old_${rowIndex}"></div>`;
+        }
+
         $td.html(`
-            <input class="form-control form-control-sm gambar" name="gambar[]" type="file" id="gambar_${rowIndex}" accept="image/*">
-            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_gambar_${rowIndex}"></div>
+            ${oldPreviewHtml}
+            <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;text-align:center;">
+                Upload new photo (optional)
+            </div>
+            <input class="form-control form-control-sm gambar" name="gambar[]" type="file" 
+                id="gambar_${rowIndex}" accept="image/*">
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" 
+                id="preview_gambar_${rowIndex}"></div>
             <input type="hidden" name="existing_photo[]" value="${existingPhoto}">`);
+
         rowIndex++;
-    });
+    });  
 
     // Make data cells editable
+    // $('#tampilSection #tabel1 tbody tr').each(function() {
+    //     let $td = $(this).find('.data-cell');
+    //     if ($td.length === 0) return;
+    //     let existingJson = $td.find('input[name="existing_data_json[]"]').val() ?? '';
+    //     let rowIdx = $(this).index();
+    //     $td.html(`
+    //         <input class="form-control form-control-sm data" name="data[]" type="file" id="data_${rowIdx}" multiple>
+    //         <input type="hidden" name="existing_data_json[]" value='${existingJson}'>
+    //         <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_data_${rowIdx}"></div>`);
+    // });
+
+    // Make data cells editable
+    let dataRowIndex = 1;
     $('#tampilSection #tabel1 tbody tr').each(function() {
         let $td = $(this).find('.data-cell');
         if ($td.length === 0) return;
+
         let existingJson = $td.find('input[name="existing_data_json[]"]').val() ?? '';
-        let rowIdx = $(this).index();
+        let existingFiles = [];
+        try { existingFiles = JSON.parse(existingJson) || []; } catch(e) { existingFiles = []; }
+
+        // Build preview attachment lama
+        let iconMap  = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+        let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+        let imageExts = ['jpg','jpeg','png','gif','webp'];
+
+        let oldFilesHtml = '';
+        if (existingFiles.length > 0) {
+            let filesHtml = existingFiles.map(file => {
+                let ext = file.split('.').pop().toLowerCase();
+                if (imageExts.includes(ext)) {
+                    let url = `/upload/PurchaseInquiry/Data/${file}`;
+                    return `<a href="${url}" data-lightbox="old-data-${dataRowIndex}">
+                        <img src="${url}?v=${Date.now()}" 
+                            style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;"
+                            onerror="this.src='/assets/images/no-photos.jpg'">
+                    </a>`;
+                } else {
+                    let url = `/upload/PurchaseInquiry/Data/${file}`;
+                    let icon  = iconMap[ext]  ?? 'fa-file';
+                    let color = colorMap[ext] ?? '#9ca3af';
+                    return `<a href="${url}" target="_blank" download style="text-decoration:none;">
+                        <div style="width:50px;height:50px;border:1px solid #dee2e6;border-radius:4px;
+                                    background:#f8f9fa;display:flex;flex-direction:column;
+                                    align-items:center;justify-content:center;gap:2px;">
+                            <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+                            <span style="font-size:8px;color:#6c757d;">${ext.toUpperCase()}</span>
+                        </div>
+                    </a>`;
+                }
+            }).join('');
+
+            oldFilesHtml = `
+                <div id="preview_old_data_${dataRowIndex}" class="mb-1">
+                    <div style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
+                        <i class="fa-solid fa-paperclip"></i> Current Attachments
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">${filesHtml}</div>
+                </div>`;
+        } else {
+            oldFilesHtml = `<div id="preview_old_data_${dataRowIndex}"></div>`;
+        }
+
         $td.html(`
-            <input class="form-control form-control-sm data" name="data[]" type="file" id="data_${rowIdx}" multiple>
+            ${oldFilesHtml}
+            <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;">
+                Upload new attachments (optional, replaces all above)
+            </div>
+            <input class="form-control form-control-sm data" name="data[]" type="file" 
+                id="data_${dataRowIndex}" multiple>
             <input type="hidden" name="existing_data_json[]" value='${existingJson}'>
-            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_data_${rowIdx}"></div>`);
+            <div class="d-flex flex-wrap gap-1 mt-1 d-none" id="preview_data_${dataRowIndex}"></div>`);
+
+        dataRowIndex++;
     });
 
     // Enable editable fields
@@ -673,38 +935,38 @@ $(document).on('click', '.delete', function() {
 });
 
 /* ── Keyboard navigation ── */
-$(document).on('keydown', '#tabel1 input, #tabel1 select', function(e) {
-    if (![9,13,37,38,39,40].includes(e.which)) return;
-    if (currentMode === 'view') return; // no navigation in view mode
+// $(document).on('keydown', '#tabel1 input, #tabel1 select', function(e) {
+//     if (![9,13,37,38,39,40].includes(e.which)) return;
+//     if (currentMode === 'view') return; // no navigation in view mode
 
-    let row     = $(this).closest('tr').index();
-    let col     = $(this).closest('td').index();
-    let lastRow = $('#tabel1 tbody tr:last-child').index();
-    let lastCol = $(this).closest('tr').find('td').length - 2;
+//     let row     = $(this).closest('tr').index();
+//     let col     = $(this).closest('td').index();
+//     let lastRow = $('#tabel1 tbody tr:last-child').index();
+//     let lastCol = $(this).closest('tr').find('td').length - 2;
 
-    if ([9,13,39].includes(e.which)) {
-        e.preventDefault();
-        if (col >= lastCol) {
-            if (row === lastRow) newRow();
-            $('#tabel1 tbody tr').eq(row+1).find('td').eq(1).find('input,select').focus();
-        } else {
-            $('#tabel1 tbody tr').eq(row).find('td').eq(col+1).find('input,select').focus();
-        }
-    } else if (e.which === 37) {
-        e.preventDefault();
-        if (col <= 1) { row--; col = lastCol+1; }
-        $('#tabel1 tbody tr').eq(row).find('td').eq(col-1).find('input,select').focus();
-    } else if (e.which === 38) {
-        e.preventDefault();
-        if (row > 0) $('#tabel1 tbody tr').eq(row-1).find('td').eq(col).find('input,select').focus();
-    } else if (e.which === 40) {
-        e.preventDefault();
-        if (row === lastRow) {
-            newRow();
-        }
-        $('#tabel1 tbody tr').eq(row+1).find('td').eq(col).find('input,select').focus();
-    }
-});
+//     if ([9,13,39].includes(e.which)) {
+//         e.preventDefault();
+//         if (col >= lastCol) {
+//             if (row === lastRow) newRow();
+//             $('#tabel1 tbody tr').eq(row+1).find('td').eq(1).find('input,select').focus();
+//         } else {
+//             $('#tabel1 tbody tr').eq(row).find('td').eq(col+1).find('input,select').focus();
+//         }
+//     } else if (e.which === 37) {
+//         e.preventDefault();
+//         if (col <= 1) { row--; col = lastCol+1; }
+//         $('#tabel1 tbody tr').eq(row).find('td').eq(col-1).find('input,select').focus();
+//     } else if (e.which === 38) {
+//         e.preventDefault();
+//         if (row > 0) $('#tabel1 tbody tr').eq(row-1).find('td').eq(col).find('input,select').focus();
+//     } else if (e.which === 40) {
+//         e.preventDefault();
+//         if (row === lastRow) {
+//             newRow();
+//         }
+//         $('#tabel1 tbody tr').eq(row+1).find('td').eq(col).find('input,select').focus();
+//     }
+// });
 
 /* ══════════════════════════════════════════
    klikSimpan
@@ -772,7 +1034,8 @@ function klikPosting() {
 
     Swal.fire({
         title: 'Submit Purchase Information',
-        html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Supplier" required>',
+        // html: '<input id="swal_email" class="swal2-input" type="email" placeholder="email1@example.com, email2@example.com" required>',
+        html: '<input id="swal_email" class="form-control form-control-sm" type="email" placeholder="email1@example.com, email2@example.com">',
         showCancelButton: true,
         confirmButtonText: 'Submit & Send Email',
         cancelButtonText: 'Cancel',
@@ -785,21 +1048,26 @@ function klikPosting() {
             cancelButton: 'btn btn-outline-secondary me-2'
         },
         preConfirm: () => {
-            let email = document.getElementById('swal_email').value;
-            if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
+            // let email = document.getElementById('swal_email').value;
+            let email = (document.getElementById('swal_email') || {}).value || '';
+            // if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
             return { email };
         }
     }).then(result => {
         if (!result.isConfirmed) return;
         $.ajax({
             type:'POST', url:'/Buying/PurchaseInquiry/submit',
-            data: { id_purchaseinquiry:id, email_tujuan:result.value.email, _token:$('meta[name="csrf-token"]').attr('content') },
+            data: { id_purchaseinquiry:id, email_tujuan:result.value.email.trim(), _token:$('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             complete:   () => hideBlockUI(),
             success(res) { Swal.fire({ icon:'success', title:'Success', text:res.message }).then(() => klikLihat()); },
             error(xhr)   { Swal.fire({ icon:'error', title:'Oops...', text:xhr.responseJSON?.message }); }
         });
     });
+}
+
+function klikPrintFinal() {
+    window.open(`/Buying/RPIFinal/print?id_rpif=${dataFinalId}`, '_blank');
 }
 
 </script>

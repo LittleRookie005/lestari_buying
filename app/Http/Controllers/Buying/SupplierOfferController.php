@@ -18,6 +18,8 @@ use App\Models\erp\purchaseinquiry;
 
 use Illuminate\Support\Facades\Mail;
 
+use App\Helpers\StatusTracker;
+
 class SupplierOfferController extends Controller
 {
     private function SetReturn($success, $message, $data, $error)
@@ -237,8 +239,10 @@ class SupplierOfferController extends Controller
                 }
             }
 
-            purchaseinquiry::where('SW', $id_purchaseinquiry)
-                ->update(['Status' => 'Offer Created']);
+            // purchaseinquiry::where('SW', $id_purchaseinquiry)
+            //     ->update(['Status' => 'On Process']);
+
+            StatusTracker::onSave('SO', $headerId);
 
             FacadesDB::commit();
             return response()->json(['success' => true, 'message' => 'Saved successfully'], 200);
@@ -421,10 +425,10 @@ class SupplierOfferController extends Controller
     // ══════════════════════════════════════════════════════════
     //  SUBMIT (send email)
     // ══════════════════════════════════════════════════════════
-    public function submit(Request $request)
-    {
+    public function submit(Request $request){
         $id_purchaseinquiry = $request->id_purchaseinquiry;
-        $email_tujuan       = $request->email_tujuan;
+        // $email_tujuan       = $request->email_tujuan;
+        $emailRaw       = $request->email_tujuan ?? '';
 
         $getHeader = FacadesDB::select("
             SELECT
@@ -432,7 +436,7 @@ class SupplierOfferController extends Controller
                 B.ID AS idPurchaseInquiry,
                 B.SW,
                 A.TransDate,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0')) Code,
                 A.Status,
                 A.Remarks
             FROM supplieroffer A
@@ -557,20 +561,44 @@ class SupplierOfferController extends Controller
         FacadesDB::beginTransaction();
         try {
             supplieroffer::where('ID', $getHeader->idSupplierOffer)->update([
-                'Status' => 'Sent',
+                'Status' => 'Submitted',
                 'Active' => 'P',
                 "TransDate" => date('Y-m-d')
             ]);
 
-            purchaseinquiry::where('ID', $getHeader->idPurchaseInquiry)->update([
-                'Status' => 'Offer Received',
-            ]);
+            // purchaseinquiry::where('ID', $getHeader->idPurchaseInquiry)->update([
+            //     'Status' => 'Offered',
+            // ]);
 
-            Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.SupplierOffer.mail'));
+            $msg = 'Submit Success';
+            if (!empty(trim($emailRaw))) {
+                $emailList = array_values(array_filter(
+                    array_map('trim', explode(',', $emailRaw)),
+                    fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+                ));
+
+                if (!empty($emailList)) {
+                    try {
+                        foreach ($emailList as $email) {
+                            Mail::to($email)->send(
+                                new GeneralMail($data, $subject, 'Buying.SupplierOffer.mail')
+                            );
+                        }
+                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                    } catch (\Exception $e) {
+                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                    }
+                } else {
+                    $msg .= ' Invalid email address, skipped.';
+                }
+            }            
+
+            // Mail::to($email_tujuan)->send(new GeneralMail($data, $subject, 'Buying.SupplierOffer.mail'));
+            StatusTracker::onSubmit('SO', $getHeader->idSupplierOffer);
 
             FacadesDB::commit();
 
-            return response()->json($this->SetReturn(true, "Submit Success, Email sent to " . $email_tujuan, [
+            return response()->json($this->SetReturn(true, $msg, [
                 'id_purchaseinquiry' => $getHeader->SW,
             ], null), 200);
 

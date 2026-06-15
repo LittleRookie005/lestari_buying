@@ -1,5 +1,5 @@
 
-<?php $title = 'Supplier Offer'; ?>
+<?php $title = 'Purchase Information'; ?>
 
 <?php $__env->startSection('title', $title); ?>
 
@@ -119,9 +119,11 @@
 
     .btn-proses {
         display: inline-flex; align-items: center; gap: .3rem;
-        background: transparent; border: 1.5px solid var(--border);
+        background: #92400e; border: 1.5px solid var(--border);
         border-radius: 7px; padding: .25rem .65rem;
-        font-size: .73rem; font-weight: 600; color: var(--muted);
+        font-size: .73rem; font-weight: 600; 
+        color: white;
+        /* color: var(--muted); */
         cursor: pointer; transition: all .15s;
     }
     .btn-proses:hover { border-color: #92400e; color: #92400e; background: var(--p-l); }
@@ -230,7 +232,7 @@
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                     <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
                 </div>
 
@@ -252,13 +254,13 @@
                                 <?php $sts = strtolower($item->Status ?? 'new'); ?>
                                 <tr data-sw="<?php echo e($item->SW); ?>"
                                     data-status="<?php echo e($sts === '' || $sts === 'null' ? 'new' : $sts); ?>"
-                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>">
+                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->SW); ?>')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
-                                        <?php if($sts === 'sent'): ?><span class="badge-sent">Sent</span>
+                                        <?php if($sts === 'submitted'): ?><span class="badge-sent">Submitted</span>
                                         <?php elseif($sts === 'draft'): ?><span class="badge-draft">Draft</span>
                                         <?php elseif($sts === 'new'): ?><span class="badge-null">Not Created</span>
                                         <?php elseif($sts === 'rejected'): ?><span class="badge-rejected">Rejected</span>
@@ -324,7 +326,7 @@ function filterTable() {
             matchFilter = (status === 'draft');
         } else if (currentFilter === 'rejected') {
             matchFilter = (status === 'rejected');
-        } else if (currentFilter === 'sent') {
+        } else if (currentFilter === 'submitted') {
             // Sent = everything except new, draft, rejected
             matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
@@ -381,6 +383,22 @@ function klikProses(id_purchaseinquiry) {
         success: function(data) {
             $('#tampil').html(data.data.html);
 
+            // Cache bust: update src DAN href lightbox
+            $('#tampil').find('img').each(function() {
+                let src = $(this).attr('src');
+                if (src) {
+                    let busted = src.split('?')[0] + '?v=' + Date.now();
+                    $(this).attr('src', busted);
+
+                    // Update href parent <a> jika ada (untuk lightbox)
+                    let $a = $(this).closest('a[data-lightbox]');
+                    if ($a.length) {
+                        let href = ($a.attr('href') ?? '').split('?')[0];
+                        $a.attr('href', href + '?v=' + Date.now());
+                    }
+                }
+            });
+
             let today = new Date();
             let tanggal = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 
@@ -415,6 +433,11 @@ function klikProses(id_purchaseinquiry) {
 
                 // Enable supplier fields
                 $('.currency').removeAttr("disabled").selectpicker('destroy').selectpicker();
+                $('.currency').each(function() {
+                    this.value = 26; // set native select value
+                    $(this).selectpicker('refresh');
+                });                    
+
                 $("input[name='price[]']").prop('disabled', false);
                 $("input[name='supplier[]']").prop('disabled', false);
                 $("input[name='note[]']").prop('disabled', false);
@@ -502,15 +525,44 @@ function klikProses(id_purchaseinquiry) {
 /* ── Foto Chinese preview ── */
 $(document).on('change', '.gambarchinese', function() {
     let files = this.files;
-    let previewId = '#preview_' + $(this).attr('id');
-    $(previewId).html('');
-    if (!files.length) { $(previewId).addClass('d-none'); return; }
-    $(previewId).removeClass('d-none');
+    let inputId = $(this).attr('id');                         // e.g. "gambarchinese_1_2"
+    let $newPreview = $('#preview_' + inputId);
+    // parse "gambarchinese_BARISTD_ROWIDX" → ambil bagian setelah prefix
+    let suffix = inputId.replace('gambarchinese_', '');       // "1_2"
+    let $oldPreview = $('#preview_old_chinese_' + suffix);
+
+    $newPreview.html('').addClass('d-none');
+
+    if (!files.length) {
+        $oldPreview.show();
+        return;
+    }
+
+    // Tandai gambar lama akan diganti
+    if ($oldPreview.find('> div:first-child').length) {
+        $oldPreview.find('> div:first-child').html(`
+            <i class="fa-solid fa-image"></i> Current Photos
+            <span style="font-size:.65rem;color:var(--danger);margin-left:4px;">
+                <i class="fa-solid fa-arrow-right"></i> will be replaced
+            </span>`);
+    }
+
+    $newPreview.removeClass('d-none');
+    $newPreview.append(`
+        <div class="w-100 mb-1" style="font-size:.68rem;color:var(--muted);">
+            <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> New Photos
+        </div>`);
+
     Array.from(files).forEach(file => {
         if (!file.type.startsWith('image/')) return;
         let reader = new FileReader();
         reader.onload = e => {
-            $(previewId).append(`<a href="${e.target.result}" data-lightbox="img"><img src="${e.target.result}" style="max-width:100px;max-height:100px;border-radius:8px;border:1px solid #ddd;"></a>`);
+            $newPreview.append(`
+                <a href="${e.target.result}" data-lightbox="new-chinese-${suffix}">
+                    <img src="${e.target.result}"
+                        style="max-width:100px;max-height:100px;border-radius:8px;
+                               border:2px solid var(--success);">
+                </a>`);
         };
         reader.readAsDataURL(file);
     });
@@ -519,25 +571,59 @@ $(document).on('change', '.gambarchinese', function() {
 /* ── Data Chinese preview ── */
 $(document).on('change', '.data_chinese', function() {
     let files = this.files;
-    let previewId = '#preview_' + $(this).attr('id');
-    $(previewId).html('');
-    if (!files.length) { $(previewId).addClass('d-none'); return; }
-    $(previewId).removeClass('d-none');
+    let inputId  = $(this).attr('id');                        // e.g. "data_chinese_1_2"
+    let $newPreview = $('#preview_' + inputId);
+    let suffix = inputId.replace('data_chinese_', '');        // "1_2"
+    let $oldPreview = $('#preview_old_data_chinese_' + suffix);
+
+    $newPreview.html('').addClass('d-none');
+
+    if (!files.length) {
+        $oldPreview.show();
+        return;
+    }
+
+    // Tandai attachment lama akan diganti
+    if ($oldPreview.find('> div:first-child').length) {
+        $oldPreview.find('> div:first-child').html(`
+            <i class="fa-solid fa-paperclip"></i> Current Attachments
+            <span style="font-size:.65rem;color:var(--danger);margin-left:4px;">
+                <i class="fa-solid fa-arrow-right"></i> will be replaced
+            </span>`);
+    }
+
+    let iconMap  = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+    let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+
+    $newPreview.removeClass('d-none');
+    $newPreview.append(`
+        <div class="w-100 mb-1" style="font-size:.68rem;color:var(--muted);">
+            <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> New Attachments
+        </div>`);
+
     Array.from(files).forEach(file => {
         let ext = file.name.split('.').pop().toLowerCase();
         if (file.type.startsWith('image/')) {
             let reader = new FileReader();
             reader.onload = e => {
-                $(previewId).append(`<a href="${e.target.result}" data-lightbox="att"><img src="${e.target.result}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;"></a>`);
+                $newPreview.append(`
+                    <a href="${e.target.result}" data-lightbox="new-data-chinese-${suffix}">
+                        <img src="${e.target.result}"
+                            style="width:50px;height:50px;object-fit:cover;border-radius:4px;
+                                   border:2px solid var(--success);">
+                    </a>`);
             };
             reader.readAsDataURL(file);
         } else {
-            let iconMap = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
-            let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
-            $(previewId).append(`<div style="width:50px;height:50px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
-                <i class="fa-solid ${iconMap[ext]??'fa-file'}" style="font-size:18px;color:${colorMap[ext]??'#9ca3af'};"></i>
-                <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
-            </div>`);
+            let icon  = iconMap[ext]  ?? 'fa-file';
+            let color = colorMap[ext] ?? '#9ca3af';
+            $newPreview.append(`
+                <div style="width:50px;height:50px;border:2px solid var(--success);border-radius:4px;
+                            background:#f9fafb;display:flex;flex-direction:column;
+                            align-items:center;justify-content:center;gap:2px;">
+                    <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+                    <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
+                </div>`);
         }
     });
 });
@@ -623,6 +709,32 @@ function klikUbah() {
 
     $('#tanggal,#catatan').prop('disabled', false);
 
+    // let rowIndex = 1;
+    // $('#tabel1 tbody tr').each(function() {
+    //     let linkid = $(this).find('input[name="linkid[]"]').val();
+    //     if (!linkid) return;
+    //     let baris_td = linkid.split("-")[1];
+    //     let rowIdx = $(this).index() + 1;
+
+    //     let td = $(this).find('.photo-cell-chinese');
+    //     if (td.length) {
+    //         let existingPhoto = td.find('input[name="existing_photo_chinese[]"]').val() ?? '';
+    //         td.html(`<input class="form-control form-control-sm gambarchinese" name="gambarchinese[]" type="file" accept="image/*" id="gambarchinese_${baris_td}_${rowIdx}" multiple>
+    //             <div class="d-flex flex-wrap gap-2 mt-2 justify-content-center" id="preview_gambarchinese_${baris_td}_${rowIdx}"></div>
+    //             <input type="hidden" name="existing_photo_chinese[]" value='${existingPhoto}'>`);
+    //     }
+
+    //     let tdData = $(this).find('.data-cell-chinese');
+    //     if (tdData.length) {
+    //         let existingDataJson = tdData.find('input[name="existing_data_chinese_json[]"]').val() ?? '';
+    //         tdData.html(`<input type="hidden" name="existing_data_chinese_json[]" value='${existingDataJson}'>
+    //             <input class="form-control form-control-sm data_chinese" name="data_chinese[]" type="file" id="data_chinese_${baris_td}_${rowIdx}" multiple>
+    //             <div id="preview_data_chinese_${baris_td}_${rowIdx}" class="d-flex flex-wrap gap-1 p-1 justify-content-center"></div>`);
+    //     }
+    //     rowIndex++;
+    // });
+
+    // Make photo chinese cells editable
     let rowIndex = 1;
     $('#tabel1 tbody tr').each(function() {
         let linkid = $(this).find('input[name="linkid[]"]').val();
@@ -630,23 +742,112 @@ function klikUbah() {
         let baris_td = linkid.split("-")[1];
         let rowIdx = $(this).index() + 1;
 
-        let td = $(this).find('.photo-cell-chinese');
-        if (td.length) {
-            let existingPhoto = td.find('input[name="existing_photo_chinese[]"]').val() ?? '';
-            td.html(`<input class="form-control form-control-sm gambarchinese" name="gambarchinese[]" type="file" accept="image/*" id="gambarchinese_${baris_td}_${rowIdx}" multiple>
-                <div class="d-flex flex-wrap gap-2 mt-2 justify-content-center" id="preview_gambarchinese_${baris_td}_${rowIdx}"></div>
+        // ── Photo Chinese ──
+        let $tdPhoto = $(this).find('.photo-cell-chinese');
+        if ($tdPhoto.length) {
+            let existingPhoto = $tdPhoto.find('input[name="existing_photo_chinese[]"]').val() ?? '';
+
+            // Build existing photos preview (bisa multiple karena JSON array)
+            let existingPhotos = [];
+            try { existingPhotos = JSON.parse(existingPhoto) || []; } catch(e) {
+                existingPhotos = existingPhoto ? [existingPhoto] : [];
+            }
+
+            let oldPhotosHtml = '';
+            if (existingPhotos.length > 0) {
+                let imgs = existingPhotos.map((photo, i) => {
+                    let url = `/upload/SupplierOffer/Photo/${photo}`;
+                    return `<a href="${url}?v=${Date.now()}" data-lightbox="old-chinese-${baris_td}-${rowIdx}">
+                        <img src="${url}?v=${Date.now()}"
+                            style="width:60px;height:60px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;"
+                            onerror="this.src='/assets/images/no-photos.jpg'">
+                    </a>`;
+                }).join('');
+
+                oldPhotosHtml = `
+                    <div id="preview_old_chinese_${baris_td}_${rowIdx}" class="mb-1">
+                        <div style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
+                            <i class="fa-solid fa-image"></i> Current Photos
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 justify-content-center">${imgs}</div>
+                    </div>`;
+            } else {
+                oldPhotosHtml = `<div id="preview_old_chinese_${baris_td}_${rowIdx}"></div>`;
+            }
+
+            $tdPhoto.html(`
+                ${oldPhotosHtml}
+                <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;text-align:center;">
+                    Upload new photos (optional, replaces all above)
+                </div>
+                <input class="form-control form-control-sm gambarchinese" name="gambarchinese[]" type="file"
+                    accept="image/*" id="gambarchinese_${baris_td}_${rowIdx}" multiple>
+                <div class="d-flex flex-wrap gap-2 mt-2 justify-content-center d-none"
+                    id="preview_gambarchinese_${baris_td}_${rowIdx}"></div>
                 <input type="hidden" name="existing_photo_chinese[]" value='${existingPhoto}'>`);
         }
 
-        let tdData = $(this).find('.data-cell-chinese');
-        if (tdData.length) {
-            let existingDataJson = tdData.find('input[name="existing_data_chinese_json[]"]').val() ?? '';
-            tdData.html(`<input type="hidden" name="existing_data_chinese_json[]" value='${existingDataJson}'>
-                <input class="form-control form-control-sm data_chinese" name="data_chinese[]" type="file" id="data_chinese_${baris_td}_${rowIdx}" multiple>
-                <div id="preview_data_chinese_${baris_td}_${rowIdx}" class="d-flex flex-wrap gap-1 p-1 justify-content-center"></div>`);
+        // ── Data Chinese ──
+        let $tdData = $(this).find('.data-cell-chinese');
+        if ($tdData.length) {
+            let existingDataJson = $tdData.find('input[name="existing_data_chinese_json[]"]').val() ?? '';
+            let existingFiles = [];
+            try { existingFiles = JSON.parse(existingDataJson) || []; } catch(e) { existingFiles = []; }
+
+            let iconMap  = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+            let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+            let imageExts = ['jpg','jpeg','png','gif','webp'];
+
+            let oldFilesHtml = '';
+            if (existingFiles.length > 0) {
+                let filesHtml = existingFiles.map(file => {
+                    let ext = file.split('.').pop().toLowerCase();
+                    let url = `/upload/SupplierOffer/Data/${file}`;
+                    if (imageExts.includes(ext)) {
+                        return `<a href="${url}?v=${Date.now()}" data-lightbox="old-data-chinese-${baris_td}-${rowIdx}">
+                            <img src="${url}?v=${Date.now()}"
+                                style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;"
+                                onerror="this.src='/assets/images/no-photos.jpg'">
+                        </a>`;
+                    } else {
+                        let icon  = iconMap[ext]  ?? 'fa-file';
+                        let color = colorMap[ext] ?? '#9ca3af';
+                        return `<a href="${url}" target="_blank" download style="text-decoration:none;">
+                            <div style="width:50px;height:50px;border:1px solid #dee2e6;border-radius:4px;
+                                        background:#f8f9fa;display:flex;flex-direction:column;
+                                        align-items:center;justify-content:center;gap:2px;">
+                                <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+                                <span style="font-size:8px;color:#6c757d;">${ext.toUpperCase()}</span>
+                            </div>
+                        </a>`;
+                    }
+                }).join('');
+
+                oldFilesHtml = `
+                    <div id="preview_old_data_chinese_${baris_td}_${rowIdx}" class="mb-1">
+                        <div style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
+                            <i class="fa-solid fa-paperclip"></i> Current Attachments
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 justify-content-center">${filesHtml}</div>
+                    </div>`;
+            } else {
+                oldFilesHtml = `<div id="preview_old_data_chinese_${baris_td}_${rowIdx}"></div>`;
+            }
+
+            $tdData.html(`
+                ${oldFilesHtml}
+                <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;">
+                    Upload new attachments (optional, replaces all above)
+                </div>
+                <input type="hidden" name="existing_data_chinese_json[]" value='${existingDataJson}'>
+                <input class="form-control form-control-sm data_chinese" name="data_chinese[]" type="file"
+                    id="data_chinese_${baris_td}_${rowIdx}" multiple>
+                <div id="preview_data_chinese_${baris_td}_${rowIdx}"
+                    class="d-flex flex-wrap gap-1 p-1 justify-content-center d-none"></div>`);
         }
+
         rowIndex++;
-    });
+    });    
 
     $('.currency').removeAttr("disabled").selectpicker('destroy').selectpicker();
     const $rows = $('#tabel1 tbody tr').filter(function() { return String($(this).find('input[name="linkid[]"]').val()); });
@@ -674,7 +875,7 @@ function addDetailRow(btn) {
     });
 
     if ($allSameRows.length >= 3) {
-        return Swal.fire({ icon: 'warning', title: 'Maximum 3 supplier offers per product', timer: 1500, showConfirmButton: false });
+        return Swal.fire({ icon: 'warning', title: 'Maximum 3 Purchase Informations per product', timer: 1500, showConfirmButton: false });
     }
 
     let currencyOptions = '<option value=""></option>';
@@ -721,7 +922,11 @@ function addDetailRow(btn) {
 
     // Init selectpicker
     const $newRow = $lastOfGroup.next('tr');
-    $newRow.find('.currency').selectpicker();
+    // $newRow.find('.currency').selectpicker();
+    const $currencySelect = $newRow.find('.currency');
+    $currencySelect.selectpicker();
+    $currencySelect[0].value = 26;          // set native select value
+    $currencySelect.selectpicker('refresh');
 
     updateGroupButtons(linkid);
 }
@@ -797,8 +1002,9 @@ function klikPosting() {
     if (!id) return Swal.fire({ icon: 'error', title: 'Oops...', text: 'Data not Found' });
 
     Swal.fire({
-        title: 'Submit Supplier Offer',
-        html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Buyer">',
+        title: 'Submit Purchase Information',
+        // html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Buyer">',
+        html: '<input id="swal_email" class="form-control form-control-sm" type="email" placeholder="email1@example.com, email2@example.com">',
         showCancelButton: true,
         confirmButtonText: 'Submit & Send Email',
         cancelButtonText: 'Cancel',
@@ -811,7 +1017,8 @@ function klikPosting() {
             cancelButton: 'btn btn-outline-secondary me-2'
         },
         preConfirm: () => {
-            let email = document.getElementById('swal_email').value;
+            // let email = document.getElementById('swal_email').value;
+            let email = (document.getElementById('swal_email') || {}).value || '';
             if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
             return { email };
         }
@@ -819,7 +1026,7 @@ function klikPosting() {
         if (!result.isConfirmed) return;
         $.ajax({
             type: 'POST', url: '/Buying/SupplierOffer/submit',
-            data: { id_purchaseinquiry: id, email_tujuan: result.value.email, _token: $('meta[name="csrf-token"]').attr('content') },
+            data: { id_purchaseinquiry: id, email_tujuan: result.value.email.trim(), _token: $('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             complete: () => hideBlockUI(),
             success(res) { Swal.fire({ icon: 'success', title: 'Success', text: res.message }).then(() => klikProses(id)); },
@@ -833,6 +1040,11 @@ function klikCetak() {
     let id = $('#id_purchaseinquiry').val();
     window.open(`/Buying/SupplierOffer/print?id_purchaseinquiry=${id}`, '_blank');
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);  // atau nama fungsi detail-nya
+});
 </script>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH /var/www/lestari_buying/resources/views/Buying/SupplierOffer/index.blade.php ENDPATH**/ ?>

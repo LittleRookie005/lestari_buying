@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB as FacadesDB;
 use App\Mail\GeneralMail;
 
+use App\Helpers\StatusTracker;
+
 class PurchaseOrderController extends Controller
 {
     private function SetReturn($success, $message, $data, $error){
@@ -103,11 +105,17 @@ class PurchaseOrderController extends Controller
             return response()->json($this->SetReturn(false, 'PO not Found', null, null), 404);
         }
 
-        $mode = match ($Header->StatusPO ?? null) {
-            'Draft' => 'view',
-            'Sent'  => 'sent',
-            default => 'view',
-        };
+        // $mode = match ($Header->StatusPO ?? null) {
+        //     'Draft' => 'view',
+        //     'Sent'  => 'sent',
+        //     default => 'view',
+        // };
+
+        $mode = match (true) {
+            empty($Header->StatusPO) => 'create',
+            $Header->StatusPO === 'Draft' => 'view',
+            default => 'submitted',
+        };        
 
         $items = FacadesDB::select("
             SELECT
@@ -379,17 +387,20 @@ class PurchaseOrderController extends Controller
                 ]);
             }
 
+            
             // Tandai quotation sumber sebagai sudah jadi PO (status)
             $quoIds = collect($payload['items'])
                 ->pluck('link_id')->filter()->unique()->values()->all();
             if (!empty($quoIds)) {
                 $refNos = DB::table('quotation')->whereIn('ID', $quoIds)
                     ->pluck('RefNo')->filter()->unique()->all();
-                if (!empty($refNos)) {
-                    DB::table('purchaseinquiry')->whereIn('SW', $refNos)
-                        ->update(['Status' => 'PO Created']);
-                }
+                // if (!empty($refNos)) {
+                //     DB::table('purchaseinquiry')->whereIn('SW', $refNos)
+                //         ->update(['Status' => 'PO Created']);
+                // }
             }
+
+            StatusTracker::onSave('PO', $idPO);
 
             DB::commit();
             $msg = $existing ? 'PO updated successfully.' : 'Draft PO draft saved successfully.';
@@ -461,6 +472,8 @@ class PurchaseOrderController extends Controller
 
             DB::table('purchaseorder')->where('ID', $idPO)
                 ->update(['Status' => 'Sent', 'Active' => 'P']);
+
+            StatusTracker::onSubmit('PO', $idPO);
 
             DB::commit();
 

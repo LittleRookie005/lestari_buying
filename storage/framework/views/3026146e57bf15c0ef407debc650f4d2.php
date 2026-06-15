@@ -1,3 +1,6 @@
+
+
+
 <style>
     :root {
         --bd-dark: #2c2738;
@@ -91,6 +94,8 @@
     .pipe-badge { font-size: .58rem; font-weight: 600; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
 
     .stage-pi .pipe-icon    { background: #fef3c7; color: #92400e; }
+    .stage-so .pipe-icon    { background: #fff7ed; color: #c2410c; }
+    .stage-rpif .pipe-icon  { background: #ccfbf1; color: #0f766e; }
     .stage-rfq .pipe-icon   { background: #dbeafe; color: #1e40af; }
     .stage-quo .pipe-icon   { background: #e0e7ff; color: #3730a3; }
     .stage-po .pipe-icon    { background: var(--bd-purple-l); color: var(--bd-purple); }
@@ -159,6 +164,7 @@
     .dtbl tbody td { padding: .5rem .75rem; vertical-align: middle; }
     .dtbl .td-r { text-align: right; }
     .dtbl .td-c { text-align: center; }
+    .dtbl tbody tr.row-click { cursor: pointer; }
 
     .code-chip { font-family: 'Courier New', monospace; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
     .chip-blue { background: #dbeafe; color: #1e40af; }
@@ -167,6 +173,8 @@
     .chip-amber { background: #fef3c7; color: #92400e; }
     .chip-indigo { background: #e0e7ff; color: #3730a3; }
     .chip-pink { background: #fce7f3; color: #be185d; }
+    .chip-orange { background: #fff7ed; color: #c2410c; }
+    .chip-teal { background: #ccfbf1; color: #0f766e; }
     .amount-val { font-family: 'Courier New', monospace; font-weight: 700; color: var(--bd-purple); font-size: .82rem; }
     .badge-sm { font-size: .62rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
     .badge-draft    { background: #fff0e0; color: #854f0b; }
@@ -179,33 +187,7 @@
     .sup-text { font-weight: 600; color: var(--bd-text); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .date-text { font-size: .76rem; color: #777; }
 
-    /* ── Sidebar ── */
-    .sup-rank { display: flex; align-items: center; gap: .625rem; padding: .5rem .75rem; border-bottom: 1px solid #f3f3f3; }
-    .sup-rank:last-child { border-bottom: none; }
-    .sup-rank:hover { background: #faf9ff; }
-    .sup-rank-no { width: 24px; height: 24px; border-radius: 50%; background: var(--bd-purple-l); color: var(--bd-purple); font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .sup-rank-no.gold { background: #fef3c7; color: #92400e; }
-    .sup-rank-no.silver { background: #e5e7eb; color: #374151; }
-    .sup-rank-no.bronze { background: #fed7aa; color: #9a3412; }
-    .sup-rank-info { flex: 1; min-width: 0; }
-    .sup-rank-name { font-size: .8rem; font-weight: 700; color: var(--bd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sup-rank-meta { font-size: .68rem; color: var(--bd-muted); }
-    .sup-rank-val { font-family: 'Courier New', monospace; font-weight: 700; color: var(--bd-purple); font-size: .82rem; text-align: right; white-space: nowrap; }
-
-    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem .625rem; background: #f8f7fa; border-radius: 8px; }
-    .summary-row + .summary-row { margin-top: .5rem; }
-    .summary-row-label { font-size: .75rem; color: #6b7280; font-weight: 600; }
-    .summary-row-label i { margin-right: 4px; }
-    .summary-row-val { font-size: .9rem; font-weight: 800; color: var(--bd-text); }
-    .summary-row-highlight { background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .summary-row-highlight .summary-row-val { color: #065f46; }
-
-    .qa-link { text-decoration: none; display: flex; align-items: center; gap: .625rem; padding: .5rem .75rem; border: 1px solid var(--bd-border); border-radius: 8px; transition: all .15s; color: var(--bd-text); background: #fff; }
-    .qa-link:hover { border-color: var(--bd-purple); background: #faf9ff; }
-    .qa-link-label { font-size: .78rem; font-weight: 600; }
-    .qa-link-badge { margin-left: auto; background: var(--bd-red); color: #fff; font-size: .6rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-
-    .dash-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: .875rem; }
+    .dash-grid-main { display: grid; grid-template-columns: 1fr; gap: .875rem; }
     .view-all-link { font-size: .72rem; font-weight: 600; color: var(--bd-purple); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     .view-all-link:hover { color: #5e50ee; }
     .dash-empty { text-align: center; padding: 1.5rem; color: var(--bd-muted); font-size: .8rem; }
@@ -214,7 +196,6 @@
     /* ══ Responsive ══ */
     @media (max-width: 1024px) {
         .stat-row { grid-template-columns: repeat(2, 1fr) !important; }
-        .dash-grid-3 { grid-template-columns: 1fr; }
         .pipeline-track { flex-wrap: wrap; }
         .pipe-stage { flex: 1 1 calc(33.33% - 1px); min-width: 100px; border-right: none; border-bottom: 1px solid var(--bd-border); }
         .pipe-stage:last-child { border-bottom: none; }
@@ -256,14 +237,6 @@
         .dash-card-title { font-size: .72rem; gap: .375rem; }
         .dash-card-title .cn { display: none; }
         .view-all-link { font-size: .66rem; }
-        .sup-rank { padding: .4rem .625rem; gap: .5rem; }
-        .sup-rank-name { font-size: .72rem; }
-        .sup-rank-val { font-size: .72rem; }
-        .sup-rank-no { width: 22px; height: 22px; font-size: .62rem; }
-        .summary-row-label { font-size: .68rem; }
-        .summary-row-val { font-size: .8rem; }
-        .qa-link { padding: .4rem .625rem; gap: .5rem; }
-        .qa-link-label { font-size: .72rem; }
         .pipeline-section-title { font-size: .72rem; margin-bottom: .5rem; }
     }
     @media (max-width: 400px) {
@@ -274,6 +247,10 @@
         .sj-confirm-banner-info { min-width: 0; }
     }
 </style>
+
+
+
+
 
 <div class="bd-wrap">
 
@@ -303,11 +280,25 @@
     <div class="sj-confirm-banner">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-clipboard-check"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">Delivery Notes Awaiting Confirmation</div>
-            <div class="sj-confirm-banner-sub">有送货单等待确认 — Scan to confirm received goods</div>
+            <div class="sj-confirm-banner-title">SJ Awaiting Confirmation</div>
+            <div class="sj-confirm-banner-sub">有送货单等待确认</div>
         </div>
         <div class="sj-confirm-banner-count"><?php echo e($pipeline->sj_submitted); ?></div>
-        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Open Scan</a>
+        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Scan</a>
+    </div>
+    <?php endif; ?>
+
+    <?php if($level === 'supplier' && ($pendingPOtoInvoice ?? 0) > 0): ?>
+    <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #7c3aed, #4f46e5);">
+        <div class="sj-confirm-banner-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="sj-confirm-banner-info">
+            <div class="sj-confirm-banner-title">New PO Received</div>
+            <div class="sj-confirm-banner-sub">您收到新的采购订单</div>
+        </div>
+        <div class="sj-confirm-banner-count"><?php echo e($pendingPOtoInvoice); ?></div>
+        <a href="/Buying/PurchaseInvoice" class="btn-goto-scan" style="color:#4f46e5;">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Invoice
+        </a>
     </div>
     <?php endif; ?>
 
@@ -327,16 +318,19 @@
             
 
                 
-                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">>
+                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
                     <div class="pipe-label">Purchase Info</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
                     <div class="pipe-sub">
                         <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> offered</span>
                     </div>
                 </div>
 
+                
+                
+
+                
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rfq_total); ?></div>
@@ -347,6 +341,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-quo view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->quo_total); ?></div>
@@ -357,6 +352,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->po_total); ?></div>
@@ -367,6 +363,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-inv view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->inv_total); ?></div>
@@ -377,6 +374,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_submitted); ?></div>
@@ -389,6 +387,7 @@
             <?php elseif($level === 'supplier'): ?>
             
 
+                
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
@@ -398,6 +397,21 @@
                     </div>
                 </div>
 
+                
+                
+
+                
+                <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
+                    <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <div class="pipe-num"><?php echo e($pipeline->rpif_total); ?></div>
+                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-sub">
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> draft</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> submitted</span>
+                    </div>
+                </div>
+
+                
                 <div class="pipe-stage stage-rfq view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rfq_total); ?></div>
@@ -408,6 +422,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->quo_total); ?></div>
@@ -418,6 +433,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-po view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->po_sent); ?></div>
@@ -428,6 +444,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->inv_total); ?></div>
@@ -438,6 +455,7 @@
                     </div>
                 </div>
 
+                
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_total); ?></div>
@@ -457,6 +475,18 @@
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
                     <div class="pipe-label">Purchase Info</div>
                     <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> offered</span></div>
+                </div>
+                <div class="pipe-stage stage-so" onclick="window.location='/Buying/SupplierOffer'">
+                    <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <div class="pipe-num"><?php echo e($pipeline->so_total); ?></div>
+                    <div class="pipe-label">Purchase Info Supplier</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->so_draft); ?> draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->so_submitted); ?> submitted</span></div>
+                </div>
+                <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
+                    <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <div class="pipe-num"><?php echo e($pipeline->rpif_total); ?></div>
+                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> submitted</span></div>
                 </div>
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
@@ -549,329 +579,256 @@
             <div class="stat-info"><div class="stat-label">Awaiting Confirm</div><div class="stat-val"><?php echo e($pipeline->sj_submitted); ?> <small>to scan</small></div></div>
         </div>
     </div>
-    <?php endif; ?>
+    <?php endif; ?>    
 
     
-    <div class="dash-grid-3">
-        <div>
-            <?php if($level === 'admin pembelian'): ?>
-            
+    
 
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-cart-shopping"></i> My Purchase Orders <span class="cn">我的采购订单</span></div>
-                        <a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>PO Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentPO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $po): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-purple"><?php echo e($po->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td>
-                            <td class="td-r"><span class="amount-val"><?php echo e(number_format($po->GrandTotal ?? 0, 2)); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($po->Status ?? '') === 'sent'): ?><span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
+    
+    
+    <?php echo $__env->make('components._delivery_alerts', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span> <span class="badge-sm badge-viewonly">VIEW ONLY</span></div>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentPI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-amber"><?php echo e($pi->Code ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($pi->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c"><?php if($pi->OfferID): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span><?php endif; ?></td>
-                            <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->Status ?? 'draft')); ?>"><?php echo e($pi->Status ?? 'Draft'); ?></span></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
 
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Invoices <span class="cn">发票</span> <span class="badge-sm badge-viewonly">VIEW ONLY</span></div>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-pink"><?php echo e($inv->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
-                            <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($inv->Status ?? '') === 'sent'): ?><span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
+    
 
-            <?php elseif($level === 'supplier'): ?>
-            
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
-                        <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentPI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-amber"><?php echo e($pi->Code ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($pi->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c"><?php if($pi->OfferID): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span><?php endif; ?></td>
-                            <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->OfferStatus ?? 'draft')); ?>"><?php echo e($pi->OfferStatus ?? '-'); ?></span></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-lines"></i> My Quotations <span class="cn">我的报价单</span></div>
-                        <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-indigo"><?php echo e($q->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($q->Status ?? '') === 'approved'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Approved</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="4" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> My Invoices <span class="cn">我的发票</span></div>
-                        <a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-pink"><?php echo e($inv->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($inv->Status ?? '') === 'sent'): ?><span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="4" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> My Delivery Notes <span class="cn">我的送货单</span></div>
-                        <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>SJ Code</th><th>Date</th><th class="td-c">Items</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentSJ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sj): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-green"><?php echo e($sj->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="td-c"><?php echo e($sj->TotalItem ?? 0); ?></td>
-                            <td class="td-c"><?php $sjSts = strtolower($sj->Status ?? 'draft'); ?>
-                                <?php if($sjSts === 'received'): ?><span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
-                                <?php elseif($sjSts === 'submitted'): ?><span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                                <?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="4" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-            <?php else: ?>
-            
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Recent Purchase Information</div>
-                        <a href="/Buying/PurchaseInquiry" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentPI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-amber"><?php echo e($pi->Code ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($pi->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c"><?php if($pi->OfferID): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span><?php endif; ?></td>
-                            <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->Status ?? 'draft')); ?>"><?php echo e($pi->Status ?? 'Draft'); ?></span></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-paper-plane"></i> Recent RFQ</div>
-                        <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Ref No</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentRFQ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rfq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-blue"><?php echo e($rfq->RefNo ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($rfq->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c">
-                                <?php $rfqSts = strtolower($rfq->Status ?? 'pending'); ?>
-                                <?php if($rfqSts === 'replied'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
-                                <?php else: ?><span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span><?php endif; ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="4" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-lines"></i> Recent Quotations</div>
-                        <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Ref No</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-indigo"><?php echo e($q->RefNo ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($q->Status ?? '') === 'approved'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Approved</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="4" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-cart-shopping"></i> Recent Purchase Orders</div>
-                        <a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>PO Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentPO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $po): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-purple"><?php echo e($po->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td>
-                            <td class="td-r"><span class="amount-val"><?php echo e(number_format($po->GrandTotal ?? 0, 2)); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($po->Status ?? '') === 'sent'): ?><span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Recent Invoices</div>
-                        <a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-blue"><?php echo e($inv->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
-                            <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
-                            <td class="td-c"><?php if(strtolower($inv->Status ?? '') === 'sent'): ?><span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span><?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?></td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> Recent Delivery Notes</div>
-                        <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>SJ Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-c">Items</th><th class="td-c">Status</th></tr></thead><tbody>
-                        <?php $__empty_1 = true; $__currentLoopData = $recentSJ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sj): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <tr>
-                            <td><span class="code-chip chip-green"><?php echo e($sj->SW ?? '-'); ?></span></td>
-                            <td><span class="date-text"><?php echo e($sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-'); ?></span></td>
-                            <td class="hide-mobile"><span class="sup-text"><?php echo e($sj->Supplier ?? '-'); ?></span></td>
-                            <td class="td-c"><?php echo e($sj->TotalItem ?? 0); ?></td>
-                            <td class="td-c"><?php $sjSts = strtolower($sj->Status ?? 'draft'); ?>
-                                <?php if($sjSts === 'received'): ?><span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Received</span>
-                                <?php elseif($sjSts === 'submitted'): ?><span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                                <?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="5" class="dash-empty">No data</td></tr><?php endif; ?>
-                    </tbody></table></div>
-                </div></div>
-
-            <?php endif; ?>
-        </div>
+    <div class="dash-grid-main">
 
         
-        <div>
-            <?php if($level === 'admin pembelian'): ?>
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-ranking-star"></i> Top Suppliers</div></div>
-                    <div>
-                        <?php $__empty_1 = true; $__currentLoopData = $topSuppliers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ts): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <div class="sup-rank">
-                            <span class="sup-rank-no <?php echo e($loop->iteration === 1 ? 'gold' : ($loop->iteration === 2 ? 'silver' : ($loop->iteration === 3 ? 'bronze' : ''))); ?>"><?php echo e($loop->iteration); ?></span>
-                            <div class="sup-rank-info"><div class="sup-rank-name"><?php echo e($ts->Supplier); ?></div><div class="sup-rank-meta"><?php echo e($ts->po_count); ?> PO(s)</div></div>
-                            <div class="sup-rank-val"><?php echo e(number_format($ts->total_amount, 0, '.', ',')); ?></div>
-                        </div>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><div class="dash-empty">No supplier data</div><?php endif; ?>
-                    </div>
-                </div></div>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
+                <a href="<?php echo e($level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry'); ?>" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php if($level === 'supplier'): ?>
+                    <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open=<?php echo e($so->RefNo); ?>'">
+                        <td><span class="code-chip chip-amber"><?php echo e($so->Code ?? '-'); ?></span></td>
+                        <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
+                        <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
+                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e($so->Status ?? 'Draft'); ?></span></td>
+                        <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                        <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '<?php echo e($so->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                    </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php else: ?>
+                    <?php $__empty_1 = true; $__currentLoopData = $recentPI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <tr class="row-click" onclick="window.location='/Buying/PurchaseInquiry?open=<?php echo e($pi->SW); ?>'">
+                        <td><span class="code-chip chip-amber"><?php echo e($pi->Code ?? '-'); ?></span></td>
+                        <td><span class="date-text"><?php echo e($pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-'); ?></span></td>
+                        <td class="hide-mobile"><span class="sup-text"><?php echo e($pi->Remarks ?? '-'); ?></span></td>
+                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->Status ?? 'draft')); ?>"><?php echo e($pi->Status ?? 'Draft'); ?></span></td>
+                        <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $pi->last_step ?? 'PI', 'module' => 'PI'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                        <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PI', '<?php echo e($pi->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                    </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endif; ?>
+            </tbody></table></div>
+        </div></div>
 
-            <?php elseif($level === 'supplier'): ?>
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-chart-pie"></i> My Summary</div></div>
-                    <div style="padding:.75rem;">
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-paper-plane fa-xs" style="color:#1e40af;"></i> RFQ Pending</span><span class="summary-row-val"><?php echo e($pipeline->rfq_pending); ?></span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-file-lines fa-xs" style="color:#3730a3;"></i> Quotation Draft</span><span class="summary-row-val"><?php echo e($pipeline->quo_draft); ?></span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-cart-shopping fa-xs" style="color:var(--bd-purple);"></i> PO Received</span><span class="summary-row-val"><?php echo e($pipeline->po_sent); ?></span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-truck fa-xs" style="color:#1e40af;"></i> SJ In Transit</span><span class="summary-row-val"><?php echo e($pipeline->sj_submitted); ?></span></div>
-                        <div class="summary-row summary-row-highlight"><span class="summary-row-label"><i class="fa-solid fa-circle-check fa-xs"></i> SJ Confirmed</span><span class="summary-row-val"><?php echo e($pipeline->sj_received); ?></span></div>
-                    </div>
-                </div></div>
+        
+        <?php if($level === 'superuser'): ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> RPI Supplier <span class="cn">供应商报价</span></div>
+                <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open=<?php echo e($so->RefNo); ?>'">
+                    <td><span class="code-chip chip-orange"><?php echo e($so->Code ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e($so->Status ?? 'Draft'); ?></span></td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '<?php echo e($so->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+        <?php endif; ?>
 
-            <?php else: ?>
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-ranking-star"></i> Top Suppliers</div></div>
-                    <div>
-                        <?php $__empty_1 = true; $__currentLoopData = $topSuppliers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ts): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <div class="sup-rank">
-                            <span class="sup-rank-no <?php echo e($loop->iteration === 1 ? 'gold' : ($loop->iteration === 2 ? 'silver' : ($loop->iteration === 3 ? 'bronze' : ''))); ?>"><?php echo e($loop->iteration); ?></span>
-                            <div class="sup-rank-info"><div class="sup-rank-name"><?php echo e($ts->Supplier); ?></div><div class="sup-rank-meta"><?php echo e($ts->po_count); ?> PO(s)</div></div>
-                            <div class="sup-rank-val"><?php echo e(number_format($ts->total_amount, 0, '.', ',')); ?></div>
-                        </div>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><div class="dash-empty">No supplier data</div><?php endif; ?>
-                    </div>
-                </div></div>
+        
+        <?php if(in_array($level, ['supplier', 'superuser'])): ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> RPI Final <span class="cn">最终采购信息</span></div>
+                <a href="/Buying/RPIFinal" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentRPIF; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rpif): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open=<?php echo e($rpif->RefNo); ?>'">
+                    <td><span class="code-chip chip-teal"><?php echo e($rpif->Code ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($rpif->Remarks ?? '-'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($rpif->Status ?? 'draft')); ?>"><?php echo e($rpif->Status ?? 'Draft'); ?></span></td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $rpif->last_step ?? 'PIF', 'module' => 'PIF'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PIF', '<?php echo e($rpif->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+        <?php endif; ?>
 
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div></div>
-                    <div style="padding:.75rem;display:flex;flex-direction:column;gap:.5rem;">
-                        <a href="/scan" class="qa-link" style="border-color:#bbf7d0;background:#f0fdf4;">
-                            <i class="fa-solid fa-qrcode" style="color:#166534;font-size:.8rem;"></i>
-                            <span class="qa-link-label" style="color:#166534;">Scan Confirm SJ</span>
-                            <?php if($pipeline->sj_submitted > 0): ?><span class="qa-link-badge"><?php echo e($pipeline->sj_submitted); ?></span><?php endif; ?>
-                        </a>
-                        <a href="/Buying/PurchaseOrder" class="qa-link"><i class="fa-solid fa-plus" style="color:var(--bd-purple);font-size:.8rem;"></i><span class="qa-link-label">New Purchase Order</span></a>
-                        <a href="/Buying/PurchaseInvoice" class="qa-link"><i class="fa-solid fa-plus" style="color:#be185d;font-size:.8rem;"></i><span class="qa-link-label">New Invoice</span></a>
-                        <a href="/Buying/DeliveryNote" class="qa-link"><i class="fa-solid fa-plus" style="color:var(--bd-green);font-size:.8rem;"></i><span class="qa-link-label">New Delivery Note</span></a>
-                    </div>
-                </div></div>
-            <?php endif; ?>
-        </div>
+        
+        
+        <?php $rfqVO = in_array($level, ['supplier']); ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-paper-plane"></i> Request For Quotation <span class="cn">询价单</span>
+                    <?php if($rfqVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                </div>
+                <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentRFQ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rfq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="<?php echo e($rfqVO ? '' : 'row-click'); ?>" <?php if(!$rfqVO): ?> onclick="window.location='/Buying/RequestQuotation?open=<?php echo e($rfq->RefNo); ?>'" <?php endif; ?>>
+                    <td><span class="code-chip chip-blue"><?php echo e($rfq->Code ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($rfq->Remarks ?? '-'); ?></span></td>
+                    <td class="td-c">
+                        <?php if(strtolower($rfq->Status ?? '') === 'replied'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
+                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span><?php endif; ?>
+                    </td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $rfq->last_step ?? 'RFQ', 'module' => 'RFQ'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('RFQ', '<?php echo e($rfq->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+
+        
+        <?php $qtnVO = ($level === 'admin pembelian'); ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-file-lines"></i> Quotation <span class="cn">报价单</span>
+                    <?php if($qtnVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                </div>
+                <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="<?php echo e($qtnVO ? '' : 'row-click'); ?>" <?php if(!$qtnVO): ?> onclick="window.location='/Buying/Quotation?open=<?php echo e($q->RefNo); ?>'" <?php endif; ?>>
+                    <td><span class="code-chip chip-indigo"><?php echo e($q->Code ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($q->Status ?? 'draft')); ?>"><?php echo e($q->Status ?? 'Draft'); ?></span></td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $q->last_step ?? 'QTN', 'module' => 'QTN'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('QTN', '<?php echo e($q->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+
+        
+        <?php $poVO = ($level === 'supplier'); ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <?php echo e($poVO ? 'PO Received' : 'Purchase Orders'); ?>
+
+                    <span class="cn"><?php echo e($poVO ? '已收采购订单' : '采购订单'); ?></span>
+                    <?php if($poVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                    <?php if($poVO && ($pendingPOtoInvoice ?? 0) > 0): ?>
+                        <span class="badge-sm" style="background:#ef4444;color:#fff;"><?php echo e($pendingPOtoInvoice); ?> new</span>
+                    <?php endif; ?>
+                </div>
+                <?php if(!$poVO): ?><a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>PO Code</th><th>Date</th>
+                <?php if(!$poVO): ?><th class="hide-mobile">Supplier</th><?php endif; ?>
+                <th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $poList = $poVO ? $recentPOReceived : $recentPO; ?>
+                <?php $__empty_1 = true; $__currentLoopData = $poList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $po): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="<?php echo e($poVO ? 'row-click' : 'row-click'); ?>" onclick="<?php echo e($poVO ? 'openPOModal('.$po->ID.')' : "window.location='/Buying/PurchaseOrder?open=".$po->ID."'"); ?>">
+                    <td><span class="code-chip chip-purple"><?php echo e($po->SW ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <?php if(!$poVO): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td><?php endif; ?>
+                    <td class="td-r"><span class="amount-val"><?php echo e(number_format($po->GrandTotal ?? 0, 2)); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower(str_replace(' ', '', $po->Status ?? 'draft'))); ?>"><?php echo e($po->Status ?? 'Draft'); ?></span></td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '<?php echo e($po->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($poVO ? 6 : 7); ?>" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+
+        
+        <?php $invVO = ($level === 'admin pembelian'); ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <?php echo e($level === 'supplier' ? 'My Invoices' : 'Invoices'); ?>
+
+                    <span class="cn">发票</span>
+                    <?php if($invVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                </div>
+                <?php if(!$invVO): ?><a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="<?php echo e($invVO ? '' : 'row-click'); ?>" <?php if(!$invVO): ?> onclick="window.location='/Buying/PurchaseInvoice?open=<?php echo e($inv->ID); ?>'" <?php endif; ?>>
+                    <td><span class="code-chip chip-pink"><?php echo e($inv->SW ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
+                    <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($inv->Status ?? 'draft')); ?>"><?php echo e($inv->Status ?? 'Draft'); ?></span></td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '<?php echo e($inv->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="7" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+
+        
+        <?php if(in_array($level, ['supplier', 'superuser'])): ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> <?php echo e($level === 'supplier' ? 'My Delivery Notes' : 'Delivery Notes'); ?> <span class="cn">送货单</span></div>
+                <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>SJ Code</th><th>Date</th><?php if($level === 'superuser'): ?><th class="hide-mobile">Supplier</th><?php endif; ?><th class="td-c">Items</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                <?php $__empty_1 = true; $__currentLoopData = $recentSJ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sj): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open=<?php echo e($sj->ID); ?>'">
+                    <td><span class="code-chip chip-green"><?php echo e($sj->SW ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <?php if($level === 'superuser'): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($sj->Supplier ?? '-'); ?></span></td><?php endif; ?>
+                    <td class="td-c"><?php echo e($sj->TotalItem ?? 0); ?></td>
+                    <td class="td-c">
+                        <?php $sjSts = strtolower($sj->Status ?? 'draft'); ?>
+                        <?php if($sjSts === 'received'): ?><span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
+                        <?php elseif($sjSts === 'submitted'): ?><span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
+                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?>
+                    </td>
+                    <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '<?php echo e($sj->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($level === 'superuser' ? 7 : 6); ?>" class="dash-empty">No data</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+        <?php endif; ?>
+
     </div>
+
+    <?php echo $__env->make('layouts.InformasiPurchaseInformation.po_detail_modal', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 </div><?php /**PATH /var/www/lestari_buying/resources/views/layouts/InformasiPurchaseInformation/infopurchase.blade.php ENDPATH**/ ?>

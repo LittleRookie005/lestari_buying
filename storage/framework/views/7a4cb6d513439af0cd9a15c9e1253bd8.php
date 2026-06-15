@@ -210,7 +210,7 @@
     <span>Items · <span id="itemCountLabel"><?php echo e($countItems); ?></span> rows</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items dari Quotation
+        <i class="fa-solid fa-list-check fa-sm"></i> Get Items from Quotation
     </button>
 </div>
 <div class="po-tbl-outer">
@@ -637,7 +637,7 @@
 
         if (filtered.length === 0) {
             body.innerHTML =
-                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Tidak ada item tersedia.</td></tr>`;
+                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available.</td></tr>`;
             updateGiCount();
             return;
         }

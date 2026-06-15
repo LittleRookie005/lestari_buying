@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Controller;
 use App\Mail\GeneralMail;
 
+use App\Helpers\StatusTracker;
+
 class PurchaseInvoiceController extends Controller{
 
     private function SetReturn($success, $message, $data, $error){
@@ -283,7 +285,7 @@ class PurchaseInvoiceController extends Controller{
                 JOIN unit UU         ON POI.Unit     = UU.ID
                 JOIN unit UC         ON POI.Currency  = UC.ID
             WHERE
-                PO.Status = 'Sent'
+                PO.Status IN ('Sent', 'Partial Delivery', 'Fully Delivered', 'Partial Invoice')
                 AND (PO.Active IS NULL OR PO.Active <> 'C')
             ORDER BY
                 POI.IDM DESC, POI.Ordinal
@@ -337,7 +339,7 @@ class PurchaseInvoiceController extends Controller{
         $required = [
             'trans_date'    => 'Invoice Date',
             'currency'      => 'Currency',
-            'exchangerate'  => 'Exchange Rate',
+            // 'exchangerate'  => 'Exchange Rate',
             'supplier'      => 'Supplier',
             'payment_terms' => 'Payment Terms',
         ];
@@ -573,6 +575,8 @@ class PurchaseInvoiceController extends Controller{
                     'Note'        => $charge['note'] ?? null,
                 ]);
             }
+
+            StatusTracker::onSave('INV', $idInv);
 
             DB::commit();
             $msg = $existing ? 'Invoice updated successfully.' : 'Invoice draft saved successfully.';
@@ -1124,6 +1128,8 @@ class PurchaseInvoiceController extends Controller{
 
                 $sjCreated = $idSJ ? true : false;
             }
+
+            StatusTracker::onSubmit('INV', $idInv);
 
             DB::commit();
 

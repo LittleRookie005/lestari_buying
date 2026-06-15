@@ -496,7 +496,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
                     <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Invoice
                 </button>

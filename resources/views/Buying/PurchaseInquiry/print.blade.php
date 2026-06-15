@@ -208,7 +208,9 @@
                 <th style="width:4%">UOM<span class="th-cn">单位</span></th>
                 <th style="width:5%">Curr<span class="th-cn">货币</span></th>
                 <th style="width:8%">Price<span class="th-cn">单价</span></th>
-                <th>Supplier<span class="th-cn">供应商</span></th>
+                @if (session('LevelUser') == "Superuser")
+                    <th>Supplier<span class="th-cn">供应商</span></th>
+                @endif
                 <th>Note<span class="th-cn">说明</span></th>
             </tr>
         </thead>
@@ -264,7 +266,9 @@
                         @endif
                         <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
                         <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
-                        <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
+                        @if (session('LevelUser') == "Superuser")
+                            <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
+                        @endif
                         <td class="td-left">{{ $detail->Note ?? '-' }}</td>
                     </tr>
                     @endforeach

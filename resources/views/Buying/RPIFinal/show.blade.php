@@ -178,7 +178,7 @@
             <span class="d-none d-sm-inline">Back</span>
         </button>
 
-        @if($mode === 'view' || $mode === 'final')
+        @if($mode === 'view' || $mode === 'submitted')
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
                 <span class="d-none d-sm-inline">Print</span>
@@ -221,7 +221,7 @@
                 <span class="d-none d-sm-inline">Finalize</span>
                 <span class="d-sm-none">Final</span>
             </button>
-        @elseif($mode === 'final')
+        @elseif($mode === 'submitted')
             <span class="badge-final-ph">
                 <i class="fa-solid fa-circle-check fa-xs"></i> Finalized
             </span>
@@ -242,15 +242,25 @@
         </div>
         <div class="col-6 col-md doc-field">
             <label>Status</label>
-            <div class="doc-val">
-                @if($Header->Status === 'Final')
-                    <span class="badge-status bs-final">Final</span>
+            {{-- <div class="doc-val">
+                @if($Header->Status === 'Submitted')
+                    <span class="badge-status bs-final">Submitted</span>
                 @elseif($Header->Status === 'Draft')
                     <span class="badge-status bs-draft">Draft</span>
                 @else
                     <span class="badge-status bs-offer">New</span>
                 @endif
-            </div>
+            </div> --}}
+
+            <div class="doc-val">
+                @if(empty($Header->Status))
+                    <span class="badge-status bs-offer">New</span>
+                @elseif($Header->Status === 'Draft')
+                    <span class="badge-status bs-draft">Draft</span>
+                @else
+                    <span class="badge-status bs-final">{{$Header->Status}}</span>
+                @endif
+            </div>            
         </div>
         <div class="col-6 col-md doc-field">
             <label>Entry</label>
@@ -261,7 +271,7 @@
         <div class="doc-field">
             <label>Remarks</label>
             <textarea id="rpifRemarks" class="rpif-remarks-input"
-                {{ ($mode === 'final') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
+                {{ ($mode === 'submitted') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
         </div>
     </div>
 </div>
@@ -296,6 +306,7 @@
                     <th style="width:90px;">Price</th>
                     <th class="th-l" style="min-width:100px;">Supplier</th>
                     <th class="th-l" style="min-width:80px;">Note</th>
+                    <th style="width:40px;"></th>
                 </tr>
             </thead>
             <tbody>
@@ -308,9 +319,26 @@
                                 <div class="item-title">{{ $item->Product }}</div>
                                 <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div>
                             </div>
-                            {{-- <div class="item-qty" style="margin-left:auto;">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div> --}}
                         </div>
                     </td>
+                    <td style="padding:.5rem .75rem;text-align:center;vertical-align:middle;">
+                        <button class="btn-del-group" data-item="{{ $item->Ordinal }}"
+                            onclick="deleteItemGroup({{ $item->Ordinal }})"
+                            style="display:none;width:28px;height:28px;border:none;border-radius:50%;
+                                background:#fee2e2;color:#dc2626;cursor:pointer;font-size:12px;
+                                align-items:center;justify-content:center;">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                    {{-- <td colspan="12" style="padding:.5rem 1rem;">
+                        <div style="display:flex;align-items:center;gap:.625rem;">
+                            <div class="item-no">{{ $item->Ordinal }}</div>
+                            <div>
+                                <div class="item-title">{{ $item->Product }}</div>
+                                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div>
+                            </div>
+                        </div>
+                    </td> --}}
                 </tr>
                 @foreach ($item->Detail as $detail)
                     @php
@@ -351,6 +379,7 @@
                         </td>
                         <td class="td-l">{{ $detail->Supplier }}</td>
                         <td class="td-l text-muted" style="font-size:.75rem;">{{ $detail->Note ?? '-' }}</td>
+                        <td></td>
                     </tr>
                 @endforeach
                 @endforeach
@@ -450,12 +479,88 @@ var currentMode = INIT_MODE;
 
 // ── INIT ──
 (function init() {
-    if (currentMode === 'view' || currentMode === 'final') {
+    if (currentMode === 'view' || currentMode === 'submitted') {
         restoreSaved();
         setAllDisabled(true);
     }
+    refreshDeleteButtons();
     updateUI();
 })();
+
+// Tampilkan tombol delete hanya saat mode create/edit
+function refreshDeleteButtons() {
+    var canDel = (currentMode === 'create' || currentMode === 'edit');
+    document.querySelectorAll('.btn-del-group').forEach(function(btn) {
+        btn.style.display = canDel ? 'inline-flex' : 'none';
+    });
+}
+
+function deleteItemGroup(itemOrdinal) {
+    var remainingItems = document.querySelectorAll('.btn-del-group').length;
+    if (remainingItems <= 1) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Cannot remove',
+            text: 'At least one item must remain.',
+            timer: 1500,
+            showConfirmButton: false
+        });
+        return;
+    }
+
+    Swal.fire({
+        icon: 'warning',
+        title: 'Remove this item?',
+        text: 'All offers for item no. ' + itemOrdinal + ' will be removed.',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, remove',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#dc2626',
+        buttonsStyling: false,
+
+        customClass: {
+            confirmButton: 'btn btn-success',
+            cancelButton: 'btn btn-outline-secondary me-2'
+        },
+    }).then(function(result) {
+        if (!result.isConfirmed) return;
+
+        // Hapus dari sel object
+        delete sel[itemOrdinal];
+
+        // Hapus dari data object semua key yang item-nya sama
+        Object.keys(data).forEach(function(rowKey) {
+            if (data[rowKey].item == itemOrdinal) {
+                delete data[rowKey];
+            }
+        });
+
+        // Hapus rows dari DOM — group header + semua detail rows
+        document.querySelectorAll('tr[data-row]').forEach(function(tr) {
+            var parts = tr.dataset.row.split('-');
+            if (parseInt(parts[0]) === itemOrdinal) tr.remove();
+        });
+        // Hapus group header row (yang tidak punya data-row)
+        document.querySelectorAll('.btn-del-group[data-item="' + itemOrdinal + '"]').forEach(function(btn) {
+            btn.closest('tr').remove();
+        });
+
+        // Hapus mobile card group
+        var mobileGroup = document.querySelector('.item-group-mobile[data-item="' + itemOrdinal + '"]');
+        if (mobileGroup) mobileGroup.remove();
+
+        // Update TOTAL dan summary
+        TOTAL = TOTAL - 1;
+        updateUI();
+
+        // Update nomor selCount di summary bar
+        var totalEl = document.querySelector('.summary-bar strong:first-child');
+        if (totalEl) totalEl.textContent = TOTAL;
+    });
+}
+
+// Expose ke global
+window.deleteItemGroup = deleteItemGroup;
 
 function restoreSaved() {
     Object.keys(saved).forEach(function(rowKey) {
@@ -506,6 +611,7 @@ function selectCard(name, val, card) {
 function enterEditMode() {
     currentMode = 'edit';
     setAllDisabled(false);
+    refreshDeleteButtons();
     hide('btnEdit'); hide('btnSubmit'); hide('btnPrint');
     show('btnResetEdit'); show('btnCancelEdit'); show('btnUpdate');
     updateUI();
@@ -514,6 +620,7 @@ function enterEditMode() {
 function cancelEditMode() {
     currentMode = 'view';
     hardReset(); restoreSaved(); setAllDisabled(true);
+    refreshDeleteButtons();
     show('btnEdit'); show('btnSubmit'); show('btnPrint');
     hide('btnResetEdit'); hide('btnCancelEdit'); hide('btnUpdate');
 }
@@ -618,6 +725,7 @@ function openConfirmModal(mode) {
 }
 
 function doSave() {
+    
     $.ajax({ 
         type: 'POST', 
         url: '/Buying/RPIFinal/save', 

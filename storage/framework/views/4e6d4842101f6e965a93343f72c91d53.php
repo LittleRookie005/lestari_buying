@@ -47,12 +47,32 @@ function setFilter(f, tab) {
 function filterTable() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     document.querySelectorAll('#poTable tbody tr[data-id]').forEach(row => {
+        // const matchSearch = !q || row.dataset.search.includes(q);
+        // const statusPO    = row.dataset.statusPo;
+        // const matchFilter = currentFilter === 'all'
+        //     || (currentFilter === 'draft' && statusPO === 'draft')
+        //     || (currentFilter === 'sent'  && statusPO === 'sent');
+        // row.style.display = matchSearch && matchFilter ? '' : 'none';
+
         const matchSearch = !q || row.dataset.search.includes(q);
-        const statusPO    = row.dataset.statusPo;
-        const matchFilter = currentFilter === 'all'
-            || (currentFilter === 'draft' && statusPO === 'draft')
-            || (currentFilter === 'sent'  && statusPO === 'sent');
-        row.style.display = matchSearch && matchFilter ? '' : 'none';
+        // const matchFilter = currentFilter === 'all' || row.dataset.status === currentFilter;
+        const status = row.dataset.status;
+ 
+        let matchFilter = false;
+        if (currentFilter === 'all') {
+            matchFilter = true;
+        } else if (currentFilter === 'new') {
+            matchFilter = (status === 'new' || status === '' || status === 'null');
+        } else if (currentFilter === 'draft') {
+            matchFilter = (status === 'draft');
+        } else if (currentFilter === 'rejected') {
+            matchFilter = (status === 'rejected');
+        } else if (currentFilter === 'sent') {
+            // Sent = everything except new, draft, rejected
+            matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
+        }
+
+        row.style.display = (matchSearch && matchFilter) ? '' : 'none';
     });
 }
 
@@ -100,6 +120,11 @@ function klikProses(id_po) {
         }
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
 
 function klikBack() {
     document.getElementById('tampil').innerHTML = '';

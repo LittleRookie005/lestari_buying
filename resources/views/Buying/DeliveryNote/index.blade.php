@@ -354,5 +354,10 @@ function klikBack() {
     $('.pi-index-wrap').removeClass('d-none');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
 </script>
 @endsection

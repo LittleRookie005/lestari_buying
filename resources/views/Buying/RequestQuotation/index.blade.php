@@ -87,7 +87,7 @@
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('sent',this)">Sent</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                 </div>
 
                 <div class="so-table-wrap">
@@ -109,7 +109,7 @@
                                 @php $sts = strtolower($item->RFQStatus ?? 'new'); @endphp
                                 <tr data-sw="{{ $item->SW }}"
                                     data-status="{{ $sts === '' || $sts === 'null' ? 'new' : $sts }}"
-                                    data-search="{{ strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??'')) }}">
+                                    data-search="{{ strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->SW }}')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
@@ -120,7 +120,7 @@
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
                                         @else<span class="badge-null">Not Created</span>
                                         @endif --}}
-                                        @if($sts==='Sent')<span class="badge-sent">Sent</span>
+                                        @if($sts==='Submitted')<span class="badge-sent">Submitted</span>
                                         @elseif($sts==='Rejected')<span class="badge-rejected">Rejected</span>
                                         @elseif($sts==='Draft')<span class="badge-draft">Draft</span>
                                         @elseif($sts === 'new')<span class="badge-null">Not Created</span>
@@ -198,7 +198,7 @@ function filterTable() {
             matchFilter = (status === 'draft');
         } else if (currentFilter === 'rejected') {
             matchFilter = (status === 'rejected');
-        } else if (currentFilter === 'sent') {
+        } else if (currentFilter === 'submitted') {
             // Sent = everything except new, draft, rejected
             matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
@@ -241,6 +241,11 @@ function klikProses(id_purchaseinquiry) {
         }
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
 
 </script>
 @endsection

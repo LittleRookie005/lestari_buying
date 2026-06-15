@@ -111,7 +111,7 @@
         </button>
 
         {{-- Print — only when RFQ exists (Draft or Sent) --}}
-        @if($mode === 'view' || $mode === 'sent')
+        @if($mode === 'view' || $mode === 'submitted')
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
                 <span class="d-none d-sm-inline">Print</span>
@@ -151,7 +151,7 @@
             </button>
 
         {{-- Badge — when already sent --}}
-        @elseif($mode === 'sent')
+        @elseif($mode === 'submitted')
             <span class="badge-sent-ph">
                 <i class="fa-solid fa-circle-check fa-xs"></i> {{ $Header->Status }}
             </span>
@@ -172,15 +172,24 @@
         </div>
         <div class="col-6 col-md doc-field">
             <label>Status</label>
-            <div class="doc-val">
-                @if($Header->Status === 'Sent')
-                    <span class="badge-status bs-sent">Sent</span>
+            {{-- <div class="doc-val">
+                @if($Header->Status === 'Submitted')
+                    <span class="badge-status bs-sent">Submitted</span>
                 @elseif($Header->Status === 'Draft')
                     <span class="badge-status bs-draft">Draft</span>
                 @else
                     <span class="badge-status bs-new">New</span>
                 @endif
-            </div>
+            </div> --}}
+            <div class="doc-val">
+                @if(empty($Header->Status))
+                    <span class="badge-status bs-offer">New</span>
+                @elseif($Header->Status === 'Draft')
+                    <span class="badge-status bs-draft">Draft</span>
+                @else
+                    <span class="badge-status bs-final">{{$Header->Status}}</span>
+                @endif
+            </div>               
         </div>
         <div class="col-6 col-md doc-field">
             <label>Entry</label>
@@ -191,7 +200,7 @@
         <div class="doc-field">
             <label>Remarks</label>
             <textarea id="rfqRemarks" class="rfq-remarks-input"
-                {{ ($mode === 'sent' || $mode === 'view') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
+                {{ ($mode === 'submitted' || $mode === 'view') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
         </div>
     </div>
 </div>

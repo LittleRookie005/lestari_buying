@@ -146,7 +146,7 @@
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('final',this)">Final</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                 </div>
 
                 <div class="so-table-wrap">
@@ -168,14 +168,14 @@
                                 @php $sts = strtolower($item->Status ?? 'new'); @endphp
                                 <tr data-sw="{{ $item->SW }}"
                                     data-status="{{ $sts === '' || $sts === 'null' ? 'new' : $sts }}"
-                                    data-search="{{ strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??'')) }}">
+                                    data-search="{{ strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->SW }}')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDateFinal ? date('d M Y', strtotime($item->TransDateFinal)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;">
-                                        @if($sts === 'final')<span class="badge-final">Final</span>
+                                        @if($sts === 'submitted')<span class="badge-final">Submitted</span>
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
                                         @elseif($sts === 'new')<span class="badge-null">Not Created</span>
                                         @else<span class="badge-draft">{{ $item->Status }}</span>
@@ -226,9 +226,26 @@ function setFilter(f, tab) {
 function filterTable() {
     const q = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
     document.querySelectorAll('#soTable tbody tr[data-sw]').forEach(row => {
-        const matchSearch = !q || row.dataset.search.includes(q);
-        const status = row.dataset.status;
+        // const matchSearch = !q || row.dataset.search.includes(q);
+        // const status = row.dataset.status;
 
+        // let matchFilter = false;
+        // if (currentFilter === 'all') {
+        //     matchFilter = true;
+        // } else if (currentFilter === 'new') {
+        //     matchFilter = (status === 'new' || status === '' || status === 'null');
+        // } else if (currentFilter === 'draft') {
+        //     matchFilter = (status === 'draft');
+        // } else if (currentFilter === 'submitted') {
+        //     matchFilter = (status === 'submitted');
+        // }
+
+        // row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+
+        const matchSearch = !q || row.dataset.search.includes(q);
+        // const matchFilter = currentFilter === 'all' || row.dataset.status === currentFilter;
+        const status = row.dataset.status;
+ 
         let matchFilter = false;
         if (currentFilter === 'all') {
             matchFilter = true;
@@ -236,11 +253,14 @@ function filterTable() {
             matchFilter = (status === 'new' || status === '' || status === 'null');
         } else if (currentFilter === 'draft') {
             matchFilter = (status === 'draft');
-        } else if (currentFilter === 'final') {
-            matchFilter = (status === 'final');
+        } else if (currentFilter === 'rejected') {
+            matchFilter = (status === 'rejected');
+        } else if (currentFilter === 'submitted') {
+            // Sent = everything except new, draft, rejected
+            matchFilter = (status !== 'new' && status !== '' && status !== 'null' && status !== 'draft' && status !== 'rejected');
         }
 
-        row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+        row.style.display = (matchSearch && matchFilter) ? '' : 'none';        
     });
 }
 
@@ -322,6 +342,11 @@ function klikProses(id_purchaseinquiry) {
         }
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    var openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
 
 </script>
 @endsection

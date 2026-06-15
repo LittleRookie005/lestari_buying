@@ -101,7 +101,7 @@
                         data-status="{{ strtolower($q->StatusPI ?? 'draft') }}"
                         data-payment="{{ strtolower($q->PaymentStatus ?? 'unpaid') }}"
                         data-search="{{ strtolower(($q->Supplier ?? '') . ' ' . ($q->CodePI ?? '')) }}"
-                        id="row-{{ $q->ID }}">
+                        id="row-{{ $q->ID }}" onclick="klikProses({{ $q->ID }})">
 
                         <td class="td-num" data-label="No.">{{ $loop->iteration }}</td>
 

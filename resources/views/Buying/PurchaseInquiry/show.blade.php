@@ -13,7 +13,9 @@
                     <th>UOM</th>
                     <th>Currency</th>
                     <th>Price</th>
-                    <th>Supplier</th>
+                    @if (session('LevelUser') == "Superuser")
+                        <th>Supplier</th>
+                    @endif
                     <th>Remarks</th>
                     <th>Attachment</th>
                     <th>Attachment Supplier</th>
@@ -114,10 +116,12 @@
                                 <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="{{ $detail->Price }}" disabled>
                             </td>
 
+                            @if (session('LevelUser') == "Superuser")
                             {{-- Supplier - per detail --}}
-                            <td class="m-0 p-0 text-center align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="{{ $detail->Supplier }}" disabled>
-                            </td>
+                                <td class="m-0 p-0 text-center align-middle">
+                                    <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="{{ $detail->Supplier }}" disabled>
+                                </td>
+                            @endif
 
                             {{-- Note - per detail --}}
                             <td class="m-0 p-0 align-middle">
@@ -270,11 +274,13 @@
                         <td class="m-0 p-0 text-center align-middle">
                             <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" disabled>
                         </td>
-
+                        
+                        @if (session('LevelUser') == "Superuser")
                         {{-- Supplier - per detail --}}
                         <td class="m-0 p-0 text-center align-middle">
                             <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="" disabled>
                         </td>
+                        @endif
 
                         {{-- Note - per detail --}}
                         <td class="m-0 p-0 align-middle">

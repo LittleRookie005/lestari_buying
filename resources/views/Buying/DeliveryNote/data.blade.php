@@ -86,7 +86,7 @@
                     <tr data-id="{{ $q->ID }}"
                         data-status="{{ strtolower($q->StatusSJ ?? 'draft') }}"
                         data-search="{{ strtolower(($q->Supplier ?? '') . ' ' . ($q->CodeSJ ?? '')) }}"
-                        id="row-{{ $q->ID }}">
+                        id="row-{{ $q->ID }}" onclick="klikProses({{ $q->ID }})">
 
                         <td class="td-num" data-label="No.">{{ $loop->iteration }}</td>
 

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB as FacadesDB;
 use App\Mail\GeneralMail;
 use Illuminate\Support\Facades\Mail;
 
+use App\Helpers\StatusTracker;
+
 class RPIFinalController extends Controller{
     private function SetReturn($success,$message,$data,$error){
         $data_return = [
@@ -55,10 +57,11 @@ class RPIFinalController extends Controller{
                 A.Active = 'P' 
                 AND B.Active = 'P' 
             ORDER BY
-                C.ID DESC,
+            A.ID DESC,
+            C.ID DESC,
             C.TransDate DESC,
             B.TransDate DESC
-        ");
+        ");   
 
         return view('Buying.RPIFinal.index',compact('today','listuom','dataRFI'));
     }
@@ -105,11 +108,17 @@ class RPIFinalController extends Controller{
         }
         $Header = $getHeader[0];
 
-        $mode = match($Header->Status) {
-            'Draft' => 'view',
-            'Final' => 'final',
-            default => 'create',
-        };        
+        // $mode = match($Header->Status) {
+        //     'Draft' => 'view',
+        //     'Submitted' => 'submitted',
+        //     default => 'create',
+        // };        
+
+        $mode = match (true) {
+            empty($Header->Status) => 'create',
+            $Header->Status === 'Draft' => 'view',
+            default => 'submitted',
+        };
 
         $items = FacadesDB::select("
         SELECT
@@ -172,6 +181,63 @@ class RPIFinalController extends Controller{
         $countItems = count($items);
 
         // Retrieve saved RPI Final selections
+        // $savedSelections = [];
+        // if ($Header->idRPIF) {
+        //     $rows = FacadesDB::select("
+        //         SELECT 
+        //             R.LinkOrd,
+        //             R.LinkDetail,
+        //             R.Qty,
+        //             R.Price,
+        //             R.Supplier,
+        //             R.Product,
+        //             R.ProductChinese,
+        //             UC.SW  AS CurrencySW,
+        //             UU.SW  AS UnitSW
+        //         FROM rpifinalitem R
+        //         JOIN unit UC ON R.Currency = UC.ID
+        //         JOIN unit UU ON R.Unit     = UU.ID
+        //         WHERE R.IDM = ?
+        //         ORDER BY R.Ordinal
+        //     ", [$Header->idRPIF]);
+
+        //     foreach ($rows as $r) {
+        //         $savedSelections["{$r->LinkOrd}-{$r->LinkDetail}"] = [
+        //             'Qty'           => $r->Qty,
+        //             'Price'         => $r->Price,
+        //             'Supplier'      => $r->Supplier,
+        //             'Product'       => $r->Product,
+        //             'ProductChinese'=> $r->ProductChinese,
+        //             'Currency'      => $r->CurrencySW,
+        //             'UOM'           => $r->UnitSW,
+        //         ];
+        //     }
+        // }       
+
+        // $jsData = collect($items)->flatMap(function($item) {
+        //     return collect($item->Detail)->mapWithKeys(function($detail) use ($item) {
+        //         return [
+        //             $item->Ordinal . '-' . $detail->Ordinal => [
+        //                 'item'      => (int) $item->Ordinal,
+        //                 'product_name' => $item->Product,
+        //                 'chinese_name' => $item->ProdChinese,
+        //                 'qty'       => (float) $item->Qty,
+        //                 'qty_original'   => (float) $item->Qty,
+        //                 'uom'       => $item->UOM,
+        //                 'supplier'  => $detail->Supplier,
+        //                 'cur'       => $detail->Kurs,
+        //                 'price_fmt'    => number_format($detail->Price, 2),
+        //                 'price_raw'    => (float) $detail->Price,
+        //                 'price_original' => (float) $detail->Price,
+        //                 'linkID'    => (int) ($detail->LinkID ?? 0),
+        //                 'linkOrd'   => (int) ($detail->LinkOrd ?? 0),
+        //                 'detailOrd' => (int) $detail->Ordinal,
+        //             ]
+        //         ];
+        //     });
+        // })->all();        
+
+        // ── Build savedSelections ──
         $savedSelections = [];
         if ($Header->idRPIF) {
             $rows = FacadesDB::select("
@@ -183,51 +249,103 @@ class RPIFinalController extends Controller{
                     R.Supplier,
                     R.Product,
                     R.ProductChinese,
-                    UC.SW  AS CurrencySW,
-                    UU.SW  AS UnitSW
+                    UC.SW AS CurrencySW,
+                    UU.SW AS UnitSW
                 FROM rpifinalitem R
                 JOIN unit UC ON R.Currency = UC.ID
-                JOIN unit UU ON R.Unit     = UU.ID
+                JOIN unit UU ON R.Unit = UU.ID
                 WHERE R.IDM = ?
                 ORDER BY R.Ordinal
             ", [$Header->idRPIF]);
 
             foreach ($rows as $r) {
+                // Key: "LinkOrd-LinkDetail" → cocok dengan OrdSupOffer + detail Ordinal asli
                 $savedSelections["{$r->LinkOrd}-{$r->LinkDetail}"] = [
-                    'Qty'           => $r->Qty,
-                    'Price'         => $r->Price,
-                    'Supplier'      => $r->Supplier,
-                    'Product'       => $r->Product,
-                    'ProductChinese'=> $r->ProductChinese,
-                    'Currency'      => $r->CurrencySW,
-                    'UOM'           => $r->UnitSW,
+                    'Qty'            => $r->Qty,
+                    'Price'          => $r->Price,
+                    'Supplier'       => $r->Supplier,
+                    'Product'        => $r->Product,
+                    'ProductChinese' => $r->ProductChinese,
+                    'Currency'       => $r->CurrencySW,
+                    'UOM'            => $r->UnitSW,
                 ];
             }
-        }       
+        }
 
+        // ── Filter & renumber untuk Draft/Submitted (sudah pernah save) ──
+        if ($Header->idRPIF && in_array($Header->Status, ['Submitted'])) {
+
+            // 1. Filter detail per item: hanya yang ada di rpifinalitem
+            foreach ($items as $key => $value) {
+                $items[$key]->Detail = array_values(array_filter(
+                    $items[$key]->Detail,
+                    fn($d) => isset($savedSelections["{$value->OrdSupOffer}-{$d->Ordinal}"])
+                ));
+                $items[$key]->CountOffers = count($items[$key]->Detail);
+            }
+
+            // 2. Filter item yang semua detail-nya terhapus
+            $items = array_values(array_filter(
+                $items,
+                fn($item) => count($item->Detail) > 0
+            ));
+
+            // 3. Simpan OriginalOrdinal sebelum renumber (untuk remap savedSelections)
+            foreach ($items as $i => $item) {
+                $items[$i]->OriginalOrdinal = $item->Ordinal;
+                foreach ($item->Detail as $j => $detail) {
+                    $items[$i]->Detail[$j]->OriginalOrdinal = $detail->Ordinal;
+                }
+            }
+
+            // 4. Renumber
+            foreach ($items as $i => $item) {
+                $items[$i]->Ordinal = $i + 1;
+                foreach ($item->Detail as $j => $detail) {
+                    $items[$i]->Detail[$j]->Ordinal = $j + 1;
+                }
+            }
+
+            $countItems = count($items);
+
+            // 5. Remap savedSelections ke key ordinal baru
+            $remappedSaved = [];
+            foreach ($items as $item) {
+                foreach ($item->Detail as $detail) {
+                    $oldKey = "{$item->OrdSupOffer}-{$detail->OriginalOrdinal}";
+                    if (isset($savedSelections[$oldKey])) {
+                        $newKey = "{$item->Ordinal}-{$detail->Ordinal}";
+                        $remappedSaved[$newKey] = $savedSelections[$oldKey];
+                    }
+                }
+            }
+            $savedSelections = $remappedSaved;
+        }
+
+        // ── Build jsData ──
         $jsData = collect($items)->flatMap(function($item) {
             return collect($item->Detail)->mapWithKeys(function($detail) use ($item) {
                 return [
                     $item->Ordinal . '-' . $detail->Ordinal => [
-                        'item'      => (int) $item->Ordinal,
-                        'product_name' => $item->Product,
-                        'chinese_name' => $item->ProdChinese,
-                        'qty'       => (float) $item->Qty,
+                        'item'           => (int) $item->Ordinal,
+                        'product_name'   => $item->Product,
+                        'chinese_name'   => $item->ProdChinese,
+                        'qty'            => (float) $item->Qty,
                         'qty_original'   => (float) $item->Qty,
-                        'uom'       => $item->UOM,
-                        'supplier'  => $detail->Supplier,
-                        'cur'       => $detail->Kurs,
-                        'price_fmt'    => number_format($detail->Price, 2),
-                        'price_raw'    => (float) $detail->Price,
+                        'uom'            => $item->UOM,
+                        'supplier'       => $detail->Supplier,
+                        'cur'            => $detail->Kurs,
+                        'price_fmt'      => number_format($detail->Price, 2),
+                        'price_raw'      => (float) $detail->Price,
                         'price_original' => (float) $detail->Price,
-                        'linkID'    => (int) ($detail->LinkID ?? 0),
-                        'linkOrd'   => (int) ($detail->LinkOrd ?? 0),
-                        'detailOrd' => (int) $detail->Ordinal,
+                        'linkID'         => (int) ($detail->LinkID ?? 0),
+                        'linkOrd'        => (int) ($detail->LinkOrd ?? 0),
+                        'detailOrd'      => (int) $detail->Ordinal,
                     ]
                 ];
             });
         })->all();        
-        // dd($items);
+
         $returnHTML = view('Buying.RPIFinal.show', compact(
             'Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'
         ))->render();
@@ -250,7 +368,7 @@ class RPIFinalController extends Controller{
             $existing = DB::table('rpifinal')->where('RefNo', $idPI)->first();
 
             if ($existing) {
-                if ($existing->Status !== 'Final') {
+                if ($existing->Status !== 'Submitted') {
                     DB::table('rpifinal')
                         ->where('ID', $existing->ID)
                         ->update([
@@ -291,6 +409,12 @@ class RPIFinalController extends Controller{
                 ]);
             }
 
+            StatusTracker::onSave('PIF', $idRPIF);
+
+            // DB::table('supplieroffer')
+            //     ->where('RefNo', $idPI)
+            //     ->update(['Status' => 'Closed']);
+
             DB::commit();
             $msg = $existing ? 'RPI Final updated successfully.' : 'RPI Final draft saved successfully.';
             return response()->json($this->SetReturn(true, $msg, ['idRPIF' => $idRPIF], null));
@@ -312,7 +436,7 @@ class RPIFinalController extends Controller{
             if (!$rpif) {
                 return response()->json($this->SetReturn(false, 'RPI Final not found.', null, null), 404);
             }
-            if ($rpif->Status === 'Final') {
+            if ($rpif->Status === 'Submitted') {
                 return response()->json($this->SetReturn(false, 'RPI Final has already been finalized.', null, null), 422);
             }
 
@@ -354,17 +478,19 @@ class RPIFinalController extends Controller{
             DB::table('rpifinal')
                 ->where('ID', $idRPIF)
                 ->update([
-                    'Status' => 'Final',
+                    'Status' => 'Submitted',
                     'Active' => 'P'
                 ]);
 
-            DB::table('supplieroffer')
-                ->where('RefNo', $rpif->RefNo)
-                ->update(['Status' => 'RPI Final']);
+            // DB::table('supplieroffer')
+            //     ->where('RefNo', $rpif->RefNo)
+            //     ->update(['Status' => 'RPI Final']);
 
-            DB::table('purchaseinquiry')
-                ->where('SW', $rpif->RefNo)
-                ->update(['Status' => 'RPI Final']);
+            // DB::table('purchaseinquiry')
+            //     ->where('SW', $rpif->RefNo)
+            //     ->update(['Status' => 'Closed']);
+
+            StatusTracker::onSubmit('PIF', $idRPIF);
 
             DB::commit();
 

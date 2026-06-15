@@ -307,6 +307,11 @@
 
 @section('script')
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const openSW = new URLSearchParams(window.location.search).get('open');
+    if (openSW) klikProses(openSW);
+});
+
 // ── State ────────────────────────────────────────────────────
 let currentFilter = 'all';
 

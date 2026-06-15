@@ -1,3 +1,6 @@
+{{-- TAMPILAN DEPAN DASHBOARD --}}
+{{-- Flow: PI → Supplier Offer → RPI Final → RFQ → Quotation → PO → Invoice → SJ → Confirm --}}
+
 <style>
     :root {
         --bd-dark: #2c2738;
@@ -91,6 +94,8 @@
     .pipe-badge { font-size: .58rem; font-weight: 600; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
 
     .stage-pi .pipe-icon    { background: #fef3c7; color: #92400e; }
+    .stage-so .pipe-icon    { background: #fff7ed; color: #c2410c; }
+    .stage-rpif .pipe-icon  { background: #ccfbf1; color: #0f766e; }
     .stage-rfq .pipe-icon   { background: #dbeafe; color: #1e40af; }
     .stage-quo .pipe-icon   { background: #e0e7ff; color: #3730a3; }
     .stage-po .pipe-icon    { background: var(--bd-purple-l); color: var(--bd-purple); }
@@ -159,6 +164,7 @@
     .dtbl tbody td { padding: .5rem .75rem; vertical-align: middle; }
     .dtbl .td-r { text-align: right; }
     .dtbl .td-c { text-align: center; }
+    .dtbl tbody tr.row-click { cursor: pointer; }
 
     .code-chip { font-family: 'Courier New', monospace; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
     .chip-blue { background: #dbeafe; color: #1e40af; }
@@ -167,6 +173,8 @@
     .chip-amber { background: #fef3c7; color: #92400e; }
     .chip-indigo { background: #e0e7ff; color: #3730a3; }
     .chip-pink { background: #fce7f3; color: #be185d; }
+    .chip-orange { background: #fff7ed; color: #c2410c; }
+    .chip-teal { background: #ccfbf1; color: #0f766e; }
     .amount-val { font-family: 'Courier New', monospace; font-weight: 700; color: var(--bd-purple); font-size: .82rem; }
     .badge-sm { font-size: .62rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
     .badge-draft    { background: #fff0e0; color: #854f0b; }
@@ -179,33 +187,7 @@
     .sup-text { font-weight: 600; color: var(--bd-text); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .date-text { font-size: .76rem; color: #777; }
 
-    /* ── Sidebar ── */
-    .sup-rank { display: flex; align-items: center; gap: .625rem; padding: .5rem .75rem; border-bottom: 1px solid #f3f3f3; }
-    .sup-rank:last-child { border-bottom: none; }
-    .sup-rank:hover { background: #faf9ff; }
-    .sup-rank-no { width: 24px; height: 24px; border-radius: 50%; background: var(--bd-purple-l); color: var(--bd-purple); font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .sup-rank-no.gold { background: #fef3c7; color: #92400e; }
-    .sup-rank-no.silver { background: #e5e7eb; color: #374151; }
-    .sup-rank-no.bronze { background: #fed7aa; color: #9a3412; }
-    .sup-rank-info { flex: 1; min-width: 0; }
-    .sup-rank-name { font-size: .8rem; font-weight: 700; color: var(--bd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sup-rank-meta { font-size: .68rem; color: var(--bd-muted); }
-    .sup-rank-val { font-family: 'Courier New', monospace; font-weight: 700; color: var(--bd-purple); font-size: .82rem; text-align: right; white-space: nowrap; }
-
-    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem .625rem; background: #f8f7fa; border-radius: 8px; }
-    .summary-row + .summary-row { margin-top: .5rem; }
-    .summary-row-label { font-size: .75rem; color: #6b7280; font-weight: 600; }
-    .summary-row-label i { margin-right: 4px; }
-    .summary-row-val { font-size: .9rem; font-weight: 800; color: var(--bd-text); }
-    .summary-row-highlight { background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .summary-row-highlight .summary-row-val { color: #065f46; }
-
-    .qa-link { text-decoration: none; display: flex; align-items: center; gap: .625rem; padding: .5rem .75rem; border: 1px solid var(--bd-border); border-radius: 8px; transition: all .15s; color: var(--bd-text); background: #fff; }
-    .qa-link:hover { border-color: var(--bd-purple); background: #faf9ff; }
-    .qa-link-label { font-size: .78rem; font-weight: 600; }
-    .qa-link-badge { margin-left: auto; background: var(--bd-red); color: #fff; font-size: .6rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-
-    .dash-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: .875rem; }
+    .dash-grid-main { display: grid; grid-template-columns: 1fr; gap: .875rem; }
     .view-all-link { font-size: .72rem; font-weight: 600; color: var(--bd-purple); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     .view-all-link:hover { color: #5e50ee; }
     .dash-empty { text-align: center; padding: 1.5rem; color: var(--bd-muted); font-size: .8rem; }
@@ -214,7 +196,6 @@
     /* ══ Responsive ══ */
     @media (max-width: 1024px) {
         .stat-row { grid-template-columns: repeat(2, 1fr) !important; }
-        .dash-grid-3 { grid-template-columns: 1fr; }
         .pipeline-track { flex-wrap: wrap; }
         .pipe-stage { flex: 1 1 calc(33.33% - 1px); min-width: 100px; border-right: none; border-bottom: 1px solid var(--bd-border); }
         .pipe-stage:last-child { border-bottom: none; }
@@ -256,14 +237,6 @@
         .dash-card-title { font-size: .72rem; gap: .375rem; }
         .dash-card-title .cn { display: none; }
         .view-all-link { font-size: .66rem; }
-        .sup-rank { padding: .4rem .625rem; gap: .5rem; }
-        .sup-rank-name { font-size: .72rem; }
-        .sup-rank-val { font-size: .72rem; }
-        .sup-rank-no { width: 22px; height: 22px; font-size: .62rem; }
-        .summary-row-label { font-size: .68rem; }
-        .summary-row-val { font-size: .8rem; }
-        .qa-link { padding: .4rem .625rem; gap: .5rem; }
-        .qa-link-label { font-size: .72rem; }
         .pipeline-section-title { font-size: .72rem; margin-bottom: .5rem; }
     }
     @media (max-width: 400px) {
@@ -274,6 +247,21 @@
         .sj-confirm-banner-info { min-width: 0; }
     }
 </style>
+
+{{-- 
+    FULL DASHBOARD BLADE
+    Taruh di: resources/views/dashboard.blade.php (replace yang lama)
+
+    Komponen yang di-include:
+    - components._progress_dots   (03_progress_dots.blade.php)
+    - components._delivery_alerts (08_delivery_alerts.blade.php)  
+    - components._timeline_modal  (04_timeline_modal.blade.php)
+
+    Di layout utama (sebelum </body>):
+    @include('components._timeline_modal')
+--}}
+
+{{-- Pakai CSS yang sudah ada dari dashboard lama + tambahan baru --}}
 
 <div class="bd-wrap">
 
@@ -298,20 +286,39 @@
     </div>
     @endif
 
-    {{-- ══════════ SJ CONFIRM BANNER — Buyer & Superuser ══════════ --}}
+    {{-- ══════════ CTA BANNERS ══════════ --}}
     @if(in_array($level, ['admin pembelian', 'superuser']) && $pipeline->sj_submitted > 0)
     <div class="sj-confirm-banner">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-clipboard-check"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">Delivery Notes Awaiting Confirmation</div>
-            <div class="sj-confirm-banner-sub">有送货单等待确认 — Scan to confirm received goods</div>
+            <div class="sj-confirm-banner-title">SJ Awaiting Confirmation</div>
+            <div class="sj-confirm-banner-sub">有送货单等待确认</div>
         </div>
         <div class="sj-confirm-banner-count">{{ $pipeline->sj_submitted }}</div>
-        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Open Scan</a>
+        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Scan</a>
     </div>
     @endif
 
-    {{-- ══════════ PIPELINE TRACKER ══════════ --}}
+    @if($level === 'supplier' && ($pendingPOtoInvoice ?? 0) > 0)
+    <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #7c3aed, #4f46e5);">
+        <div class="sj-confirm-banner-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="sj-confirm-banner-info">
+            <div class="sj-confirm-banner-title">New PO Received</div>
+            <div class="sj-confirm-banner-sub">您收到新的采购订单</div>
+        </div>
+        <div class="sj-confirm-banner-count">{{ $pendingPOtoInvoice }}</div>
+        <a href="/Buying/PurchaseInvoice" class="btn-goto-scan" style="color:#4f46e5;">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Invoice
+        </a>
+    </div>
+    @endif
+
+    {{-- ══════════════════════════════════════════════════════════════════
+         PIPELINE TRACKER
+         Buyer:     PI → SO(view) → RFQ → Quo(view) → PO → Inv(view) → Confirm
+         Supplier:  PI → SO → RPIF → RFQ(view) → Quo → PO(view) → Inv → SJ
+         Superuser: PI → SO → RPIF → RFQ → Quo → PO → Inv → SJ → Confirm
+    ══════════════════════════════════════════════════════════════════ --}}
     <div class="pipeline-section">
         <div class="pipeline-section-title">
             <i class="fa-solid fa-diagram-project"></i>
@@ -324,19 +331,30 @@
         <div class="pipeline-track">
 
             @if($level === 'admin pembelian')
-            {{-- BUYER PIPELINE --}}
+            {{-- ═══ BUYER PIPELINE ═══ --}}
 
-                {{-- Purchase Info — view only (data dari supplier) --}}
-                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">>
+                {{-- 1. Purchase Info --}}
+                <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
                     <div class="pipe-label">Purchase Info</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
                     <div class="pipe-sub">
                         <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} offered</span>
                     </div>
                 </div>
 
+                {{-- 2. Supplier Offer (view only) --}}
+                {{-- <div class="pipe-stage stage-so view-only">
+                    <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <div class="pipe-num">{{ $pipeline->so_total }}</div>
+                    <div class="pipe-label">Supplier Offer</div>
+                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-sub">
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span>
+                    </div>
+                </div> --}}
+
+                {{-- 3. RFQ --}}
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num">{{ $pipeline->rfq_total }}</div>
@@ -347,6 +365,7 @@
                     </div>
                 </div>
 
+                {{-- 4. Quotation (view only) --}}
                 <div class="pipe-stage stage-quo view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num">{{ $pipeline->quo_total }}</div>
@@ -357,6 +376,7 @@
                     </div>
                 </div>
 
+                {{-- 5. Purchase Order --}}
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num">{{ $pipeline->po_total }}</div>
@@ -367,6 +387,7 @@
                     </div>
                 </div>
 
+                {{-- 6. Invoice (view only) --}}
                 <div class="pipe-stage stage-inv view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num">{{ $pipeline->inv_total }}</div>
@@ -377,6 +398,7 @@
                     </div>
                 </div>
 
+                {{-- 7. Confirm SJ --}}
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_submitted }}</div>
@@ -387,8 +409,9 @@
                 </div>
 
             @elseif($level === 'supplier')
-            {{-- SUPPLIER PIPELINE --}}
+            {{-- ═══ SUPPLIER PIPELINE ═══ --}}
 
+                {{-- 1. Purchase Info --}}
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
@@ -398,6 +421,29 @@
                     </div>
                 </div>
 
+                {{-- 2. Supplier Offer --}}
+                {{-- <div class="pipe-stage stage-so" onclick="window.location='/Buying/SupplierOffer'">
+                    <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <div class="pipe-num">{{ $pipeline->so_total }}</div>
+                    <div class="pipe-label">My Offer</div>
+                    <div class="pipe-sub">
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} draft</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span>
+                    </div>
+                </div> --}}
+
+                {{-- 3. RPI Final --}}
+                <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
+                    <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <div class="pipe-num">{{ $pipeline->rpif_total }}</div>
+                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-sub">
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} draft</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} submitted</span>
+                    </div>
+                </div>
+
+                {{-- 4. RFQ (view only) --}}
                 <div class="pipe-stage stage-rfq view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num">{{ $pipeline->rfq_total }}</div>
@@ -408,6 +454,7 @@
                     </div>
                 </div>
 
+                {{-- 5. Quotation --}}
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num">{{ $pipeline->quo_total }}</div>
@@ -418,6 +465,7 @@
                     </div>
                 </div>
 
+                {{-- 6. PO (view only) --}}
                 <div class="pipe-stage stage-po view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num">{{ $pipeline->po_sent }}</div>
@@ -428,6 +476,7 @@
                     </div>
                 </div>
 
+                {{-- 7. Invoice --}}
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num">{{ $pipeline->inv_total }}</div>
@@ -438,6 +487,7 @@
                     </div>
                 </div>
 
+                {{-- 8. Delivery Note --}}
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_total }}</div>
@@ -450,13 +500,25 @@
                 </div>
 
             @else
-            {{-- SUPERUSER PIPELINE — all stages --}}
+            {{-- ═══ SUPERUSER PIPELINE ═══ --}}
 
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
                     <div class="pipe-label">Purchase Info</div>
                     <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} offered</span></div>
+                </div>
+                <div class="pipe-stage stage-so" onclick="window.location='/Buying/SupplierOffer'">
+                    <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <div class="pipe-num">{{ $pipeline->so_total }}</div>
+                    <div class="pipe-label">Purchase Info Supplier</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span></div>
+                </div>
+                <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
+                    <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <div class="pipe-num">{{ $pipeline->rpif_total }}</div>
+                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} submitted</span></div>
                 </div>
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
@@ -549,329 +611,280 @@
             <div class="stat-info"><div class="stat-label">Awaiting Confirm</div><div class="stat-val">{{ $pipeline->sj_submitted }} <small>to scan</small></div></div>
         </div>
     </div>
-    @endif
+    @endif    
 
-    {{-- ══════════ MAIN CONTENT ══════════ --}}
-    <div class="dash-grid-3">
-        <div>
-            @if($level === 'admin pembelian')
-            {{-- ── BUYER TABLES ── --}}
+    {{-- ══════════ PIPELINE TRACKER ══════════ --}}
+    {{-- @include('layouts.dashboard._pipeline', ['level' => $level, 'pipeline' => $pipeline]) --}}
 
-                {{-- My Purchase Orders --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-cart-shopping"></i> My Purchase Orders <span class="cn">我的采购订单</span></div>
-                        <a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>PO Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentPO as $po)
-                        <tr>
-                            <td><span class="code-chip chip-purple">{{ $po->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>
-                            <td class="td-r"><span class="amount-val">{{ number_format($po->GrandTotal ?? 0, 2) }}</span></td>
-                            <td class="td-c">@if(strtolower($po->Status ?? '') === 'sent')<span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+    {{-- ══════════ DELIVERY ALERTS ══════════ --}}
+    {{-- @include('components._delivery_alerts', ['deliveryAlerts' => $deliveryData]) --}}
+    @include('components._delivery_alerts')
 
-                {{-- Purchase Info (view only) --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span> <span class="badge-sm badge-viewonly">VIEW ONLY</span></div>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentPI as $pi)
-                        <tr>
-                            <td><span class="code-chip chip-amber">{{ $pi->Code ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $pi->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">@if($pi->OfferID)<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span>@endif</td>
-                            <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->Status ?? 'draft') }}">{{ $pi->Status ?? 'Draft' }}</span></td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
 
-                {{-- Invoices (view only) --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Invoices <span class="cn">发票</span> <span class="badge-sm badge-viewonly">VIEW ONLY</span></div>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentInv as $inv)
-                        <tr>
-                            <td><span class="code-chip chip-pink">{{ $inv->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
-                            <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
-                            <td class="td-c">@if(strtolower($inv->Status ?? '') === 'sent')<span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+    {{-- ══════════════════════════════════════════════════════════════════
+         TABLES — semua tabel sudah include kolom Progress + Detail
+    ══════════════════════════════════════════════════════════════════ --}}
+{{-- ══════════════════════════════════════════════════════════════════
+         TABLES — urutan sesuai flow per role
+         Buyer:     PI → RFQ(vo) → QTN(vo) → PO → INV(vo)
+         Supplier:  PI(→SO) → RPIF → RFQ(vo) → QTN → PO(vo) → INV → SJ
+         Superuser: PI → SO → RPIF → RFQ → QTN → PO → INV → SJ
+    ══════════════════════════════════════════════════════════════════ --}}
+    <div class="dash-grid-main">
 
-            @elseif($level === 'supplier')
-            {{-- ── SUPPLIER TABLES ── --}}
+        {{-- ═══════════════════════════════════════
+             1. PURCHASE INFORMATION
+             Buyer & Superuser: data PI, link ke PurchaseInquiry
+             Supplier: data SO (supplieroffer), link ke SupplierOffer, nama tetap "Purchase Information"
+        ═══════════════════════════════════════ --}}
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
+                <a href="{{ $level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry' }}" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @if($level === 'supplier')
+                    @forelse($recentSO as $so)
+                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open={{ $so->RefNo }}'">
+                        <td><span class="code-chip chip-amber">{{ $so->Code ?? '-' }}</span></td>
+                        <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
+                        <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
+                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ $so->Status ?? 'Draft' }}</span></td>
+                        <td>@include('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'])</td>
+                        <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '{{ $so->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                    </tr>
+                    @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @else
+                    @forelse($recentPI as $pi)
+                    <tr class="row-click" onclick="window.location='/Buying/PurchaseInquiry?open={{ $pi->SW }}'">
+                        <td><span class="code-chip chip-amber">{{ $pi->Code ?? '-' }}</span></td>
+                        <td><span class="date-text">{{ $pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-' }}</span></td>
+                        <td class="hide-mobile"><span class="sup-text">{{ $pi->Remarks ?? '-' }}</span></td>
+                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->Status ?? 'draft') }}">{{ $pi->Status ?? 'Draft' }}</span></td>
+                        <td>@include('components._progress_dots', ['lastStep' => $pi->last_step ?? 'PI', 'module' => 'PI'])</td>
+                        <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PI', '{{ $pi->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                    </tr>
+                    @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @endif
+            </tbody></table></div>
+        </div></div>
 
-                {{-- Purchase Info / My Offers --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
-                        <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentPI as $pi)
-                        <tr>
-                            <td><span class="code-chip chip-amber">{{ $pi->Code ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $pi->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">@if($pi->OfferID)<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span>@endif</td>
-                            <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->OfferStatus ?? 'draft') }}">{{ $pi->OfferStatus ?? '-' }}</span></td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             2. SUPPLIER OFFER — Superuser only
+        ═══════════════════════════════════════ --}}
+        @if($level === 'superuser')
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> RPI Supplier <span class="cn">供应商报价</span></div>
+                <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentSO as $so)
+                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open={{ $so->RefNo }}'">
+                    <td><span class="code-chip chip-orange">{{ $so->Code ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ $so->Status ?? 'Draft' }}</span></td>
+                    <td>@include('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '{{ $so->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
+        @endif
 
-                {{-- My Quotations --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-lines"></i> My Quotations <span class="cn">我的报价单</span></div>
-                        <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentQuo as $q)
-                        <tr>
-                            <td><span class="code-chip chip-indigo">{{ $q->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">@if(strtolower($q->Status ?? '') === 'approved')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Approved</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="4" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             3. RPI FINAL — Supplier & Superuser
+        ═══════════════════════════════════════ --}}
+        @if(in_array($level, ['supplier', 'superuser']))
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> RPI Final <span class="cn">最终采购信息</span></div>
+                <a href="/Buying/RPIFinal" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentRPIF as $rpif)
+                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open={{ $rpif->RefNo }}'">
+                    <td><span class="code-chip chip-teal">{{ $rpif->Code ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $rpif->Remarks ?? '-' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($rpif->Status ?? 'draft') }}">{{ $rpif->Status ?? 'Draft' }}</span></td>
+                    <td>@include('components._progress_dots', ['lastStep' => $rpif->last_step ?? 'PIF', 'module' => 'PIF'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PIF', '{{ $rpif->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
+        @endif
 
-                {{-- My Invoices --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> My Invoices <span class="cn">我的发票</span></div>
-                        <a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentInv as $inv)
-                        <tr>
-                            <td><span class="code-chip chip-pink">{{ $inv->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
-                            <td class="td-c">@if(strtolower($inv->Status ?? '') === 'sent')<span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="4" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             4. RFQ — Buyer(full), Supplier(VIEW ONLY), Superuser(full)
+        ═══════════════════════════════════════ --}}
+        {{-- @php $rfqVO = in_array($level, ['admin pembelian', 'supplier']); @endphp --}}
+        @php $rfqVO = in_array($level, ['supplier']); @endphp
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-paper-plane"></i> Request For Quotation <span class="cn">询价单</span>
+                    @if($rfqVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                </div>
+                <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentRFQ as $rfq)
+                <tr class="{{ $rfqVO ? '' : 'row-click' }}" @if(!$rfqVO) onclick="window.location='/Buying/RequestQuotation?open={{ $rfq->RefNo }}'" @endif>
+                    <td><span class="code-chip chip-blue">{{ $rfq->Code ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $rfq->Remarks ?? '-' }}</span></td>
+                    <td class="td-c">
+                        @if(strtolower($rfq->Status ?? '') === 'replied')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
+                        @else<span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span>@endif
+                    </td>
+                    <td>@include('components._progress_dots', ['lastStep' => $rfq->last_step ?? 'RFQ', 'module' => 'RFQ'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('RFQ', '{{ $rfq->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
 
-                {{-- My Delivery Notes --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> My Delivery Notes <span class="cn">我的送货单</span></div>
-                        <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>SJ Code</th><th>Date</th><th class="td-c">Items</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentSJ as $sj)
-                        <tr>
-                            <td><span class="code-chip chip-green">{{ $sj->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="td-c">{{ $sj->TotalItem ?? 0 }}</td>
-                            <td class="td-c">@php $sjSts = strtolower($sj->Status ?? 'draft'); @endphp
-                                @if($sjSts === 'received')<span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
-                                @elseif($sjSts === 'submitted')<span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                                @else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif
-                            </td>
-                        </tr>
-                        @empty<tr><td colspan="4" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             5. QUOTATION — Buyer(VIEW ONLY), Supplier(full), Superuser(full)
+        ═══════════════════════════════════════ --}}
+        @php $qtnVO = ($level === 'admin pembelian'); @endphp
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-file-lines"></i> Quotation <span class="cn">报价单</span>
+                    @if($qtnVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                </div>
+                <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentQuo as $q)
+                <tr class="{{ $qtnVO ? '' : 'row-click' }}" @if(!$qtnVO) onclick="window.location='/Buying/Quotation?open={{ $q->RefNo }}'" @endif>
+                    <td><span class="code-chip chip-indigo">{{ $q->Code ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($q->Status ?? 'draft') }}">{{ $q->Status ?? 'Draft' }}</span></td>
+                    <td>@include('components._progress_dots', ['lastStep' => $q->last_step ?? 'QTN', 'module' => 'QTN'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('QTN', '{{ $q->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
 
-            @else
-            {{-- ── SUPERUSER TABLES ── --}}
+        {{-- ═══════════════════════════════════════
+             6. PURCHASE ORDER — Buyer(full), Supplier(VIEW ONLY→modal), Superuser(full)
+        ═══════════════════════════════════════ --}}
+        @php $poVO = ($level === 'supplier'); @endphp
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    {{ $poVO ? 'PO Received' : 'Purchase Orders' }}
+                    <span class="cn">{{ $poVO ? '已收采购订单' : '采购订单' }}</span>
+                    @if($poVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                    @if($poVO && ($pendingPOtoInvoice ?? 0) > 0)
+                        <span class="badge-sm" style="background:#ef4444;color:#fff;">{{ $pendingPOtoInvoice }} new</span>
+                    @endif
+                </div>
+                @if(!$poVO)<a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>PO Code</th><th>Date</th>
+                @if(!$poVO)<th class="hide-mobile">Supplier</th>@endif
+                <th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @php $poList = $poVO ? $recentPOReceived : $recentPO; @endphp
+                @forelse($poList as $po)
+                <tr class="{{ $poVO ? 'row-click' : 'row-click' }}" onclick="{{ $poVO ? 'openPOModal('.$po->ID.')' : "window.location='/Buying/PurchaseOrder?open=".$po->ID."'" }}">
+                    <td><span class="code-chip chip-purple">{{ $po->SW ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
+                    @if(!$poVO)<td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>@endif
+                    <td class="td-r"><span class="amount-val">{{ number_format($po->GrandTotal ?? 0, 2) }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower(str_replace(' ', '', $po->Status ?? 'draft')) }}">{{ $po->Status ?? 'Draft' }}</span></td>
+                    <td>@include('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '{{ $po->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="{{ $poVO ? 6 : 7 }}" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
 
-                {{-- Purchase Information --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Recent Purchase Information</div>
-                        <a href="/Buying/PurchaseInquiry" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Offer</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentPI as $pi)
-                        <tr>
-                            <td><span class="code-chip chip-amber">{{ $pi->Code ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $pi->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">@if($pi->OfferID)<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Yes</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-circle fa-2xs"></i> No</span>@endif</td>
-                            <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->Status ?? 'draft') }}">{{ $pi->Status ?? 'Draft' }}</span></td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             7. INVOICE — Buyer(VIEW ONLY), Supplier(full), Superuser(full)
+        ═══════════════════════════════════════ --}}
+        @php $invVO = ($level === 'admin pembelian'); @endphp
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    {{ $level === 'supplier' ? 'My Invoices' : 'Invoices' }}
+                    <span class="cn">发票</span>
+                    @if($invVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                </div>
+                @if(!$invVO)<a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentInv as $inv)
+                <tr class="{{ $invVO ? '' : 'row-click' }}" @if(!$invVO) onclick="window.location='/Buying/PurchaseInvoice?open={{ $inv->ID }}'" @endif>
+                    <td><span class="code-chip chip-pink">{{ $inv->SW ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
+                    <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($inv->Status ?? 'draft') }}">{{ $inv->Status ?? 'Draft' }}</span></td>
+                    <td>@include('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '{{ $inv->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="7" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
 
-                {{-- Recent RFQ --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-paper-plane"></i> Recent RFQ</div>
-                        <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Ref No</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentRFQ as $rfq)
-                        <tr>
-                            <td><span class="code-chip chip-blue">{{ $rfq->RefNo ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $rfq->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">
-                                @php $rfqSts = strtolower($rfq->Status ?? 'pending'); @endphp
-                                @if($rfqSts === 'replied')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
-                                @else<span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span>@endif
-                            </td>
-                        </tr>
-                        @empty<tr><td colspan="4" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
+        {{-- ═══════════════════════════════════════
+             8. SURAT JALAN — Supplier(full) & Superuser(full)
+             Buyer tidak lihat tabel ini (confirm via scan banner)
+        ═══════════════════════════════════════ --}}
+        @if(in_array($level, ['supplier', 'superuser']))
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> {{ $level === 'supplier' ? 'My Delivery Notes' : 'Delivery Notes' }} <span class="cn">送货单</span></div>
+                <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>SJ Code</th><th>Date</th>@if($level === 'superuser')<th class="hide-mobile">Supplier</th>@endif<th class="td-c">Items</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+            </tr></thead><tbody>
+                @forelse($recentSJ as $sj)
+                <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open={{ $sj->ID }}'">
+                    <td><span class="code-chip chip-green">{{ $sj->SW ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-' }}</span></td>
+                    @if($level === 'superuser')<td class="hide-mobile"><span class="sup-text">{{ $sj->Supplier ?? '-' }}</span></td>@endif
+                    <td class="td-c">{{ $sj->TotalItem ?? 0 }}</td>
+                    <td class="td-c">
+                        @php $sjSts = strtolower($sj->Status ?? 'draft'); @endphp
+                        @if($sjSts === 'received')<span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
+                        @elseif($sjSts === 'submitted')<span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
+                        @else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif
+                    </td>
+                    <td>@include('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'])</td>
+                    <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '{{ $sj->ID }}')"><i class="fa-solid fa-route"></i></button></td>
+                </tr>
+                @empty<tr><td colspan="{{ $level === 'superuser' ? 7 : 6 }}" class="dash-empty">No data</td></tr>@endforelse
+            </tbody></table></div>
+        </div></div>
+        @endif
 
-                {{-- Recent Quotation --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-lines"></i> Recent Quotations</div>
-                        <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Ref No</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentQuo as $q)
-                        <tr>
-                            <td><span class="code-chip chip-indigo">{{ $q->RefNo ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
-                            <td class="td-c">@if(strtolower($q->Status ?? '') === 'approved')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Approved</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="4" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
-
-                {{-- Recent Purchase Orders --}}
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-cart-shopping"></i> Recent Purchase Orders</div>
-                        <a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>PO Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentPO as $po)
-                        <tr>
-                            <td><span class="code-chip chip-purple">{{ $po->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>
-                            <td class="td-r"><span class="amount-val">{{ number_format($po->GrandTotal ?? 0, 2) }}</span></td>
-                            <td class="td-c">@if(strtolower($po->Status ?? '') === 'sent')<span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
-
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Recent Invoices</div>
-                        <a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentInv as $inv)
-                        <tr>
-                            <td><span class="code-chip chip-blue">{{ $inv->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
-                            <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
-                            <td class="td-c">@if(strtolower($inv->Status ?? '') === 'sent')<span class="badge-sm badge-sent"><i class="fa-solid fa-paper-plane fa-2xs"></i> Sent</span>@else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif</td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
-
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> Recent Delivery Notes</div>
-                        <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
-                    </div>
-                    <div class="tbl-scroll"><table class="dtbl"><thead><tr><th>SJ Code</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-c">Items</th><th class="td-c">Status</th></tr></thead><tbody>
-                        @forelse($recentSJ as $sj)
-                        <tr>
-                            <td><span class="code-chip chip-green">{{ $sj->SW ?? '-' }}</span></td>
-                            <td><span class="date-text">{{ $sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-' }}</span></td>
-                            <td class="hide-mobile"><span class="sup-text">{{ $sj->Supplier ?? '-' }}</span></td>
-                            <td class="td-c">{{ $sj->TotalItem ?? 0 }}</td>
-                            <td class="td-c">@php $sjSts = strtolower($sj->Status ?? 'draft'); @endphp
-                                @if($sjSts === 'received')<span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Received</span>
-                                @elseif($sjSts === 'submitted')<span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                                @else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif
-                            </td>
-                        </tr>
-                        @empty<tr><td colspan="5" class="dash-empty">No data</td></tr>@endforelse
-                    </tbody></table></div>
-                </div></div>
-
-            @endif
-        </div>
-
-        {{-- ══════════ SIDEBAR ══════════ --}}
-        <div>
-            @if($level === 'admin pembelian')
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-ranking-star"></i> Top Suppliers</div></div>
-                    <div>
-                        @forelse($topSuppliers as $ts)
-                        <div class="sup-rank">
-                            <span class="sup-rank-no {{ $loop->iteration === 1 ? 'gold' : ($loop->iteration === 2 ? 'silver' : ($loop->iteration === 3 ? 'bronze' : '')) }}">{{ $loop->iteration }}</span>
-                            <div class="sup-rank-info"><div class="sup-rank-name">{{ $ts->Supplier }}</div><div class="sup-rank-meta">{{ $ts->po_count }} PO(s)</div></div>
-                            <div class="sup-rank-val">{{ number_format($ts->total_amount, 0, '.', ',') }}</div>
-                        </div>
-                        @empty<div class="dash-empty">No supplier data</div>@endforelse
-                    </div>
-                </div></div>
-
-            @elseif($level === 'supplier')
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-chart-pie"></i> My Summary</div></div>
-                    <div style="padding:.75rem;">
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-paper-plane fa-xs" style="color:#1e40af;"></i> RFQ Pending</span><span class="summary-row-val">{{ $pipeline->rfq_pending }}</span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-file-lines fa-xs" style="color:#3730a3;"></i> Quotation Draft</span><span class="summary-row-val">{{ $pipeline->quo_draft }}</span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-cart-shopping fa-xs" style="color:var(--bd-purple);"></i> PO Received</span><span class="summary-row-val">{{ $pipeline->po_sent }}</span></div>
-                        <div class="summary-row"><span class="summary-row-label"><i class="fa-solid fa-truck fa-xs" style="color:#1e40af;"></i> SJ In Transit</span><span class="summary-row-val">{{ $pipeline->sj_submitted }}</span></div>
-                        <div class="summary-row summary-row-highlight"><span class="summary-row-label"><i class="fa-solid fa-circle-check fa-xs"></i> SJ Confirmed</span><span class="summary-row-val">{{ $pipeline->sj_received }}</span></div>
-                    </div>
-                </div></div>
-
-            @else
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-ranking-star"></i> Top Suppliers</div></div>
-                    <div>
-                        @forelse($topSuppliers as $ts)
-                        <div class="sup-rank">
-                            <span class="sup-rank-no {{ $loop->iteration === 1 ? 'gold' : ($loop->iteration === 2 ? 'silver' : ($loop->iteration === 3 ? 'bronze' : '')) }}">{{ $loop->iteration }}</span>
-                            <div class="sup-rank-info"><div class="sup-rank-name">{{ $ts->Supplier }}</div><div class="sup-rank-meta">{{ $ts->po_count }} PO(s)</div></div>
-                            <div class="sup-rank-val">{{ number_format($ts->total_amount, 0, '.', ',') }}</div>
-                        </div>
-                        @empty<div class="dash-empty">No supplier data</div>@endforelse
-                    </div>
-                </div></div>
-
-                <div class="dash-section"><div class="dash-card">
-                    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div></div>
-                    <div style="padding:.75rem;display:flex;flex-direction:column;gap:.5rem;">
-                        <a href="/scan" class="qa-link" style="border-color:#bbf7d0;background:#f0fdf4;">
-                            <i class="fa-solid fa-qrcode" style="color:#166534;font-size:.8rem;"></i>
-                            <span class="qa-link-label" style="color:#166534;">Scan Confirm SJ</span>
-                            @if($pipeline->sj_submitted > 0)<span class="qa-link-badge">{{ $pipeline->sj_submitted }}</span>@endif
-                        </a>
-                        <a href="/Buying/PurchaseOrder" class="qa-link"><i class="fa-solid fa-plus" style="color:var(--bd-purple);font-size:.8rem;"></i><span class="qa-link-label">New Purchase Order</span></a>
-                        <a href="/Buying/PurchaseInvoice" class="qa-link"><i class="fa-solid fa-plus" style="color:#be185d;font-size:.8rem;"></i><span class="qa-link-label">New Invoice</span></a>
-                        <a href="/Buying/DeliveryNote" class="qa-link"><i class="fa-solid fa-plus" style="color:var(--bd-green);font-size:.8rem;"></i><span class="qa-link-label">New Delivery Note</span></a>
-                    </div>
-                </div></div>
-            @endif
-        </div>
     </div>
+
+    @include('layouts.InformasiPurchaseInformation.po_detail_modal')
 </div>
