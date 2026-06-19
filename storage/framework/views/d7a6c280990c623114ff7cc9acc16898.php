@@ -251,13 +251,15 @@
                 <th class="photo-cell">Photo Sup.<span class="cn">供应商图片</span></th>
                 <th>Product<span class="cn">英文名称</span></th>
                 <th>Chinese<span class="cn">中文名称</span></th>
-                <th style="width:4%">Qty<span class="cn">数量</span></th>
-                <th style="width:3%">UOM<span class="cn">单位</span></th>
-                <th style="width:4%">Cur.<span class="cn">货币</span></th>
+                <th style="width:6%">Qty<span class="cn">数量</span></th>
+                <th style="width:4%">UOM<span class="cn">单位</span></th>
+                <th style="width:6%">Cur.<span class="cn">货币</span></th>
                 <th style="width:7%">Price<span class="cn">单价</span></th>
                 <th style="width:8%">Total<span class="cn">小计</span></th>
-                <th>Supplier<span class="cn">供应商</span></th>
-                <th style="width:7%">Delivery<span class="cn">交货期</span></th>
+                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                    <th>Supplier<span class="cn">供应商</span></th>
+                <?php endif; ?>
+                
                 <th>Note<span class="cn">备注</span></th>
             </tr>
         </thead>
@@ -304,11 +306,10 @@
                 <td><span class="bc"><?php echo e(strtoupper($item->CurrencySW ?? '-')); ?></span></td>
                 <td><span class="price-val"><?php echo e(number_format($item->Price ?? 0, 2)); ?></span></td>
                 <td><span class="total-val"><?php echo e(number_format($total, 2)); ?></span></td>
-                <td class="tdl" style="font-size:5.5pt;"><?php echo e($item->Supplier ?? '-'); ?></td>
-                <td style="font-size:5.5pt;white-space:nowrap;">
-                    <?php echo e(!empty($item->DeliveryDate) ? \Carbon\Carbon::parse($item->DeliveryDate)->format('d M Y') : '-'); ?>
-
-                </td>
+                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                    <td class="tdl" style="font-size:5.5pt;"><?php echo e($item->Supplier ?? '-'); ?></td>
+                <?php endif; ?>
+                
                 <td class="tdl" style="font-size:5.5pt;color:#666;"><?php echo e($item->Note ?? '-'); ?></td>
             </tr>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

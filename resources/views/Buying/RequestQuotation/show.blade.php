@@ -228,7 +228,9 @@
                     <th style="width:50px;">UOM</th>
                     <th style="width:60px;">Cur.</th>
                     <th style="width:90px;">Price</th>
-                    <th class="th-l" style="min-width:100px;">Supplier</th>
+                    @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                        <th class="th-l" style="min-width:100px;">Supplier</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -262,7 +264,9 @@
                     <td>{{ $item->UnitSW }}</td>
                     <td><span class="badge-cur {{ $kursCls }}">{{ $item->CurrencySW }}</span></td>
                     <td><span class="price-val">{{ number_format($item->Price, 2) }}</span></td>
-                    <td class="td-l">{{ $item->Supplier }}</td>
+                    @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                        <td class="td-l">{{ $item->Supplier }}</td>
+                    @endif
                 </tr>
                 @endforeach
             </tbody>
@@ -294,7 +298,12 @@
             </div>
             <div class="rfq-card-body">
                 <div class="oc-field"><label>Qty</label><div class="oc-val">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</div></div>
-                <div class="oc-field"><label>Supplier</label><div class="oc-val">{{ $item->Supplier }}</div></div>
+                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                <div class="oc-field">
+                    <label>Supplier</label>
+                    <div class="oc-val">{{ $item->Supplier }}</div>
+                </div>
+                @endif
             </div>
         </div>
         @endforeach
@@ -319,14 +328,27 @@
                 <p class="text-muted mb-3" style="font-size:.8rem;">The following items will be sent as an official Request for Quotation:</p>
                 <div class="table-responsive">
                     <table class="table table-bordered confirm-table">
-                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Product</th>
+                                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                                    <th>Supplier</th>
+                                @endif                                    
+                                <th>Currency</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
                         <tbody>
                             @foreach($items as $item)
                             @php $kursCls = match(strtolower($item->CurrencySW ?? '')) { 'usd'=>'usd', 'rmb','cny'=>'rmb', 'sgd'=>'sgd', default=>'' }; @endphp
                             <tr>
                                 <td>{{ $item->Ordinal }}</td>
                                 <td><div style="font-weight:500;">{{ $item->Product }}</div><div style="font-size:.75rem;color:#999;">{{ $item->ProductChinese }}</div></td>
-                                <td>{{ $item->Supplier }}</td>
+                                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                                    <td>{{ $item->Supplier }}</td>
+                                @endif
                                 <td><span class="badge-cur {{ $kursCls }}">{{ $item->CurrencySW }}</span></td>
                                 <td style="text-align:right;">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</td>
                                 <td style="text-align:right;font-weight:700;">{{ number_format($item->Price, 2) }}</td>

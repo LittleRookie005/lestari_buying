@@ -385,15 +385,19 @@
     <div class="meta-section">
         <table class="meta-grid" role="presentation" width="100%">
             <tr class="meta-row">
-                <td class="meta-label">ID</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.id')); ?></td>
                 <td class="meta-value"><?php echo e($data['id_supplier_offer'] ?? '-'); ?></td>
-                <td class="meta-label">Trans Date</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.transdate')); ?></td>
                 <td class="meta-value"><?php echo e(isset($data['tanggal']) ? \Carbon\Carbon::parse($data['tanggal'])->format('d M Y') : '-'); ?></td>
             </tr>
             <tr class="meta-row">
-                <td class="meta-label">Ref. No</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.ref_no')); ?></td>
                 <td class="meta-value"><?php echo e($data['refno'] ?? '-'); ?></td>
-                <td class="meta-label">Status</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.status')); ?></td>
                 <td class="meta-value">
                     <span style="background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;">
                         <?php echo e($data['status'] ?? '-'); ?>
@@ -452,9 +456,6 @@
                         <td rowspan="<?php echo e($detailCount); ?>" style="font-weight:700; color:#913030;"><?php echo e($no); ?></td>
                         <?php endif; ?>
 
-                        
-                        
-
                         <?php if($di === 0): ?>
                         <td rowspan="<?php echo e($detailCount); ?>">
                             <?php $photoPaths = $item['photo_path'] ?? []; ?>
@@ -467,9 +468,6 @@
                             <?php endif; ?>
                         </td>
                         <?php endif; ?>                        
-
-                        
-                        
 
                         
                         <td>
@@ -520,11 +518,6 @@
                         
                         <td class="td-left" style="min-width:80px;"><?php echo e($detail['note'] ?? '-'); ?></td>
 
-                        
-
-                            
-                        
-
                         <?php if($di === 0): ?>
                         <td rowspan="<?php echo e($detailCount); ?>">
                             <?php if(count($piFiles) > 0): ?>
@@ -552,15 +545,12 @@
                         <?php endif; ?>                        
 
                         
-                        
-
-                        
                         <td>
                             <?php $supFiles = $detail['supplier_files'] ?? []; ?>
                             <?php if(count($supFiles) > 0): ?>
                                 <?php $__currentLoopData = $supFiles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <?php if(file_exists($f['path'])): ?>
-                                        
+
                                         <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                                 padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                                 text-decoration:none;">
@@ -673,7 +663,6 @@
                             <div>
                                 <?php $__currentLoopData = $supFiles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <?php if(isset($f['path']) && file_exists($f['path'])): ?>
-                                        
                                         <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                                 padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                                 text-decoration:none;">
@@ -701,7 +690,6 @@
                         <div>
                             <?php $__currentLoopData = $piFiles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                 <?php if(isset($f['path']) && file_exists($f['path'])): ?>
-                                    
                                     <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                             padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                             text-decoration:none;">
@@ -724,9 +712,6 @@
             </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
     </div>
-
-    
-    
 
     <?php
         $allFiles = [];

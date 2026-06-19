@@ -219,7 +219,9 @@
                     <th style="width:50px;">UOM</th>
                     <th style="width:60px;">Cur.</th>
                     <th style="width:90px;">Price</th>
-                    <th class="th-l" style="min-width:100px;">Supplier</th>
+                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                        <th class="th-l" style="min-width:100px;">Supplier</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -253,7 +255,9 @@
                     <td><?php echo e($item->UnitSW); ?></td>
                     <td><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($item->CurrencySW); ?></span></td>
                     <td><span class="price-val"><?php echo e(number_format($item->Price, 2)); ?></span></td>
-                    <td class="td-l"><?php echo e($item->Supplier); ?></td>
+                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                        <td class="td-l"><?php echo e($item->Supplier); ?></td>
+                    <?php endif; ?>
                 </tr>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </tbody>
@@ -285,7 +289,12 @@
             </div>
             <div class="rfq-card-body">
                 <div class="oc-field"><label>Qty</label><div class="oc-val"><?php echo e(number_format($item->Qty, 2)); ?> <?php echo e($item->UnitSW); ?></div></div>
-                <div class="oc-field"><label>Supplier</label><div class="oc-val"><?php echo e($item->Supplier); ?></div></div>
+                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                <div class="oc-field">
+                    <label>Supplier</label>
+                    <div class="oc-val"><?php echo e($item->Supplier); ?></div>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -310,14 +319,27 @@
                 <p class="text-muted mb-3" style="font-size:.8rem;">The following items will be sent as an official Request for Quotation:</p>
                 <div class="table-responsive">
                     <table class="table table-bordered confirm-table">
-                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Product</th>
+                                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                                    <th>Supplier</th>
+                                <?php endif; ?>                                    
+                                <th>Currency</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
                         <tbody>
                             <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <?php $kursCls = match(strtolower($item->CurrencySW ?? '')) { 'usd'=>'usd', 'rmb','cny'=>'rmb', 'sgd'=>'sgd', default=>'' }; ?>
                             <tr>
                                 <td><?php echo e($item->Ordinal); ?></td>
                                 <td><div style="font-weight:500;"><?php echo e($item->Product); ?></div><div style="font-size:.75rem;color:#999;"><?php echo e($item->ProductChinese); ?></div></td>
-                                <td><?php echo e($item->Supplier); ?></td>
+                                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                                    <td><?php echo e($item->Supplier); ?></td>
+                                <?php endif; ?>
                                 <td><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($item->CurrencySW); ?></span></td>
                                 <td style="text-align:right;"><?php echo e(number_format($item->Qty, 2)); ?> <?php echo e($item->UnitSW); ?></td>
                                 <td style="text-align:right;font-weight:700;"><?php echo e(number_format($item->Price, 2)); ?></td>

@@ -40,7 +40,7 @@
             display: flex; align-items: baseline; padding: 4px 10px;
             border-bottom: 1px solid #eee;
         }
-        .meta-row:nth-child(odd) { background: #fafafa; }
+        .meta-row:nth-child(odd) { background: #fff; }
         .meta-row:nth-child(even) { background: #fff; }
         .meta-label {
             font-weight: 600; color: #555; width: 120px; flex-shrink: 0;
@@ -131,7 +131,8 @@
 
     {{-- ── LETTERHEAD ── --}}
     <div class="letterhead">
-        <div class="lh-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div>
+        {{-- <div class="lh-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div> --}}
+        <div class="lh-logo"><img src="{!! asset('assets/images/favicon_supplier.png') !!}" alt="Logo"></div>
         <div class="lh-info">
             <div class="lh-company">PT. Cinyie Jewellry Equipment Indonesia</div>
             {{-- <div class="lh-company-cn">乐达利有限公司</div> --}}
@@ -140,13 +141,41 @@
 
     {{-- ── TITLE ── --}}
     <div class="doc-title">
-        <h1>Quotation</h1>
-        <div class="title-sub">Supplier Quotation &nbsp;·&nbsp; 报价单</div>
+        {{-- <h1>Quotation</h1> --}}
+        <h1>{{ __('labels.quotation') }}</h1>
+        {{-- <div class="title-sub">Supplier Quotation &nbsp;·&nbsp; 报价单</div> --}}
     </div>
 
     {{-- ── META (two-column grid) ── --}}
     <div class="doc-meta">
         <div class="meta-grid">
+            <div class="meta-row">
+                <span class="meta-label">{{ __('labels.quotation_no') }}</span>
+                <span class="meta-sep">:</span>
+                <span class="meta-val"><strong>{{ $Header->CodeQuo ?? '-' }}</strong></span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">{{ __('labels.transdate') }}</span>
+                <span class="meta-sep">:</span>
+                <span class="meta-val">{{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">{{ __('labels.ref_no_rfq') }}</span>
+                <span class="meta-sep">:</span>
+                <span class="meta-val">{{ $Header->CodeRFQ ?? '-' }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">{{ __('labels.ref_no_pi') }}</span>
+                <span class="meta-sep">:</span>
+                <span class="meta-val">{{ $Header->CodePI ?? '-' }}</span>
+            </div>
+            <div class="meta-row meta-remarks">
+                <span class="meta-label">{{ __('labels.remarks') }}</span>
+                <span class="meta-sep">:</span>
+                <span class="meta-val">{{ $Header->Remarks ?? '-' }}</span>
+            </div>
+        </div>
+        {{-- <div class="meta-grid">
             <div class="meta-row">
                 <span class="meta-label">Quotation No · 报价单号</span>
                 <span class="meta-sep">:</span>
@@ -167,25 +196,31 @@
                 <span class="meta-sep">:</span>
                 <span class="meta-val">{{ $Header->CodePI ?? '-' }}</span>
             </div>
-            {{-- <div class="meta-row">
-                <span class="meta-label">Prepared By · 制单人</span>
-                <span class="meta-sep">:</span>
-                <span class="meta-val">{{ $Header->UserName ?? '-' }}</span>
-            </div> --}}
-            {{-- @if(!empty($Header->Remarks)) --}}
             <div class="meta-row meta-remarks">
                 <span class="meta-label">Remarks · 备注</span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val">{{ $Header->Remarks ?? '-' }}</span>
             </div>
-            {{-- @endif --}}
-        </div>
+        </div> --}}
     </div>
 
     {{-- ── ITEMS TABLE ── --}}
     <table class="items-table">
         <thead>
             <tr>
+                <th style="width:3%">{{ __('labels.no') }}</th>
+                <th class="photo-cell">{{ __('labels.photo') }}</span></th>
+                <th class="photo-cell">{{ __('labels.photo_supplier') }}</th>
+                <th class="th-l" style="min-width:80px;">{{ __('labels.product') }}</th>
+                <th class="th-l" style="min-width:70px;">{{ __('labels.product_chinese_name') }}</th>
+                <th style="width:5%">{{ __('labels.qty') }}</th>
+                <th style="width:4%">{{ __('labels.uom') }}</th>
+                <th style="width:5%">{{ __('labels.cur') }}</th>
+                <th style="width:8%">{{ __('labels.price') }}</th>
+                <th class="th-l" style="min-width:60px;">{{ __('labels.supplier') }}</th>
+                <th class="th-l" style="min-width:50px;">{{ __('labels.note') }}</th>
+            </tr>
+            {{-- <tr>
                 <th style="width:3%">No.</th>
                 <th class="photo-cell">Photo PI<span class="th-sub">采购图片</span></th>
                 <th class="photo-cell">Photo Sup.<span class="th-sub">供应商图片</span></th>
@@ -197,7 +232,7 @@
                 <th style="width:8%">Unit Price<span class="th-sub">单价</span></th>
                 <th class="th-l" style="min-width:60px;">Supplier<span class="th-sub">供应商</span></th>
                 <th class="th-l" style="min-width:50px;">Note<span class="th-sub">说明</span></th>
-            </tr>
+            </tr> --}}
         </thead>
         <tbody>
             @foreach($items as $item)
@@ -241,18 +276,18 @@
     {{-- ── SIGNATURE ── --}}
     <div class="sig-section">
         <div class="sig-block">
-            <div class="sig-role">Approved By</div>
-            <div class="sig-role-sub">批准人</div>
+            <div class="sig-role">{{ __('labels.approved_by') }}</div>
+            {{-- <div class="sig-role-sub">批准人</div> --}}
             <div class="sig-space"></div>
             <div class="sig-line"></div>
-            <div class="sig-name">( ________________________ )</div>
+            {{-- <div class="sig-name">( ________________________ )</div> --}}
         </div>
         <div class="sig-block">
-            <div class="sig-role">Prepared By</div>
-            <div class="sig-role-sub">制单人</div>
+            <div class="sig-role">{{ __('labels.prepared_by') }}</div>
+            {{-- <div class="sig-role-sub">制单人</div> --}}
             <div class="sig-space"></div>
             <div class="sig-line"></div>
-            <div class="sig-name">( ________________________ )</div>
+            {{-- <div class="sig-name">( ________________________ )</div> --}}
         </div>
     </div>
 

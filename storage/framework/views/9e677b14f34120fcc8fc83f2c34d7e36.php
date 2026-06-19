@@ -72,49 +72,48 @@
 <div class="paper">
 
     <div class="letterhead">
-        <div class="lh-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
+        
+        <div class="lh-logo"><img src="<?php echo asset('assets/images/favicon_supplier.png'); ?>" alt="Logo"></div>
         <div class="lh-info">
-            
-            <div class="lh-company"><?php echo session('Company'); ?></div>
+            <div class="lh-company">PT. Cinyie Jewellry Equipment Indonesia</div>
             
         </div>
     </div>
 
     <div class="doc-title">
-        <h1>Purchase Information Final</h1>
         
+        <h1><?php echo e(__('labels.purchase_information_final')); ?></h1>
     </div>
 
     <?php $status = $Header->STATUS ?? '-'; ?>
     <div class="doc-meta">
         <table>
-            <tr><td class="meta-label">Ref. No · 参考号</td><td class="meta-sep">:</td><td class="meta-val"><strong><?php echo e($Header->CODE ?? '-'); ?></strong></td></tr>
-            <tr><td class="meta-label">Date · 日期</td><td class="meta-sep">:</td><td class="meta-val"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></td></tr>
-            <tr><td class="meta-label">Document ID · 单据号</td><td class="meta-sep">:</td><td class="meta-val"><?php echo e($Header->idRPIF ?? '-'); ?></td></tr>
-            
-            
-            <tr><td class="meta-label">Remarks · 备注</td><td class="meta-sep">:</td><td class="meta-val"><?php echo e($Header->Remarks ?? '-'); ?></td></tr>
-            
+            <tr><td class="meta-label"><?php echo e(__('labels.doc_no')); ?></td><td class="meta-sep">:</td><td class="meta-val"><strong><?php echo e($Header->CODE ?? '-'); ?></strong></td></tr>
+            <tr><td class="meta-label"><?php echo e(__('labels.transdate_rpi_final')); ?></td><td class="meta-sep">:</td><td class="meta-val"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></td></tr>
+            <tr><td class="meta-label"><?php echo e(__('labels.id')); ?></td><td class="meta-sep">:</td><td class="meta-val"><?php echo e($Header->idRPIF ?? '-'); ?></td></tr>
+            <tr><td class="meta-label"><?php echo e(__('labels.remarks')); ?></td><td class="meta-sep">:</td><td class="meta-val"><?php echo e($Header->Remarks ?? '-'); ?></td></tr>
         </table>
+        
     </div>
 
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="th-sub">采购图片</span></th>
-                <th class="photo-cell">Photo Sup.<span class="th-sub">供应商图片</span></th>
-                <th class="th-l" style="min-width:80px;">Product<span class="th-sub">产品名称</span></th>
-                <th class="th-l" style="min-width:70px;">Chinese Name<span class="th-sub">中文名称</span></th>
-                <th style="width:5%">Qty<span class="th-sub">数量</span></th>
-                <th style="width:4%">UOM<span class="th-sub">单位</span></th>
-                <th style="width:5%">Cur.<span class="th-sub">货币</span></th>
-                <th style="width:8%">Unit Price<span class="th-sub">单价</span></th>
+                <th style="width:3%"><?php echo e(__('labels.no')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_rpi')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_supplier')); ?></th>
+                <th class="th-l" style="min-width:80px;"><?php echo e(__('labels.product')); ?></th>
+                <th class="th-l" style="min-width:70px;"><?php echo e(__('labels.product_chinese_name')); ?></th>
+                <th style="width:5%"><?php echo e(__('labels.qty')); ?></th>
+                <th style="width:4%"><?php echo e(__('labels.uom')); ?></th>
+                <th style="width:5%"><?php echo e(__('labels.cur')); ?></th>
+                <th style="width:8%"><?php echo e(__('labels.uom')); ?></th>
                 <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
-                    <th class="th-l" style="min-width:60px;">Supplier<span class="th-sub">供应商</span></th>
+                    <th class="th-l" style="min-width:60px;"><?php echo e(__('labels.supplier')); ?></th>
                 <?php endif; ?>
-                <th class="th-l" style="min-width:50px;">Note<span class="th-sub">说明</span></th>
+                <th class="th-l" style="min-width:50px;"><?php echo e(__('labels.note')); ?></th>
             </tr>
+            
         </thead>
         <tbody>
             <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -159,16 +158,16 @@
 
     <div class="sig-section">
         <div class="sig-block">
-            <div class="sig-role">Approved By</div>
-            <div class="sig-role-sub">批准人</div>
+            <div class="sig-role"><?php echo e(__('labels.approved_by')); ?></div>
+            
             <div class="sig-space"></div>
             <div class="sig-line"></div>
             
         </div>
         
         <div class="sig-block">
-            <div class="sig-role">Prepared By</div>
-            <div class="sig-role-sub">制单人</div>
+            <div class="sig-role"><?php echo e(__('labels.prepared_by')); ?></div>
+            
             <div class="sig-space"></div>
             <div class="sig-line"></div>
             
@@ -176,7 +175,7 @@
     </div>
 
     <div class="doc-footer">
-        <div class="footer-left">This document is system-generated · 本单据由系统自动生成</div>
+        
         <div class="footer-right">Printed: <?php echo e(now()->format('d M Y, H:i')); ?> WIB · <?php echo e($Header->CODE ?? ''); ?></div>
     </div>
 

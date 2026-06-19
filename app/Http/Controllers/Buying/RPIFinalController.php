@@ -101,9 +101,11 @@ class RPIFinalController extends Controller{
             AND A.Active = 'P'
             AND B.Active = 'P'
         ",[$id_purchaseinquiry]);
+        // dd($getHeader);
 
         if (!$getHeader) {
-            $data = $this->SetReturn(false, "Data Not Found", null, null);
+            // $data = $this->SetReturn(false, "Data Not Found", null, null);
+            $data = $this->SetReturn(false, __('messages.data_not_found'), null, null);
             return response()->json($data, 404);
         }
         $Header = $getHeader[0];
@@ -350,7 +352,7 @@ class RPIFinalController extends Controller{
             'Header','items','listuom','listcurrency','countItems','countDetails','jsData', 'savedSelections','mode'
         ))->render();
  
-        return response()->json($this->SetReturn(true, "Success", [
+        return response()->json($this->SetReturn(true, __('messages.success'), [
             'html'   => $returnHTML,
             'items'  => $items,
             'header' => $Header,
@@ -416,7 +418,8 @@ class RPIFinalController extends Controller{
             //     ->update(['Status' => 'Closed']);
 
             DB::commit();
-            $msg = $existing ? 'RPI Final updated successfully.' : 'RPI Final draft saved successfully.';
+            // $msg = $existing ? 'RPI Final updated successfully.' : 'RPI Final draft saved successfully.';
+            $msg = $existing ? __('messages.updated_successfully') : __('messages.save_success');
             return response()->json($this->SetReturn(true, $msg, ['idRPIF' => $idRPIF], null));
         } catch (\Exception $e) {
             DB::rollBack();
@@ -434,10 +437,12 @@ class RPIFinalController extends Controller{
         try {
             $rpif = DB::table('rpifinal')->where('ID', $idRPIF)->first();
             if (!$rpif) {
-                return response()->json($this->SetReturn(false, 'RPI Final not found.', null, null), 404);
+                // return response()->json($this->SetReturn(false, 'RPI Final not found.', null, null), 404);
+                return response()->json($this->SetReturn(false, __('messages.rpi_final_not_found'), null, null), 404);
             }
             if ($rpif->Status === 'Submitted') {
-                return response()->json($this->SetReturn(false, 'RPI Final has already been finalized.', null, null), 422);
+                // return response()->json($this->SetReturn(false, 'RPI Final has already been finalized.', null, null), 422);
+                return response()->json($this->SetReturn(false, __('messages.rpi_final_already_finalized'), null, null), 422);
             }
 
             // Get all items with unit join
@@ -495,7 +500,8 @@ class RPIFinalController extends Controller{
             DB::commit();
 
             // ── Send email via GeneralMail ──
-            $msg = 'RPI Final has been finalized successfully.';
+            // $msg = 'RPI Final has been finalized successfully.';
+            $msg = __('messages.rpi_final_finalized');
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -528,12 +534,12 @@ class RPIFinalController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.RPIFinal.mail')
                             );
                         }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                        $msg .= ' '. __('messages.email_sent_to') .' ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }
 

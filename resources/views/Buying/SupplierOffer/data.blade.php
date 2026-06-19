@@ -5,19 +5,23 @@
     <div class="po-ph-left">
         <button class="btn-vx-out" id="btnBack" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            {{-- <span class="d-none d-sm-inline">Back</span> --}}
+            <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
 
         <button class="btn-vx-out d-none" id="btnCetak" onclick="klikCetak()">
-            <i class="fa-solid fa-print fa-sm"></i> Print
+            {{-- <i class="fa-solid fa-print fa-sm"></i> Print --}}
+            <i class="fa-solid fa-print fa-sm"></i> {{ __('labels.print') }}
         </button>
 
         <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Save
+            {{-- <i class="fa-solid fa-floppy-disk fa-sm"></i> Save --}}
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save') }}
         </button>
 
         <button class="btn-vx-out d-none" id="btnUbah" onclick="klikUbah()">
-            <i class="fa-solid fa-pen fa-sm"></i> Edit
+            {{-- <i class="fa-solid fa-pen fa-sm"></i> Edit --}}
+            <i class="fa-solid fa-pen fa-sm"></i>  {{ __('labels.edit') }}
         </button>
 
         <input type="hidden" id="action" value="">
@@ -28,8 +32,10 @@
     <div>
         <button class="btn-vx btn-vx-submit d-none" id="btnPosting" onclick="klikPosting()">
             <i class="fa-solid fa-paper-plane fa-sm"></i>
-            <span class="d-none d-sm-inline">Submit &amp; Send</span>
-            <span class="d-sm-none">Submit</span>
+            <span class="d-none d-sm-inline">{{ __('labels.submit') }} &amp; {{ __('labels.send') }}</span>
+            <span class="d-sm-none">{{ __('labels.submit') }}</span>
+            {{-- <span class="d-none d-sm-inline">Submit &amp; Send</span>
+            <span class="d-sm-none">Submit</span> --}}
         </button>
     </div>
 </div>
@@ -37,6 +43,28 @@
 {{-- ── Header fields ── --}}
 <div class="form-fields-wrap">
     <div class="field-group">
+        <div>
+            <span class="field-label">{{ __('labels.doc_no') }}</span>
+            <input class="field-input" type="text" id="refno" readonly placeholder="-">
+        </div>
+        <div>
+            <span class="field-label">{{ __('labels.trans_date') }}</span>
+            <input class="field-input" type="date" id="tanggal" value="{{ $tanggal }}">
+        </div>
+        <div>
+            <span class="field-label">{{ __('labels.status') }}</span>
+            <input class="field-input" type="text" id="status" disabled placeholder="-">
+        </div>
+        <div>
+            <span class="field-label">{{ __('labels.id') }}</span>
+            <input class="field-input" type="text" id="id_supplier_offer" disabled>
+        </div>
+    </div>
+    <div>
+        <span class="field-label">{{ __('labels.remarks') }}</span>
+        <textarea class="field-input field-textarea" id="catatan" rows="2"></textarea>
+    </div>
+    {{-- <div class="field-group">
         <div>
             <span class="field-label">Ref. No</span>
             <input class="field-input" type="text" id="refno" readonly placeholder="-">
@@ -57,13 +85,14 @@
     <div>
         <span class="field-label">Remarks</span>
         <textarea class="field-input field-textarea" id="catatan" rows="2"></textarea>
-    </div>
+    </div> --}}
 </div>
 
 {{-- ── Items area ── --}}
 <div class="table-section">
     <div class="table-section-header">
-        <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:#92400e;margin-right:.4rem;"></i>Items</span>
+        {{-- <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:#92400e;margin-right:.4rem;"></i>Items</span> --}}
+        <span class="table-section-title"><i class="fa-solid fa-list fa-xs" style="color:#92400e;margin-right:.4rem;"></i>{{ __('labels.items') }}</span>
     </div>
     <div id="tampil">
         {{-- Will be populated by klikProses() via AJAX --}}

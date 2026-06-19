@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\SettingController;
 
+use Illuminate\Support\Facades\Session;
+
 // BUYING
 use App\Http\Controllers\Buying\PurchaseInquiryController;
 use App\Http\Controllers\Buying\SupplierOfferController;
@@ -40,6 +42,13 @@ Route::get('/api/timeline/{module}/{id}', [TimelineController::class, 'show']);
 Route::get('/welcome', function () {
     return view('welcome');
 });
+
+Route::get('/lang/{locale}', function ($locale) {
+    if (in_array($locale, ['en', 'zh'])) {
+        Session::put('locale', $locale);
+    }
+    return redirect()->back();
+})->name('lang.switch');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/', 'DashboardController@index')->name('dashboard.index');
@@ -110,8 +119,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseInvoice/show', [PurchaseInvoiceController::class, 'show']);
     Route::get('/Buying/PurchaseInvoice/availableItems', [PurchaseInvoiceController::class, 'availableItems']);
     Route::get('/Buying/PurchaseInvoice/print', [PurchaseInvoiceController::class, 'print']);
-    Route::get('/Buying/PurchaseInvoice/sj', [PurchaseInvoiceController::class, 'suratjalan']);
-    Route::get('/Buying/PurchaseInvoice/sjdotmatrix', [PurchaseInvoiceController::class, 'suratjalanmatrix']);
     Route::post('/Buying/PurchaseInvoice/save', [PurchaseInvoiceController::class, 'store']);
     Route::post('/Buying/PurchaseInvoice/submit', [PurchaseInvoiceController::class, 'submit']);
 

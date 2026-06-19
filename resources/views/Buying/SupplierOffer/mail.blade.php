@@ -385,15 +385,19 @@
     <div class="meta-section">
         <table class="meta-grid" role="presentation" width="100%">
             <tr class="meta-row">
-                <td class="meta-label">ID</td>
+                {{-- <td class="meta-label">ID</td> --}}
+                <td class="meta-label">{{ __('labels.id') }}</td>
                 <td class="meta-value">{{ $data['id_supplier_offer'] ?? '-' }}</td>
-                <td class="meta-label">Trans Date</td>
+                {{-- <td class="meta-label">Trans Date</td> --}}
+                <td class="meta-label">{{ __('labels.transdate') }}</td>
                 <td class="meta-value">{{ isset($data['tanggal']) ? \Carbon\Carbon::parse($data['tanggal'])->format('d M Y') : '-' }}</td>
             </tr>
             <tr class="meta-row">
-                <td class="meta-label">Ref. No</td>
+                {{-- <td class="meta-label">Ref. No</td> --}}
+                <td class="meta-label">{{ __('labels.ref_no') }}</td>
                 <td class="meta-value">{{ $data['refno'] ?? '-' }}</td>
-                <td class="meta-label">Status</td>
+                {{-- <td class="meta-label">Status</td> --}}
+                <td class="meta-label">{{ __('labels.status') }}</td>
                 <td class="meta-value">
                     <span style="background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;">
                         {{ $data['status'] ?? '-' }}
@@ -453,17 +457,6 @@
                         <td rowspan="{{ $detailCount }}" style="font-weight:700; color:#913030;">{{ $no }}</td>
                         @endif
 
-                        {{-- Photo PI --}}
-                        {{-- @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">
-                            @if(!empty($item['photo']))
-                                <img class="thumb" src="{{ $item['photo_url'] }}" alt="Photo PI">
-                            @else
-                                <div class="no-photo">No Photo</div>
-                            @endif
-                        </td>
-                        @endif --}}
-
                         @if($di === 0)
                         <td rowspan="{{ $detailCount }}">
                             @php $photoPaths = $item['photo_path'] ?? []; @endphp
@@ -476,20 +469,6 @@
                             @endif
                         </td>
                         @endif                        
-
-                        {{-- Photo Supplier (per detail) --}}
-                        {{-- <td>
-                            @php $chinesePhotos = $detail['chinese_photos'] ?? []; @endphp
-                            @if(count($chinesePhotos) > 0)
-                                <div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;">
-                                    @foreach($chinesePhotos as $cp)
-                                        <img class="thumb" src="{{ $cp }}" alt="Supplier Photo" style="width:48px;height:48px;">
-                                    @endforeach
-                                </div>
-                            @else
-                                <div class="no-photo">No Photo</div>
-                            @endif
-                        </td> --}}
 
                         {{-- Photo Supplier (per detail) --}}
                         <td>
@@ -540,46 +519,6 @@
                         {{-- Note --}}
                         <td class="td-left" style="min-width:80px;">{{ $detail['note'] ?? '-' }}</td>
 
-                        {{-- @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">
-                            @if(count($piFiles) > 0)
-                                @foreach($piFiles as $f)
-                                    <a class="attach-link" href="{{ $f['url'] }}" target="_blank">📎 {{ $f['name'] }}</a>
-                                @endforeach
-                            @else
-                                <span class="no-data">No file</span>
-                            @endif
-                        </td>
-                        @endif
-
-                        <td>
-                            @php $supFiles = $detail['supplier_files'] ?? []; @endphp
-                            @if(count($supFiles) > 0)
-                                @foreach($supFiles as $f)
-                                    <a class="attach-link" href="{{ $f['url'] }}" target="_blank">📎 {{ $f['name'] }}</a>
-                                @endforeach
-                            @else
-                                <span class="no-data">No file</span>
-                            @endif
-                        </td> --}}
-
-                            {{-- Attachment PI --}}
-                        {{-- @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">
-                            @if(count($piFiles) > 0)
-                                @foreach($piFiles as $f)
-                                    <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
-                                                padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;">
-                                        📎 {{ $f['name'] }}
-                                    </span>
-                                @endforeach
-                                <div style="font-size:10px;color:#aaa;margin-top:4px;">See email attachments</div>
-                            @else
-                                <span class="no-data">No file</span>
-                            @endif
-                        </td>
-                        @endif --}}
-
                         @if($di === 0)
                         <td rowspan="{{ $detailCount }}">
                             @if(count($piFiles) > 0)
@@ -604,34 +543,13 @@
                         </td>
                         @endif                        
 
-                        {{-- Attachment Supplier --}}
-                        {{-- <td>
-                            @php $supFiles = $detail['supplier_files'] ?? []; @endphp
-                            @if(count($supFiles) > 0)
-                                @foreach($supFiles as $f)
-                                    <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
-                                                padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;">
-                                        📎 {{ $f['name'] }}
-                                    </span>
-                                @endforeach
-                                <div style="font-size:10px;color:#aaa;margin-top:4px;">See email attachments</div>
-                            @else
-                                <span class="no-data">No file</span>
-                            @endif
-                        </td> --}}
-
                         {{-- Attachment Supplier — embed CID supaya klik = download --}}
                         <td>
                             @php $supFiles = $detail['supplier_files'] ?? []; @endphp
                             @if(count($supFiles) > 0)
                                 @foreach($supFiles as $f)
                                     @if(file_exists($f['path']))
-                                        {{-- <a href="{{ $message->embed($f['path']) }}"
-                                        style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
-                                                padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
-                                                text-decoration:none;">
-                                            📎 {{ $f['name'] }}
-                                        </a> --}}
+
                                         <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                                 padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                                 text-decoration:none;">
@@ -744,12 +662,6 @@
                             <div>
                                 @foreach($supFiles as $f)
                                     @if(isset($f['path']) && file_exists($f['path']))
-                                        {{-- <a href="{{ $message->embed($f['path']) }}"
-                                        style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
-                                                padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
-                                                text-decoration:none;">
-                                            📎 {{ $f['name'] }}
-                                        </a> --}}
                                         <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                                 padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                                 text-decoration:none;">
@@ -775,12 +687,6 @@
                         <div>
                             @foreach($piFiles as $f)
                                 @if(isset($f['path']) && file_exists($f['path']))
-                                    {{-- <a href="{{ $message->embed($f['path']) }}"
-                                    style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
-                                            padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
-                                            text-decoration:none;">
-                                        📎 {{ $f['name'] }}
-                                    </a> --}}
                                     <span style="display:inline-block;background:#e3f2fd;color:#1565c0;border-radius:4px;
                                             padding:3px 8px;font-size:11px;margin:2px 1px;border:1px solid #90caf9;
                                             text-decoration:none;">
@@ -801,30 +707,6 @@
             </div>
         @endforeach
     </div>
-
-    {{-- ── ALL ATTACHMENTS SUMMARY ── --}}
-    {{-- @php
-        $allFiles = [];
-        foreach(($data['items'] ?? []) as $item) {
-            foreach(($item['pi_files'] ?? []) as $f) $allFiles[] = $f;
-            foreach(($item['details'] ?? []) as $detail) {
-                foreach(($detail['supplier_files'] ?? []) as $f) $allFiles[] = $f;
-            }
-        }
-    @endphp
-    @if(count($allFiles) > 0)
-    <div class="attachments-section">
-        <div class="section-label">📎 All Attachments · 所有附件</div>
-        <div>
-            @foreach($allFiles as $f)
-                <a class="attach-chip" href="{{ $f['url'] }}" target="_blank">{{ $f['name'] }}</a>
-            @endforeach
-        </div>
-        <p style="font-size:11px;color:#9e9e9e;margin-top:8px;">
-            Files are also attached directly to this email · 文件也已直接附在此邮件中
-        </p>
-    </div>
-    @endif --}}
 
     @php
         $allFiles = [];

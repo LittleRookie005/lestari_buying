@@ -1,13 +1,16 @@
 {{-- index.blade.php — Quotation --}}
-<?php $title = 'Quotation'; ?>
+<?php 
+    // $title = 'Quotation';
+    $title = __('labels.quotation');
+?>
 @extends('layouts.app')
 @section('title', $title)
 
 @section('Dashboard')
     <h2 class="m-0">{{ $title }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/">{{ __('labels.home') }}</a></li>
+        <li class="breadcrumb-item">{{ __('labels.buying') }}</li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -98,23 +101,38 @@
                     <div class="so-left">
                         <div class="so-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()">
+                            <input type="text" class="so-search" id="searchInput" placeholder="{{ __('labels.ph_find_ref') }}" oninput="filterTable()">
                         </div>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setFilter('all',this)">{{ __('labels.all') }}</div>
+                    <div class="filter-tab" onclick="setFilter('new',this)">{{ __('labels.badge_not_created') }}</div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)">{{ __('labels.badge_draft') }}</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">{{ __('labels.badge_submitted') }}</div>
+                </div>
+                {{-- <div class="filter-tabs">
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
                     <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
-                </div>
+                </div> --}}
 
                 <div class="so-table-wrap">
                     <div class="table-responsive">
                         <table id="soTable">
                             <thead>
                                 <tr>
+                                    <th>{{ __('labels.no') }}</th>
+                                    <th>{{ __('labels.ref_no') }}</th>
+                                    <th>{{ __('labels.transdate_quot') }}</th>
+                                    <th>{{ __('labels.transdate_rfq') }}</th>
+                                    <th>{{ __('labels.remarks') }}</th>
+                                    <th style="text-align:center;">{{ __('labels.status') }}</th>
+                                    <th style="text-align:center;">{{ __('labels.action') }}</th>
+                                </tr>
+                                {{-- <tr>
                                     <th>No.</th>
                                     <th>Ref. No</th>
                                     <th>TransDate Quot</th>
@@ -122,7 +140,7 @@
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status Quotation</th>
                                     <th style="text-align:center;">Action</th>
-                                </tr>
+                                </tr> --}}
                             </thead>
                             <tbody>
                                 @forelse($dataRFI as $item)
@@ -136,15 +154,22 @@
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;">
-                                        @if($sts === 'submitted')<span class="badge-sent">Submitted</span>
+                                        @if($sts === 'submitted')<span class="badge-sent">{{ __('labels.badge_submitted') }}</span>
+                                        @elseif($sts === 'draft')<span class="badge-draft">{{ __('labels.badge_draft') }}</span>
+                                        @elseif($sts === 'new')<span class="badge-null">{{ __('labels.badge_not_created') }}</span>
+                                        @elseif($sts === 'closed')<span class="badge-sent">{{ __('labels.badge_closed') }}</span>
+                                        @elseif($sts === 'on rfq')<span class="badge-sent">{{ __('labels.on_rfq') }}</span>
+                                        @else<span class="badge-draft">{{ $item->Status }}</span>
+                                        @endif
+                                        {{-- @if($sts === 'submitted')<span class="badge-sent">Submitted</span>
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
                                         @elseif($sts === 'new')<span class="badge-null">Not Created</span>
                                         @else<span class="badge-sent">{{ $item->Status }}</span>
-                                        @endif
+                                        @endif --}}
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">
-                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> {{ __('labels.detail') }}
                                         </button>
                                     </td>
                                 </tr>
@@ -227,7 +252,7 @@ function klikProses(id_purchaseinquiry) {
             $('#tampil').html(data.data.html);
         },
         error: function(xhr) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
+            Swal.fire({ icon: 'error', title: lang.oops, text: xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }

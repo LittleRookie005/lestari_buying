@@ -95,7 +95,7 @@
                         <td class="mobile-hide" style="padding:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;text-align:center;width:45px;">Unit</td>
                         <td style="padding:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;text-align:right;width:80px;">Price / 单价</td>
                         <td style="padding:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;text-align:center;width:50px;">Cur.</td>
-                        <td class="mobile-hide" style="padding:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;width:70px;">Supplier</td>
+                        {{-- <td class="mobile-hide" style="padding:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;width:70px;">Supplier</td> --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -124,7 +124,7 @@
                         <td style="padding:10px;text-align:center;vertical-align:middle;">
                             <span style="display:inline-block;background-color:{{ $curBg }};color:{{ $curTxt }};border-radius:4px;padding:2px 7px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;">{{ $item['currency_label'] }}</span>
                         </td>
-                        <td class="mobile-hide" style="padding:10px;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#666;">{{ $item['supplier'] ?? '-' }}</td>
+                        {{-- <td class="mobile-hide" style="padding:10px;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#666;">{{ $item['supplier'] ?? '-' }}</td> --}}
                     </tr>
                     @endforeach
                 </tbody>

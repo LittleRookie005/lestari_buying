@@ -229,7 +229,9 @@
                     <th style="min-width:72px">Currency</th>
                     <th style="min-width:85px">Price</th>
                     <th style="min-width:85px">Total</th>
-                    <th class="th-l" style="min-width:220px">Supplier</th>
+                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                        <th class="th-l" style="min-width:220px">Supplier</th>
+                    <?php endif; ?>
                     <th class="th-l" style="min-width:100px">Note</th>
                     <th style="width:44px"></th>
                 </tr>
@@ -298,9 +300,11 @@
                         <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
                                readonly value="<?php echo e(number_format($item->Total, 2, '.', '')); ?>">
                     </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-supplier" value="<?php echo e($item->Supplier); ?>" readonly>
-                    </td>
+                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                        <td class="td-l">
+                            <input class="tbl-inp item-supplier" value="<?php echo e($item->Supplier); ?>" readonly>
+                        </td>
+                    <?php endif; ?>
                     
                     <td class="td-l">
                         <input class="tbl-inp item-note" value="<?php echo e($item->Note ?? ''); ?>"
@@ -367,7 +371,7 @@
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearch"
-                           placeholder="Find product / supplier / quotation code..."
+                           placeholder="Find product / quotation code..."
                            oninput="renderGiList()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItems()">
                         <i class="fa-solid fa-rotate fa-sm"></i> Refresh
@@ -387,7 +391,9 @@
                                 <th style="width:60px;text-align:right;">Qty</th>
                                 <th style="width:50px;">UOM</th>
                                 <th style="width:90px;text-align:right;">Price</th>
-                                <th>Supplier</th>
+                                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                                    <th>Supplier</th>
+                                <?php endif; ?>
                             </tr>
                         </thead>
                         <tbody id="giBody">
@@ -425,7 +431,13 @@
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
-                            <tr><th>No</th><th>Product</th><th>Supplier</th><th>Cur</th>
+                            <tr>
+                                <th>No</th>
+                                <th>Product</th>
+                                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                                    <th>Supplier</th>
+                                <?php endif; ?>
+                                <th>Cur</th>
                                 <th class="text-end">Qty</th><th class="text-end">Price</th>
                                 <th class="text-end">Total</th></tr>
                         </thead>
@@ -445,6 +457,7 @@
 </div>
 
 <script>
+    window.userLevel = <?php echo json_encode(session('LevelUser'), 15, 512) ?>;
     // pakai 'var' (bukan const/let): script ini di-inject ulang tiap kali
     // form di-load via AJAX, dan const/let akan error "already declared".
     var ID_PO     = <?php echo e($Header->idPO ?? 'null'); ?>;
@@ -547,6 +560,14 @@
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot;
         tr.dataset.linkOrd = it.OrdQuot;
+        let supplierRow = '';
+
+        if (["Superuser", "Supplier"].includes(window.userLevel)) {
+            supplierRow = `
+                <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
+            `;
+        }
+
         tr.innerHTML = `
             <td><span class="item-no-badge">0</span></td>
             <td><span class="quo-tag">QUO #${it.IDQuot}-${it.OrdQuot}</span></td>
@@ -562,7 +583,7 @@
                        value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
             <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
                        readonly value="${total}"></td>
-            <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
+            ${supplierRow}
             <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
                        placeholder="Optional..."></td>
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
@@ -630,8 +651,7 @@
             // item yang sudah ada di tabel PO sesi ini -> jangan tampilkan
             if (already.has(linkKey(it.IDQuot, it.OrdQuot))) return false;
             if (!q) return true;
-            const hay = (it.Product + ' ' + it.ProductChinese + ' ' +
-                         it.Supplier + ' ' + it.CodeQuo + ' ' + it.RefNo).toLowerCase();
+            const hay = (it.Product + ' ' + it.ProductChinese + ' ' + it.CodeQuo + ' ' + it.RefNo).toLowerCase();
             return hay.includes(q);
         });
 
@@ -645,6 +665,26 @@
         filtered.forEach(it => {
             const key = linkKey(it.IDQuot, it.OrdQuot);
             const tr = document.createElement('tr');
+            tr.setAttribute('style', 'cursor:pointer;');
+            tr.addEventListener('click', function(e) {
+                // Kalau yang diklik memang checkbox-nya sendiri, biarkan default
+                if (e.target.type === 'checkbox') return;
+                
+                const chk = this.querySelector('.gi-row-chk');
+                if (chk) {
+                    chk.checked = !chk.checked;
+                    updateGiCount();
+                }
+            });
+
+            let supplierRowModal = '';
+
+            if (["Superuser", "Supplier"].includes(window.userLevel)) {
+                supplierRowModal = `
+                    <td>${escAttr(it.Supplier)}</td>
+                `;
+            }
+
             tr.innerHTML = `
                 <td style="text-align:center;">
                     <input type="checkbox" class="gi-chk gi-row-chk"
@@ -657,7 +697,7 @@
                 <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
                 <td>${escAttr(it.UnitSW)}</td>
                 <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td>${escAttr(it.Supplier)}</td>
+                ${supplierRowModal}
             `;
             body.appendChild(tr);
         });
@@ -777,7 +817,8 @@
         document.querySelectorAll('.btn-del-row')
             .forEach(el => el.style.display = disabled ? 'none' : '');
     }
-
+    console.log(currentMode);
+    
     function enterEditMode() {
         currentMode = 'edit';
         setFormDisabled(false);
@@ -804,16 +845,22 @@
 
     // ── Modal konfirmasi ──────────────────────────────────────────
     function openConfirmModal(mode) {
+        
         const items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
             Swal.fire({ icon:'warning', title:'No Items', text:'Please add at least one item.' });
             return;
         }
         const cfg = {
-            save  : { title:'Save PO Draft', desc:'The following data will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
-            update: { title:'Update PO',       desc:'The PO data will be updated:',    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
+            save  : { title:'Save PO Draft', desc:lang.selection_save_draft, btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
+            update: { title:'Update PO',       desc:lang.data_will_update,    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
             submit: { title:'Submit & Send PO',desc:'The PO will be sent to the supplier:',    btn:'Send PO',     icon:'fa-paper-plane', fn: doSubmit },
         };
+        // const cfg = {
+        //     save  : { title:'Save PO Draft', desc:'The following data will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
+        //     update: { title:'Update PO',       desc:'The PO data will be updated:',    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
+        //     submit: { title:'Submit & Send PO',desc:'The PO will be sent to the supplier:',    btn:'Send PO',     icon:'fa-paper-plane', fn: doSubmit },
+        // };
         const c = cfg[mode];
         document.getElementById('poModalTitle').textContent = c.title;
         document.getElementById('poModalDesc').textContent  = c.desc;
@@ -823,13 +870,22 @@
 
         const tbody = document.getElementById('poModalBody');
         tbody.innerHTML = '';
+        let supplierRowModalConfrim = '';
+
         items.forEach((item, i) => {
+
+            if (["Superuser", "Supplier"].includes(window.userLevel)) {
+                supplierRowModalConfrim = `
+                    <td>${item.supplier}</td>
+                `;
+            }
+                        
             const total = (item.qty * item.price).toFixed(2);
             tbody.innerHTML += `<tr>
                 <td>${i+1}</td>
                 <td><div style="font-weight:500;">${item.product}</div>
                     <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
-                <td>${item.supplier}</td>
+                ${supplierRowModalConfrim}
                 <td>${item.currency}</td>
                 <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})} ${item.uom}</td>
                 <td class="text-end">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>

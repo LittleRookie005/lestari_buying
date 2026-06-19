@@ -40,7 +40,7 @@
             display: flex; align-items: baseline; padding: 4px 10px;
             border-bottom: 1px solid #eee;
         }
-        .meta-row:nth-child(odd) { background: #fafafa; }
+        .meta-row:nth-child(odd) { background: #fff; }
         .meta-row:nth-child(even) { background: #fff; }
         .meta-label {
             font-weight: 600; color: #555; width: 120px; flex-shrink: 0;
@@ -131,7 +131,8 @@
 
     
     <div class="letterhead">
-        <div class="lh-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
+        
+        <div class="lh-logo"><img src="<?php echo asset('assets/images/favicon_supplier.png'); ?>" alt="Logo"></div>
         <div class="lh-info">
             <div class="lh-company">PT. Cinyie Jewellry Equipment Indonesia</div>
             
@@ -140,60 +141,60 @@
 
     
     <div class="doc-title">
-        <h1>Quotation</h1>
-        <div class="title-sub">Supplier Quotation &nbsp;·&nbsp; 报价单</div>
+        
+        <h1><?php echo e(__('labels.quotation')); ?></h1>
+        
     </div>
 
     
     <div class="doc-meta">
         <div class="meta-grid">
             <div class="meta-row">
-                <span class="meta-label">Quotation No · 报价单号</span>
+                <span class="meta-label"><?php echo e(__('labels.quotation_no')); ?></span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val"><strong><?php echo e($Header->CodeQuo ?? '-'); ?></strong></span>
             </div>
             <div class="meta-row">
-                <span class="meta-label">Date · 日期</span>
+                <span class="meta-label"><?php echo e(__('labels.transdate')); ?></span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></span>
             </div>
             <div class="meta-row">
-                <span class="meta-label">Ref. RFQ · 询价单号</span>
+                <span class="meta-label"><?php echo e(__('labels.ref_no_rfq')); ?></span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val"><?php echo e($Header->CodeRFQ ?? '-'); ?></span>
             </div>
             <div class="meta-row">
-                <span class="meta-label">Ref. RPI · 参考号</span>
+                <span class="meta-label"><?php echo e(__('labels.ref_no_pi')); ?></span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val"><?php echo e($Header->CodePI ?? '-'); ?></span>
             </div>
-            
-            
             <div class="meta-row meta-remarks">
-                <span class="meta-label">Remarks · 备注</span>
+                <span class="meta-label"><?php echo e(__('labels.remarks')); ?></span>
                 <span class="meta-sep">:</span>
                 <span class="meta-val"><?php echo e($Header->Remarks ?? '-'); ?></span>
             </div>
-            
         </div>
+        
     </div>
 
     
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="th-sub">采购图片</span></th>
-                <th class="photo-cell">Photo Sup.<span class="th-sub">供应商图片</span></th>
-                <th class="th-l" style="min-width:80px;">Product<span class="th-sub">产品名称</span></th>
-                <th class="th-l" style="min-width:70px;">Chinese Name<span class="th-sub">中文名称</span></th>
-                <th style="width:5%">Qty<span class="th-sub">数量</span></th>
-                <th style="width:4%">UOM<span class="th-sub">单位</span></th>
-                <th style="width:5%">Cur.<span class="th-sub">货币</span></th>
-                <th style="width:8%">Unit Price<span class="th-sub">单价</span></th>
-                <th class="th-l" style="min-width:60px;">Supplier<span class="th-sub">供应商</span></th>
-                <th class="th-l" style="min-width:50px;">Note<span class="th-sub">说明</span></th>
+                <th style="width:3%"><?php echo e(__('labels.no')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo')); ?></span></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_supplier')); ?></th>
+                <th class="th-l" style="min-width:80px;"><?php echo e(__('labels.product')); ?></th>
+                <th class="th-l" style="min-width:70px;"><?php echo e(__('labels.product_chinese_name')); ?></th>
+                <th style="width:5%"><?php echo e(__('labels.qty')); ?></th>
+                <th style="width:4%"><?php echo e(__('labels.uom')); ?></th>
+                <th style="width:5%"><?php echo e(__('labels.cur')); ?></th>
+                <th style="width:8%"><?php echo e(__('labels.price')); ?></th>
+                <th class="th-l" style="min-width:60px;"><?php echo e(__('labels.supplier')); ?></th>
+                <th class="th-l" style="min-width:50px;"><?php echo e(__('labels.note')); ?></th>
             </tr>
+            
         </thead>
         <tbody>
             <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -237,18 +238,18 @@
     
     <div class="sig-section">
         <div class="sig-block">
-            <div class="sig-role">Approved By</div>
-            <div class="sig-role-sub">批准人</div>
+            <div class="sig-role"><?php echo e(__('labels.approved_by')); ?></div>
+            
             <div class="sig-space"></div>
             <div class="sig-line"></div>
-            <div class="sig-name">( ________________________ )</div>
+            
         </div>
         <div class="sig-block">
-            <div class="sig-role">Prepared By</div>
-            <div class="sig-role-sub">制单人</div>
+            <div class="sig-role"><?php echo e(__('labels.prepared_by')); ?></div>
+            
             <div class="sig-space"></div>
             <div class="sig-line"></div>
-            <div class="sig-name">( ________________________ )</div>
+            
         </div>
     </div>
 

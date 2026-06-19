@@ -173,42 +173,54 @@
     <div class="rpif-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            
+            <span class="d-none d-sm-inline"><?php echo e(__('labels.back')); ?></span>
         </button>
 
         <?php if($mode === 'view' || $mode === 'submitted'): ?>
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
-                <span class="d-none d-sm-inline">Print</span>
+                
+                <span class="d-none d-sm-inline"><?php echo e(__('labels.print')); ?></span>
             </button>
         <?php endif; ?>
 
         <?php if($mode === 'create'): ?>
             <button class="btn-vx-out" onclick="doReset()">
                 <i class="fa-solid fa-rotate-left fa-sm"></i>
-                <span class="d-none d-sm-inline">Reset</span>
+                
+                <span class="d-none d-sm-inline"><?php echo e(__('labels.reset')); ?></span>
             </button>
             <button class="btn-vx btn-vx-save" id="btnSave" disabled onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save_draft')); ?>
+
             </button>
         <?php endif; ?>
 
         <?php if($mode === 'view'): ?>
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                
+                <i class="fa-solid fa-pen fa-sm"></i> <?php echo e(__('labels.edit')); ?>
+
             </button>
         <?php endif; ?>
 
         
         <button class="btn-vx-out d-none" id="btnResetEdit" onclick="doReset()">
             <i class="fa-solid fa-rotate-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Reset</span>
+            
+            <span class="d-none d-sm-inline"><?php echo e(__('labels.reset')); ?></span>
         </button>
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            
+            <i class="fa-solid fa-xmark fa-sm"></i> <?php echo e(__('labels.cancel')); ?>
+
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" disabled onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
+
         </button>
     </div>
 
@@ -216,12 +228,16 @@
         <?php if($mode === 'view'): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('finalize')">
                 <i class="fa-solid fa-check-double fa-sm"></i>
-                <span class="d-none d-sm-inline">Finalize</span>
-                <span class="d-sm-none">Final</span>
+                
+                <span class="d-none d-sm-inline"><?php echo e(__('labels.finalize')); ?></span>
+                
+                <span class="d-sm-none"><?php echo e(__('labels.finalize')); ?></span>
             </button>
         <?php elseif($mode === 'submitted'): ?>
             <span class="badge-final-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> Finalized
+                
+                <i class="fa-solid fa-circle-check fa-xs"></i> <?php echo e(__('labels.finalize')); ?>
+
             </span>
         <?php endif; ?>
     </div>
@@ -231,35 +247,45 @@
 <div class="doc-info">
     <div class="row g-2 doc-info-grid" style="grid-template-columns:repeat(4,1fr);">
         <div class="col-6 col-md doc-field">
-            <label>TransDate</label>
+            
+            <label><?php echo e(__('labels.transdate')); ?></label>
             <div class="doc-val"><?php echo e($Header->TransDate); ?></div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Ref. No</label>
+            
+            <label><?php echo e(__('labels.doc_no')); ?></label>
             <div class="doc-val" style="color:var(--vx-primary);"><?php echo e($Header->Code); ?></div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Status</label>
+            
+            <label><?php echo e(__('labels.status')); ?></label>
             
 
             <div class="doc-val">
                 <?php if(empty($Header->Status)): ?>
-                    <span class="badge-status bs-offer">New</span>
+                    
+                    <span class="badge-status bs-offer"><?php echo e(__('labels.badge_new')); ?></span>
                 <?php elseif($Header->Status === 'Draft'): ?>
-                    <span class="badge-status bs-draft">Draft</span>
+                    <span class="badge-status bs-draft"><?php echo e(__('labels.badge_draft')); ?></span>
+                <?php elseif($Header->Status === 'Submitted'): ?>
+                    <span class="badge-status bs-final"><?php echo e(__('labels.badge_submitted')); ?></span>
+                <?php elseif($Header->Status === 'Closed'): ?>
+                    <span class="badge-status bs-final"><?php echo e(__('labels.badge_closed')); ?></span>
                 <?php else: ?>
                     <span class="badge-status bs-final"><?php echo e($Header->Status); ?></span>
                 <?php endif; ?>
             </div>            
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Entry</label>
+            
+            <label><?php echo e(__('labels.entry_by')); ?></label>
             <div class="doc-val" style="font-size:.78rem;color:var(--vx-muted);font-weight:400;"><?php echo e(session('UserEntry')); ?></div>
         </div>
     </div>
     <div style="margin-top:.625rem;">
         <div class="doc-field">
-            <label>Remarks</label>
+            
+            <label><?php echo e(__('labels.remarks')); ?></label>
             <textarea id="rpifRemarks" class="rpif-remarks-input"
                 <?php echo e(($mode === 'submitted') ? 'disabled' : ''); ?>><?php echo e($Header->Remarks ?? ''); ?></textarea>
         </div>
@@ -269,12 +295,14 @@
 
 <div class="summary-bar">
     <div class="d-flex gap-3 flex-wrap">
-        <span>Total Item: <strong><?php echo e($countItems); ?></strong></span>
-        <span>Selected: <strong id="selCount">0</strong> / <strong><?php echo e($countItems); ?></strong></span>
-        <span>Received Quotations: <strong style="color:var(--vx-primary);"><?php echo e($countDetails); ?></strong></span>
+        <span><?php echo e(__('labels.total_item')); ?>: <strong><?php echo e($countItems); ?></strong></span>
+        <span><?php echo e(__('labels.selected')); ?>: <strong id="selCount">0</strong> / <strong><?php echo e($countItems); ?></strong></span>
+        
     </div>
-    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Select one quotation for each item, then save or finalize.</div>
+    
+    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> <?php echo e(__('messages.select_one_for_each_item')); ?></div>
 </div>
+
 
 
 <div class="items-wrap" id="itemsWrap">
@@ -284,20 +312,21 @@
         <table class="offer-table" style="min-width:700px;">
             <thead>
                 <tr>
-                    <th style="width:36px;">Select</th>
-                    <th style="width:36px;">No</th>
-                    <th style="width:60px;">Photo RPI</th>
-                    <th style="width:80px;">Photo Supplier</th>
-                    <th class="th-l" style="min-width:100px;">Product</th>
-                    <th class="th-l" style="min-width:90px;">Chinese</th>
-                    <th style="width:50px;">Qty</th>
-                    <th style="width:50px;">UOM</th>
-                    <th style="width:60px;">Cur.</th>
-                    <th style="width:90px;">Price</th>
-                    <th class="th-l" style="min-width:100px;">Supplier</th>
-                    <th class="th-l" style="min-width:80px;">Note</th>
+                    <th style="width:36px;"><?php echo e(__('labels.select')); ?></th>
+                    <th style="width:36px;"><?php echo e(__('labels.no')); ?></th>
+                    <th style="width:60px;"><?php echo e(__('labels.photo_rpi')); ?></th>
+                    <th style="width:80px;"><?php echo e(__('labels.photo_supplier')); ?></th>
+                    <th class="th-l" style="min-width:100px;"><?php echo e(__('labels.product')); ?></th>
+                    <th class="th-l" style="min-width:90px;"><?php echo e(__('labels.product_chinese_name')); ?></th>
+                    <th style="width:50px;"><?php echo e(__('labels.qty')); ?></th>
+                    <th style="width:50px;"><?php echo e(__('labels.uom')); ?></th>
+                    <th style="width:60px;"><?php echo e(__('labels.cur')); ?></th>
+                    <th style="width:90px;"><?php echo e(__('labels.price')); ?></th>
+                    <th class="th-l" style="min-width:100px;"><?php echo e(__('labels.supplier')); ?></th>
+                    <th class="th-l" style="min-width:80px;"><?php echo e(__('labels.note')); ?></th>
                     <th style="width:40px;"></th>
                 </tr>
+                
             </thead>
             <tbody>
                 <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -307,7 +336,8 @@
                             <div class="item-no"><?php echo e($item->Ordinal); ?></div>
                             <div>
                                 <div class="item-title"><?php echo e($item->Product); ?></div>
-                                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> offers</div>
+                                
+                                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> <?php echo e(__('labels.offers')); ?></div>
                             </div>
                         </div>
                     </td>
@@ -356,7 +386,8 @@
                         <td>
                             <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
                                 <input type="number" class="input-edit price-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($detail->Price); ?>" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','price',this.value)">
-                                <span style="width:52px;flex-shrink:0;"><?php if($detail->IsCheapest): ?><span class="tag-cheap">Cheapest</span><?php endif; ?></span>
+                                
+                                <span style="width:52px;flex-shrink:0;"><?php if($detail->IsCheapest): ?><span class="tag-cheap"><?php echo e(__('labels.cheapest')); ?></span><?php endif; ?></span>
                             </div>
                         </td>
                         <td class="td-l"><?php echo e($detail->Supplier); ?></td>
@@ -376,9 +407,10 @@
             <div class="item-no"><?php echo e($item->Ordinal); ?></div>
             <div>
                 <div class="item-title"><?php echo e($item->Product); ?></div>
-                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> Offer</div>
+                
+                <div class="item-subtitle"><?php echo e($item->ProdChinese); ?> · <?php echo e($item->CountOffers); ?> <?php echo e(__('labels.offers')); ?></div>
             </div>
-            <div class="item-qty">Qty: <strong><?php echo e($item->Qty); ?></strong> <?php echo e($item->UOM); ?></div>
+            
         </div>
         <div class="offer-cards" style="display:flex;">
             <?php $__currentLoopData = $item->Detail; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -395,15 +427,16 @@
                         <?php $__empty_1 = true; $__currentLoopData = $chinesePhotos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $photo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><img class="photo-thumb lg" src="<?php echo e(asset('upload/SupplierOffer/Photo/' . $photo)); ?>" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'"><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><div class="no-photo lg">No<br>Photo</div><?php endif; ?>
                     </div>
                     <div style="flex:1;min-width:0;"><div class="supplier-pill"><?php echo e($detail->Supplier); ?></div><div style="margin-top:3px;"><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($detail->Kurs); ?></span></div></div>
-                    <div style="text-align:right;"><div class="price-val <?php echo e($detail->IsCheapest ? 'cheap' : ''); ?>"><?php echo e(number_format($detail->Price, 2)); ?></div><?php if($detail->IsCheapest): ?><div><span class="tag-cheap">Cheapest</span></div><?php endif; ?></div>
+                    <div style="text-align:right;"><div class="price-val <?php echo e($detail->IsCheapest ? 'cheap' : ''); ?>"><?php echo e(number_format($detail->Price, 2)); ?></div><?php if($detail->IsCheapest): ?><div><span class="tag-cheap"><?php echo e(__('labels.cheapest')); ?></span></div><?php endif; ?></div>
                 </div>
                 <div class="offer-card-body">
-                    <div class="oc-field"><label>No</label><div class="oc-val text-muted"><?php echo e($item->Ordinal); ?>.<?php echo e($detail->Ordinal); ?></div></div>
-                    <div class="oc-field"><label>Product</label><div class="oc-val"><?php echo e($item->ProdChinese); ?></div></div>
-                    <div class="oc-field"><label>Qty</label><input type="number" class="input-edit qty-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($item->Qty); ?>" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','qty',this.value)"></div>
-                    <div class="oc-field"><label>Price (<?php echo e($detail->Kurs); ?>)</label><input type="number" class="input-edit price-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($detail->Price); ?>" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','price',this.value)"></div>
-                    <?php if($detail->Note): ?><div class="oc-field full"><label>Note</label><div class="oc-val text-muted"><?php echo e($detail->Note); ?></div></div><?php endif; ?>
+                    <div class="oc-field"><label><?php echo e(__('labels.no')); ?></label><div class="oc-val text-muted"><?php echo e($item->Ordinal); ?>.<?php echo e($detail->Ordinal); ?></div></div>
+                    <div class="oc-field"><label><?php echo e(__('labels.product')); ?></label><div class="oc-val"><?php echo e($item->ProdChinese); ?></div></div>
+                    <div class="oc-field"><label><?php echo e(__('labels.qty')); ?></label><input type="number" class="input-edit qty-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($item->Qty); ?>" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','qty',this.value)"></div>
+                    <div class="oc-field"><label><?php echo e(__('labels.price')); ?> (<?php echo e($detail->Kurs); ?>)</label><input type="number" class="input-edit price-input" data-row="<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>" value="<?php echo e($detail->Price); ?>" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('<?php echo e($item->Ordinal); ?>-<?php echo e($detail->Ordinal); ?>','price',this.value)"></div>
+                    <?php if($detail->Note): ?><div class="oc-field full"><label><?php echo e(__('labels.note')); ?></label><div class="oc-val text-muted"><?php echo e($detail->Note); ?></div></div><?php endif; ?>
                 </div>
+                
             </div>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         </div>
@@ -422,14 +455,14 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="rpifModalTitle">Confirmation</h5>
+                <h5 class="modal-title fw-bold fs-6" id="rpifModalTitle"><?php echo e(__('messages.confirmation')); ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted mb-3" style="font-size:.8rem;" id="rpifModalDesc"></p>
                 <div class="table-responsive">
                     <table class="table table-bordered rpif-table">
-                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
+                        <thead><tr><th><?php echo e(__('labels.no')); ?></th><th><?php echo e(__('labels.product')); ?></th><th><?php echo e(__('labels.supplier')); ?></th><th><?php echo e(__('labels.currency')); ?></th><th><?php echo e(__('labels.qty')); ?></th><th><?php echo e(__('labels.price')); ?></th></tr></thead>
                         <tbody id="rpifBody"></tbody>
                     </table>
                 </div>
@@ -437,9 +470,12 @@
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
-                    <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+                    
+                    <i class="fa-solid fa-xmark fa-sm"></i> <?php echo e(__('labels.cancel')); ?>
+
                 </button>
-                <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Confirm</button>
+                <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;"><?php echo e(__('labels.confirm')); ?></button>
+                
             </div>
         </div>
     </div>
@@ -482,23 +518,38 @@ function deleteItemGroup(itemOrdinal) {
     if (remainingItems <= 1) {
         Swal.fire({
             icon: 'warning',
-            title: 'Cannot remove',
-            text: 'At least one item must remain.',
+            title: lang.cannot_remove,
+            text: lang.at_least_one_remain,
             timer: 1500,
             showConfirmButton: false
         });
+        // Swal.fire({
+        //     icon: 'warning',
+        //     title: 'Cannot remove',
+        //     text: 'At least one item must remain.',
+        //     timer: 1500,
+        //     showConfirmButton: false
+        // });
         return;
     }
 
     Swal.fire({
         icon: 'warning',
-        title: 'Remove this item?',
-        text: 'All offers for item no. ' + itemOrdinal + ' will be removed.',
+        title: lang.remove_this_item,
+        text: lang.all_offers_for_item+ ' ' + itemOrdinal + ' '+ lang.will_be_removed,
         showCancelButton: true,
-        confirmButtonText: 'Yes, remove',
-        cancelButtonText: 'Cancel',
+        confirmButtonText: lang.yes_remove,
+        cancelButtonText: lang.cancel,
         confirmButtonColor: '#dc2626',
         buttonsStyling: false,
+        // icon: 'warning',
+        // title: 'Remove this item?',
+        // text: 'All offers for item no. ' + itemOrdinal + ' will be removed.',
+        // showCancelButton: true,
+        // confirmButtonText: 'Yes, remove',
+        // cancelButtonText: 'Cancel',
+        // confirmButtonColor: '#dc2626',
+        // buttonsStyling: false,
 
         customClass: {
             confirmButton: 'btn btn-success',
@@ -664,10 +715,15 @@ function buildPayload() {
 
 function openConfirmModal(mode) {
     var cfg = {
-        save:     { title:'Save RPI Final Draft', desc:'The following selections will be saved as draft:', btn:'Save Draft',  icon:'fa-floppy-disk', fn:doSave },
-        update:   { title:'Update RPI Final',     desc:'The RPI Final data will be updated:',            btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
-        finalize: { title:'Finalize RPI',         desc:'The following selections will be finalized. This action cannot be undone:', btn:'Finalize', icon:'fa-check-double', fn:doFinalize }
+        save:     { title:lang.save_draft, desc:lang.selection_save_draft, btn:lang.save_draft,  icon:'fa-floppy-disk', fn:doSave },
+        update:   { title:lang.update,     desc:lang.data_will_update,            btn:lang.update,       icon:'fa-floppy-disk', fn:doSave },
+        finalize: { title:lang.finalize,         desc:lang.final_selection_msg, btn:lang.finalize, icon:'fa-check-double', fn:doFinalize }
     };
+    // var cfg = {
+    //     save:     { title:'Save RPI Final Draft', desc:'The following selections will be saved as draft:', btn:'Save Draft',  icon:'fa-floppy-disk', fn:doSave },
+    //     update:   { title:'Update RPI Final',     desc:'The RPI Final data will be updated:',            btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
+    //     finalize: { title:'Finalize RPI',         desc:'The following selections will be finalized. This action cannot be undone:', btn:'Finalize', icon:'fa-check-double', fn:doFinalize }
+    // };
     var c = cfg[mode];
     document.getElementById('rpifModalTitle').textContent = c.title;
     document.getElementById('rpifModalDesc').textContent = c.desc;
@@ -700,7 +756,8 @@ function openConfirmModal(mode) {
     var emailSection = document.getElementById('emailSection');
     if (mode === 'finalize') {
         emailSection.style.display = 'block';
-        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> Send Email Notification (Optional)</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
+        emailSection.innerHTML = `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> ${lang.email_notif_msg}</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i>${lang.multiple_email_msg}</div></div>`;
+        // emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> Send Email Notification (Optional)</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
     } else { emailSection.style.display = 'none'; emailSection.innerHTML = ''; }
 
     new bootstrap.Modal(document.getElementById('rpifModal')).show();
@@ -724,13 +781,15 @@ function doSave() {
             bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
             Swal.fire({
                 icon:res.success?'success':'error',
-                title:res.success?'Success!':'Failed',
+                // title:res.success?'Success!':'Failed',
+                title:res.success?lang.success:lang.failed,
                 text:res.message
             }).then(
                 function(){if(res.success) klikProses(ID_PI);
             }); 
         },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        // error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
     });
 }
 
@@ -750,12 +809,13 @@ function doFinalize() {
             bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
             Swal.fire({
                 icon:res.success?'success':'error',
-                title:res.success?'RPI Finalized!':'Failed',
+                // title:res.success?'RPI Finalized!':'Failed',
+                title:res.success?lang.finalize:lang.failed,
                 text:res.message}).then(function(){
                     if(res.success) klikProses(ID_PI);
                 }); 
             },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
     });
 }
 

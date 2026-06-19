@@ -4,6 +4,22 @@
         <table class="table table-sm" id="tabel1">
             <thead class="table-secondary">
                 <tr style="text-align: center">
+                    <th width="3%">{{ __('labels.no') }}</th>
+                    <th>{{ __('labels.photo') }}</th>
+                    <th>{{ __('labels.photo_chinese') }}</th>
+                    <th>{{ __('labels.product_name') }}</th>
+                    <th>{{ __('labels.product_chinese_name') }}</th>
+                    <th>{{ __('labels.qty') }}</th>
+                    <th>{{ __('labels.uom') }}</th>
+                    <th>{{ __('labels.currency') }}</th>
+                    <th>{{ __('labels.price') }}</th>
+                    <th>{{ __('labels.supplier') }}</th>
+                    <th>{{ __('labels.note') }}</th>
+                    <th>{{ __('labels.attachment') }}</th>
+                    <th>{{ __('labels.attachment_supplier') }}</th>
+                    <th>{{ __('labels.action') }}</th>
+                </tr>
+                {{-- <tr style="text-align: center">
                     <th width="3%">NO.</th>
                     <th>Photo <br>请购图片</th>
                     <th>Photo Chinese <br>供应商图片</th>
@@ -18,7 +34,7 @@
                     <th>Attachment <br>附件文件</th>
                     <th>Attachment Supplier <br>供应商附件文件</th>
                     <th>Action</th>
-                </tr>
+                </tr> --}}
             </thead>
             <tbody>
                 @foreach ($items as $item)

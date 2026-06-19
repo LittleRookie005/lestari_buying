@@ -146,8 +146,8 @@
 <div class="paper">
 
     <div class="kop-surat">
-        {{-- <div class="kop-logo-placeholder">LOGO</div> --}}
-        <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div>
+        {{-- <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div> --}}
+        <div class="kop-logo"><img src="{!! asset('assets/images/favicon_supplier.png') !!}" alt="Logo"></div>
         <div class="kop-text">
             <div class="kop-company">PT. Cinyie Jewellry Equipment Indonesia</div>
             {{-- <div class="kop-company-cn">金益珠宝设备印度尼西亚有限公司</div> --}}
@@ -159,24 +159,28 @@
     </div>
 
     <div class="surat-title">
-        <h1>Purchase Information</h1>
-        <div class="title-cn">购买信息</div>
+        <h1>{{ __('labels.purchase_information') }}</h1>
+        {{-- <h1>Purchase Information</h1> --}}
+        {{-- <div class="title-cn">购买信息</div> --}}
     </div>
 
     <div class="surat-meta">
         <table>
             <tr>
-                <td class="meta-label">Doc No · 单据号</td>
+                {{-- <td class="meta-label">Doc No · 单据号</td> --}}
+                <td class="meta-label">{{ __('labels.doc_no') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><strong>{{ $Header->SW ?? '-' }}</strong></td>
             </tr>
             <tr>
-                <td class="meta-label">TransDate · 日期</td>
+                {{-- <td class="meta-label">TransDate · 日期</td> --}}
+                <td class="meta-label">{{ __('labels.transdate') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</td>
             </tr>
             <tr>
-                <td class="meta-label">Ref. No (PI) · 参考号</td>
+                {{-- <td class="meta-label">Ref. No (PI) · 参考号</td> --}}
+                <td class="meta-label">{{ __('labels.ref_no_pi') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ $Header->RefNo ?? $Header->Code ?? '-' }}</td>
             </tr>
@@ -187,7 +191,8 @@
             </tr> --}}
             @if(!empty($Header->Remarks))
             <tr>
-                <td class="meta-label">Remarks · 备注</td>
+                {{-- <td class="meta-label">Remarks · 备注</td> --}}
+                <td class="meta-label">{{ __('labels.remarks') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ $Header->Remarks }}</td>
             </tr>
@@ -198,6 +203,19 @@
     <table class="items-table">
         <thead>
             <tr>
+                <th style="width:3%">{{ __('labels.no') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_pi') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_supplier') }}</th>
+                <th>{{ __('labels.product_name') }}</th>
+                <th>{{ __('labels.product_chinese_name') }}</th>
+                <th style="width:4%">{{ __('labels.qty') }}</th>
+                <th style="width:4%">{{ __('labels.uom') }}</th>
+                <th style="width:5%">{{ __('labels.cur') }}</th>
+                <th style="width:8%">{{ __('labels.price') }}</th>
+                <th>{{ __('labels.supplier') }}</th>
+                <th>{{ __('labels.note') }}</th>
+            </tr>
+            {{-- <tr>
                 <th style="width:3%">No.</th>
                 <th class="photo-cell">Photo PI<span class="th-cn">请购图片</span></th>
                 <th class="photo-cell">Photo Supplier<span class="th-cn">供应商图片</span></th>
@@ -209,7 +227,7 @@
                 <th style="width:8%">Price<span class="th-cn">单价</span></th>
                 <th>Supplier<span class="th-cn">供应商</span></th>
                 <th>Note<span class="th-cn">说明</span></th>
-            </tr>
+            </tr> --}}
         </thead>
         <tbody>
             @php $no = 0; @endphp
@@ -291,16 +309,18 @@
 
     <div class="signature-section">
         <div class="signature-block">
-            <div class="signature-role">Approved By</div>
-            <div class="signature-role-cn">批准人</div>
+            <div class="signature-role">{{ __('labels.approved_by') }}</div>
+            {{-- <div class="signature-role">Approved By</div> --}}
+            {{-- <div class="signature-role-cn">批准人</div> --}}
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             {{-- <div class="signature-name">( ________________________ )</div>
             <div style="font-size:6pt; color:#999; margin-top:2px;">Direktur / 总监</div> --}}
         </div>
         <div class="signature-block">
-            <div class="signature-role">Prepared By</div>
-            <div class="signature-role-cn">制单人</div>
+            <div class="signature-role">{{ __('labels.prepared_by') }}</div>
+            {{-- <div class="signature-role">Prepared By</div> --}}
+            {{-- <div class="signature-role-cn">制单人</div> --}}
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             {{-- <div class="signature-name">( ________________________ )</div>

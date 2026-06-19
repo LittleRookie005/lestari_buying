@@ -114,7 +114,7 @@ class PurchaseOrderController extends Controller
         $mode = match (true) {
             empty($Header->StatusPO) => 'create',
             $Header->StatusPO === 'Draft' => 'view',
-            default => 'submitted',
+            default => 'sent',
         };        
 
         $items = FacadesDB::select("
@@ -320,7 +320,7 @@ class PurchaseOrderController extends Controller
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO has already been submitted and cannot be modified.', null, null), 422
+                        $this->SetReturn(false, 'PO has already been sent and cannot be modified.', null, null), 422
                     );
                 }
                 DB::table('purchaseorder')->where('ID', $idPO)->update([
@@ -430,7 +430,7 @@ class PurchaseOrderController extends Controller
             }
             if ($po->Status === 'Sent') {
                 return response()->json(
-                    $this->SetReturn(false, 'PO has already been submitted.', null, null), 422
+                    $this->SetReturn(false, 'PO has already been sent.', null, null), 422
                 );
             }
 

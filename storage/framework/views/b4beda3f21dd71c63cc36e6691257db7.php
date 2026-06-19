@@ -404,45 +404,118 @@ function autoResizeAllInputs() {
         .forEach(el => autoResizeInput(el));
 }
 
-/* ── Image preview ── */
 // $(document).on('change', '.gambar', function() {
 //     let files = this.files;
-//     let previewId = '#preview_' + $(this).attr('id');
-//     $(previewId).html('').addClass('d-none');
+//     let inputId = $(this).attr('id');                    // e.g. "gambar_1"
+//     let rowIdx  = inputId.replace('gambar_', '');
+//     let $newPreview = $('#preview_' + inputId);          // preview gambar baru
+//     let $oldPreview = $('#preview_old_' + rowIdx);       // preview gambar lama
 
-//     // Sembunyikan preview gambar lama jika ada file baru dipilih
-//     let rowIdx = $(this).attr('id').replace('gambar_', '');
-//     if (files.length > 0) {
-//         $('#preview_old_' + rowIdx).hide();
-//     } else {
-//         $('#preview_old_' + rowIdx).show();
+//     $newPreview.html('').addClass('d-none');
+
+//     if (!files.length) {
+//         // Kalau file dibatalkan, tampilkan lagi gambar lama
+//         $oldPreview.show();
+//         return;
 //     }
 
-//     if (!files.length) return;
-//     $(previewId).removeClass('d-none');
 //     Array.from(files).forEach(file => {
 //         if (!file.type.startsWith('image/')) return;
 //         let reader = new FileReader();
 //         reader.onload = e => {
-//             $(previewId).append(`<div><a href="${e.target.result}" data-lightbox="img">
-//                 <img src="${e.target.result}" style="max-width:90px;max-height:90px;border-radius:6px;border:1px solid #e5e7eb;margin:2px;">
-//             </a></div>`);
+//             $newPreview.removeClass('d-none').append(`
+//                 <div>
+//                     <div style="font-size:.68rem;color:var(--muted);margin-bottom:2px;text-align:center;">
+//                         <i class="fa-solid fa-arrow-down" style="color:var(--success);"></i> New Photo
+//                     </div>
+//                     <a href="${e.target.result}" data-lightbox="img-new-${rowIdx}">
+//                         <img src="${e.target.result}" 
+//                             style="max-width:90px;max-height:90px;border-radius:6px;
+//                                    border:2px solid var(--success);margin:2px;">
+//                     </a>
+//                 </div>`);
 //         };
 //         reader.readAsDataURL(file);
 //     });
 // });
 
+// $(document).on('change', '.data', function() {
+//     let files = this.files;
+//     let inputId  = $(this).attr('id');               // e.g. "data_1"
+//     let rowIdx   = inputId.replace('data_', '');
+//     let $newPreview = $('#preview_' + inputId);      // preview attachment baru
+//     let $oldPreview = $('#preview_old_data_' + rowIdx); // preview attachment lama
+
+//     $newPreview.html('').addClass('d-none');
+
+//     if (!files.length) {
+//         // File dibatalkan → tampilkan lagi attachment lama
+//         $oldPreview.show();
+//         return;
+//     }
+
+//     // Ada file baru → kasih tanda bahwa attachment lama akan diganti
+//     if ($oldPreview.length && $oldPreview.children().length) {
+//         $oldPreview.find('> div:first-child').html(`
+//             <i class="fa-solid fa-paperclip"></i> Current Attachments
+//             <span style="font-size:.65rem;color:var(--danger);margin-left:4px;">
+//                 <i class="fa-solid fa-arrow-right"></i> will be replaced
+//             </span>`);
+//     }
+
+//     let iconMap  = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
+//     let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
+
+//     $newPreview.removeClass('d-none');
+//     $newPreview.append(`
+//         <div class="w-100" style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
+//             <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> New Attachments
+//         </div>`);
+
+//     Array.from(files).forEach(file => {
+//         let ext = file.name.split('.').pop().toLowerCase();
+//         if (file.type.startsWith('image/')) {
+//             let reader = new FileReader();
+//             reader.onload = e => {
+//                 $newPreview.append(`
+//                     <a href="${e.target.result}" data-lightbox="new-data-${rowIdx}">
+//                         <img src="${e.target.result}" 
+//                             style="width:50px;height:50px;object-fit:cover;border-radius:4px;
+//                                    border:2px solid var(--success);">
+//                     </a>`);
+//             };
+//             reader.readAsDataURL(file);
+//         } else {
+//             let icon  = iconMap[ext]  ?? 'fa-file';
+//             let color = colorMap[ext] ?? '#9ca3af';
+//             $newPreview.append(`
+//                 <div style="width:50px;height:50px;border:2px solid var(--success);border-radius:4px;
+//                             background:#f9fafb;display:flex;flex-direction:column;
+//                             align-items:center;justify-content:center;gap:2px;">
+//                     <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
+//                     <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
+//                 </div>`);
+//         }
+//     });
+// });
+
+// ── Image preview ── (GANTI SELURUH HANDLER INI)
 $(document).on('change', '.gambar', function() {
     let files = this.files;
-    let inputId = $(this).attr('id');                    // e.g. "gambar_1"
+    let inputId = $(this).attr('id');
     let rowIdx  = inputId.replace('gambar_', '');
-    let $newPreview = $('#preview_' + inputId);          // preview gambar baru
-    let $oldPreview = $('#preview_old_' + rowIdx);       // preview gambar lama
+    
+    // Cari preview relatif ke input, bukan global ID
+    let $newPreview = $(this).siblings('[id^="preview_gambar_"]').first();
+    if (!$newPreview.length) $newPreview = $(this).next('[id^="preview_"]');
+    // Fallback: cari di parent td
+    if (!$newPreview.length) $newPreview = $(this).closest('td').find('[id^="preview_gambar_"]');
+
+    let $oldPreview = $(this).closest('td').find('[id^="preview_old_"]').first();
 
     $newPreview.html('').addClass('d-none');
 
     if (!files.length) {
-        // Kalau file dibatalkan, tampilkan lagi gambar lama
         $oldPreview.show();
         return;
     }
@@ -467,52 +540,25 @@ $(document).on('change', '.gambar', function() {
     });
 });
 
-/* ── File preview ── */
-// $(document).on('change', '.data', function() {
-//     let files = this.files;
-//     let previewId = '#preview_' + $(this).attr('id');
-//     $(previewId).html('').addClass('d-none');
-//     if (!files.length) return;
-//     $(previewId).removeClass('d-none');
-//     Array.from(files).forEach(file => {
-//         let ext = file.name.split('.').pop().toLowerCase();
-//         if (file.type.startsWith('image/')) {
-//             let reader = new FileReader();
-//             reader.onload = e => {
-//                 $(previewId).append(`<a href="${e.target.result}" data-lightbox="att">
-//                     <img src="${e.target.result}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;">
-//                 </a>`);
-//             };
-//             reader.readAsDataURL(file);
-//         } else {
-//             let iconMap = { pdf:'fa-file-pdf', doc:'fa-file-word', docx:'fa-file-word', xls:'fa-file-excel', xlsx:'fa-file-excel', zip:'fa-file-zipper', rar:'fa-file-zipper' };
-//             let colorMap = { pdf:'#ef4444', doc:'#3b82f6', docx:'#3b82f6', xls:'#10b981', xlsx:'#10b981' };
-//             let icon  = iconMap[ext]  ?? 'fa-file';
-//             let color = colorMap[ext] ?? '#9ca3af';
-//             $(previewId).append(`<div style="width:50px;height:50px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
-//                 <i class="fa-solid ${icon}" style="font-size:18px;color:${color};"></i>
-//                 <span style="font-size:8px;color:#9ca3af;">${ext.toUpperCase()}</span>
-//             </div>`);
-//         }
-//     });
-// });
-
+// ── File/attachment preview ── (GANTI SELURUH HANDLER INI)
 $(document).on('change', '.data', function() {
     let files = this.files;
-    let inputId  = $(this).attr('id');               // e.g. "data_1"
+    let inputId  = $(this).attr('id');
     let rowIdx   = inputId.replace('data_', '');
-    let $newPreview = $('#preview_' + inputId);      // preview attachment baru
-    let $oldPreview = $('#preview_old_data_' + rowIdx); // preview attachment lama
+
+    // Cari relatif ke input
+    let $newPreview = $(this).closest('td').find('[id^="preview_data_"]').filter(function() {
+        return !$(this).attr('id').includes('old');
+    }).first();
+    let $oldPreview = $(this).closest('td').find('[id^="preview_old_data_"]').first();
 
     $newPreview.html('').addClass('d-none');
 
     if (!files.length) {
-        // File dibatalkan → tampilkan lagi attachment lama
         $oldPreview.show();
         return;
     }
 
-    // Ada file baru → kasih tanda bahwa attachment lama akan diganti
     if ($oldPreview.length && $oldPreview.children().length) {
         $oldPreview.find('> div:first-child').html(`
             <i class="fa-solid fa-paperclip"></i> Current Attachments
@@ -902,7 +948,7 @@ function klikUbah() {
             <input class="form-control form-control-sm data" name="data[]" type="file" 
                 id="data_${dataRowIndex}" multiple>
             <input type="hidden" name="existing_data_json[]" value='${existingJson}'>
-            <div class="d-flex flex-wrap gap-1 mt-1 d-none" id="preview_data_${dataRowIndex}"></div>`);
+            <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center d-none" id="preview_data_${dataRowIndex}"></div>`);
 
         dataRowIndex++;
     });

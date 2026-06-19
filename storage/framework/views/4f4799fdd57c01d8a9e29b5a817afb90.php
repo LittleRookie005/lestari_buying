@@ -4,21 +4,22 @@
         <table class="table table-sm" id="tabel1">
             <thead class="table-secondary">
                 <tr style="text-align: center">
-                    <th width="3%">NO.</th>
-                    <th>Photo <br>请购图片</th>
-                    <th>Photo Chinese <br>供应商图片</th>
-                    <th>Product Name <br>英文名称</th>
-                    <th>Product Chinese Name <br>中文名称</th>
-                    <th>Qty <br>数量</th>
-                    <th>UOM <br>单位</th>
-                    <th>Currency <br>货币</th>
-                    <th>Price <br>单价</th>
-                    <th>Supplier <br>供应商</th>
-                    <th>Note <br>说明</th>
-                    <th>Attachment <br>附件文件</th>
-                    <th>Attachment Supplier <br>供应商附件文件</th>
-                    <th>Action</th>
+                    <th width="3%"><?php echo e(__('labels.no')); ?></th>
+                    <th><?php echo e(__('labels.photo')); ?></th>
+                    <th><?php echo e(__('labels.photo_chinese')); ?></th>
+                    <th><?php echo e(__('labels.product_name')); ?></th>
+                    <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                    <th><?php echo e(__('labels.qty')); ?></th>
+                    <th><?php echo e(__('labels.uom')); ?></th>
+                    <th><?php echo e(__('labels.currency')); ?></th>
+                    <th><?php echo e(__('labels.price')); ?></th>
+                    <th><?php echo e(__('labels.supplier')); ?></th>
+                    <th><?php echo e(__('labels.note')); ?></th>
+                    <th><?php echo e(__('labels.attachment')); ?></th>
+                    <th><?php echo e(__('labels.attachment_supplier')); ?></th>
+                    <th><?php echo e(__('labels.action')); ?></th>
                 </tr>
+                
             </thead>
             <tbody>
                 <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>

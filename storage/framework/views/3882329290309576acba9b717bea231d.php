@@ -147,7 +147,7 @@
 
     <div class="kop-surat">
         
-        <div class="kop-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
+        <div class="kop-logo"><img src="<?php echo asset('assets/images/favicon_supplier.png'); ?>" alt="Logo"></div>
         <div class="kop-text">
             <div class="kop-company">PT. Cinyie Jewellry Equipment Indonesia</div>
             
@@ -156,31 +156,36 @@
     </div>
 
     <div class="surat-title">
-        <h1>Purchase Information</h1>
-        <div class="title-cn">购买信息</div>
+        <h1><?php echo e(__('labels.purchase_information')); ?></h1>
+        
+        
     </div>
 
     <div class="surat-meta">
         <table>
             <tr>
-                <td class="meta-label">Doc No · 单据号</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.doc_no')); ?></td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><strong><?php echo e($Header->SW ?? '-'); ?></strong></td>
             </tr>
             <tr>
-                <td class="meta-label">TransDate · 日期</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.transdate')); ?></td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></td>
             </tr>
             <tr>
-                <td class="meta-label">Ref. No (PI) · 参考号</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.ref_no_pi')); ?></td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><?php echo e($Header->RefNo ?? $Header->Code ?? '-'); ?></td>
             </tr>
             
             <?php if(!empty($Header->Remarks)): ?>
             <tr>
-                <td class="meta-label">Remarks · 备注</td>
+                
+                <td class="meta-label"><?php echo e(__('labels.remarks')); ?></td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><?php echo e($Header->Remarks); ?></td>
             </tr>
@@ -191,18 +196,19 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="th-cn">请购图片</span></th>
-                <th class="photo-cell">Photo Supplier<span class="th-cn">供应商图片</span></th>
-                <th>Product Name<span class="th-cn">英文名称</span></th>
-                <th>Chinese Name<span class="th-cn">中文名称</span></th>
-                <th style="width:4%">Qty<span class="th-cn">数量</span></th>
-                <th style="width:4%">UOM<span class="th-cn">单位</span></th>
-                <th style="width:5%">Curr<span class="th-cn">货币</span></th>
-                <th style="width:8%">Price<span class="th-cn">单价</span></th>
-                <th>Supplier<span class="th-cn">供应商</span></th>
-                <th>Note<span class="th-cn">说明</span></th>
+                <th style="width:3%"><?php echo e(__('labels.no')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_pi')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_supplier')); ?></th>
+                <th><?php echo e(__('labels.product_name')); ?></th>
+                <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                <th style="width:4%"><?php echo e(__('labels.qty')); ?></th>
+                <th style="width:4%"><?php echo e(__('labels.uom')); ?></th>
+                <th style="width:5%"><?php echo e(__('labels.cur')); ?></th>
+                <th style="width:8%"><?php echo e(__('labels.price')); ?></th>
+                <th><?php echo e(__('labels.supplier')); ?></th>
+                <th><?php echo e(__('labels.note')); ?></th>
             </tr>
+            
         </thead>
         <tbody>
             <?php $no = 0; ?>
@@ -284,15 +290,17 @@
 
     <div class="signature-section">
         <div class="signature-block">
-            <div class="signature-role">Approved By</div>
-            <div class="signature-role-cn">批准人</div>
+            <div class="signature-role"><?php echo e(__('labels.approved_by')); ?></div>
+            
+            
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             
         </div>
         <div class="signature-block">
-            <div class="signature-role">Prepared By</div>
-            <div class="signature-role-cn">制单人</div>
+            <div class="signature-role"><?php echo e(__('labels.prepared_by')); ?></div>
+            
+            
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             

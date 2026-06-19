@@ -251,13 +251,15 @@
                 <th class="photo-cell">Photo Sup.<span class="cn">供应商图片</span></th>
                 <th>Product<span class="cn">英文名称</span></th>
                 <th>Chinese<span class="cn">中文名称</span></th>
-                <th style="width:4%">Qty<span class="cn">数量</span></th>
-                <th style="width:3%">UOM<span class="cn">单位</span></th>
-                <th style="width:4%">Cur.<span class="cn">货币</span></th>
+                <th style="width:6%">Qty<span class="cn">数量</span></th>
+                <th style="width:4%">UOM<span class="cn">单位</span></th>
+                <th style="width:6%">Cur.<span class="cn">货币</span></th>
                 <th style="width:7%">Price<span class="cn">单价</span></th>
                 <th style="width:8%">Total<span class="cn">小计</span></th>
-                <th>Supplier<span class="cn">供应商</span></th>
-                <th style="width:7%">Delivery<span class="cn">交货期</span></th>
+                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                    <th>Supplier<span class="cn">供应商</span></th>
+                @endif
+                {{-- <th style="width:7%">Delivery<span class="cn">交货期</span></th> --}}
                 <th>Note<span class="cn">备注</span></th>
             </tr>
         </thead>
@@ -304,10 +306,12 @@
                 <td><span class="bc">{{ strtoupper($item->CurrencySW ?? '-') }}</span></td>
                 <td><span class="price-val">{{ number_format($item->Price ?? 0, 2) }}</span></td>
                 <td><span class="total-val">{{ number_format($total, 2) }}</span></td>
-                <td class="tdl" style="font-size:5.5pt;">{{ $item->Supplier ?? '-' }}</td>
-                <td style="font-size:5.5pt;white-space:nowrap;">
+                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                    <td class="tdl" style="font-size:5.5pt;">{{ $item->Supplier ?? '-' }}</td>
+                @endif
+                {{-- <td style="font-size:5.5pt;white-space:nowrap;">
                     {{ !empty($item->DeliveryDate) ? \Carbon\Carbon::parse($item->DeliveryDate)->format('d M Y') : '-' }}
-                </td>
+                </td> --}}
                 <td class="tdl" style="font-size:5.5pt;color:#666;">{{ $item->Note ?? '-' }}</td>
             </tr>
             @endforeach

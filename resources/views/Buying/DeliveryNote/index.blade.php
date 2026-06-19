@@ -1,13 +1,16 @@
 {{-- index.blade.php --}}
-<?php $title = 'Delivery Note 送货单'; ?>
+<?php 
+    // $title = 'Delivery Note 送货单'; 
+    $title = __('labels.delivery_note');
+?>
 @extends('layouts.app')
 @section('title', $title)
 
 @section('Dashboard')
     <h2 class="m-0">{{ $title }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/">{{ __('labels.home') }}</a></li>
+        <li class="breadcrumb-item">{{ __('labels.buying') }}</li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -318,11 +321,11 @@ function klikAddSJ() {
                 $('.pi-index-wrap').addClass('d-none');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                Swal.fire({ icon:'error', title:'Error 错误', text: res.message });
+                Swal.fire({ icon:'error', title:lang.error, text: res.message });
             }
         },
         error(xhr) {
-            Swal.fire({ icon:'error', title:'Error 错误', text: xhr?.responseJSON?.message ?? 'Server Error 服务器错误' });
+            Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }
@@ -340,11 +343,11 @@ function klikProses(id_sj) {
                 $('.pi-index-wrap').addClass('d-none');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                Swal.fire({ icon:'error', title:'Error 错误', text: res.message });
+                Swal.fire({ icon:'error', title:lang.error, text: res.message });
             }
         },
         error(xhr) {
-            Swal.fire({ icon:'error', title:'Error 错误', text: xhr?.responseJSON?.message ?? 'Server Error 服务器错误' });
+            Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }

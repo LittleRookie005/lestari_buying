@@ -67,7 +67,7 @@ class DeliveryNoteController extends Controller{
         $Header = DB::table('surat_jalan')->where('ID', $id)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Invoice not found.', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
  
         $items = DB::table('surat_jalan_item as sji')
@@ -95,45 +95,80 @@ class DeliveryNoteController extends Controller{
         );
     }
 
-    // ── Available Items dari Purchase Invoice ─────────────────────
-    public function availableItems(Request $request){
-        $currentSJ = $request->get('current_sj', '');
+    // // ── Available Items dari Purchase Invoice ─────────────────────
+    // public function availableItems(Request $request){
+    //     $currentSJ = $request->get('current_sj', '');
  
-        $items = DB::select("
-        SELECT
-            A.ID AS IDPI,
-            B.Ordinal AS OrdPI,
-            A.SW AS CodePI,
-            B.Product,
-            B.ProductChinese,
-            B.Qty,
-            UU.SW UnitSW,
-            B.LinkID AS LinkPO_ID,
-            B.LinkOrd AS LinkPO_Ord,
-            A.Supplier
-        FROM
-            purchaseinvoice A
-            JOIN purchaseinvoiceitem B ON A.ID = B.IDM
-            LEFT JOIN surat_jalan_item C
-                ON C.SourceType = 'PI'
-                AND B.IDM = C.LinkID
-                AND B.Ordinal = C.LinkOrd
-            LEFT JOIN surat_jalan_item E
-                ON E.SourceType = 'PO'
-                AND B.LinkID = E.LinkID
-                AND B.LinkOrd = E.LinkOrd
-            JOIN unit UU ON B.Unit = UU.ID
-        WHERE
-            C.IDM IS NULL
-            AND E.IDM IS NULL
-            AND A.Active = 'P'
-        ");
+    //     $items = DB::select("
+    //     SELECT
+    //         A.ID AS IDPI,
+    //         B.Ordinal AS OrdPI,
+    //         A.SW AS CodePI,
+    //         B.Product,
+    //         B.ProductChinese,
+    //         B.Qty,
+    //         UU.SW UnitSW,
+    //         B.LinkID AS LinkPO_ID,
+    //         B.LinkOrd AS LinkPO_Ord,
+    //         A.Supplier
+    //     FROM
+    //         purchaseinvoice A
+    //         JOIN purchaseinvoiceitem B ON A.ID = B.IDM
+    //         LEFT JOIN surat_jalan_item C
+    //             ON C.SourceType = 'PI'
+    //             AND B.IDM = C.LinkID
+    //             AND B.Ordinal = C.LinkOrd
+    //         LEFT JOIN surat_jalan_item E
+    //             ON E.SourceType = 'PO'
+    //             AND B.LinkID = E.LinkID
+    //             AND B.LinkOrd = E.LinkOrd
+    //         JOIN unit UU ON B.Unit = UU.ID
+    //     WHERE
+    //         C.IDM IS NULL
+    //         AND E.IDM IS NULL
+    //         AND A.Active = 'P'
+    //     ");
  
-        return response()->json([
-            'success' => true,
-            'data'    => ['items' => $items],
-        ]);
-    }
+    //     return response()->json([
+    //         'success' => true,
+    //         'data'    => ['items' => $items],
+    //     ]);
+    // }
+
+    // // ── Available Items dari Purchase Order ───────────────────────
+    // public function availableItemsPO(Request $request){
+    //     $items = DB::select("
+    //     SELECT
+    //         A.ID AS IDPO,
+    //         B.Ordinal AS OrdPO,
+    //         A.SW AS CodePO,
+    //         B.Product,
+    //         B.ProductChinese,
+    //         B.Qty,
+    //         UU.SW AS UnitSW,
+    //         A.Supplier
+    //     FROM
+    //         purchaseorder A
+    //         JOIN purchaseorderitem B ON A.ID = B.IDM
+    //         LEFT JOIN surat_jalan_item C
+    //             ON C.SourceType = 'PO'
+    //             AND B.IDM = C.LinkID
+    //             AND B.Ordinal = C.LinkOrd
+    //         LEFT JOIN purchaseinvoiceitem D
+    //             ON B.IDM = D.LinkID
+    //             AND B.Ordinal = D.LinkOrd
+    //         JOIN unit UU ON B.Unit = UU.ID
+    //     WHERE
+    //         C.IDM IS NULL
+    //         AND D.IDM IS NULL
+    //         AND A.Active = 'P'
+    //     ");
+ 
+    //     return response()->json([
+    //         'success' => true,
+    //         'data'    => ['items' => $items],
+    //     ]);
+    // }
 
     // ── Available Items dari Purchase Order ───────────────────────
     public function availableItemsPO(Request $request){
@@ -150,25 +185,95 @@ class DeliveryNoteController extends Controller{
         FROM
             purchaseorder A
             JOIN purchaseorderitem B ON A.ID = B.IDM
-            LEFT JOIN surat_jalan_item C
-                ON C.SourceType = 'PO'
-                AND B.IDM = C.LinkID
-                AND B.Ordinal = C.LinkOrd
-            LEFT JOIN purchaseinvoiceitem D
-                ON B.IDM = D.LinkID
-                AND B.Ordinal = D.LinkOrd
             JOIN unit UU ON B.Unit = UU.ID
+
+            -- Exclude: sudah ada SJ yang link langsung ke PO ini
+            LEFT JOIN surat_jalan_item SJ_PO
+                ON SJ_PO.SourceType = 'PO'
+                AND SJ_PO.LinkID = B.IDM
+                AND SJ_PO.LinkOrd = B.Ordinal
+
+            -- Exclude: sudah ada SJ yang link ke PI yang berasal dari PO ini
+            LEFT JOIN purchaseinvoiceitem PI_ITEM
+                ON PI_ITEM.LinkID = B.IDM
+                AND PI_ITEM.LinkOrd = B.Ordinal
+            LEFT JOIN surat_jalan_item SJ_VIA_PI
+                ON SJ_VIA_PI.SourceType = 'PI'
+                AND SJ_VIA_PI.LinkID = PI_ITEM.IDM
+                AND SJ_VIA_PI.LinkOrd = PI_ITEM.Ordinal
+
+            -- Cek apakah ada PI dari PO ini yang sudah submitted (Active = 'P')
+            LEFT JOIN purchaseinvoiceitem PI_CHECK
+                ON PI_CHECK.LinkID = B.IDM
+                AND PI_CHECK.LinkOrd = B.Ordinal
+            LEFT JOIN purchaseinvoice PI_HDR
+                ON PI_HDR.ID = PI_CHECK.IDM
+                AND PI_HDR.Active = 'P'
+
         WHERE
-            C.IDM IS NULL
-            AND D.IDM IS NULL
-            AND A.Active = 'P'
+            A.Active = 'P'
+
+            -- Belum ada SJ (dari PO langsung maupun via PI)
+            AND SJ_PO.IDM IS NULL
+            AND SJ_VIA_PI.IDM IS NULL
+
+            -- Tidak ada PI yang sudah disubmit untuk PO ini
+            AND PI_HDR.ID IS NULL
         ");
- 
+
         return response()->json([
             'success' => true,
             'data'    => ['items' => $items],
         ]);
     }
+
+    // ── Available Items dari Purchase Invoice ─────────────────────
+    public function availableItems(Request $request){
+        $items = DB::select("
+        SELECT
+            A.ID AS IDPI,
+            B.Ordinal AS OrdPI,
+            A.SW AS CodePI,
+            B.Product,
+            B.ProductChinese,
+            B.Qty,
+            UU.SW AS UnitSW,
+            B.LinkID AS LinkPO_ID,
+            B.LinkOrd AS LinkPO_Ord,
+            A.Supplier
+        FROM
+            purchaseinvoice A
+            JOIN purchaseinvoiceitem B ON A.ID = B.IDM
+            JOIN unit UU ON B.Unit = UU.ID
+
+            -- Exclude: sudah ada SJ yang link ke PI ini
+            LEFT JOIN surat_jalan_item SJ_PI
+                ON SJ_PI.SourceType = 'PI'
+                AND SJ_PI.LinkID = B.IDM
+                AND SJ_PI.LinkOrd = B.Ordinal
+
+            -- Exclude: sudah ada SJ yang link langsung ke PO asal PI ini
+            LEFT JOIN surat_jalan_item SJ_PO
+                ON SJ_PO.SourceType = 'PO'
+                AND SJ_PO.LinkID = B.LinkID
+                AND SJ_PO.LinkOrd = B.LinkOrd
+
+        WHERE
+            -- PI harus sudah disubmit
+            A.Active = 'P'
+
+            -- Belum ada SJ dari PI ini
+            AND SJ_PI.IDM IS NULL
+
+            -- Belum ada SJ dari PO asal PI ini
+            AND SJ_PO.IDM IS NULL
+        ");
+
+        return response()->json([
+            'success' => true,
+            'data'    => ['items' => $items],
+        ]);
+    }    
 
     // ── Save: simpan / update draft Invoice ───────────────────────
     public function store(Request $request){
@@ -234,7 +339,8 @@ class DeliveryNoteController extends Controller{
  
             return response()->json([
                 'success' => true,
-                'message' => 'Delivery Note saved successfully.',
+                // 'message' => 'Delivery Note saved successfully.',
+                'message' => __('messages.save_success'),
                 'data'    => ['idSJ' => $idSJ],
             ]);
  
@@ -242,7 +348,8 @@ class DeliveryNoteController extends Controller{
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to save:' . $e->getMessage(),
+                // 'message' => 'Failed to save:' . $e->getMessage(),
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -250,6 +357,14 @@ class DeliveryNoteController extends Controller{
     // ── Submit: ubah status + kirim email ─────────────────────────
     public function submit(Request $request){
         $idSJ = $request->input('id_sj');
+
+        $sjData = DB::table('surat_jalan')->where('ID', $idSJ)->first();
+        if (!$sjData) {
+            return response()->json($this->SetReturn(false, __('messages.sj_not_found'), null, null), 404);
+        }
+        if ($sjData->Status === 'Submitted') {
+            return response()->json($this->SetReturn(false, __('messages.sj_already_submitted'), null, null), 422);
+        }        
  
         DB::table('surat_jalan')->where('ID', $idSJ)->update([
             'Status'     => 'Submitted',
@@ -260,13 +375,22 @@ class DeliveryNoteController extends Controller{
  
         return response()->json([
             'success' => true,
-            'message' => 'Delivery Note submitted successfully.',
+            // 'message' => 'Delivery Note submitted successfully.',
+            'message' => __('messages.submit_success'),
         ]);
     }
 
     public function receive(Request $request){
         $idSJ       = $request->input('id_sj');
         $receivedBy = $request->input('received_by', '');
+
+        $sjData = DB::table('surat_jalan')->where('ID', $idSJ)->first();
+        if (!$sjData) {
+            return response()->json($this->SetReturn(false, __('messages.sj_not_found'), null, null), 404);
+        }
+        if ($sjData->Status === 'Received') {
+            return response()->json($this->SetReturn(false, __('messages.already_confirmed'), null, null), 422);
+        }           
  
         DB::table('surat_jalan')->where('ID', $idSJ)->update([
             'Status'       => 'Received',
@@ -280,7 +404,8 @@ class DeliveryNoteController extends Controller{
  
         return response()->json([
             'success' => true,
-            'message' => 'Goods receipt has been confirmed.',
+            // 'message' => 'Goods receipt has been confirmed.',
+            'message' => __('messages.goods_receipt_confirmed'),
         ]);
     }
 
@@ -332,17 +457,20 @@ class DeliveryNoteController extends Controller{
     public function scanFind(Request $request){
         $code = strtoupper(trim($request->get('code', '')));
         if (!$code) {
-            return response()->json($this->SetReturn(false, 'QRCode is required.', null, null), 422);
+            // return response()->json($this->SetReturn(false, 'QRCode is required.', null, null), 422);
+            return response()->json($this->SetReturn(false, __('messages.qrcode_required'), null, null), 422);
         }
 
         $Header = DB::table('surat_jalan')->where('SW', $code)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
+            // return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.document_not_found'), null, null), 404);
         }
 
         if ($Header->Active == "A") {
-            return response()->json($this->SetReturn(false, 'Document has not been submitted.', null, null), 404);
+            // return response()->json($this->SetReturn(false, 'Document has not been submitted.', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.document_not_submitted'), null, null), 404);
         }
 
         $items = DB::table('surat_jalan_item as sji')
@@ -388,15 +516,18 @@ class DeliveryNoteController extends Controller{
         $Header = DB::table('surat_jalan')->where('ID', $id)->first();
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.document_not_found'), null, null), 404);
+            // return response()->json($this->SetReturn(false, 'Document not found.', null, null), 404);
         }
 
         if ($Header->Status === 'Received') {
-            return response()->json($this->SetReturn(false, 'The document has already been confirmed.', null, null), 422);
+            return response()->json($this->SetReturn(false, __('messages.already_confirmed'), null, null), 422);
+            // return response()->json($this->SetReturn(false, 'The document has already been confirmed.', null, null), 422);
         }
 
         if ($Header->Status !== 'Submitted') {
-            return response()->json($this->SetReturn(false, 'The document has not been submitted and cannot be confirmed.', null, null), 422);
+            return response()->json($this->SetReturn(false, __('messages.not_submitted_cannot_confirm'), null, null), 422);
+            // return response()->json($this->SetReturn(false, 'The document has not been submitted and cannot be confirmed.', null, null), 422);
         }
 
         DB::table('surat_jalan')->where('ID', $id)->update([
@@ -407,7 +538,8 @@ class DeliveryNoteController extends Controller{
 
         StatusTracker::onConfirmSJ($id, 'Received');
 
-        return response()->json($this->SetReturn(true, 'Goods receipt confirmed successfully.', [
+        // return response()->json($this->SetReturn(true, 'Goods receipt confirmed successfully.', [
+        return response()->json($this->SetReturn(true, __('messages.goods_receipt_confirmed'), [
             'received_by'   => $receivedBy,
             'received_date' => now()->format('d M Y'),
         ], null));

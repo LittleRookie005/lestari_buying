@@ -462,6 +462,12 @@
     <?php endif; ?>
 
     
+    
+
+    
+    <?php
+        $netTotal = ($Header->SubTotal ?? 0) - ($Header->DiscountAmount ?? 0);
+    ?>
     <div class="summary-wrap">
         <div class="summary-box">
             <div class="sum-row">
@@ -470,8 +476,18 @@
             </div>
             <?php if($Header->DiscountAmount > 0): ?>
             <div class="sum-row discount">
-                <span class="lbl">Discount 折扣</span>
+                <span class="lbl">Item Discount 项目折扣</span>
                 <span class="val">- <?php echo e(number_format($Header->DiscountAmount, 2)); ?></span>
+            </div>
+            <div class="sum-row">
+                <span class="lbl">Net Total 净额</span>
+                <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($netTotal, 2)); ?></span>
+            </div>
+            <?php endif; ?>
+            <?php if(($Header->DiscountGlobal ?? 0) > 0): ?>
+            <div class="sum-row discount">
+                <span class="lbl">Addtl. Discount 额外折扣</span>
+                <span class="val">- <?php echo e(number_format($Header->DiscountGlobal, 2)); ?></span>
             </div>
             <?php endif; ?>
             <?php if($Header->ChargesTotal > 0): ?>
@@ -485,7 +501,7 @@
                 <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->GrandTotal, 2)); ?></span>
             </div>
         </div>
-    </div>
+    </div>    
 
     
     <?php if($Header->Remarks): ?>

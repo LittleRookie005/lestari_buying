@@ -8,14 +8,19 @@
             <div class="pi-search-box">
                 <i class="fa-solid fa-magnifying-glass pi-search-icon"></i>
                 <input type="text" class="pi-search" id="searchInput"
-                       placeholder="Find delivery note / supplier..."
+                       {{-- placeholder="Find delivery note / supplier..." --}}
+                       placeholder="{{ __('labels.ph_find_dn') }}"
                        oninput="filterTable()">
             </div>
         </div>
         <div class="pi-toolbar-right">
-            <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" title="新建送货单">
+            <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" 
+            {{-- title="新建送货单" --}}
+            title="{{ __('labels.add_delivery_note') }}"
+            >
                 <i class="fa-solid fa-plus fa-sm"></i>
-                <span>Add Delivery Note</span>
+                {{-- <span>Add Delivery Note</span> --}}
+                <span>{{ __('labels.add_delivery_note') }}</span>
             </button>
         </div>
     </div>
@@ -23,6 +28,22 @@
     {{-- ── Filter tabs 筛选 ── --}}
     <div class="filter-tabs">
         <div class="filter-tab active" onclick="setFilter('all', this)">
+            <span class="ft-en">{{ __('labels.all') }}</span>
+            {{-- <span class="ft-cn">全部</span> --}}
+        </div>
+        <div class="filter-tab" onclick="setFilter('draft', this)">
+            <span class="ft-en">{{ __('labels.badge_draft') }}</span>
+            {{-- <span class="ft-cn">草稿</span> --}}
+        </div>
+        <div class="filter-tab" onclick="setFilter('submitted', this)">
+            <span class="ft-en">{{ __('labels.badge_submitted') }}</span>
+            {{-- <span class="ft-cn">已提交</span> --}}
+        </div>
+        <div class="filter-tab" onclick="setFilter('received', this)">
+            <span class="ft-en">{{ __('labels.received') }}</span>
+            {{-- <span class="ft-cn">已收货</span> --}}
+        </div>
+        {{-- <div class="filter-tab active" onclick="setFilter('all', this)">
             <span class="ft-en">All</span>
             <span class="ft-cn">全部</span>
         </div>
@@ -37,7 +58,7 @@
         <div class="filter-tab" onclick="setFilter('received', this)">
             <span class="ft-en">Received</span>
             <span class="ft-cn">已收货</span>
-        </div>
+        </div> --}}
     </div>
 
     {{-- ── Table 表格 ── --}}
@@ -47,6 +68,28 @@
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th style="text-align:center;">
+                            <span class="th-en">{{ __('labels.delivery_note') }}</span>
+                        </th>
+                        <th>
+                            <span class="th-en">{{ __('labels.transdate') }}</span>
+                        </th>
+                        <th>
+                            <span class="th-en">{{ __('labels.supplier') }}</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">{{ __('labels.items') }}</span>
+                        </th>
+                        <th style="text-align:right;">
+                            <span class="th-en">{{ __('labels.total_qty') }}</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">{{ __('labels.status') }}</span>
+                        </th>
+                        <th style="text-align:center;">
+                            <span class="th-en">{{ __('labels.action') }}</span>
+                        </th>
+                        {{-- <th>#</th>
                         <th style="text-align:center;">
                             <span class="th-en">Delivery Note</span>
                             <span class="th-cn">送货单号</span>
@@ -59,10 +102,6 @@
                             <span class="th-en">Supplier</span>
                             <span class="th-cn">供应商</span>
                         </th>
-                        {{-- <th>
-                            <span class="th-en">Warehouse</span>
-                            <span class="th-cn">收货仓库</span>
-                        </th> --}}
                         <th style="text-align:center;">
                             <span class="th-en">Items</span>
                             <span class="th-cn">项目</span>
@@ -78,7 +117,7 @@
                         <th style="text-align:center;">
                             <span class="th-en">Action</span>
                             <span class="th-cn">操作</span>
-                        </th>
+                        </th> --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -102,10 +141,6 @@
                             <div class="sup-pill">{{ $q->Supplier ?: '-' }}</div>
                         </td>
 
-                        {{-- <td data-label="Warehouse">
-                            <div style="font-size:.78rem;color:#555;">{{ $q->WarehouseReceiver ?: '-' }}</div>
-                        </td> --}}
-
                         <td style="text-align:center;" data-label="Items">
                             <span class="item-count">{{ $q->TotalItem ?? 0 }}</span>
                         </td>
@@ -118,6 +153,19 @@
                             @php $sts = strtolower($q->StatusSJ ?? 'draft'); @endphp
                             @if($sts === 'received')
                                 <span class="badge-pi badge-pi-received" title="已收货">
+                                    <i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.received') }}
+                                </span>
+                            @elseif($sts === 'submitted')
+                                <span class="badge-pi badge-pi-submitted" title="已提交">
+                                    <i class="fa-solid fa-truck fa-2xs"></i> {{ __('labels.badge_submitted') }}
+                                </span>
+                            @else
+                                <span class="badge-pi badge-pi-draft" title="草稿">
+                                    <i class="fa-regular fa-file fa-2xs"></i> {{ __('labels.draft') }}
+                                </span>
+                            @endif
+                            {{-- @if($sts === 'received')
+                                <span class="badge-pi badge-pi-received" title="已收货">
                                     <i class="fa-solid fa-circle-check fa-2xs"></i> Received
                                 </span>
                             @elseif($sts === 'submitted')
@@ -128,7 +176,7 @@
                                 <span class="badge-pi badge-pi-draft" title="草稿">
                                     <i class="fa-regular fa-file fa-2xs"></i> Draft
                                 </span>
-                            @endif
+                            @endif --}}                          
                         </td>
 
                         <td style="text-align:center;" data-label="">
@@ -146,11 +194,12 @@
                                 <div class="empty-icon">
                                     <i class="fa-solid fa-truck-ramp-box"></i>
                                 </div>
-                                <div class="empty-title">No delivery notes yet</div>
-                                <div class="empty-sub">还没有创建送货单</div>
+                                {{-- <div class="empty-title">No delivery notes yet</div> --}}
+                                <div class="empty-title">{{ __('labels.no_delivery_notes_yet') }}</div>
+                                {{-- <div class="empty-sub">还没有创建送货单</div> --}}
                                 <button class="btn-pi btn-pi-primary" onclick="klikAddSJ()" style="margin-top:1rem;">
                                     <i class="fa-solid fa-plus fa-sm"></i>
-                                    <span>Create First Delivery Note</span>
+                                    <span>{{ __('labels.create_first_delivery_note') }}</span>
                                 </button>
                             </div>
                         </td>

@@ -236,7 +236,9 @@
                 <th style="width:4%">UOM<span class="th-sub">单位</span></th>
                 <th style="width:5%">Cur.<span class="th-sub">货币</span></th>
                 <th style="width:8%">Price<span class="th-sub">单价</span></th>
+                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
                 <th class="th-l">Supplier<span class="th-sub">供应商</span></th>
+                @endif
                 <th class="th-l">Note<span class="th-sub">说明</span></th>
             </tr>
         </thead>
@@ -280,7 +282,9 @@
                         <span class="fill-line"></span>
                     @endif
                 </td>
-                <td class="td-left" style="font-size:6pt;color:#555;">{{ $item->Supplier ?? '-' }}</td>
+                @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                    <td class="td-left" style="font-size:6pt;color:#555;">{{ $item->Supplier ?? '-' }}</td>
+                @endif
                 <td class="td-left" style="font-size:6pt;color:#888;">{{ $item->Note ?? '-' }}</td>
             </tr>
             @endforeach

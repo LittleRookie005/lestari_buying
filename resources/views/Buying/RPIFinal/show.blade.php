@@ -175,42 +175,50 @@
     <div class="rpif-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            {{-- <span class="d-none d-sm-inline">Back</span> --}}
+            <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
 
         @if($mode === 'view' || $mode === 'submitted')
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
-                <span class="d-none d-sm-inline">Print</span>
+                {{-- <span class="d-none d-sm-inline">Print</span> --}}
+                <span class="d-none d-sm-inline">{{ __('labels.print') }}</span>
             </button>
         @endif
 
         @if($mode === 'create')
             <button class="btn-vx-out" onclick="doReset()">
                 <i class="fa-solid fa-rotate-left fa-sm"></i>
-                <span class="d-none d-sm-inline">Reset</span>
+                {{-- <span class="d-none d-sm-inline">Reset</span> --}}
+                <span class="d-none d-sm-inline">{{ __('labels.reset') }}</span>
             </button>
             <button class="btn-vx btn-vx-save" id="btnSave" disabled onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                {{-- <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft --}}
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
             </button>
         @endif
 
         @if($mode === 'view')
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                {{-- <i class="fa-solid fa-pen fa-sm"></i> Edit --}}
+                <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
             </button>
         @endif
 
         {{-- Edit mode buttons (JS controlled) --}}
         <button class="btn-vx-out d-none" id="btnResetEdit" onclick="doReset()">
             <i class="fa-solid fa-rotate-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Reset</span>
+            {{-- <span class="d-none d-sm-inline">Reset</span> --}}
+            <span class="d-none d-sm-inline">{{ __('labels.reset') }}</span>
         </button>
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            {{-- <i class="fa-solid fa-xmark fa-sm"></i> Cancel --}}
+            <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" disabled onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            {{-- <i class="fa-solid fa-floppy-disk fa-sm"></i> Update --}}
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
     </div>
 
@@ -218,12 +226,15 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('finalize')">
                 <i class="fa-solid fa-check-double fa-sm"></i>
-                <span class="d-none d-sm-inline">Finalize</span>
-                <span class="d-sm-none">Final</span>
+                {{-- <span class="d-none d-sm-inline">Finalize</span> --}}
+                <span class="d-none d-sm-inline">{{ __('labels.finalize') }}</span>
+                {{-- <span class="d-sm-none">Final</span> --}}
+                <span class="d-sm-none">{{ __('labels.finalize') }}</span>
             </button>
         @elseif($mode === 'submitted')
             <span class="badge-final-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> Finalized
+                {{-- <i class="fa-solid fa-circle-check fa-xs"></i> Finalized --}}
+                <i class="fa-solid fa-circle-check fa-xs"></i> {{ __('labels.finalize') }}
             </span>
         @endif
     </div>
@@ -233,15 +244,18 @@
 <div class="doc-info">
     <div class="row g-2 doc-info-grid" style="grid-template-columns:repeat(4,1fr);">
         <div class="col-6 col-md doc-field">
-            <label>TransDate</label>
+            {{-- <label>TransDate</label> --}}
+            <label>{{ __('labels.transdate') }}</label>
             <div class="doc-val">{{ $Header->TransDate }}</div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Ref. No</label>
+            {{-- <label>Ref. No</label> --}}
+            <label>{{ __('labels.doc_no') }}</label>
             <div class="doc-val" style="color:var(--vx-primary);">{{ $Header->Code }}</div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Status</label>
+            {{-- <label>Status</label> --}}
+            <label>{{ __('labels.status') }}</label>
             {{-- <div class="doc-val">
                 @if($Header->Status === 'Submitted')
                     <span class="badge-status bs-final">Submitted</span>
@@ -254,22 +268,29 @@
 
             <div class="doc-val">
                 @if(empty($Header->Status))
-                    <span class="badge-status bs-offer">New</span>
+                    {{-- <span class="badge-status bs-offer">New</span> --}}
+                    <span class="badge-status bs-offer">{{ __('labels.badge_new') }}</span>
                 @elseif($Header->Status === 'Draft')
-                    <span class="badge-status bs-draft">Draft</span>
+                    <span class="badge-status bs-draft">{{ __('labels.badge_draft') }}</span>
+                @elseif($Header->Status === 'Submitted')
+                    <span class="badge-status bs-final">{{ __('labels.badge_submitted') }}</span>
+                @elseif($Header->Status === 'Closed')
+                    <span class="badge-status bs-final">{{ __('labels.badge_closed') }}</span>
                 @else
                     <span class="badge-status bs-final">{{$Header->Status}}</span>
                 @endif
             </div>            
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Entry</label>
+            {{-- <label>Entry</label> --}}
+            <label>{{ __('labels.entry_by') }}</label>
             <div class="doc-val" style="font-size:.78rem;color:var(--vx-muted);font-weight:400;">{{ session('UserEntry') }}</div>
         </div>
     </div>
     <div style="margin-top:.625rem;">
         <div class="doc-field">
-            <label>Remarks</label>
+            {{-- <label>Remarks</label> --}}
+            <label>{{ __('labels.remarks') }}</label>
             <textarea id="rpifRemarks" class="rpif-remarks-input"
                 {{ ($mode === 'submitted') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
         </div>
@@ -279,12 +300,21 @@
 {{-- ── SUMMARY BAR ── --}}
 <div class="summary-bar">
     <div class="d-flex gap-3 flex-wrap">
+        <span>{{ __('labels.total_item') }}: <strong>{{ $countItems }}</strong></span>
+        <span>{{ __('labels.selected') }}: <strong id="selCount">0</strong> / <strong>{{ $countItems }}</strong></span>
+        {{-- <span>Received Quotations: <strong style="color:var(--vx-primary);">{{ $countDetails }}</strong></span> --}}
+    </div>
+    {{-- <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Select one quotation for each item, then save or finalize.</div> --}}
+    <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> {{ __('messages.select_one_for_each_item') }}</div>
+</div>
+{{-- <div class="summary-bar">
+    <div class="d-flex gap-3 flex-wrap">
         <span>Total Item: <strong>{{ $countItems }}</strong></span>
         <span>Selected: <strong id="selCount">0</strong> / <strong>{{ $countItems }}</strong></span>
         <span>Received Quotations: <strong style="color:var(--vx-primary);">{{ $countDetails }}</strong></span>
     </div>
     <div class="sum-hint"><i class="fa-solid fa-circle-info fa-xs"></i> Select one quotation for each item, then save or finalize.</div>
-</div>
+</div> --}}
 
 {{-- ── ITEMS ── --}}
 <div class="items-wrap" id="itemsWrap">
@@ -294,6 +324,21 @@
         <table class="offer-table" style="min-width:700px;">
             <thead>
                 <tr>
+                    <th style="width:36px;">{{ __('labels.select') }}</th>
+                    <th style="width:36px;">{{ __('labels.no') }}</th>
+                    <th style="width:60px;">{{ __('labels.photo_rpi') }}</th>
+                    <th style="width:80px;">{{ __('labels.photo_supplier') }}</th>
+                    <th class="th-l" style="min-width:100px;">{{ __('labels.product') }}</th>
+                    <th class="th-l" style="min-width:90px;">{{ __('labels.product_chinese_name') }}</th>
+                    <th style="width:50px;">{{ __('labels.qty') }}</th>
+                    <th style="width:50px;">{{ __('labels.uom') }}</th>
+                    <th style="width:60px;">{{ __('labels.cur') }}</th>
+                    <th style="width:90px;">{{ __('labels.price') }}</th>
+                    <th class="th-l" style="min-width:100px;">{{ __('labels.supplier') }}</th>
+                    <th class="th-l" style="min-width:80px;">{{ __('labels.note') }}</th>
+                    <th style="width:40px;"></th>
+                </tr>
+                {{-- <tr>
                     <th style="width:36px;">Select</th>
                     <th style="width:36px;">No</th>
                     <th style="width:60px;">Photo RPI</th>
@@ -307,7 +352,7 @@
                     <th class="th-l" style="min-width:100px;">Supplier</th>
                     <th class="th-l" style="min-width:80px;">Note</th>
                     <th style="width:40px;"></th>
-                </tr>
+                </tr> --}}
             </thead>
             <tbody>
                 @foreach ($items as $item)
@@ -317,7 +362,8 @@
                             <div class="item-no">{{ $item->Ordinal }}</div>
                             <div>
                                 <div class="item-title">{{ $item->Product }}</div>
-                                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div>
+                                {{-- <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} offers</div> --}}
+                                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} {{ __('labels.offers') }}</div>
                             </div>
                         </div>
                     </td>
@@ -374,7 +420,8 @@
                         <td>
                             <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
                                 <input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)">
-                                <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">Cheapest</span>@endif</span>
+                                {{-- <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">Cheapest</span>@endif</span> --}}
+                                <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">{{ __('labels.cheapest') }}</span>@endif</span>
                             </div>
                         </td>
                         <td class="td-l">{{ $detail->Supplier }}</td>
@@ -394,9 +441,10 @@
             <div class="item-no">{{ $item->Ordinal }}</div>
             <div>
                 <div class="item-title">{{ $item->Product }}</div>
-                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} Offer</div>
+                {{-- <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} Offer</div> --}}
+                <div class="item-subtitle">{{ $item->ProdChinese }} · {{ $item->CountOffers }} {{ __('labels.offers') }}</div>
             </div>
-            <div class="item-qty">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div>
+            {{-- <div class="item-qty">Qty: <strong>{{ $item->Qty }}</strong> {{ $item->UOM }}</div> --}}
         </div>
         <div class="offer-cards" style="display:flex;">
             @foreach($item->Detail as $detail)
@@ -413,15 +461,22 @@
                         @forelse($chinesePhotos as $photo)<img class="photo-thumb lg" src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">@empty<div class="no-photo lg">No<br>Photo</div>@endforelse
                     </div>
                     <div style="flex:1;min-width:0;"><div class="supplier-pill">{{ $detail->Supplier }}</div><div style="margin-top:3px;"><span class="badge-cur {{ $kursCls }}">{{ $detail->Kurs }}</span></div></div>
-                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ number_format($detail->Price, 2) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">Cheapest</span></div>@endif</div>
+                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ number_format($detail->Price, 2) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">{{ __('labels.cheapest') }}</span></div>@endif</div>
                 </div>
                 <div class="offer-card-body">
+                    <div class="oc-field"><label>{{ __('labels.no') }}</label><div class="oc-val text-muted">{{ $item->Ordinal }}.{{ $detail->Ordinal }}</div></div>
+                    <div class="oc-field"><label>{{ __('labels.product') }}</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
+                    <div class="oc-field"><label>{{ __('labels.qty') }}</label><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
+                    <div class="oc-field"><label>{{ __('labels.price') }} ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
+                    @if($detail->Note)<div class="oc-field full"><label>{{ __('labels.note') }}</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
+                </div>
+                {{-- <div class="offer-card-body">
                     <div class="oc-field"><label>No</label><div class="oc-val text-muted">{{ $item->Ordinal }}.{{ $detail->Ordinal }}</div></div>
                     <div class="oc-field"><label>Product</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
                     <div class="oc-field"><label>Qty</label><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
                     <div class="oc-field"><label>Price ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
                     @if($detail->Note)<div class="oc-field full"><label>Note</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
-                </div>
+                </div> --}}
             </div>
             @endforeach
         </div>
@@ -440,14 +495,14 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="rpifModalTitle">Confirmation</h5>
+                <h5 class="modal-title fw-bold fs-6" id="rpifModalTitle">{{ __('messages.confirmation') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted mb-3" style="font-size:.8rem;" id="rpifModalDesc"></p>
                 <div class="table-responsive">
                     <table class="table table-bordered rpif-table">
-                        <thead><tr><th>No</th><th>Product</th><th>Supplier</th><th>Currency</th><th>Qty</th><th>Price</th></tr></thead>
+                        <thead><tr><th>{{ __('labels.no') }}</th><th>{{ __('labels.product') }}</th><th>{{ __('labels.supplier') }}</th><th>{{ __('labels.currency') }}</th><th>{{ __('labels.qty') }}</th><th>{{ __('labels.price') }}</th></tr></thead>
                         <tbody id="rpifBody"></tbody>
                     </table>
                 </div>
@@ -455,9 +510,11 @@
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
-                    <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+                    {{-- <i class="fa-solid fa-xmark fa-sm"></i> Cancel --}}
+                    <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
                 </button>
-                <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Confirm</button>
+                <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">{{ __('labels.confirm') }}</button>
+                {{-- <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">Confirm</button> --}}
             </div>
         </div>
     </div>
@@ -500,23 +557,38 @@ function deleteItemGroup(itemOrdinal) {
     if (remainingItems <= 1) {
         Swal.fire({
             icon: 'warning',
-            title: 'Cannot remove',
-            text: 'At least one item must remain.',
+            title: lang.cannot_remove,
+            text: lang.at_least_one_remain,
             timer: 1500,
             showConfirmButton: false
         });
+        // Swal.fire({
+        //     icon: 'warning',
+        //     title: 'Cannot remove',
+        //     text: 'At least one item must remain.',
+        //     timer: 1500,
+        //     showConfirmButton: false
+        // });
         return;
     }
 
     Swal.fire({
         icon: 'warning',
-        title: 'Remove this item?',
-        text: 'All offers for item no. ' + itemOrdinal + ' will be removed.',
+        title: lang.remove_this_item,
+        text: lang.all_offers_for_item+ ' ' + itemOrdinal + ' '+ lang.will_be_removed,
         showCancelButton: true,
-        confirmButtonText: 'Yes, remove',
-        cancelButtonText: 'Cancel',
+        confirmButtonText: lang.yes_remove,
+        cancelButtonText: lang.cancel,
         confirmButtonColor: '#dc2626',
         buttonsStyling: false,
+        // icon: 'warning',
+        // title: 'Remove this item?',
+        // text: 'All offers for item no. ' + itemOrdinal + ' will be removed.',
+        // showCancelButton: true,
+        // confirmButtonText: 'Yes, remove',
+        // cancelButtonText: 'Cancel',
+        // confirmButtonColor: '#dc2626',
+        // buttonsStyling: false,
 
         customClass: {
             confirmButton: 'btn btn-success',
@@ -682,10 +754,15 @@ function buildPayload() {
 
 function openConfirmModal(mode) {
     var cfg = {
-        save:     { title:'Save RPI Final Draft', desc:'The following selections will be saved as draft:', btn:'Save Draft',  icon:'fa-floppy-disk', fn:doSave },
-        update:   { title:'Update RPI Final',     desc:'The RPI Final data will be updated:',            btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
-        finalize: { title:'Finalize RPI',         desc:'The following selections will be finalized. This action cannot be undone:', btn:'Finalize', icon:'fa-check-double', fn:doFinalize }
+        save:     { title:lang.save_draft, desc:lang.selection_save_draft, btn:lang.save_draft,  icon:'fa-floppy-disk', fn:doSave },
+        update:   { title:lang.update,     desc:lang.data_will_update,            btn:lang.update,       icon:'fa-floppy-disk', fn:doSave },
+        finalize: { title:lang.finalize,         desc:lang.final_selection_msg, btn:lang.finalize, icon:'fa-check-double', fn:doFinalize }
     };
+    // var cfg = {
+    //     save:     { title:'Save RPI Final Draft', desc:'The following selections will be saved as draft:', btn:'Save Draft',  icon:'fa-floppy-disk', fn:doSave },
+    //     update:   { title:'Update RPI Final',     desc:'The RPI Final data will be updated:',            btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
+    //     finalize: { title:'Finalize RPI',         desc:'The following selections will be finalized. This action cannot be undone:', btn:'Finalize', icon:'fa-check-double', fn:doFinalize }
+    // };
     var c = cfg[mode];
     document.getElementById('rpifModalTitle').textContent = c.title;
     document.getElementById('rpifModalDesc').textContent = c.desc;
@@ -718,7 +795,8 @@ function openConfirmModal(mode) {
     var emailSection = document.getElementById('emailSection');
     if (mode === 'finalize') {
         emailSection.style.display = 'block';
-        emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> Send Email Notification (Optional)</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
+        emailSection.innerHTML = `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> ${lang.email_notif_msg}</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i>${lang.multiple_email_msg}</div></div>`;
+        // emailSection.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#28c76f;margin-right:4px;"></i> Send Email Notification (Optional)</label><input type="text" id="rpifEmailTo" class="form-control form-control-sm" placeholder="email1@example.com, email2@example.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
     } else { emailSection.style.display = 'none'; emailSection.innerHTML = ''; }
 
     new bootstrap.Modal(document.getElementById('rpifModal')).show();
@@ -742,13 +820,15 @@ function doSave() {
             bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
             Swal.fire({
                 icon:res.success?'success':'error',
-                title:res.success?'Success!':'Failed',
+                // title:res.success?'Success!':'Failed',
+                title:res.success?lang.success:lang.failed,
                 text:res.message
             }).then(
                 function(){if(res.success) klikProses(ID_PI);
             }); 
         },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        // error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
     });
 }
 
@@ -768,12 +848,13 @@ function doFinalize() {
             bootstrap.Modal.getInstance(document.getElementById('rpifModal'))?.hide(); 
             Swal.fire({
                 icon:res.success?'success':'error',
-                title:res.success?'RPI Finalized!':'Failed',
+                // title:res.success?'RPI Finalized!':'Failed',
+                title:res.success?lang.finalize:lang.failed,
                 text:res.message}).then(function(){
                     if(res.success) klikProses(ID_PI);
                 }); 
             },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
     });
 }
 

@@ -1,14 +1,20 @@
 {{-- index.blade.php — Purchase Information --}}
-<?php $title = 'Purchase Information'; ?>
+<?php 
+// $title = 'Purchase Information'; 
+    $title = __('labels.purchase_information');
+?>
 @extends('layouts.app')
 @section('title', $title)
 
 @section('Dashboard')
     <h2 class="m-0">{{ $title }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/">{{ __('labels.home') }}</a></li>
+        <li class="breadcrumb-item">{{ __('labels.buying') }}</li>
         <li class="breadcrumb-item active">{{ $title }}</li>
+        {{-- <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item active">{{ $title }}</li> --}}
     </ol>
 @endsection
 
@@ -223,31 +229,47 @@
                     <div class="so-left">
                         <div class="so-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()">
+                            {{-- <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()"> --}}
+                            <input type="text" class="so-search" id="searchInput" placeholder="{{ __('labels.ph_find_ref') }}" oninput="filterTable()">
                         </div>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setFilter('all',this)">{{ __('labels.all') }}</div>
+                    <div class="filter-tab" onclick="setFilter('new',this)">{{ __('labels.badge_not_created') }}</div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)">{{ __('labels.badge_draft') }}</div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)">{{ __('labels.badge_submitted') }}</div>
+                    <div class="filter-tab" onclick="setFilter('rejected',this)">{{ __('labels.badge_rejected') }}</div>
+                </div>
+                {{-- <div class="filter-tabs">
                     <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
                     <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
                     <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
                     <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
                     <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
-                </div>
+                </div> --}}
 
                 <div class="so-table-wrap">
                     <div class="table-responsive">
                         <table id="soTable">
                             <thead>
                                 <tr>
+                                    <th>{{ __('labels.no') }}</th>
+                                    <th>{{ __('labels.ref_no') }}</th>
+                                    <th>{{ __('labels.transdate_rpi') }}</th>
+                                    <th>{{ __('labels.remarks') }}</th>
+                                    <th style="text-align:center;">{{ __('labels.status_offer') }}</th>
+                                    <th style="text-align:center;">{{ __('labels.action') }}</th>
+                                </tr>
+                                {{-- <tr>
                                     <th>No.</th>
                                     <th>Ref. No</th>
                                     <th>TransDate RPI</th>
                                     <th>Remarks</th>
                                     <th style="text-align:center;">Status Offer</th>
                                     <th style="text-align:center;">Action</th>
-                                </tr>
+                                </tr> --}}
                             </thead>
                             <tbody>
                                 @forelse($dataRFI as $item)
@@ -260,16 +282,24 @@
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;">
-                                        @if($sts === 'submitted')<span class="badge-sent">Submitted</span>
+                                        @if($sts === 'submitted')<span class="badge-sent">{{ __('labels.badge_submitted') }}</span>
+                                        @elseif($sts === 'draft')<span class="badge-draft">{{ __('labels.badge_draft') }}</span>
+                                        @elseif($sts === 'new')<span class="badge-null">{{ __('labels.badge_not_created') }}</span>
+                                        @elseif($sts === 'rejected')<span class="badge-rejected">{{ __('labels.badge_rejected') }}</span>
+                                        @elseif($sts === 'closed')<span class="badge-sent">{{ __('labels.badge_closed') }}</span>
+                                        @else<span class="badge-sent">{{ $item->Status }}</span>
+                                        @endif
+                                        {{-- @if($sts === 'submitted')<span class="badge-sent">Submitted</span>
                                         @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
                                         @elseif($sts === 'new')<span class="badge-null">Not Created</span>
                                         @elseif($sts === 'rejected')<span class="badge-rejected">Rejected</span>
                                         @else<span class="badge-sent">{{ $item->Status }}</span>
-                                        @endif
+                                        @endif --}}
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">
-                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                            {{-- <i class="fa-solid fa-arrow-right fa-xs"></i> Detail --}}
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> {{ __('labels.detail') }}
                                         </button>
                                     </td>
                                 </tr>
@@ -517,7 +547,9 @@ function klikProses(id_purchaseinquiry) {
             });
         },
         error: function(xhr) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
+            
+            // Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
+            Swal.fire({ icon: 'error', title: lang.oops, text: xhr?.responseJSON?.message ?? lang.server_error }).then(() => klikBack());;
         }
     });
 }
@@ -637,19 +669,19 @@ function klikSimpan() {
     const $disabledFields = $('#tabel1 :disabled').not('input[name="no[]"], input[name="product_name[]"], input[name="qty[]"], select[name="unit[]"]');
 
     const errors = [];
-    $("input[name='prodchinesename[]']").each(function() { if (!$(this).val()?.trim()) errors.push('Chinese Name is required · 中文名称 必须填写'); });
-    $("select[name='currency[]']").each(function() { if (!$(this).val()) errors.push('Currency must be selected · 货币 必须选择'); });
-    $("input[name='price[]']").each(function() { if (!$(this).val()?.trim()) errors.push('Unit Price is required · 单价 必须填写'); });
-    $("input[name='supplier[]']").each(function() { if (!$(this).val()?.trim()) errors.push('Supplier is required · 供应商 必须填写'); });
+    $("input[name='prodchinesename[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.chinese_name_req); });
+    $("select[name='currency[]']").each(function() { if (!$(this).val()) errors.push(lang.currency_req); });
+    $("input[name='price[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.price_req); });
+    $("input[name='supplier[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.supplier_req); });
 
     if (errors.length > 0) {
         const unique = [...new Set(errors)];
-        return Swal.fire({ icon: 'error', title: 'Incomplete Data · 数据不完整', html: '<ul style="text-align:left;margin:0;padding-left:20px;">' + unique.map(e => `<li>${e}</li>`).join('') + '</ul>' });
+        return Swal.fire({ icon: 'error', title: lang.incomplete_data, html: '<ul style="text-align:left;margin:0;padding-left:20px;">' + unique.map(e => `<li>${e}</li>`).join('') + '</ul>' });
     }
 
     // Validate tanggal
     if (!$('#tanggal').val()) {
-        return Swal.fire({ icon: 'error', title: 'Oops...', text: 'Trans Date cannot be empty.' });
+        return Swal.fire({ icon: 'error', title: lang.oops, text: lang.trans_date_empty });
     }
 
     let formData = new FormData();
@@ -691,10 +723,10 @@ function klikSimpan() {
         complete: () => hideBlockUI(),
         success: function(res) {
             let id = $('#id_purchaseinquiry').val();
-            Swal.fire({ icon: 'success', title: 'Success', text: res.message }).then(() => klikProses(id));
+            Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(id));
         },
         error: function(xhr) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON?.message ?? 'Server Error' });
+            Swal.fire({ icon: 'error', title: lang.oops, text: xhr.responseJSON?.message ?? lang.server_error });
         }
     });
 }
@@ -875,7 +907,7 @@ function addDetailRow(btn) {
     });
 
     if ($allSameRows.length >= 3) {
-        return Swal.fire({ icon: 'warning', title: 'Maximum 3 Purchase Informations per product', timer: 1500, showConfirmButton: false });
+        return Swal.fire({ icon: 'warning', title: lang.max_3_pi_per_product, timer: 1500, showConfirmButton: false });
     }
 
     let currencyOptions = '<option value=""></option>';
@@ -950,7 +982,7 @@ function deleteDetailRow(btn) {
     });
 
     if ($allSameRows.length <= 1) {
-        return Swal.fire({ icon: 'warning', title: 'At least one offer is required.', timer: 1500, showConfirmButton: false });
+        return Swal.fire({ icon: 'warning', title: lang.at_least_one_offer, timer: 1500, showConfirmButton: false });
     }
 
     const isFirstRow = $row.is($allSameRows.first());
@@ -999,15 +1031,16 @@ function deleteDetailRow(btn) {
 /* ── klikPosting ── */
 function klikPosting() {
     let id = $('#id_purchaseinquiry').val();
-    if (!id) return Swal.fire({ icon: 'error', title: 'Oops...', text: 'Data not Found' });
+    if (!id) return Swal.fire({ icon: 'error', title: lang.oops, text: lang.data_not_found });
 
     Swal.fire({
-        title: 'Submit Purchase Information',
+        // title: 'Submit Purchase Information',
+        title: lang.confirm_submit_pi,
         // html: '<input id="swal_email" class="swal2-input" type="email" placeholder="Email Buyer">',
         html: '<input id="swal_email" class="form-control form-control-sm" type="email" placeholder="email1@example.com, email2@example.com">',
         showCancelButton: true,
-        confirmButtonText: 'Submit & Send Email',
-        cancelButtonText: 'Cancel',
+        confirmButtonText: lang.submit_send_email,
+        cancelButtonText: lang.cancel,
         confirmButtonColor: '#92400e',
         cancelButtonColor: '#6b7280',
         buttonsStyling: false,
@@ -1019,7 +1052,7 @@ function klikPosting() {
         preConfirm: () => {
             // let email = document.getElementById('swal_email').value;
             let email = (document.getElementById('swal_email') || {}).value || '';
-            if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
+            // if (!email) { Swal.showValidationMessage(lang.email_cannot_be_null); return false; }
             return { email };
         }
     }).then(result => {
@@ -1029,8 +1062,8 @@ function klikPosting() {
             data: { id_purchaseinquiry: id, email_tujuan: result.value.email.trim(), _token: $('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             complete: () => hideBlockUI(),
-            success(res) { Swal.fire({ icon: 'success', title: 'Success', text: res.message }).then(() => klikProses(id)); },
-            error(xhr) { Swal.fire({ icon: 'error', title: 'Oops...', text: xhr.responseJSON?.message }); }
+            success(res) { Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(id)); },
+            error(xhr) { Swal.fire({ icon: 'error', title: lang.oops, text: xhr.responseJSON?.message }); }
         });
     });
 }

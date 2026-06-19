@@ -82,7 +82,8 @@ class SupplierOfferController extends Controller
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
+            // return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
 
@@ -124,7 +125,7 @@ class SupplierOfferController extends Controller
             'items', 'listuom', 'Header', 'listcurrency'
         ))->render();
 
-        return response()->json($this->SetReturn(true, "Success", [
+        return response()->json($this->SetReturn(true, __('messages.success'), [
             'html'   => $returnHTML,
             'items'  => $items,
             'header' => $Header,
@@ -245,7 +246,7 @@ class SupplierOfferController extends Controller
             StatusTracker::onSave('SO', $headerId);
 
             FacadesDB::commit();
-            return response()->json(['success' => true, 'message' => 'Saved successfully'], 200);
+            return response()->json(['success' => true, 'message' => __('messages.success')], 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
@@ -292,7 +293,8 @@ class SupplierOfferController extends Controller
         try {
             $cekData = FacadesDB::selectOne("SELECT * FROM supplieroffer WHERE RefNo = ?", [$id_purchaseinquiry]);
             if (!$cekData) {
-                return response()->json(['success' => false, 'message' => 'Data not found'], 404);
+                // return response()->json(['success' => false, 'message' => 'Data not found'], 404);
+                return response()->json(['success' => false, 'message' => __('messages.data_not_found')], 404);
             }
             $headerId = $cekData->ID;
 
@@ -414,7 +416,7 @@ class SupplierOfferController extends Controller
             }
 
             FacadesDB::commit();
-            return response()->json(['success' => true, 'message' => 'Updated successfully'], 200);
+            return response()->json(['success' => true, 'message' => __('messages.update_success')], 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
@@ -445,7 +447,8 @@ class SupplierOfferController extends Controller
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+            // return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $getHeader = $getHeader[0];
 
@@ -570,7 +573,8 @@ class SupplierOfferController extends Controller
             //     'Status' => 'Offered',
             // ]);
 
-            $msg = 'Submit Success';
+            // $msg = 'Submit Success';
+            $msg = __('messages.submit_success');
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -584,12 +588,15 @@ class SupplierOfferController extends Controller
                                 new GeneralMail($data, $subject, 'Buying.SupplierOffer.mail')
                             );
                         }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                        // $msg .= ' Email sent to'. ': ' . implode(', ', $emailList) . '.';
+                        $msg .= ' ' . __('messages.email_sent_to'). ': ' . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        // $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    // $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }            
 
@@ -604,7 +611,8 @@ class SupplierOfferController extends Controller
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
-            return response()->json($this->SetReturn(false, "Submit Failed", null, [
+            // return response()->json($this->SetReturn(false, "Submit Failed", null, [
+            return response()->json($this->SetReturn(false, __('messages.submit_failed'), null, [
                 ['error' => $e->getMessage()],
             ]), 500);
         }
@@ -631,7 +639,8 @@ class SupplierOfferController extends Controller
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
+            // return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
 

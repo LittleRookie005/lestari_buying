@@ -63,6 +63,7 @@ class PurchaseInvoiceController extends Controller{
             'Status'        => null,
             'SubTotal'      => 0,
             'DiscountAmount'=> 0,
+            'DiscountGlobal'=> 0,
             'ChargesTotal'  => 0,
             'GrandTotal'    => 0,
             'UserName'      => session('UserEntry'),
@@ -104,6 +105,7 @@ class PurchaseInvoiceController extends Controller{
                 IFNULL(PI.Remarks, '')                      Remarks,
                 IFNULL(PI.SubTotal, 0)                      SubTotal,
                 IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
+                IFNULL(PI.DiscountGlobal, 0)                DiscountGlobal,
                 IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
                 IFNULL(PI.GrandTotal, 0)                    GrandTotal,
                 PI.Status,
@@ -451,7 +453,10 @@ class PurchaseInvoiceController extends Controller{
                 $chargesTotal += (float) ($charge['amount'] ?? 0);
             }
 
-            $grandTotal = max($subTotal - $discountAmount + $chargesTotal, 0);
+            // $grandTotal = max($subTotal - $discountAmount + $chargesTotal, 0);
+            $discountGlobal = (float) ($payload['discount_global'] ?? 0);
+            $netTotal   = $subTotal - $discountAmount;
+            $grandTotal = max($netTotal - $discountGlobal + $chargesTotal, 0);
 
             if ($idInv) {
                 // ── UPDATE ──
@@ -479,6 +484,7 @@ class PurchaseInvoiceController extends Controller{
                     'Remarks'        => $payload['remarks'],
                     'SubTotal'       => $subTotal,
                     'DiscountAmount' => $discountAmount,
+                    'DiscountGlobal' => $discountGlobal,
                     'ChargesTotal'   => $chargesTotal,
                     'GrandTotal'     => $grandTotal,
                 ]);
@@ -512,6 +518,7 @@ class PurchaseInvoiceController extends Controller{
                     'SWOrdinal'      => $SWOrdinal,
                     'SubTotal'       => $subTotal,
                     'DiscountAmount' => $discountAmount,
+                    'DiscountGlobal' => $discountGlobal,
                     'ChargesTotal'   => $chargesTotal,
                     'GrandTotal'     => $grandTotal,
                     'Active'         => 'A',
@@ -589,149 +596,6 @@ class PurchaseInvoiceController extends Controller{
             );
         }
     }
-
-    // ── Submit: ubah status + kirim email ─────────────────────────
-    // public function submit(Request $request){
-    //     $payload  = $request->json()->all();
-    //     $idInv    = $payload['id_inv'];
-    //     $emailRaw = $payload['emails'] ?? '';
-
-    //     DB::beginTransaction();
-    //     try {
-    //         $inv = DB::table('purchaseinvoice')->where('ID', $idInv)->first();
-    //         if (!$inv) {
-    //             return response()->json(
-    //                 $this->SetReturn(false, 'Invoice tidak ditemukan.', null, null), 404
-    //             );
-    //         }
-    //         if ($inv->Status === 'Sent') {
-    //             return response()->json(
-    //                 $this->SetReturn(false, 'Invoice sudah pernah di-submit.', null, null), 422
-    //             );
-    //         }
-
-    //         $Header = DB::selectOne("
-    //             SELECT
-    //                 PI.ID,
-    //                 PI.TransDate,
-    //                 PI.DueDate,
-    //                 PI.SW,
-    //                 PI.Supplier,
-    //                 PT.DescriptionEN                            PaymentTerm,
-    //                 PI.Remarks,
-    //                 PI.Status,
-    //                 PI.SubTotal,
-    //                 PI.DiscountAmount,
-    //                 PI.ChargesTotal,
-    //                 PI.GrandTotal,
-    //                 PI.UserName,
-    //                 PI.EntryDate
-    //             FROM purchaseinvoice PI
-    //             LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
-    //             WHERE PI.ID = ?
-    //         ", [$idInv]);
-
-    //         $items = DB::select("
-    //             SELECT
-    //                 PII.Ordinal,
-    //                 PII.Product,
-    //                 PII.ProductChinese,
-    //                 PII.Qty,
-    //                 PII.QtyPO,
-    //                 PII.Price,
-    //                 PII.Discount,
-    //                 PII.Total,
-    //                 PII.Note,
-    //                 UC.SW       CurrencySW,
-    //                 UU.SW       UnitSW
-    //             FROM purchaseinvoiceitem PII
-    //             JOIN unit UC ON PII.Currency = UC.ID
-    //             JOIN unit UU ON PII.Unit     = UU.ID
-    //             WHERE PII.IDM = ?
-    //             ORDER BY PII.Ordinal
-    //         ", [$idInv]);
-
-    //         $charges = DB::select("
-    //             SELECT Ordinal, Description, Amount, Note
-    //             FROM purchaseinvoicecharge
-    //             WHERE IDM = ?
-    //             ORDER BY Ordinal
-    //         ", [$idInv]);
-
-    //         DB::table('purchaseinvoice')->where('ID', $idInv)
-    //             ->update(['Status' => 'Sent', 'Active' => 'P']);
-
-    //         DB::commit();
-
-    //         $msg = 'Invoice berhasil diproses.';
-    //         if (!empty(trim($emailRaw))) {
-    //             $emailList = array_values(array_filter(
-    //                 array_map('trim', explode(',', $emailRaw)),
-    //                 fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
-    //             ));
-
-    //             if (!empty($emailList)) {
-    //                 $data = [
-    //                     'code_inv'       => $Header->SW,
-    //                     'inv_date'       => $Header->TransDate,
-    //                     'due_date'       => $Header->DueDate,
-    //                     'supplier'       => $Header->Supplier,
-    //                     'payment_terms'  => $Header->PaymentTerm,
-    //                     'sub_total'      => $Header->SubTotal,
-    //                     'discount'       => $Header->DiscountAmount,
-    //                     'charges_total'  => $Header->ChargesTotal,
-    //                     'grand_total'    => $Header->GrandTotal,
-    //                     'status'         => 'Sent',
-    //                     'entry_by'       => $Header->UserName,
-    //                     'entry_date'     => \Carbon\Carbon::parse($Header->EntryDate ?? now())->format('d M Y'),
-    //                     'remarks'        => $Header->Remarks ?? null,
-    //                     '_attach_files'  => [],
-    //                     'items'          => collect($items)->map(fn ($i) => [
-    //                         'product'         => $i->Product,
-    //                         'product_chinese' => $i->ProductChinese,
-    //                         'qty'             => $i->Qty,
-    //                         'qty_po'          => $i->QtyPO,
-    //                         'uom'             => $i->UnitSW,
-    //                         'currency'        => $i->CurrencySW,
-    //                         'price'           => $i->Price,
-    //                         'discount'        => $i->Discount,
-    //                         'total_price'     => $i->Total,
-    //                         'note'            => $i->Note,
-    //                     ])->toArray(),
-    //                     'charges'        => collect($charges)->map(fn ($c) => [
-    //                         'description' => $c->Description,
-    //                         'amount'      => $c->Amount,
-    //                         'note'        => $c->Note,
-    //                     ])->toArray(),
-    //                 ];
-
-    //                 $subject = 'Invoice - ' . $Header->SW . ' - '
-    //                     . \Carbon\Carbon::parse($Header->TransDate)->format('d M Y');
-
-    //                 try {
-    //                     foreach ($emailList as $email) {
-    //                         Mail::to($email)->send(
-    //                             new GeneralMail($data, $subject, 'Buying.PurchaseInvoice.mail')
-    //                         );
-    //                     }
-    //                     $msg .= ' Email terkirim ke: ' . implode(', ', $emailList) . '.';
-    //                 } catch (\Exception $e) {
-    //                     $msg .= ' Peringatan: email gagal — ' . $e->getMessage();
-    //                 }
-    //             } else {
-    //                 $msg .= ' Email tidak valid, dilewati.';
-    //             }
-    //         }
-
-    //         return response()->json($this->SetReturn(true, $msg, null, null));
-
-    //     } catch (\Exception $e) {
-    //         DB::rollBack();
-    //         return response()->json(
-    //             $this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500
-    //         );
-    //     }
-    // }
 
         // ── Submit: ubah status + kirim email ─────────────────────────
     // public function submit(Request $request){
@@ -994,6 +858,7 @@ class PurchaseInvoiceController extends Controller{
                     PI.Status,
                     IFNULL(PI.SubTotal, 0)                      SubTotal,
                     IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
+                    IFNULL(PI.DiscountGlobal, 0)                DiscountGlobal,
                     IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
                     IFNULL(PI.GrandTotal, 0)                    GrandTotal,
                     PI.UserName,
@@ -1157,6 +1022,7 @@ class PurchaseInvoiceController extends Controller{
                         'payment_terms'  => $Header->PaymentTerm,
                         'sub_total'      => $Header->SubTotal,
                         'discount'       => $Header->DiscountAmount,
+                        'discount_global' => $Header->DiscountGlobal ?? 0,
                         'charges_total'  => $Header->ChargesTotal,
                         'grand_total'    => $Header->GrandTotal,
                         'status'         => 'Sent',
@@ -1250,6 +1116,7 @@ class PurchaseInvoiceController extends Controller{
                 PI.UserName,
                 PI.SubTotal,
                 PI.DiscountAmount,
+                IFNULL(PI.DiscountGlobal, 0)                DiscountGlobal,
                 PI.ChargesTotal,
                 PI.GrandTotal
             FROM purchaseinvoice PI
@@ -1351,133 +1218,5 @@ class PurchaseInvoiceController extends Controller{
         ", [$id_inv]);
 
         return view('Buying.PurchaseInvoice.print', compact('Header', 'items', 'charges'));
-    }
-
-
-    // ── Surat Jalan / Delivery Note Print ────────────────────────
-    public function suratjalanmatrix(Request $request){
-        $id_inv = $request->id_inv;
-
-        $Header = DB::selectOne("
-            SELECT
-                PI.ID,
-                DATE_FORMAT(PI.TransDate, '%Y-%m-%d')       TransDate,
-                DATE_FORMAT(PI.DueDate,   '%Y-%m-%d')       DueDate,
-                PI.SW                                       code_inv,
-                CONCAT('SJ','-',DATE_FORMAT( CURDATE(), '%Y' ),'/',LPad( MONTH ( CURDATE()), 2, '0' ),'/',LPad( SWOrdinal, 3, '0' )) code_cn,
-                UC.SW                                       Currency,
-                PI.ExchangeRate,
-                PI.Supplier,
-                PT.DescriptionEN                            PaymentTerm,
-                PI.Remarks,
-                PI.Status,
-                PI.UserName,
-                IFNULL(PI.SubTotal, 0)                      SubTotal,
-                IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
-                IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
-                IFNULL(PI.GrandTotal, 0)                    GrandTotal
-            FROM purchaseinvoice PI
-            LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
-            LEFT JOIN unit UC        ON PI.Currency     = UC.ID
-            WHERE PI.ID = ?
-        ", [$id_inv]);
-
-        if (!$Header) {
-            abort(404);
-        }
-
-        $items = DB::select("
-            SELECT
-                PII.Ordinal,
-                PII.Product,
-                PII.ProductChinese,
-                PII.Qty,
-                IFNULL(PII.QtyPO, PII.Qty)                  QtyPO,
-                PII.Price,
-                PII.Discount,
-                PII.Total,
-                PII.Note,
-                PII.LinkID,
-                PII.LinkOrd,
-                UC.SW                                       CurrencySW,
-                UU.SW                                       UnitSW
-            FROM purchaseinvoiceitem PII
-            JOIN unit UC ON PII.Currency = UC.ID
-            JOIN unit UU ON PII.Unit     = UU.ID
-            WHERE PII.IDM = ?
-            ORDER BY PII.Ordinal
-        ", [$id_inv]);
-
-        $charges = DB::select("
-            SELECT Ordinal, Description, Amount, Note
-            FROM purchaseinvoicecharge
-            WHERE IDM = ?
-            ORDER BY Ordinal
-        ", [$id_inv]);
-
-        return view('Buying.PurchaseInvoice.suratjalanmatrix', compact('Header', 'items', 'charges'));
-    }
-
-    public function suratjalan(Request $request){
-        $id_inv = $request->id_inv;
-
-        $Header = DB::selectOne("
-            SELECT
-                PI.ID,
-                DATE_FORMAT(PI.TransDate, '%Y-%m-%d')       TransDate,
-                DATE_FORMAT(PI.DueDate,   '%Y-%m-%d')       DueDate,
-                PI.SW                                       InvoiceRef,
-                CONCAT('SJ','-',DATE_FORMAT( CURDATE(), '%Y' ),'/',LPad( MONTH ( CURDATE()), 2, '0' ),'/',LPad( SWOrdinal, 3, '0' )) code_cn,
-                UC.SW                                       Currency,
-                PI.ExchangeRate,
-                PI.Supplier,
-                PT.DescriptionEN                            PaymentTerm,
-                PI.Remarks,
-                PI.Status,
-                PI.UserName,
-                IFNULL(PI.SubTotal, 0)                      SubTotal,
-                IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
-                IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
-                IFNULL(PI.GrandTotal, 0)                    GrandTotal
-            FROM purchaseinvoice PI
-            LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
-            LEFT JOIN unit UC        ON PI.Currency     = UC.ID
-            WHERE PI.ID = ?
-        ", [$id_inv]);
-
-        if (!$Header) {
-            abort(404);
-        }
-
-        $items = DB::select("
-            SELECT
-                PII.Ordinal,
-                PII.Product,
-                PII.ProductChinese,
-                PII.Qty,
-                IFNULL(PII.QtyPO, PII.Qty)                  QtyPO,
-                PII.Price,
-                PII.Discount,
-                PII.Total,
-                PII.Note,
-                PII.LinkID,
-                PII.LinkOrd,
-                UC.SW                                       CurrencySW,
-                UU.SW                                       UnitSW
-            FROM purchaseinvoiceitem PII
-            JOIN unit UC ON PII.Currency = UC.ID
-            JOIN unit UU ON PII.Unit     = UU.ID
-            WHERE PII.IDM = ?
-            ORDER BY PII.Ordinal
-        ", [$id_inv]);
-
-        $charges = DB::select("
-            SELECT Ordinal, Description, Amount, Note
-            FROM purchaseinvoicecharge
-            WHERE IDM = ?
-            ORDER BY Ordinal
-        ", [$id_inv]);
-
-        return view('Buying.PurchaseInvoice.suratjalan', compact('Header', 'items', 'charges'));
     }
 }

@@ -148,10 +148,11 @@
 <div class="paper">
 
     <div class="kop-surat">
-        <div class="kop-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
+        
+        <div class="kop-logo"><img src="<?php echo asset('assets/images/favicon.png'); ?>" alt="Logo"></div>
         <div class="kop-text">
             <div class="kop-company">PT. Lestari Mulia Sentosa</div>
-            <div class="kop-company-cn">乐达利有限公司</div>
+            
             
         </div>
     </div>

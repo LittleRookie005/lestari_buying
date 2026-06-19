@@ -76,34 +76,34 @@
     <div class="quo-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
 
         @if($Header->idQuotation)
         <a href="/Buying/Quotation/print?id_quotation={{ $Header->idQuotation }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Print</span>
+            <span class="d-none d-sm-inline">{{ __('labels.print') }}</span>
         </a>
         @endif
 
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
             </button>
         @endif
 
         @if($mode === 'view')
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
             </button>
         @endif
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
     </div>
 
@@ -111,12 +111,12 @@
         @if($mode === 'view')
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Send</span>
-                <span class="d-sm-none">Submit</span>
+                <span class="d-none d-sm-inline">{{ __('labels.submit') }} &amp; {{ __('labels.send') }}</span>
+                <span class="d-sm-none">{{ __('labels.submit') }}</span>
             </button>
         @elseif($mode === 'submitted')
             <span class="badge-sent-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> Quotation Sent
+                <i class="fa-solid fa-circle-check fa-xs"></i> {{ __('labels.quotation_sent') }}
             </span>
         @endif
     </div>
@@ -126,37 +126,38 @@
 <div class="quo-doc">
     <div class="quo-field-grid">
         <div class="quo-fld">
-            <label>ID 编号</label>
+            <label>{{ __('labels.id') }}</label>
             <input readonly value="{{ $Header->idQuotation ?? '' }}">
         </div>
         <div class="quo-fld">
-            <label>Trans date 日期</label>
+            <label>{{ __('labels.transdate') }}</label>
             <input type="date" id="transDate" value="{{ $Header->TransDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="quo-fld">
-            <label>Ref. no (Quo)</label>
+            {{-- <label>Ref. no (Quo)</label>  DIGANTI Doc No --}} 
+            <label>{{ __('labels.doc_no') }}</label>
             <input readonly value="{{ $Header->CodeQuo }}">
         </div>
         <div class="quo-fld">
-            <label>Ref. no (RFQ)</label>
+            <label>{{ __('labels.ref_no') }}</label>
             <input readonly value="{{ $Header->CodeRFQ }}">
         </div>
         <div class="quo-fld">
-            <label>Status 状态</label>
+            <label>{{ __('labels.status') }}</label>
             <input readonly value="{{ $Header->StatusQuotation ?? 'New' }}">
         </div>
         <div class="quo-fld">
-            <label>Entry by</label>
+            <label>{{ __('labels.entry_by') }}</label>
             <input readonly value="{{ $Header->UserName ?? session('UserEntry') }}">
         </div>
     </div>
     <div style="margin-top:.625rem">
         <div class="quo-fld">
-            <label>Remarks 备注</label>
+            <label>{{ __('labels.remarks') }}</label>
             <textarea id="remarksInput"
                       {{ $mode === 'submitted' ? 'disabled' : ($mode !== 'create' && $mode !== 'edit' ? 'readonly' : '') }}
-                      placeholder="Remarks...">{{ $Header->Remarks }}</textarea>
+                      placeholder="{{ __('labels.ph_remarks') }}">{{ $Header->Remarks }}</textarea>
         </div>
     </div>
 </div>
@@ -167,6 +168,19 @@
         <table class="quo-tbl">
             <thead>
                 <tr>
+                    <th style="width:36px">{{ __('labels.no') }}</th>
+                    <th style="width:54px">{{ __('labels.photo_rpi') }}</th>
+                    <th style="width:64px">{{ __('labels.photo_supplier') }}</th>
+                    <th class="th-l" style="min-width:120px">{{ __('labels.product') }}</th>
+                    <th class="th-l" style="min-width:120px">{{ __('labels.product_chinese_name') }}</th>
+                    <th style="min-width:68px">{{ __('labels.qty') }}</th>
+                    <th style="min-width:68px">{{ __('labels.uom') }}</th>
+                    <th style="min-width:78px">{{ __('labels.currency') }}</th>
+                    <th style="min-width:90px">{{ __('labels.price') }}</th>
+                    <th class="th-l" style="min-width:130px">{{ __('labels.supplier') }}</th>
+                    <th class="th-l" style="min-width:110px">{{ __('labels.note') }}</th>
+                </tr>
+                {{-- <tr>
                     <th style="width:36px">No.</th>
                     <th style="width:54px">Photo RPI<br><span style="font-size:9px;opacity:.7">购买图片</span></th>
                     <th style="width:64px">Photo supplier<br><span style="font-size:9px;opacity:.7">供应商图片</span></th>
@@ -178,7 +192,7 @@
                     <th style="min-width:90px">Price<br><span style="font-size:9px;opacity:.7">单价</span></th>
                     <th class="th-l" style="min-width:130px">Supplier<br><span style="font-size:9px;opacity:.7">供应商</span></th>
                     <th class="th-l" style="min-width:110px">Note<br><span style="font-size:9px;opacity:.7">备注</span></th>
-                </tr>
+                </tr> --}}
             </thead>
             <tbody>
                 @foreach($items as $item)
@@ -222,10 +236,7 @@
                     </select></td>
                     <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" readonly></td>
                     <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" readonly></td>
-                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" placeholder="Optional..."></td>
-                    {{-- <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
-                    <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" {{ $mode === 'sent' ? 'readonly' : '' }}></td>
-                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional..."></td> --}}
+                    <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" placeholder="{{ __('labels.ph_optional') }}"></td>
                 </tr>
                 @endforeach
             </tbody>
@@ -235,6 +246,20 @@
 
 {{-- ── Action Bar ── --}}
 <div class="quo-action-bar">
+    <div style="font-size:.8rem;color:black;">
+        @if($mode === 'submitted')
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i>{{ __('labels.quotation_has_been_sent') }}</span>
+        @elseif($mode === 'view')
+            <span class="badge-draft">{{ __('labels.badge_draft') }}</span> &nbsp; {{ __('labels.press') }} <strong>{{ __('labels.edit') }}</strong> {{ __('labels.to_modify_the_data') }}
+        @else
+            <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i> {{ $countItems }} {{ __('labels.items') }} · {{ __('messages.fill_data_save') }}</span>
+        @endif
+    </div>
+    <div style="font-size:.75rem;color:black;">
+        {{ __('labels.ref_no') }}: <strong style="color:#2c2738;">{{ $Header->CodeRFQ }}</strong> · {{ $countItems }} {{ __('labels.items') }}
+    </div>
+</div>
+{{-- <div class="quo-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'submitted')
             <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Quotation has been sent</span>
@@ -247,7 +272,7 @@
     <div style="font-size:.75rem;color:black;">
         Ref RFQ: <strong style="color:#2c2738;">{{ $Header->CodeRFQ }}</strong> · {{ $countItems }} items
     </div>
-</div>
+</div> --}}
 
 </div>
 
@@ -262,7 +287,8 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="quoModalTitle">Confirmation</h5>
+                {{-- <h5 class="modal-title fw-bold fs-6" id="quoModalTitle">Confirmation</h5> --}}
+                <h5 class="modal-title fw-bold fs-6" id="quoModalTitle">{{ __('messages.confirmation') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -270,7 +296,8 @@
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
-                            <tr><th>No</th><th>Product</th><th>Supplier</th><th>Cur</th><th class="text-end">Qty</th><th class="text-end">Price</th></tr>
+                            {{-- <tr><th>No</th><th>Product</th><th>Supplier</th><th>Cur</th><th class="text-end">Qty</th><th class="text-end">Price</th></tr> --}}
+                            <tr><th>{{ __('labels.no') }}</th><th>{{ __('labels.product') }}</th><th>{{ __('labels.supplier') }}</th><th>{{ __('labels.cur') }}</th><th class="text-end">{{ __('labels.qty') }}</th><th class="text-end">{{ __('labels.price') }}</th></tr>
                         </thead>
                         <tbody id="quoModalBody"></tbody>
                     </table>
@@ -279,9 +306,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; {{ __('labels.cancel') }}
                 </button>
-                <button class="btn btn-primary btn-sm" id="quoModalAction">&nbsp; Confirm</button>
+                <button class="btn btn-primary btn-sm" id="quoModalAction">&nbsp; {{ __('labels.confirm') }}</button>
             </div>
         </div>
     </div>
@@ -343,6 +370,10 @@ function setNoteEditable(editable) {
         el.disabled = !editable;
         el.readOnly = !editable;
     });
+
+    var td = document.getElementById('transDate');
+    
+    if (td) td.readOnly = !editable;
 }
 
 function hide(id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }
@@ -377,10 +408,15 @@ if (currentMode === 'view' || currentMode === 'submitted') {
 // ── Modal konfirmasi ──
 function openConfirmModal(mode) {
     var cfg = {
-        save  : { title:'Save Quotation Draft', desc:'The following data will be saved:',   btn:'Save Draft', icon:'fa-floppy-disk', fn:doSave },
-        update: { title:'Update Quotation',       desc:'The data will be updated:',          btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
-        submit: { title:'Submit & Send',          desc:'The quotation will be sent to the buyer:',   btn:'Send',        icon:'fa-paper-plane', fn:doSubmit },
-    };
+        save:     { title:lang.save_draft, desc:lang.selection_save_draft, btn:lang.save_draft,  icon:'fa-floppy-disk', fn:doSave },
+        update:   { title:lang.update,     desc:lang.data_will_update,            btn:lang.update,       icon:'fa-floppy-disk', fn:doSave },
+        submit: { title:lang.submit_send,         desc:lang.data_will_submit, btn:lang.submit, icon:'fa-paper-plane', fn:doSubmit }
+    };    
+    // var cfg = {
+    //     save  : { title:'Save Quotation Draft', desc:'The following data will be saved:',   btn:'Save Draft', icon:'fa-floppy-disk', fn:doSave },
+    //     update: { title:'Update Quotation',       desc:'The data will be updated:',          btn:'Update',       icon:'fa-floppy-disk', fn:doSave },
+    //     submit: { title:'Submit & Send',          desc:'The quotation will be sent to the buyer:',   btn:'Send',        icon:'fa-paper-plane', fn:doSubmit },
+    // };
     var c = cfg[mode];
     document.getElementById('quoModalTitle').textContent = c.title;
     document.getElementById('quoModalDesc').textContent = c.desc;
@@ -397,7 +433,7 @@ function openConfirmModal(mode) {
     var emailSec = document.getElementById('emailSection');
     if (mode === 'submit') {
         emailSec.style.display = 'block';
-        emailSec.innerHTML = '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Send Email to</label><input type="text" id="quoEmailTo" class="form-control form-control-sm" placeholder="email1@buyer.com, email2@buyer.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas. Leave blank to skip sending emails.</div></div>';
+        emailSec.innerHTML = `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;"><label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;"><i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>${lang.email_notif_msg}</label><input type="text" id="quoEmailTo" class="form-control form-control-sm" placeholder="email1@buyer.com, email2@buyer.com" style="font-size:.8125rem;"><div style="font-size:.72rem;color:black;margin-top:4px;"><i class="fa-solid fa-circle-info fa-xs"></i> ${lang.multiple_email_msg}</div></div>`;
     } else {
         emailSec.style.display = 'none';
         emailSec.innerHTML = '';
@@ -417,12 +453,12 @@ function doSave() {
         success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Success!':'Failed', text:res.message })
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?lang.success:lang.failed, text:res.message })
                 .then(function(){ if (res.success) klikProses(ID_PI); });
         },
         error:function(xhr) {
             hideBlockUI();
-            Swal.fire({ icon:'error', title:'Error', text:xhr?.responseJSON?.message ?? 'Server error' });
+            Swal.fire({ icon:'error', title:lang.error, text:xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }
@@ -439,12 +475,12 @@ function doSubmit() {
         success:function(res) {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
-            Swal.fire({ icon:res.success?'success':'error', title:res.success?'Quotation Sent!':'Failed', text:res.message })
+            Swal.fire({ icon:res.success?'success':'error', title:res.success?lang.quotation_sent:lang.failed, text:res.message })
                 .then(function(){ if (res.success) klikProses(ID_PI); });
         },
         error:function(xhr) {
             hideBlockUI();
-            Swal.fire({ icon:'error', title:'Error', text:xhr?.responseJSON?.message ?? 'Server error' });
+            Swal.fire({ icon:'error', title:lang.error, text:xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }

@@ -37,6 +37,31 @@
 
     <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
         <ul class="navbar-nav flex-row align-items-center ms-auto">
+        <!-- Language -->
+        <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
+            <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                <i class="ti ti-language rounded-circle ti-md"></i>
+                <span class="align-middle ms-1"><?php echo e(App::getLocale() == 'zh' ? '中文' : 'EN'); ?></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item <?php echo e(App::getLocale() == 'en' ? 'active' : ''); ?>"
+                    href="<?php echo e(route('lang.switch', 'en')); ?>">
+                        <span class="fi fi-us fis me-2" style="font-size:1.1rem;"></span>
+                        English
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item <?php echo e(App::getLocale() == 'zh' ? 'active' : ''); ?>"
+                    href="<?php echo e(route('lang.switch', 'zh')); ?>">
+                        <span class="fi fi-cn fis me-2" style="font-size:1.1rem;"></span>
+                        中文
+                    </a>
+                </li>
+                
+            </ul>
+        </li>
+        <!--/ Language -->            
 
         <!-- Style Switcher -->
         <li class="nav-item dropdown-style-switcher dropdown me-2 me-xl-0">

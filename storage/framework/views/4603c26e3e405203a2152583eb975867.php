@@ -1,13 +1,16 @@
 
-<?php $title = 'Quotation'; ?>
+<?php 
+    // $title = 'Quotation';
+    $title = __('labels.quotation');
+?>
 
 <?php $__env->startSection('title', $title); ?>
 
 <?php $__env->startSection('Dashboard'); ?>
     <h2 class="m-0"><?php echo e($title); ?></h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/"><?php echo e(__('labels.home')); ?></a></li>
+        <li class="breadcrumb-item"><?php echo e(__('labels.buying')); ?></li>
         <li class="breadcrumb-item active"><?php echo e($title); ?></li>
     </ol>
 <?php $__env->stopSection(); ?>
@@ -98,31 +101,33 @@
                     <div class="so-left">
                         <div class="so-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()">
+                            <input type="text" class="so-search" id="searchInput" placeholder="<?php echo e(__('labels.ph_find_ref')); ?>" oninput="filterTable()">
                         </div>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
-                    <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
-                    <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
+                    <div class="filter-tab active" onclick="setFilter('all',this)"><?php echo e(__('labels.all')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('new',this)"><?php echo e(__('labels.badge_not_created')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)"><?php echo e(__('labels.badge_draft')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)"><?php echo e(__('labels.badge_submitted')); ?></div>
                 </div>
+                
 
                 <div class="so-table-wrap">
                     <div class="table-responsive">
                         <table id="soTable">
                             <thead>
                                 <tr>
-                                    <th>No.</th>
-                                    <th>Ref. No</th>
-                                    <th>TransDate Quot</th>
-                                    <th>TransDate RFQ</th>
-                                    <th>Remarks</th>
-                                    <th style="text-align:center;">Status Quotation</th>
-                                    <th style="text-align:center;">Action</th>
+                                    <th><?php echo e(__('labels.no')); ?></th>
+                                    <th><?php echo e(__('labels.ref_no')); ?></th>
+                                    <th><?php echo e(__('labels.transdate_quot')); ?></th>
+                                    <th><?php echo e(__('labels.transdate_rfq')); ?></th>
+                                    <th><?php echo e(__('labels.remarks')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.status')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.action')); ?></th>
                                 </tr>
+                                
                             </thead>
                             <tbody>
                                 <?php $__empty_1 = true; $__currentLoopData = $dataRFI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
@@ -136,15 +141,19 @@
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
-                                        <?php if($sts === 'submitted'): ?><span class="badge-sent">Submitted</span>
-                                        <?php elseif($sts === 'draft'): ?><span class="badge-draft">Draft</span>
-                                        <?php elseif($sts === 'new'): ?><span class="badge-null">Not Created</span>
-                                        <?php else: ?><span class="badge-sent"><?php echo e($item->Status); ?></span>
+                                        <?php if($sts === 'submitted'): ?><span class="badge-sent"><?php echo e(__('labels.badge_submitted')); ?></span>
+                                        <?php elseif($sts === 'draft'): ?><span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
+                                        <?php elseif($sts === 'new'): ?><span class="badge-null"><?php echo e(__('labels.badge_not_created')); ?></span>
+                                        <?php elseif($sts === 'closed'): ?><span class="badge-sent"><?php echo e(__('labels.badge_closed')); ?></span>
+                                        <?php elseif($sts === 'on rfq'): ?><span class="badge-sent"><?php echo e(__('labels.on_rfq')); ?></span>
+                                        <?php else: ?><span class="badge-draft"><?php echo e($item->Status); ?></span>
                                         <?php endif; ?>
+                                        
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
-                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
+
                                         </button>
                                     </td>
                                 </tr>
@@ -227,7 +236,7 @@ function klikProses(id_purchaseinquiry) {
             $('#tampil').html(data.data.html);
         },
         error: function(xhr) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
+            Swal.fire({ icon: 'error', title: lang.oops, text: xhr?.responseJSON?.message ?? lang.server_error });
         }
     });
 }

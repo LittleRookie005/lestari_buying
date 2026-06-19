@@ -133,39 +133,43 @@
     <div class="po-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            <span class="d-none d-sm-inline"><?php echo e(__('labels.back')); ?></span>
         </button>
 
         <?php if($Header->Active == "P"): ?>
         <a href="/Buying/DeliveryNote/print?id_sj=<?php echo e($Header->ID); ?>"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Print</span>
+            <span class="d-none d-sm-inline"><?php echo e(__('labels.print')); ?></span>
         </a>
         <a href="/Buying/DeliveryNote/packing?id_sj=<?php echo e($Header->ID); ?>"
            target="_blank" class="btn-vx-out" id="btnPacking" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Packing List</span>
+            <span class="d-none d-sm-inline"><?php echo e(__('labels.packing_list')); ?></span>
         </a>
         <?php endif; ?>
 
         <?php if($mode === 'create'): ?>
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save_draft')); ?>
+
             </button>
         <?php endif; ?>
 
         <?php if($mode === 'view'): ?>
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                <i class="fa-solid fa-pen fa-sm"></i> <?php echo e(__('labels.edit')); ?>
+
             </button>
         <?php endif; ?>
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            <i class="fa-solid fa-xmark fa-sm"></i> <?php echo e(__('labels.cancel')); ?>
+
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
+
         </button>
     </div>
 
@@ -173,12 +177,13 @@
         <?php if($mode === 'view'): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit Delivery Note</span>
-                <span class="d-sm-none">Submit</span>
+                <span class="d-none d-sm-inline"><?php echo e(__('labels.submit_delivery_note')); ?></span>
+                <span class="d-sm-none"><?php echo e(__('labels.submit')); ?></span>
             </button>
         <?php elseif($mode === 'received'): ?>
             <span class="badge-received">
-                <i class="fa-solid fa-circle-check fa-xs"></i> Received
+                <i class="fa-solid fa-circle-check fa-xs"></i> <?php echo e(__('labels.received')); ?>
+
             </span>
         <?php endif; ?>
     </div>
@@ -188,55 +193,60 @@
 <div class="po-doc">
     <div class="po-field-grid">
         <div class="po-fld">
-            <label>Delivery Note ID</label>
+            <label><?php echo e(__('labels.delivery_note_id')); ?></label>
             <input readonly value="<?php echo e($Header->ID ?? ''); ?>">
         </div>
         <div class="po-fld">
-            <label>Delivery Note Code</label>
+            <label><?php echo e(__('labels.delivery_note_code')); ?></label>
             <input readonly value="<?php echo e($Header->SW ?? ''); ?>">
         </div>
         <div class="po-fld">
-            <label>Delivery Note Date 发货日期</label>
+            <label><?php echo e(__('labels.delivery_note_date')); ?></label>
             <input type="date" id="transDate" value="<?php echo e($Header->TransDate); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>>
         </div>
         <div class="po-fld">
-            <label>Status</label>
+            <label><?php echo e(__('labels.status')); ?></label>
             <input readonly value="<?php echo e($Header->Status ?? 'New'); ?>">
         </div>
         <div class="po-fld">
-            <label>Entry by</label>
+            <label><?php echo e(__('labels.entry_by')); ?></label>
             <input readonly value="<?php echo e($Header->UserName ?? session('UserEntry')); ?>">
         </div>
         <div class="po-fld">
-            <label>Received Date 收货日期</label>
+            <label><?php echo e(__('labels.received_date')); ?></label>
             <input type="date" id="receivedDate" value="<?php echo e($Header->ReceivedDate ?? ''); ?>" readonly>
         </div>
+        
     </div>
 
     <div class="po-field-grid-4" style="margin-top:.625rem">
         <div class="po-fld">
-            <label>Supplier 供应商</label>
+            
+            <label><?php echo e(__('labels.supplier')); ?></label>
             <input type="text" id="supplier" value="<?php echo e($Header->Supplier); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>
 
                    placeholder="Supplier Name...">
         </div>
         <div class="po-fld">
-            <label>Delivery Address 送货地址</label>
+            
+            <label><?php echo e(__('labels.delivery_address')); ?></label>
             <input type="text" id="deliveryAddress" value="<?php echo e($Header->DeliveryAddress ?? ''); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>
 
                    placeholder="Alamat tujuan pengiriman...">
         </div>
         <div class="po-fld">
-            <label>Received By 签收人</label>
+            
+            <label><?php echo e(__('labels.received_by')); ?></label>
             <input type="text" id="receivedBy" value="<?php echo e($Header->ReceivedBy ?? ''); ?>" readonly>
         </div>
     </div>
     <div class="po-field" style="margin-top:.625rem">
         <div class="po-fld">
-            <label>Remarks 备注</label>
+            
+            <label><?php echo e(__('labels.remarks')); ?></label>
             <textarea id="remarksInput" <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?> placeholder="Additional Notes..."><?php echo e($Header->Remarks); ?></textarea>
         </div>
     </div>
@@ -244,28 +254,30 @@
 
 
 <div class="po-section-title">
-    <span>Items · <span id="itemCountLabel"><?php echo e($countItems); ?></span> rows</span>
+    
+    <span><?php echo e(__('labels.items')); ?> · <span id="itemCountLabel"><?php echo e($countItems); ?></span> <?php echo e(__('labels.rows')); ?></span>
 
     
     <div class="gi-dropdown" id="giDropdown">
         <button class="gi-dropdown-btn" id="btnGetItems" type="button" onclick="toggleGiDropdown()">
             <i class="fa-solid fa-list-check fa-sm"></i>
-            <span>Get Items</span>
+            
+            <span><?php echo e(__('labels.get_items')); ?></span>
             <i class="fa-solid fa-chevron-down caret"></i>
         </button>
         <div class="gi-dropdown-menu" id="giDropdownMenu">
-            <button class="gi-dropdown-item" id="giOptPI" onclick="openGetItemsModal()">
-                <i class="fa-solid fa-file-invoice gi-icon gi-icon-pi"></i>
-                <div>
-                    <div class="gi-label">From Invoice (PI)</div>
-                    <div class="gi-sub">采购发票</div>
-                </div>
-            </button>
             <button class="gi-dropdown-item" id="giOptPO" onclick="openGetItemsPOModal()">
                 <i class="fa-solid fa-cart-shopping gi-icon gi-icon-po"></i>
                 <div>
-                    <div class="gi-label">From Purchase Order</div>
-                    <div class="gi-sub">采购订单</div>
+                    <div class="gi-label"><?php echo e(__('labels.from_purchase_order')); ?></div>
+                    
+                </div>
+            </button>
+            <button class="gi-dropdown-item" id="giOptPI" onclick="openGetItemsModal()">
+                <i class="fa-solid fa-file-invoice gi-icon gi-icon-pi"></i>
+                <div>
+                    <div class="gi-label"><?php echo e(__('labels.from_purchase_invoice')); ?></div>
+                    
                 </div>
             </button>
         </div>
@@ -277,16 +289,18 @@
         <table class="po-tbl">
             <thead>
                 <tr>
-                    <th style="width:36px">No.</th>
-                    <th style="width:60px">Source</th>
-                    <th style="width:100px">Ref</th>
-                    <th class="th-l" style="min-width:180px">Product</th>
-                    <th class="th-l" style="min-width:150px">Chinese 中文</th>
-                    <th style="min-width:80px">Qty</th>
-                    <th style="min-width:70px">UOM</th>
-                    <th class="th-l" style="min-width:120px">Note 备注</th>
+                    <th style="width:36px"><?php echo e(__('labels.no')); ?></th>
+                    
+                    <th style="width:70px"><?php echo e(__('labels.source')); ?></th>
+                    <th style="width:100px"><?php echo e(__('labels.ref')); ?></th>
+                    <th class="th-l" style="min-width:180px"><?php echo e(__('labels.product')); ?></th>
+                    <th class="th-l" style="min-width:150px"><?php echo e(__('labels.product_chinese_name')); ?></th>
+                    <th style="min-width:80px"><?php echo e(__('labels.qty')); ?></th>
+                    <th style="min-width:70px"><?php echo e(__('labels.uom')); ?></th>
+                    <th class="th-l" style="min-width:120px"><?php echo e(__('labels.note')); ?></th>
                     <th style="width:44px"></th>
                 </tr>
+                
             </thead>
             <tbody id="sjItemsBody">
                 <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -302,9 +316,11 @@
 
                     <td>
                         <?php if($srcType === 'PO'): ?>
-                            <span class="src-badge src-badge-po">PO</span>
+                            <span class="src-badge src-badge-po"><?php echo e(__('labels.po')); ?></span>
+                            
                         <?php else: ?>
-                            <span class="src-badge src-badge-pi">PI</span>
+                            <span class="src-badge src-badge-pi"><?php echo e(__('labels.pi')); ?></span>
+                            
                         <?php endif; ?>
                     </td>
 
@@ -332,7 +348,7 @@
                         <input class="tbl-inp item-note" value="<?php echo e($item->Note ?? ''); ?>"
                                <?php echo e($mode === 'submitted' || $mode === 'received' ? 'readonly' : ''); ?>
 
-                               placeholder="Optional...">
+                               placeholder="<?php echo e(__('labels.ph_optional')); ?>.">
                     </td>
                     <td>
                         <?php if($mode !== 'submitted' && $mode !== 'received'): ?>
@@ -348,7 +364,8 @@
     </div>
     <div class="po-empty-items" id="sjEmptyItems" style="<?php echo e($countItems > 0 ? 'display:none;' : ''); ?>">
         <i class="fa-solid fa-truck-ramp-box"></i>
-        没有项目。请点击 <strong>Get Items</strong> 添加项目。
+        
+        <strong><?php echo e(__('labels.get_items')); ?></strong>
     </div>
 </div>
 
@@ -356,11 +373,11 @@
 <div class="po-summary">
     <div class="po-summary-grid">
         <div class="po-summary-item">
-            <label>Total Item 总项目</label>
+            <label><?php echo e(__('labels.total_item')); ?></label>
             <div class="val grand" id="summaryTotalItems"><?php echo e($countItems); ?></div>
         </div>
         <div class="po-summary-item">
-            <label>Total Qty 总数量</label>
+            <label><?php echo e(__('labels.total_qty')); ?></label>
             <div class="val grand" id="summaryTotalQty">0</div>
         </div>
     </div>
@@ -370,25 +387,29 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         <?php if($mode === 'received'): ?>
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> Goods have been received
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> <?php echo e(__('messages.goods_have_been_received')); ?>
+
             <?php if($Header->ReceivedBy): ?>
-                by <strong><?php echo e($Header->ReceivedBy); ?></strong>
+                <?php echo e(__('labels.received_by')); ?> <strong><?php echo e($Header->ReceivedBy); ?></strong>
             <?php endif; ?>
             </span>
         <?php elseif($mode === 'submitted'): ?>
-            <span class="badge-submitted"><i class="fa-solid fa-truck fa-xs"></i> In Transit</span>
-            &nbsp; Click <strong>Confirm Receipt</strong> once the goods have arrived
+            <span class="badge-submitted"><i class="fa-solid fa-truck fa-xs"></i> <?php echo e(__('labels.in_transit')); ?></span>
+            &nbsp; <?php echo e(__('labels.received_by')); ?> <strong> <?php echo e(__('labels.confirm_receipt')); ?></strong> <?php echo e(__('messages.confirm_receipt')); ?>
+
         <?php elseif($mode === 'view'): ?>
-            <span class="badge-draft">Draft</span>
-            &nbsp; Click <strong>Edit</strong> to modify the data
+            <span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
+            &nbsp; <?php echo e(__('labels.press')); ?> <strong><?php echo e(__('labels.edit')); ?></strong> <?php echo e(__('labels.to_modify_the_data')); ?>
+
         <?php else: ?>
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Select items from a Purchase Invoice or Purchase Order, fill in the details, then save</span>
+            <?php echo e(__('messages.delivery_items_from')); ?></span>
         <?php endif; ?>
     </div>
     <div style="font-size:.75rem;color:black;">
-        Total item: <strong id="itemCountFooter" style="color:#2c2738;"><?php echo e($countItems); ?></strong>
-    </div>
+        <?php echo e(__('labels.total_item')); ?>: <strong id="itemCountFooter" style="color:#2c2738;"><?php echo e($countItems); ?></strong>
+    </div>    
+    
 </div>
 
 </div>
@@ -400,22 +421,25 @@
             <div class="modal-header">
                 <h5 class="modal-title fw-bold fs-6">
                     <i class="fa-solid fa-file-invoice me-2" style="color:#7367f0;"></i>
-                    Select Purchase Invoice Items / 选择采购发票项目
+                    
+                    <?php echo e(__('messages.select_purchase_invoice_items')); ?>
+
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Select PI items to include in this Surat Jalan.
-                    Only items not yet assigned to a Surat Jalan are shown. <br>
-                    选择要加入送货单的采购发票项目。仅显示尚未分配到送货单的项目。
+                    <?php echo e(__('messages.modal_sj_from_inv')); ?>
+
+                    
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearch"
-                           placeholder="搜索产品 / 供应商 / PI..."
+                           placeholder="<?php echo e(__('labels.ph_find_modal')); ?>"
                            oninput="renderGiList()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItems()">
-                        <i class="fa-solid fa-rotate fa-sm"></i> Refresh
+                        <i class="fa-solid fa-rotate fa-sm"></i> <?php echo e(__('labels.refresh')); ?>
+
                     </button>
                 </div>
                 <div class="gi-scroll">
@@ -426,7 +450,7 @@
                                     <input type="checkbox" class="gi-chk" id="giCheckAll"
                                            onchange="giToggleAll(this, 'pi')">
                                 </th>
-                                <th style="width:96px;">Ref PI</th>
+                                <th style="width:96px;"><?php echo e(__('labels.ref_no_inv')); ?></th>
                                 <th style="width:80px;">Ref PO</th>
                                 <th>Product</th>
                                 <th>Chinese</th>
@@ -434,6 +458,7 @@
                                 <th style="width:50px;">UOM</th>
                                 <th>Supplier</th>
                             </tr>
+                            
                         </thead>
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
@@ -726,7 +751,7 @@
 
         tr.innerHTML =
             '<td><span class="item-no-badge">0</span></td>' +
-            '<td><span class="src-badge src-badge-po">PO</span></td>' +
+            `<td><span class="src-badge src-badge-po">${lang.po}</span></td>` +
             '<td><span class="po-tag">PO #' + poId + '-' + poOrd + '</span></td>' +
             '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
             '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +

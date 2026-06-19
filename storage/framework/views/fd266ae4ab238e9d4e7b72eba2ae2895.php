@@ -111,8 +111,7 @@
             <i class="fa-solid fa-print fa-sm"></i>
             <span class="d-none d-sm-inline">Print</span>
         </a>
-        
-        
+
         <?php endif; ?>
         <?php if($Header->idSJ): ?>
             <a href="/Buying/DeliveryNote/print?id_sj=<?php echo e($Header->idSJ); ?>"
@@ -391,6 +390,9 @@
 </div>
 
 
+
+
+
 <div class="po-summary">
     <div class="po-summary-grid">
         <div class="po-summary-item">
@@ -398,8 +400,26 @@
             <div class="val" id="summarySubTotal"><?php echo e(number_format($Header->SubTotal ?? 0, 2)); ?></div>
         </div>
         <div class="po-summary-item">
-            <label>Discount 折扣</label>
+            <label>Item Discount 项目折扣</label>
             <div class="val" id="summaryDiscount" style="color:#dc2626;">-<?php echo e(number_format($Header->DiscountAmount ?? 0, 2)); ?></div>
+        </div>
+        <div class="po-summary-item">
+            <label>Net Total 净额</label>
+            <div class="val" id="summaryNetTotal" style="color:#2c2738;"><?php echo e(number_format(($Header->SubTotal ?? 0) - ($Header->DiscountAmount ?? 0), 2)); ?></div>
+        </div>
+        <div class="po-summary-item">
+            <label>Addtl. Discount 额外折扣</label>
+            <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
+                <input type="number" id="discountGlobal"
+                       value="<?php echo e($Header->DiscountGlobal ?? 0); ?>"
+                       oninput="recalcSummary()"
+                       <?php echo e($mode === 'sent' ? 'readonly' : ''); ?>
+
+                       placeholder="0"
+                       style="width:130px;padding:.3rem .5rem;font-size:.85rem;font-weight:700;
+                              border:1px solid #fecaca;border-radius:6px;color:#dc2626;
+                              text-align:right;background:#fff;">
+            </div>
         </div>
         <div class="po-summary-item">
             <label>Charges 附加费</label>
@@ -565,26 +585,53 @@
     }
 
     // ── Recalc summary totals (items + charges) ────────────────
+    // function recalcSummary() {
+    //     let subTotal = 0, totalDiscount = 0;
+    //     document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+    //         const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
+    //         const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
+    //         const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+    //         subTotal      += qty * price;
+    //         totalDiscount += discount;
+    //     });
+
+    //     let totalCharges = 0;
+    //     document.querySelectorAll('#chargesBody tr').forEach(tr => {
+    //         totalCharges += parseFloat(tr.querySelector('.ch-amount')?.value || 0);
+    //     });
+
+    //     const grand = Math.max(subTotal - totalDiscount + totalCharges, 0);
+    //     document.getElementById('summarySubTotal').textContent   = subTotal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    //     document.getElementById('summaryDiscount').textContent   = '-' + totalDiscount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    //     document.getElementById('summaryCharges').textContent    = '+' + totalCharges.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    //     document.getElementById('summaryGrandTotal').textContent = grand.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    // }
+
     function recalcSummary() {
-        let subTotal = 0, totalDiscount = 0;
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
-            const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
-            const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
-            const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+        var subTotal = 0, totalDiscount = 0;
+        document.querySelectorAll('#poItemsBody tr').forEach(function(tr) {
+            var qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
+            var price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
+            var discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
             subTotal      += qty * price;
             totalDiscount += discount;
         });
 
-        let totalCharges = 0;
-        document.querySelectorAll('#chargesBody tr').forEach(tr => {
+        var totalCharges = 0;
+        document.querySelectorAll('#chargesBody tr').forEach(function(tr) {
             totalCharges += parseFloat(tr.querySelector('.ch-amount')?.value || 0);
         });
 
-        const grand = Math.max(subTotal - totalDiscount + totalCharges, 0);
-        document.getElementById('summarySubTotal').textContent   = subTotal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-        document.getElementById('summaryDiscount').textContent   = '-' + totalDiscount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-        document.getElementById('summaryCharges').textContent    = '+' + totalCharges.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-        document.getElementById('summaryGrandTotal').textContent = grand.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+        var netTotal     = subTotal - totalDiscount;
+        var discGlobal   = parseFloat(document.getElementById('discountGlobal')?.value || 0);
+        var grand        = Math.max(netTotal - discGlobal + totalCharges, 0);
+
+        var fmt = {minimumFractionDigits:2, maximumFractionDigits:2};
+        document.getElementById('summarySubTotal').textContent    = subTotal.toLocaleString('en-US', fmt);
+        document.getElementById('summaryDiscount').textContent    = '-' + totalDiscount.toLocaleString('en-US', fmt);
+        document.getElementById('summaryNetTotal').textContent    = netTotal.toLocaleString('en-US', fmt);
+        document.getElementById('summaryCharges').textContent     = '+' + totalCharges.toLocaleString('en-US', fmt);
+        document.getElementById('summaryGrandTotal').textContent  = grand.toLocaleString('en-US', fmt);
     }
 
     // ── Renumber baris + update counter ───────────────────────────
@@ -947,6 +994,7 @@
             exchangerate   : document.getElementById('exchangerate')?.value    ?? '',
             payment_terms  : document.getElementById('paymentTerms')?.value    ?? '',
             remarks        : document.getElementById('remarksInput')?.value    ?? '',
+            discount_global : parseFloat(document.getElementById('discountGlobal')?.value || 0),
             items          : collectItems(),
             charges        : collectCharges(),
         };
@@ -954,7 +1002,8 @@
 
     // ── Disable/enable form ───────────────────────────────────────
     function setFormDisabled(disabled) {
-        ['supplier','paymentTerms','currency','exchangerate','remarksInput','transDate','duedate']
+        // ['supplier','paymentTerms','currency','exchangerate','remarksInput','transDate','duedate']
+        ['supplier','paymentTerms','currency','exchangerate','remarksInput','transDate','duedate','discountGlobal']
             .forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -1074,10 +1123,33 @@
         }
 
         // Grand total with charges
-        const modalGrand = Math.max(sumTotal + chargesTotal, 0);
-        document.getElementById('poModalGrandTotal').innerHTML = `
-            <div style="margin-top:.75rem;text-align:right;font-size:1rem;font-weight:700;color:#7367f0;">
-            Grand Total: ${modalGrand.toLocaleString('en-US',{minimumFractionDigits:2})}</div>`;
+        // const modalGrand = Math.max(sumTotal + chargesTotal, 0);
+        // document.getElementById('poModalGrandTotal').innerHTML = `
+        //     <div style="margin-top:.75rem;text-align:right;font-size:1rem;font-weight:700;color:#7367f0;">
+        //     Grand Total: ${modalGrand.toLocaleString('en-US',{minimumFractionDigits:2})}</div>`;
+
+        var discGlobal = parseFloat(document.getElementById('discountGlobal')?.value || 0);
+        var netTotal   = sumTotal;
+        var modalGrand = Math.max(netTotal - discGlobal + chargesTotal, 0);
+        var fmt        = {minimumFractionDigits:2};
+
+        var grandHtml = `<div style="margin-top:.75rem;text-align:right;font-size:.82rem;color:#555;">
+            Net Total: ${netTotal.toLocaleString('en-US', fmt)}</div>`;
+
+        if (discGlobal > 0) {
+            grandHtml += `<div style="text-align:right;font-size:.82rem;color:#dc2626;">
+                <i class="fa-solid fa-tag fa-xs"></i>
+                Additional Discount: -${discGlobal.toLocaleString('en-US', fmt)}</div>`;
+        }
+        if (chargesTotal > 0) {
+            grandHtml += `<div style="text-align:right;font-size:.82rem;color:#f97316;">
+                Charges: +${chargesTotal.toLocaleString('en-US', fmt)}</div>`;
+        }
+        grandHtml += `<div style="text-align:right;font-size:1.1rem;font-weight:700;color:#7367f0;margin-top:4px;
+            padding-top:6px;border-top:2px solid #e5e1fd;">
+            Grand Total: ${modalGrand.toLocaleString('en-US', fmt)}</div>`;
+
+        document.getElementById('poModalGrandTotal').innerHTML = grandHtml;        
 
         const emailSec = document.getElementById('emailSection');
         if (mode === 'submit') {

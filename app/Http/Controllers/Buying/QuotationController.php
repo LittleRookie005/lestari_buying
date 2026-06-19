@@ -95,7 +95,7 @@ class QuotationController extends Controller{
         ", [$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, 'Data not found', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
 
@@ -169,7 +169,7 @@ class QuotationController extends Controller{
         ))->render();
 
         return response()->json(
-            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+            $this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null)
         );
     }
 
@@ -208,7 +208,7 @@ class QuotationController extends Controller{
         try {
             $rfq = DB::table('requestquotation')->where('ID', $idRFQ)->first();
             if (!$rfq) {
-                return response()->json($this->SetReturn(false, 'RFQ not found.', null, null), 404);
+                return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
             }
 
             $existing = DB::table('quotation')->where('LinkID', $idRFQ)->first();
@@ -216,7 +216,7 @@ class QuotationController extends Controller{
             if ($existing) {
                 if ($existing->Status === 'Submitted') {
                     return response()->json(
-                        $this->SetReturn(false, 'Quotation has already been submitted and cannot be modified.', null, null), 422
+                        $this->SetReturn(false, __('messages.quotation_cannot_modify'), null, null), 422
                     );
                 }
                 DB::table('quotation')->where('ID', $existing->ID)->update([
@@ -265,7 +265,8 @@ class QuotationController extends Controller{
             StatusTracker::onSave('QTN', $idQuo);
 
             DB::commit();
-            $msg = $existing ? 'Quotation updated successfully.' : 'Quotation draft saved successfully.';
+            // $msg = $existing ? 'Quotation updated successfully.' : 'Quotation draft saved successfully.';
+            $msg = $existing ? __('messages.updated_successfully') : __('messages.save_success');
             return response()->json($this->SetReturn(true, $msg, ['idQuo' => $idQuo], null));
 
         } catch (\Exception $e) {
@@ -284,10 +285,10 @@ class QuotationController extends Controller{
         try {
             $quo = DB::table('quotation')->where('ID', $idQuo)->first();
             if (!$quo) {
-                return response()->json($this->SetReturn(false, 'Quotation not found.', null, null), 404);
+                return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
             }
             if ($quo->Status === 'Submitted') {
-                return response()->json($this->SetReturn(false, 'Quotation has already been submitted.', null, null), 422);
+                return response()->json($this->SetReturn(false, __('messages.quotation_already_submitted'), null, null), 422);
             }
 
             // Ambil items untuk email
@@ -339,7 +340,8 @@ class QuotationController extends Controller{
             DB::commit();
 
             // ── Kirim email ──
-            $msg = 'Quotation submitted successfully.';
+            // $msg = 'Quotation submitted successfully.';
+            $msg = __('messages.quotation_already_submitted');
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -372,12 +374,12 @@ class QuotationController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.Quotation.mail')
                             );
                         }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                        $msg .= __('messages.email_sent_to') . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }
 

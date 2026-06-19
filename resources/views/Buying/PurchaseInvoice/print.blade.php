@@ -465,7 +465,7 @@
     @endif
 
     {{-- ── Summary ── --}}
-    <div class="summary-wrap">
+    {{-- <div class="summary-wrap">
         <div class="summary-box">
             <div class="sum-row">
                 <span class="lbl">Subtotal 小计</span>
@@ -488,7 +488,46 @@
                 <span class="val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</span>
             </div>
         </div>
-    </div>
+    </div> --}}
+
+    {{-- ── Summary ── --}}
+    @php
+        $netTotal = ($Header->SubTotal ?? 0) - ($Header->DiscountAmount ?? 0);
+    @endphp
+    <div class="summary-wrap">
+        <div class="summary-box">
+            <div class="sum-row">
+                <span class="lbl">Subtotal 小计</span>
+                <span class="val">{{ $Header->Currency }} {{ number_format($Header->SubTotal, 2) }}</span>
+            </div>
+            @if($Header->DiscountAmount > 0)
+            <div class="sum-row discount">
+                <span class="lbl">Item Discount 项目折扣</span>
+                <span class="val">- {{ number_format($Header->DiscountAmount, 2) }}</span>
+            </div>
+            <div class="sum-row">
+                <span class="lbl">Net Total 净额</span>
+                <span class="val">{{ $Header->Currency }} {{ number_format($netTotal, 2) }}</span>
+            </div>
+            @endif
+            @if(($Header->DiscountGlobal ?? 0) > 0)
+            <div class="sum-row discount">
+                <span class="lbl">Addtl. Discount 额外折扣</span>
+                <span class="val">- {{ number_format($Header->DiscountGlobal, 2) }}</span>
+            </div>
+            @endif
+            @if($Header->ChargesTotal > 0)
+            <div class="sum-row charges">
+                <span class="lbl">Charges 附加费</span>
+                <span class="val">+ {{ number_format($Header->ChargesTotal, 2) }}</span>
+            </div>
+            @endif
+            <div class="sum-row grand">
+                <span class="lbl">GRAND TOTAL 总计</span>
+                <span class="val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</span>
+            </div>
+        </div>
+    </div>    
 
     {{-- ── Remarks ── --}}
     @if($Header->Remarks)
