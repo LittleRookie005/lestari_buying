@@ -247,7 +247,7 @@
         <div class="po-fld">
             
             <label><?php echo e(__('labels.remarks')); ?></label>
-            <textarea id="remarksInput" <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?> placeholder="Additional Notes..."><?php echo e($Header->Remarks); ?></textarea>
+            <textarea id="remarksInput" <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?> placeholder="<?php echo e(__('labels.ph_additional_notes')); ?>"><?php echo e($Header->Remarks); ?></textarea>
         </div>
     </div>
 </div>
@@ -395,7 +395,7 @@
             </span>
         <?php elseif($mode === 'submitted'): ?>
             <span class="badge-submitted"><i class="fa-solid fa-truck fa-xs"></i> <?php echo e(__('labels.in_transit')); ?></span>
-            &nbsp; <?php echo e(__('labels.received_by')); ?> <strong> <?php echo e(__('labels.confirm_receipt')); ?></strong> <?php echo e(__('messages.confirm_receipt')); ?>
+            &nbsp; <?php echo e(__('labels.received_by')); ?> <strong> <?php echo e(__('labels.confirm_receipt')); ?></strong> <?php echo e(__('messages.once_the_goods_have_arrived')); ?>
 
         <?php elseif($mode === 'view'): ?>
             <span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
@@ -451,31 +451,34 @@
                                            onchange="giToggleAll(this, 'pi')">
                                 </th>
                                 <th style="width:96px;"><?php echo e(__('labels.ref_no_inv')); ?></th>
-                                <th style="width:80px;">Ref PO</th>
-                                <th>Product</th>
-                                <th>Chinese</th>
-                                <th style="width:70px;text-align:right;">Qty</th>
-                                <th style="width:50px;">UOM</th>
-                                <th>Supplier</th>
+                                <th style="width:80px;"><?php echo e(__('labels.ref_no_po')); ?></th>
+                                <th><?php echo e(__('labels.product')); ?></th>
+                                <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                                <th style="width:70px;text-align:right;"><?php echo e(__('labels.qty')); ?></th>
+                                <th style="width:50px;"><?php echo e(__('labels.uom')); ?></th>
+                                <th><?php echo e(__('labels.supplier')); ?></th>
                             </tr>
                             
                         </thead>
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
-                                Loading data... / 正在加载数据...
+                                <?php echo e(__('labels.loading_data')); ?>
+
                             </td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div style="font-size:.75rem;color:#7367f0;margin-top:.5rem;">
                     <i class="fa-solid fa-circle-check fa-xs"></i>
-                    <span id="giSelCount">0</span> items selected / 已选择项目
+                    <span id="giSelCount">0</span> <?php echo e(__('labels.items_selected')); ?>
+
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal"><?php echo e(__('labels.cancel')); ?></button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Delivery Note
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> <?php echo e(__('labels.add_to_delivery_note')); ?>
+
                 </button>
             </div>
         </div>
@@ -489,22 +492,23 @@
             <div class="modal-header">
                 <h5 class="modal-title fw-bold fs-6">
                     <i class="fa-solid fa-cart-shopping me-2" style="color:#ff9f43;"></i>
-                    Select Purchase Order Items / 选择采购订单项目
+                    <?php echo e(__('messages.select_po_items')); ?>
+
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Select PO items to include in this Delivery Note.
-                    Only items not yet assigned to a Delivery Note are shown. <br>
-                    选择要加入送货单的采购订单项目。仅显示尚未分配到送货单的项目。
+                    <?php echo e(__('messages.modal_sj_from_po')); ?>
+
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearchPO"
-                           placeholder="搜索产品 / 供应商 / PO..."
+                           placeholder="<?php echo e(__('labels.ph_find_modal')); ?>"
                            oninput="renderGiListPO()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItemsPO()">
-                        <i class="fa-solid fa-rotate fa-sm"></i> Refresh
+                        <i class="fa-solid fa-rotate fa-sm"></i> <?php echo e(__('labels.refresh')); ?>
+
                     </button>
                 </div>
                 <div class="gi-scroll">
@@ -515,31 +519,35 @@
                                     <input type="checkbox" class="gi-chk gi-chk-po" id="giCheckAllPO"
                                            onchange="giToggleAll(this, 'po')">
                                 </th>
-                                <th style="width:96px;">Ref PO</th>
-                                <th>Product</th>
-                                <th>Chinese</th>
-                                <th style="width:70px;text-align:right;">Qty</th>
-                                <th style="width:50px;">UOM</th>
-                                <th>Supplier</th>
+                                <th style="width:96px;"><?php echo e(__('labels.ref_no_po')); ?></th>
+                                <th><?php echo e(__('labels.product')); ?></th>
+                                <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                                <th style="width:70px;text-align:right;"><?php echo e(__('labels.qty')); ?></th>
+                                <th style="width:50px;"><?php echo e(__('labels.uom')); ?></th>
+                                <th><?php echo e(__('labels.supplier')); ?></th>
                             </tr>
+                            
                         </thead>
                         <tbody id="giBodyPO">
                             <tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">
-                                Loading data... / 正在加载数据...
+                                <?php echo e(__('labels.loading_data')); ?>
+
                             </td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div style="font-size:.75rem;color:#ff9f43;margin-top:.5rem;">
                     <i class="fa-solid fa-circle-check fa-xs"></i>
-                    <span id="giSelCountPO">0</span> items selected / 已选择项目
+                    <span id="giSelCountPO">0</span> <?php echo e(__('labels.items_selected')); ?>
+
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal"><?php echo e(__('labels.cancel')); ?></button>
                 <button class="btn btn-sm" style="background:#ff9f43;color:#fff;border-color:#ff9f43;"
                         onclick="confirmGetItemsPO()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to Delivery Note
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> <?php echo e(__('labels.add_to_delivery_note')); ?>
+
                 </button>
             </div>
         </div>
@@ -551,7 +559,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="sjModalTitle">Confirmation</h5>
+                <h5 class="modal-title fw-bold fs-6" id="sjModalTitle"><?php echo e(__('messages.confirmation')); ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -560,14 +568,15 @@
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Source</th>
-                                <th>Product</th>
-                                <th>Ref</th>
-                                <th class="text-end">Qty</th>
-                                <th>UOM</th>
-                                <th>Note</th>
+                                <th><?php echo e(__('labels.no')); ?></th>
+                                <th><?php echo e(__('labels.source')); ?></th>
+                                <th><?php echo e(__('labels.product')); ?></th>
+                                <th><?php echo e(__('labels.ref')); ?></th>
+                                <th class="text-end"><?php echo e(__('labels.qty')); ?></th>
+                                <th><?php echo e(__('labels.uom')); ?></th>
+                                <th><?php echo e(__('labels.note')); ?></th>
                             </tr>
+                            
                         </thead>
                         <tbody id="sjModalBody"></tbody>
                         <tfoot id="sjModalFoot"></tfoot>
@@ -577,9 +586,10 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; <?php echo e(__('labels.cancel')); ?>
+
                 </button>
-                <button class="btn btn-primary btn-sm" id="sjModalAction">&nbsp; Confirm</button>
+                <button class="btn btn-primary btn-sm" id="sjModalAction">&nbsp; <?php echo e(__('labels.confirm')); ?></button>
             </div>
         </div>
     </div>
@@ -625,10 +635,11 @@
 
         if (src === 'PO') {
             optPI.classList.add('disabled');
-            optPI.title = 'PO items already exist and cannot be combined with Invoice items.';
+            // optPI.title = 'PO items already exist and cannot be combined with Invoice items.';
+            optPI.title = lang.po_cannot_combine_inv_sj;
         } else if (src === 'PI') {
             optPO.classList.add('disabled');
-            optPO.title = 'Items from an Invoice already exist and cannot be mixed with PO items.';
+            optPO.title = lang.inv_cannot_combine_po_sj;
         } else {
             optPI.title = '';
             optPO.title = '';
@@ -691,14 +702,18 @@
         if (existing === null) return true;
         if (existing === wantedSrc) return true;
 
-        var fromLabel = wantedSrc === 'PO' ? 'Purchase Order' : 'Invoice';
-        var hasLabel  = existing  === 'PO' ? 'Purchase Order' : 'Invoice';
+        var fromLabel = wantedSrc === 'PO' ? lang.purchase_order : lang.purchase_invoice;
+        var hasLabel  = existing  === 'PO' ? lang.purchase_order : lang.purchase_invoice;
         Swal.fire({
             icon: 'warning',
-            title: 'Cannot Be Mixed',
-            html: 'This Delivery Note already contains items from <strong>' + hasLabel + '</strong>.<br>' +
-                  'Items from <strong>' + fromLabel + '</strong> cannot be added.<br><br>' +
-                  '<span style="font-size:.8rem;color:#a8aaae;">送货单不能混合来源。请清除现有项目后再切换来源。</span>',
+            title: lang.cannot_be_mixed,
+            html: lang.sj_already_contain_items + '<strong>' + hasLabel + '</strong>.<br>' +
+                  lang.items_from + '<strong>' + fromLabel + '</strong>'+ lang.cannot_be_added + '<br><br>',
+            // icon: 'warning',
+            // title: 'Cannot Be Mixed',
+            // html: 'This Delivery Note already contains items from <strong>' + hasLabel + '</strong>.<br>' +
+            //       'Items from <strong>' + fromLabel + '</strong> cannot be added.<br><br>' +
+            //       '<span style="font-size:.8rem;color:#a8aaae;">送货单不能混合来源。请清除现有项目后再切换来源。</span>',
         });
         return false;
     }
@@ -724,13 +739,13 @@
 
         tr.innerHTML =
             '<td><span class="item-no-badge">0</span></td>' +
-            '<td><span class="src-badge src-badge-pi">PI</span></td>' +
+            `<td><span class="src-badge src-badge-pi">${lang.pi}</span></td>` +
             '<td><span class="pi-tag">PI #' + piId + '-' + piOrd + '</span>' + poRef + '</td>' +
             '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
             '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
             '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
             '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? it.Unit ?? '') + '"></td>' +
-            '<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="Optional..."></td>' +
+            `<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="${lang.ph_optional}"></td>` +
             '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
 
         document.getElementById('sjItemsBody').appendChild(tr);
@@ -757,7 +772,7 @@
             '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
             '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
             '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? '') + '"></td>' +
-            '<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="Optional..."></td>' +
+            `<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="${lang.ph_optional}"></td>` +
             '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
 
         document.getElementById('sjItemsBody').appendChild(tr);
@@ -776,7 +791,7 @@
 
     function loadGiItems() {
         document.getElementById('giBody').innerHTML =
-            '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Loading Data...</td></tr>';
+            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">${lang.loading_data}</td></tr>`;
         $.ajax({
             type: 'GET', url: '/Buying/DeliveryNote/availableItems',
             data: { current_sj: ID_SJ ?? '' },
@@ -808,7 +823,7 @@
 
         if (filtered.length === 0) {
             body.innerHTML =
-                '<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available. / 没有可用项目。</td></tr>';
+                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">${lang.no_items_available}</td></tr>`;
             updateGiCount('pi');
             return;
         }
@@ -819,6 +834,19 @@
                 ? '<span class="quo-tag">PO #' + it.LinkPO_ID + '-' + it.LinkPO_Ord + '</span>'
                 : '-';
             var tr = document.createElement('tr');
+
+            tr.setAttribute('style', 'cursor:pointer;');
+            tr.addEventListener('click', function(e) {
+                // Kalau yang diklik memang checkbox-nya sendiri, biarkan default
+                if (e.target.type === 'checkbox') return;
+                
+                const chk = this.querySelector('.gi-row-chk-pi');
+                if (chk) {
+                    chk.checked = !chk.checked;
+                    updateGiCount('pi');
+                }
+            });
+
             tr.innerHTML =
                 '<td style="text-align:center;">' +
                     '<input type="checkbox" class="gi-chk gi-row-chk-pi" value="' + key + '" onchange="updateGiCount(\'pi\')">' +
@@ -842,7 +870,7 @@
         var picked = [];
         document.querySelectorAll('.gi-row-chk-pi:checked').forEach(function(cb) { picked.push(cb.value); });
         if (picked.length === 0) {
-            Swal.fire({ icon:'info', title:'No Items 没有项目', text:'Select at least 1 item.\n请至少选择 1 个项目。' });
+            Swal.fire({ icon:'info', title:lang.no_items, text:lang.please_select_item });
             return;
         }
         var already = existingLinkKeys();
@@ -861,8 +889,9 @@
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsModal'))?.hide();
         if (added > 0) {
-            Swal.fire({ icon:'success', title:'Success 成功',
-                text: added + ' items added from Invoice.\n已从发票添加 ' + added + ' 个项目。',
+            Swal.fire({ icon:'success', title:lang.success,
+                // text: added + ' items added from Invoice.\n已从发票添加 ' + added + ' 个项目。',
+                text: added + lang.items_added,
                 timer:1400, showConfirmButton:false });
         }
     }
@@ -880,7 +909,7 @@
 
     function loadGiItemsPO() {
         document.getElementById('giBodyPO').innerHTML =
-            '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">Loading Data...</td></tr>';
+            `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">${lang.loading_data}</td></tr>`;
         $.ajax({
             type: 'GET', url: '/Buying/DeliveryNote/availableItemsPO',
             dataType: 'JSON',
@@ -890,7 +919,7 @@
             },
             error: function() {
                 document.getElementById('giBodyPO').innerHTML =
-                    '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#dc2626;">Failed load data.</td></tr>';
+                    `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#dc2626;">${lang.failed_to_load}</td></tr>`;
             }
         });
     }
@@ -911,7 +940,7 @@
 
         if (filtered.length === 0) {
             body.innerHTML =
-                '<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available. / 没有可用项目。</td></tr>';
+                `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:#a8aaae;">${lang.no_items_available}</td></tr>`;
             updateGiCount('po');
             return;
         }
@@ -919,6 +948,19 @@
         filtered.forEach(function(it) {
             var key = linkKey('PO', it.IDPO, it.OrdPO);
             var tr = document.createElement('tr');
+
+            tr.setAttribute('style', 'cursor:pointer;');
+            tr.addEventListener('click', function(e) {
+                // Kalau yang diklik memang checkbox-nya sendiri, biarkan default
+                if (e.target.type === 'checkbox') return;
+                
+                const chk = this.querySelector('.gi-row-chk-po');
+                if (chk) {
+                    chk.checked = !chk.checked;
+                    updateGiCount('po');
+                }
+            });
+
             tr.innerHTML =
                 '<td style="text-align:center;">' +
                     '<input type="checkbox" class="gi-chk gi-chk-po gi-row-chk-po" value="' + key + '" onchange="updateGiCount(\'po\')">' +
@@ -941,7 +983,7 @@
         var picked = [];
         document.querySelectorAll('.gi-row-chk-po:checked').forEach(function(cb) { picked.push(cb.value); });
         if (picked.length === 0) {
-            Swal.fire({ icon:'info', title:'No Items 没有项目', text:'Select at least 1 item.\n请至少选择 1 个项目。' });
+            Swal.fire({ icon:'info', title:lang.no_items, text:lang.please_select_item });
             return;
         }
         var already = existingLinkKeys();
@@ -960,8 +1002,9 @@
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsPOModal'))?.hide();
         if (added > 0) {
-            Swal.fire({ icon:'success', title:'Success 成功',
-                text: added + ' items added from PO.\n已从订单添加 ' + added + ' 个项目。',
+            Swal.fire({ icon:'success', title:lang.success,
+                // text: added + ' items added from PO.\n已从订单添加 ' + added + ' 个项目。',
+                text: added + lang.items_added,
                 timer:1400, showConfirmButton:false });
         }
     }
@@ -1068,15 +1111,21 @@
     function openConfirmModal(mode) {
         var items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
-            Swal.fire({ icon:'warning', title:'No Items 没有项目', text:'Add at least 1 item.\n请至少添加 1 个项目。' });
+            Swal.fire({ icon:'warning', title:lang.no_items, text:lang.add_at_least_1_item });
             return;
         }
         var cfg = {
-            save   : { title:'Save Delivery Note Draft',       desc:'The following data will be saved:',                 btn:'Save Draft',        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
-            update : { title:'Update Delivery Note',             desc:'The Delivery Note data will be updated:',           btn:'Update',              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
-            submit : { title:'Submit Delivery Note',             desc:'The Delivery Note will be submitted:',                  btn:'Submit',              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
-            receive: { title:'Confirm Goods Receipt',   desc:'The following goods will be confirmed as received:',  btn:'Confirm Receipt', icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
-        };
+            save   : { title:lang.confirm_save_dn_draft,       desc:lang.selection_save_draft,                 btn:lang.save_draft,        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
+            update : { title:lang.confirm_update_dn,             desc:lang.data_will_update,           btn:lang.update,              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
+            submit : { title:lang.confirm_submit_dn,             desc:lang.data_will_submit,                  btn:lang.submit,              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
+            receive: { title:lang.confirm_goods_receipt,   desc:lang.confirm_sj_be_received,  btn:lang.confirm_receipt, icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
+        };        
+        // var cfg = {
+        //     save   : { title:'Save Delivery Note Draft',       desc:'The following data will be saved:',                 btn:'Save Draft',        icon:'fa-floppy-disk',  fn: doSave,    color:'#28c76f' },
+        //     update : { title:'Update Delivery Note',             desc:'The Delivery Note data will be updated:',           btn:'Update',              icon:'fa-floppy-disk',  fn: doSave,    color:'#ff9f43' },
+        //     submit : { title:'Submit Delivery Note',             desc:'The Delivery Note will be submitted:',                  btn:'Submit',              icon:'fa-paper-plane',  fn: doSubmit,  color:'#7367f0' },
+        //     receive: { title:'Confirm Goods Receipt',   desc:'The following goods will be confirmed as received:',  btn:'Confirm Receipt', icon:'fa-box-open',     fn: doReceive, color:'#00cfe8' },
+        // };
         var c = cfg[mode];
         document.getElementById('sjModalTitle').textContent = c.title;
         document.getElementById('sjModalDesc').textContent  = c.desc;
@@ -1093,8 +1142,8 @@
         items.forEach(function(item, i) {
             sumQty += item.qty;
             var srcLabel = item.source_type === 'PO'
-                ? '<span class="src-badge src-badge-po">PO</span>'
-                : '<span class="src-badge src-badge-pi">PI</span>';
+                ? `<span class="src-badge src-badge-po">${lang.po}</span>`
+                : `<span class="src-badge src-badge-pi">${lang.pi}</span>`;
             var refLabel = item.source_type === 'PO'
                 ? '<span class="po-tag">PO #' + item.link_id + '-' + item.link_ord + '</span>'
                 : '<span class="pi-tag">PI #' + item.link_id + '-' + item.link_ord + '</span>';
@@ -1113,7 +1162,7 @@
 
         document.getElementById('sjModalFoot').innerHTML =
             '<tr class="table-light">' +
-                '<td colspan="4" class="text-end fw-bold" style="font-size:.75rem;">Total</td>' +
+                `<td colspan="4" class="text-end fw-bold" style="font-size:.75rem;">${lang.total}</td>` +
                 '<td class="text-end fw-bold" style="color:#7367f0;">' + sumQty.toLocaleString('id-ID') + '</td>' +
                 '<td colspan="2"></td>' +
             '</tr>';
@@ -1126,10 +1175,10 @@
                     '<label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;' +
                         'letter-spacing:.5px;display:block;margin-bottom:6px;">' +
                         '<i class="fa-solid fa-user-check fa-xs" style="color:#00cfe8;margin-right:4px;"></i>' +
-                        'Diterima Oleh / 签收人' +
+                        lang.received_by +
                     '</label>' +
-                    '<input type="text" id="sjReceivedBy" class="form-control form-control-sm"' +
-                        ' placeholder="Recipient Name...">' +
+                    `<input type="text" id="sjReceivedBy" class="form-control form-control-sm"' +
+                        ' placeholder="${lang.ph_recipient_name}">` +
                 '</div>';
         } else {
             recSec.style.display = 'none';
@@ -1150,15 +1199,15 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Success!', text: res.message })
+                    Swal.fire({ icon:'success', title:lang.success, text: res.message })
                         .then(function() { klikProses(res.data.idSJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
+                    Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }
             },
             error: function(xhr) {
                 hideBlockUI();
-                Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+                Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
             }
         });
     }
@@ -1174,15 +1223,15 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Delivery Note Submitted!', text: res.message })
+                    Swal.fire({ icon:'success', title:lang.title_dn_submitted, text: res.message })
                         .then(function() { klikProses(ID_SJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
+                    Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }
             },
             error: function(xhr) {
                 hideBlockUI();
-                Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+                Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
             }
         });
     }
@@ -1190,7 +1239,7 @@
     function doReceive() {
         var receivedBy = document.getElementById('sjReceivedBy')?.value?.trim() ?? '';
         if (!receivedBy) {
-            Swal.fire({ icon:'warning', title:'Required Field', text:'Receiver name is required.' });
+            Swal.fire({ icon:'warning', title:lang.required_field, text:lang.receiver_name_required });
             return;
         }
         $.ajax({
@@ -1203,15 +1252,15 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('sjModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Goods Received!', text: res.message })
+                    Swal.fire({ icon:'success', title:lang.goods_received, text: res.message })
                         .then(function() { klikProses(ID_SJ); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
+                    Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }
             },
             error: function(xhr) {
                 hideBlockUI();
-                Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+                Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
             }
         });
     }

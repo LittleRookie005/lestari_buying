@@ -46,6 +46,8 @@ return [
     'items_incomplete'      => '部分项目不完整或数量不能为零。',
     'no_items'              => '没有项目',
     'no_items_found'        => '未找到项目。',
+    'no_items_available'   => '没有可用项目。',
+    'no_additional_charges' => '没有附加费用。',
     'incomplete_data'       => '数据不完整',
     'required_field'        => '必填字段',
     'receiver_name_required'=> '收件人名称为必填项。',
@@ -72,6 +74,16 @@ return [
     'invoice_already_submitted' => '发票已提交。',
     'invoice_cannot_modify' => '发票已提交，无法修改。',
     'invoice_processed'     => '发票处理成功。',
+    'dn_pl_created'         => ' 送货单和装箱单已成功创建。',
+    'select_items_po_fill_save' => '从采购订单选择项目，填写明细，然后保存。',
+    'modal_inv_from_po'     => '选择要加入发票的采购订单项目。仅显示未开票的采购订单项目。',
+    'data_will_save'        => '将保存以下数据：',
+    'inv_will_be_sent'      => '发票将发送给供应商：',
+    'auto_gen_dn_pl_desc'   => '根据此发票自动生成送货单和装箱单。发票提交后即可打印这些单据。',
+    'invoice_updated'       => '发票更新成功。',
+    'invoice_draft_saved'   => '发票草稿保存成功。',
+    'fields_required'       => '以下字段为必填项：',
+    'email_sent_to_label'   => ' 邮件已发送至：',
 
     // ─── Quotation ───────────────────────────────────────────
     'quotation_not_found'   => '报价未找到。',
@@ -126,6 +138,7 @@ return [
     'confirm_submit_inquiry'    => '提交采购询价',
     'confirm_finalize_rpi'      => '定稿 RPI',
     'confirm_goods_receipt'     => '确认收货',
+    'confirm_sj_be_received' => '以下货物将被确认收货：',
 
     // ─── Success Titles ──────────────────────────────────────
     'title_success'         => '成功！',
@@ -180,5 +193,10 @@ return [
     'all_items_generated'         => '所有项目均已生成为资产。',
     'confirm_submit_send_email'   => '提交并发送邮件',
     'select_purchase_invoice_items' => '选择采购发票明细',
+    'select_po_items'               => '选择采购订单项目',
     'modal_sj_from_inv'          => '请选择要添加到此送货单的采购发票明细。仅显示尚未关联到送货单的明细。',
+    'modal_sj_from_po'           => '选择要加入送货单的采购订单项目。仅显示尚未分配到送货单的项目。',
+    'po_cannot_combine_inv_sj'  => '采购订单明细已存在，无法与发票明细合并。',
+    'inv_cannot_combine_po_sj'  => '发票明细已存在，无法与采购订单明细同时使用。',
+    'sj_already_contain_items'  => '此送货单已包含来自以下来源的明细：',
 ];

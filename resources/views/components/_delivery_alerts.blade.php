@@ -9,16 +9,16 @@
 
 @if($deliveryData->late_count > 0 || $deliveryData->soon_count > 0 || $deliveryData->transit_count > 0)
 <div class="dash-card" style="margin-bottom:1.25rem;">
-    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-bell"></i> Delivery Alerts</div></div>
+    <div class="dash-card-header"><div class="dash-card-title"><i class="fa-solid fa-bell"></i> {{ __('labels.delivery_alerts') }}</div></div>
     <div style="padding:0;">
         @foreach($deliveryData->late as $po)
         <div class="alert-row">
             <div class="alert-indicator alert-ind-red"></div>
             <div class="alert-main">
                 <div class="alert-top"><span class="code-chip chip-purple">{{ $po->SW }}</span><span class="sup-text">{{ $po->Supplier }}</span></div>
-                <div class="alert-bot">Target: {{ \Carbon\Carbon::parse($po->DeliveryDate)->format('d M') }} · {{ number_format($po->GrandTotal ?? 0, 0, '.', ',') }}</div>
+                <div class="alert-bot">{{ __('labels.target') }}: {{ \Carbon\Carbon::parse($po->DeliveryDate)->format('d M') }} · {{ number_format($po->GrandTotal ?? 0, 0, '.', ',') }}</div>
             </div>
-            <div class="alert-badge alert-badge-late"><i class="fa-solid fa-triangle-exclamation fa-xs"></i> {{ abs($po->days_left) }}d terlambat</div>
+            <div class="alert-badge alert-badge-late"><i class="fa-solid fa-triangle-exclamation fa-xs"></i> {{ abs($po->days_left) }}{{ __('labels.day_short') }} {{ __('labels.overdue') }}</div>
         </div>
         @endforeach
 
@@ -27,9 +27,9 @@
             <div class="alert-indicator alert-ind-amber"></div>
             <div class="alert-main">
                 <div class="alert-top"><span class="code-chip chip-purple">{{ $po->SW }}</span><span class="sup-text">{{ $po->Supplier }}</span></div>
-                <div class="alert-bot">Target: {{ \Carbon\Carbon::parse($po->DeliveryDate)->format('d M') }} · {{ number_format($po->GrandTotal ?? 0, 0, '.', ',') }}</div>
+                <div class="alert-bot">{{ __('labels.target') }}: {{ \Carbon\Carbon::parse($po->DeliveryDate)->format('d M') }} · {{ number_format($po->GrandTotal ?? 0, 0, '.', ',') }}</div>
             </div>
-            <div class="alert-badge alert-badge-soon"><i class="fa-solid fa-clock fa-xs"></i> {{ $po->days_left }}d lagi</div>
+            <div class="alert-badge alert-badge-soon"><i class="fa-solid fa-clock fa-xs"></i> {{ $po->days_left }}{{ __('labels.day_short') }} {{ __('labels.days_left_more') }}</div>
         </div>
         @endforeach
 
@@ -38,9 +38,9 @@
             <div class="alert-indicator alert-ind-blue"></div>
             <div class="alert-main">
                 <div class="alert-top"><span class="code-chip chip-purple">{{ $po->SW }}</span><span class="sup-text">{{ $po->Supplier }}</span></div>
-                <div class="alert-bot">SJ: {{ $po->sj_code ?? '-' }} · Dikirim {{ isset($po->sj_date) ? \Carbon\Carbon::parse($po->sj_date)->format('d M') : '-' }}</div>
+                <div class="alert-bot">SJ: {{ $po->sj_code ?? '-' }} · {{ __('labels.badge_sent') }} {{ isset($po->sj_date) ? \Carbon\Carbon::parse($po->sj_date)->format('d M') : '-' }}</div>
             </div>
-            <div class="alert-badge alert-badge-transit"><i class="fa-solid fa-truck fa-xs"></i> Dalam kirim</div>
+            <div class="alert-badge alert-badge-transit"><i class="fa-solid fa-truck fa-xs"></i> {{ __('labels.in_transit') }}</div>
         </div>
         @endforeach
     </div>

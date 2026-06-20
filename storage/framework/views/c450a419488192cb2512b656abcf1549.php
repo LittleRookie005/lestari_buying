@@ -98,7 +98,7 @@
                 <div>
                     <h5 class="modal-title" style="color:#fff;font-size:.9rem;font-weight:700;">
                         <i class="fa-solid fa-route" style="margin-right:6px;"></i>
-                        <span id="tl-modal-title">Document Timeline</span>
+                        <span id="tl-modal-title"><?php echo e(__('labels.document_timeline')); ?></span>
                     </h5>
                     <div id="tl-modal-subtitle" style="color:rgba(255,255,255,.6);font-size:.7rem;margin-top:2px;"></div>
                 </div>
@@ -107,7 +107,7 @@
             <div class="modal-body" style="padding:1.25rem;max-height:70vh;overflow-y:auto;">
                 <div id="tl-loading" style="text-align:center;padding:2rem;display:none;">
                     <div class="spinner-border text-primary" role="status" style="width:2rem;height:2rem;"></div>
-                    <div style="margin-top:.5rem;font-size:.8rem;color:#888;">Loading...</div>
+                    <div style="margin-top:.5rem;font-size:.8rem;color:#888;"><?php echo e(__('labels.loading_data')); ?></div>
                 </div>
                 <div id="tl-content"></div>
             </div>
@@ -221,7 +221,7 @@
         var $title = $('#tl-modal-title'), $subtitle = $('#tl-modal-subtitle');
     
         $content.html(''); $loading.show();
-        $title.text('Document Timeline'); $subtitle.text('Loading...');
+        $title.text('<?php echo e(__('labels.document_timeline')); ?>'); $subtitle.text('<?php echo e(__('labels.loading_data')); ?>');
         modal.show();
     
         $.ajax({
@@ -230,10 +230,10 @@
             success: function(res) {
                 $loading.hide();
                 if (!res.success || !res.timeline || res.timeline.length === 0) {
-                    $content.html('<div style="text-align:center;padding:1rem;color:#888;">No data</div>');
+                    $content.html('<div style="text-align:center;padding:1rem;color:#888;"><?php echo e(__('labels.no_timeline_data')); ?></div>');
                     return;
                 }
-                $title.text(res.title || 'Timeline');
+                $title.text(res.title || '<?php echo e(__('labels.document_timeline')); ?>');
                 $subtitle.text(res.subtitle || '');
     
                 var html = '<div class="tl-track">', prevZone = '1to1';
@@ -242,7 +242,7 @@
                 res.timeline.forEach(function(item) {
                     var zone = ['PO','INV','SJ'].indexOf(item.module) >= 0 ? 'many' : '1to1';
                     if (zone === 'many' && prevZone === '1to1' && item.module === 'PO') {
-                        html += '<hr class="tl-separator"><div class="tl-separator-label"><i class="fa-solid fa-code-branch" style="margin-right:4px"></i> Purchase & Delivery</div>';
+                        html += '<hr class="tl-separator"><div class="tl-separator-label"><i class="fa-solid fa-code-branch" style="margin-right:4px"></i> <?php echo e(__('labels.purchase_and_delivery')); ?></div>';
                     }
                     prevZone = zone;
     
@@ -255,7 +255,7 @@
                     html += '<span class="tl-module-label ' + (item.exists?'':'tl-label-wait') + '">' + item.label + '</span>';
                     if (item.exists && item.code) {
                         html += '<span class="tl-code ' + cc + '">' + item.code + '</span>';
-                        html += '<span class="tl-status-badge ' + bc + '">' + (item.status||'-') + '</span>';
+                        html += '<span class="tl-status-badge ' + bc + '">' + (item.status_label||item.status||'-') + '</span>';
                     }
                     html += '</div>';
                     if (item.exists) {
@@ -264,7 +264,7 @@
                         if (item.amount && parseFloat(item.amount) > 0) html += '<span><i class="fa-solid fa-coins"></i> ' + fmtN(item.amount) + '</span>';
                         html += '</div>';
                     } else {
-                        html += '<div class="tl-not-exist">Belum dibuat</div>';
+                        html += '<div class="tl-not-exist"><?php echo e(__('labels.not_yet_created')); ?></div>';
                     }
                     html += '</div>';
                 });
@@ -273,7 +273,7 @@
             },
             error: function() {
                 $loading.hide();
-                $content.html('<div style="text-align:center;padding:1rem;color:#ea5455;">Gagal memuat</div>');
+                $content.html('<div style="text-align:center;padding:1rem;color:#ea5455;"><?php echo e(__('labels.failed_load_timeline')); ?></div>');
             }
         });
     }

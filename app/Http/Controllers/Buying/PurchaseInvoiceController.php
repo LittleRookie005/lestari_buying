@@ -80,7 +80,7 @@ class PurchaseInvoiceController extends Controller{
         ))->render();
 
         return response()->json(
-            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+            $this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null)
         );
     }
 
@@ -119,7 +119,7 @@ class PurchaseInvoiceController extends Controller{
         ", [$id_inv]);
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'Invoice not found.', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.invoice_not_found'), null, null), 404);
         }
 
         $mode = match ($Header->Status ?? null) {
@@ -173,7 +173,7 @@ class PurchaseInvoiceController extends Controller{
         ))->render();
 
         return response()->json(
-            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+            $this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null)
         );
     }
 
@@ -324,7 +324,7 @@ class PurchaseInvoiceController extends Controller{
             $result[] = $r;
         }
 
-        return response()->json($this->SetReturn(true, 'Success', ['items' => $result], null));
+        return response()->json($this->SetReturn(true, __('messages.success'), ['items' => $result], null));
     }
 
     // ── Save: simpan / update draft Invoice ───────────────────────
@@ -334,16 +334,16 @@ class PurchaseInvoiceController extends Controller{
 
         if (empty($payload['items'])) {
             return response()->json(
-                $this->SetReturn(false, 'Please select at least one item.', null, null), 422
+                $this->SetReturn(false, __('messages.please_select_item'), null, null), 422
             );
         }
 
         $required = [
-            'trans_date'    => 'Invoice Date',
-            'currency'      => 'Currency',
-            // 'exchangerate'  => 'Exchange Rate',
-            'supplier'      => 'Supplier',
-            'payment_terms' => 'Payment Terms',
+            'trans_date'    => __('labels.invoice_date'),
+            'currency'      => __('labels.currency'),
+            // 'exchangerate'  => __('labels.exchange_rate'),
+            'supplier'      => __('labels.supplier'),
+            'payment_terms' => __('labels.payment_terms'),
         ];
 
         $errors = [];
@@ -353,7 +353,7 @@ class PurchaseInvoiceController extends Controller{
             }
         }
         if (!empty($errors)) {
-            $message = 'The following fields are required:' . implode(', ', $errors);
+            $message = __('messages.fields_required') . ' ' . implode(', ', $errors);
             return response()->json(
                 $this->SetReturn(false, $message, null, null), 422
             );
@@ -464,13 +464,13 @@ class PurchaseInvoiceController extends Controller{
                 if (!$existing) {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'Invoice not found.', null, null), 404
+                        $this->SetReturn(false, __('messages.invoice_not_found'), null, null), 404
                     );
                 }
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'Invoice has already been submitted and cannot be modified.', null, null), 422
+                        $this->SetReturn(false, __('messages.invoice_cannot_modify'), null, null), 422
                     );
                 }
 
@@ -586,7 +586,7 @@ class PurchaseInvoiceController extends Controller{
             StatusTracker::onSave('INV', $idInv);
 
             DB::commit();
-            $msg = $existing ? 'Invoice updated successfully.' : 'Invoice draft saved successfully.';
+            $msg = $existing ? __('messages.invoice_updated') : __('messages.invoice_draft_saved');
             return response()->json($this->SetReturn(true, $msg, ['idInv' => $idInv], null));
 
         } catch (\Exception $e) {
@@ -825,7 +825,7 @@ class PurchaseInvoiceController extends Controller{
 
         if (!$idInv) {
             return response()->json(
-                $this->SetReturn(false, 'ID Invoice not found.', null, null), 422
+                $this->SetReturn(false, __('messages.id_invoice_not_found'), null, null), 422
             );
         }
 
@@ -835,13 +835,13 @@ class PurchaseInvoiceController extends Controller{
             if (!$inv) {
                 DB::rollBack();
                 return response()->json(
-                    $this->SetReturn(false, 'Invoice not found.', null, null), 404
+                    $this->SetReturn(false, __('messages.invoice_not_found'), null, null), 404
                 );
             }
             if ($inv->Status === 'Sent') {
                 DB::rollBack();
                 return response()->json(
-                    $this->SetReturn(false, 'Invoice has already been submitted.', null, null), 422
+                    $this->SetReturn(false, __('messages.invoice_already_submitted'), null, null), 422
                 );
             }
 
@@ -947,8 +947,11 @@ class PurchaseInvoiceController extends Controller{
                 'Active' => 'P',
             ]);
 
+            // Cegah Surat Jalan ganda: jika invoice ini sudah punya SJ, jangan generate lagi
+            $alreadyHasSJ = DB::table('surat_jalan_item')->where('LinkID', $idInv)->exists();
+
             $sjCreated = false;
-            if ($autoSJ) {
+            if ($autoSJ && !$alreadyHasSJ) {
                 // CREATE SJ
                 $headerDataSJ = [
                     'TransDate'       => date('Y-m-d'),
@@ -999,9 +1002,9 @@ class PurchaseInvoiceController extends Controller{
             DB::commit();
 
             // ── Kirim email (di luar transaksi agar tidak rollback data) ──
-            $msg = 'Invoice processed successfully.';
+            $msg = __('messages.invoice_processed');
             if ($sjCreated) {
-                $msg .= ' Delivery Note and Packing List created successfully.';
+                $msg .= __('messages.dn_pl_created');
             }
 
             if (!empty(trim($emailRaw))) {
@@ -1062,17 +1065,17 @@ class PurchaseInvoiceController extends Controller{
                                 new GeneralMail($data, $subject, 'Buying.PurchaseInvoice.mail')
                             );
                         }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                        $msg .= __('messages.email_sent_to_label') . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
                         \Log::warning('Invoice email failed', [
                             'invoice' => $Header->SW,
                             'emails'  => $emailList,
                             'error'   => $e->getMessage(),
                         ]);
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }
 
@@ -1092,7 +1095,7 @@ class PurchaseInvoiceController extends Controller{
                 'trace'  => $e->getTraceAsString(),
             ]);
             return response()->json(
-                $this->SetReturn(false, 'An error occurred: ' . $e->getMessage(), null, $e->getMessage()), 500
+                $this->SetReturn(false, __('messages.an_error_occurred') . ' ' . $e->getMessage(), null, $e->getMessage()), 500
             );
         }
     }

@@ -46,6 +46,8 @@ return [
     'items_incomplete'      => 'Some items are incomplete or quantity cannot be zero.',
     'no_items'              => 'No Items',
     'no_items_found'        => 'No items found.',
+    'no_items_available'   => 'No items available.',
+    'no_additional_charges' => 'No additional charges.',
     'incomplete_data'       => 'Incomplete Data',
     'required_field'        => 'Required Field',
     'receiver_name_required'=> 'Receiver name is required.',
@@ -72,6 +74,16 @@ return [
     'invoice_already_submitted' => 'Invoice has already been submitted.',
     'invoice_cannot_modify' => 'Invoice has already been submitted and cannot be modified.',
     'invoice_processed'     => 'Invoice processed successfully.',
+    'dn_pl_created'         => ' Delivery Note and Packing List created successfully.',
+    'select_items_po_fill_save' => 'Select items from the PO, fill in the details, then save.',
+    'modal_inv_from_po'     => 'Select PO items to include in this Invoice. Only uninvoiced PO items are shown.',
+    'data_will_save'        => 'The following data will be saved:',
+    'inv_will_be_sent'      => 'The invoice will be sent to the supplier:',
+    'auto_gen_dn_pl_desc'   => 'Automatically generate a Delivery Note and Packing List based on this invoice. The documents will be available for printing once the invoice has been submitted.',
+    'invoice_updated'       => 'Invoice updated successfully.',
+    'invoice_draft_saved'   => 'Invoice draft saved successfully.',
+    'fields_required'       => 'The following fields are required:',
+    'email_sent_to_label'   => ' Email sent to: ',
 
     // ─── Quotation ───────────────────────────────────────────
     'quotation_not_found'   => 'Quotation not found.',
@@ -126,6 +138,7 @@ return [
     'confirm_submit_inquiry'    => 'Submit Purchase Inquiry',
     'confirm_finalize_rpi'      => 'Finalize RPI',
     'confirm_goods_receipt'     => 'Confirm Goods Receipt',
+    'confirm_sj_be_received' => 'The following goods will be confirmed as received:',
 
     // ─── Success Titles ──────────────────────────────────────
     'title_success'         => 'Success!',
@@ -180,5 +193,10 @@ return [
     'all_items_generated'         => 'All items have already been generated as assets.',
     'confirm_submit_send_email'   => 'Submit & Send Email',
     'select_purchase_invoice_items' => 'Select Purchase Invoice Items',
+    'select_po_items'               => 'Select Purchase Order Items',
     'modal_sj_from_inv'          => 'Select Purchase Invoice items to include in this Delivery Note. Only items not yet assigned to a Delivery Note are shown.',
+    'modal_sj_from_po'           => 'Select PO items to include in this Delivery Note. Only items not yet assigned to a Delivery Note are shown',
+    'po_cannot_combine_inv_sj'  => 'Purchase Order items already exist and cannot be combined with Invoice items.',
+    'inv_cannot_combine_po_sj'  => 'Items from an Invoice already exist and cannot be mixed with Purchase Order items.',
+    'sj_already_contain_items'  => 'This Delivery Note already contains items from ',
 ];

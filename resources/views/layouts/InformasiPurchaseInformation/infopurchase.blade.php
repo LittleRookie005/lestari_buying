@@ -269,20 +269,20 @@
     @if($level === 'admin pembelian')
     <div class="role-banner role-banner-buyer">
         <i class="fa-solid fa-bag-shopping"></i>
-        <span>Buying Dashboard</span>
-        <span class="role-badge role-badge-buyer">Buyer</span>
+        <span>{{ __('labels.buying_dashboard') }}</span>
+        <span class="role-badge role-badge-buyer">{{ __('labels.badge_buyer') }}</span>
     </div>
     @elseif($level === 'supplier')
     <div class="role-banner role-banner-supplier">
         <i class="fa-solid fa-industry"></i>
-        <span>Supplier Dashboard</span>
-        <span class="role-badge role-badge-supplier">Supplier</span>
+        <span>{{ __('labels.supplier_dashboard') }}</span>
+        <span class="role-badge role-badge-supplier">{{ __('labels.badge_supplier') }}</span>
     </div>
     @else
     <div class="role-banner role-banner-superuser">
         <i class="fa-solid fa-shield-halved"></i>
-        <span>Full Overview Dashboard</span>
-        <span class="role-badge role-badge-superuser">Superuser</span>
+        <span>{{ __('labels.full_overview_dashboard') }}</span>
+        <span class="role-badge role-badge-superuser">{{ __('labels.badge_superuser') }}</span>
     </div>
     @endif
 
@@ -291,11 +291,10 @@
     <div class="sj-confirm-banner">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-clipboard-check"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">SJ Awaiting Confirmation</div>
-            <div class="sj-confirm-banner-sub">有送货单等待确认</div>
+            <div class="sj-confirm-banner-title">{{ __('labels.sj_awaiting_confirmation') }}</div>
         </div>
         <div class="sj-confirm-banner-count">{{ $pipeline->sj_submitted }}</div>
-        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Scan</a>
+        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> {{ __('labels.scan') }}</a>
     </div>
     @endif
 
@@ -303,12 +302,11 @@
     <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #7c3aed, #4f46e5);">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-cart-shopping"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">New PO Received</div>
-            <div class="sj-confirm-banner-sub">您收到新的采购订单</div>
+            <div class="sj-confirm-banner-title">{{ __('labels.new_po_received') }}</div>
         </div>
         <div class="sj-confirm-banner-count">{{ $pendingPOtoInvoice }}</div>
         <a href="/Buying/PurchaseInvoice" class="btn-goto-scan" style="color:#4f46e5;">
-            <i class="fa-solid fa-file-invoice-dollar"></i> Invoice
+            <i class="fa-solid fa-file-invoice-dollar"></i> {{ __('labels.invoice') }}
         </a>
     </div>
     @endif
@@ -322,9 +320,9 @@
     <div class="pipeline-section">
         <div class="pipeline-section-title">
             <i class="fa-solid fa-diagram-project"></i>
-            @if($level === 'supplier') Supply Flow
-            @elseif($level === 'admin pembelian') Buying Flow
-            @else Full Pipeline
+            @if($level === 'supplier') {{ __('labels.supply_flow') }}
+            @elseif($level === 'admin pembelian') {{ __('labels.buying_flow') }}
+            @else {{ __('labels.full_pipeline') }}
             @endif
         </div>
 
@@ -337,9 +335,9 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
-                    <div class="pipe-label">Purchase Info</div>
+                    <div class="pipe-label">{{ __('labels.purchase_info') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} offered</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} {{ __('labels.offered') }}</span>
                     </div>
                 </div>
 
@@ -348,9 +346,9 @@
                     <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
                     <div class="pipe-num">{{ $pipeline->so_total }}</div>
                     <div class="pipe-label">Supplier Offer</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-viewonly-tag">{{ __('labels.view_only') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} {{ __('labels.badge_submitted') }}</span>
                     </div>
                 </div> --}}
 
@@ -358,10 +356,10 @@
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num">{{ $pipeline->rfq_total }}</div>
-                    <div class="pipe-label">RFQ</div>
+                    <div class="pipe-label">{{ __('labels.rfq') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} pending</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rfq_replied }} replied</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} {{ __('labels.pending') }}</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rfq_replied }} {{ __('labels.replied') }}</span>
                     </div>
                 </div>
 
@@ -369,10 +367,10 @@
                 <div class="pipe-stage stage-quo view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num">{{ $pipeline->quo_total }}</div>
-                    <div class="pipe-label">Quotation</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label">{{ __('labels.quotation') }}</div>
+                    <div class="pipe-viewonly-tag">{{ __('labels.view_only') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} approved</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} {{ __('labels.approved') }}</span>
                     </div>
                 </div>
 
@@ -380,10 +378,10 @@
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num">{{ $pipeline->po_total }}</div>
-                    <div class="pipe-label">Purchase Order</div>
+                    <div class="pipe-label">{{ __('labels.purchase_order') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->po_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} sent</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->po_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} {{ __('labels.badge_sent') }}</span>
                     </div>
                 </div>
 
@@ -391,10 +389,10 @@
                 <div class="pipe-stage stage-inv view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num">{{ $pipeline->inv_total }}</div>
-                    <div class="pipe-label">Invoice</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label">{{ __('labels.invoice') }}</div>
+                    <div class="pipe-viewonly-tag">{{ __('labels.view_only') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} sent</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} {{ __('labels.badge_sent') }}</span>
                     </div>
                 </div>
 
@@ -402,9 +400,9 @@
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_submitted }}</div>
-                    <div class="pipe-label">Confirm SJ</div>
+                    <div class="pipe-label">{{ __('labels.confirm_sj') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} done</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} {{ __('labels.done') }}</span>
                     </div>
                 </div>
 
@@ -415,9 +413,9 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
-                    <div class="pipe-label">Purchase Info</div>
+                    <div class="pipe-label">{{ __('labels.purchase_info') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} offered</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} {{ __('labels.offered') }}</span>
                     </div>
                 </div>
 
@@ -427,8 +425,8 @@
                     <div class="pipe-num">{{ $pipeline->so_total }}</div>
                     <div class="pipe-label">My Offer</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} {{ __('labels.badge_submitted') }}</span>
                     </div>
                 </div> --}}
 
@@ -436,10 +434,10 @@
                 <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
                     <div class="pipe-num">{{ $pipeline->rpif_total }}</div>
-                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-label">{{ __('labels.rpi_final') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} submitted</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} {{ __('labels.badge_submitted') }}</span>
                     </div>
                 </div>
 
@@ -447,10 +445,10 @@
                 <div class="pipe-stage stage-rfq view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num">{{ $pipeline->rfq_total }}</div>
-                    <div class="pipe-label">RFQ Received</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label">{{ __('labels.rfq_received') }}</div>
+                    <div class="pipe-viewonly-tag">{{ __('labels.view_only') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} pending</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} {{ __('labels.pending') }}</span>
                     </div>
                 </div>
 
@@ -458,10 +456,10 @@
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num">{{ $pipeline->quo_total }}</div>
-                    <div class="pipe-label">My Quotation</div>
+                    <div class="pipe-label">{{ __('labels.my_quotation') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->quo_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} approved</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->quo_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} {{ __('labels.approved') }}</span>
                     </div>
                 </div>
 
@@ -469,10 +467,10 @@
                 <div class="pipe-stage stage-po view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num">{{ $pipeline->po_sent }}</div>
-                    <div class="pipe-label">PO Received</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label">{{ __('labels.po_received') }}</div>
+                    <div class="pipe-viewonly-tag">{{ __('labels.view_only') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} active</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} {{ __('labels.active') }}</span>
                     </div>
                 </div>
 
@@ -480,10 +478,10 @@
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num">{{ $pipeline->inv_total }}</div>
-                    <div class="pipe-label">My Invoice</div>
+                    <div class="pipe-label">{{ __('labels.my_invoice') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->inv_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} sent</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->inv_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} {{ __('labels.badge_sent') }}</span>
                     </div>
                 </div>
 
@@ -491,11 +489,11 @@
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_total }}</div>
-                    <div class="pipe-label">Delivery Note</div>
+                    <div class="pipe-label">{{ __('labels.delivery_note') }}</div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->sj_draft }} draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->sj_submitted }} transit</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} done</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->sj_draft }} {{ __('labels.badge_draft') }}</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->sj_submitted }} {{ __('labels.transit') }}</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} {{ __('labels.done') }}</span>
                     </div>
                 </div>
 
@@ -505,56 +503,56 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num">{{ $pipeline->pi_total }}</div>
-                    <div class="pipe-label">Purchase Info</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} offered</span></div>
+                    <div class="pipe-label">{{ __('labels.purchase_info') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->pi_has_offer }} {{ __('labels.offered') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-so" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
                     <div class="pipe-num">{{ $pipeline->so_total }}</div>
-                    <div class="pipe-label">Purchase Info Supplier</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} submitted</span></div>
+                    <div class="pipe-label">{{ __('labels.purchase_info_supplier') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->so_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->so_submitted }} {{ __('labels.badge_submitted') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
                     <div class="pipe-num">{{ $pipeline->rpif_total }}</div>
-                    <div class="pipe-label">RPI Final</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} submitted</span></div>
+                    <div class="pipe-label">{{ __('labels.rpi_final') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rpif_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rpif_submitted }} {{ __('labels.badge_submitted') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num">{{ $pipeline->rfq_total }}</div>
-                    <div class="pipe-label">RFQ</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} pending</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rfq_replied }} replied</span></div>
+                    <div class="pipe-label">{{ __('labels.rfq') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->rfq_pending }} {{ __('labels.pending') }}</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->rfq_replied }} {{ __('labels.replied') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num">{{ $pipeline->quo_total }}</div>
-                    <div class="pipe-label">Quotation</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->quo_draft }} draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} approved</span></div>
+                    <div class="pipe-label">{{ __('labels.quotation') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->quo_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->quo_approved }} {{ __('labels.approved') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num">{{ $pipeline->po_total }}</div>
-                    <div class="pipe-label">Purchase Order</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->po_draft }} draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} sent</span></div>
+                    <div class="pipe-label">{{ __('labels.purchase_order') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->po_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->po_sent }} {{ __('labels.badge_sent') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num">{{ $pipeline->inv_total }}</div>
-                    <div class="pipe-label">Invoice</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->inv_draft }} draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} sent</span></div>
+                    <div class="pipe-label">{{ __('labels.invoice') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->inv_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->inv_sent }} {{ __('labels.badge_sent') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_total }}</div>
-                    <div class="pipe-label">Delivery Note</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->sj_draft }} draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->sj_submitted }} transit</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} done</span></div>
+                    <div class="pipe-label">{{ __('labels.delivery_note') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;">{{ $pipeline->sj_draft }} {{ __('labels.badge_draft') }}</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;">{{ $pipeline->sj_submitted }} {{ __('labels.transit') }}</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} {{ __('labels.done') }}</span></div>
                 </div>
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num">{{ $pipeline->sj_submitted }}</div>
-                    <div class="pipe-label">Confirm SJ</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} done</span></div>
+                    <div class="pipe-label">{{ __('labels.confirm_sj') }}</div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;">{{ $pipeline->sj_received }} {{ __('labels.done') }}</span></div>
                 </div>
 
             @endif
@@ -566,49 +564,49 @@
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Sent Value <span class="stat-label-cn">已发PO金额</span></div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Received <span class="stat-label-cn">已收发票</span></div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_received') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
-            <div class="stat-info"><div class="stat-label">Awaiting Confirm <span class="stat-label-cn">待确认收货</span></div><div class="stat-val">{{ $pipeline->sj_submitted }} <small>to scan</small></div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.awaiting_confirm') }}</div><div class="stat-val">{{ $pipeline->sj_submitted }} <small>{{ __('labels.to_scan') }}</small></div></div>
         </div>
     </div>
     @elseif($level === 'supplier')
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Received <span class="stat-label-cn">已收PO</span></div><div class="stat-val">{{ $pipeline->po_sent }} <small>/ {{ $pipeline->po_total }}</small></div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.po_received') }}</div><div class="stat-val">{{ $pipeline->po_sent }} <small>/ {{ $pipeline->po_total }}</small></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Sent <span class="stat-label-cn">已发发票</span></div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
-            <div class="stat-info"><div class="stat-label">SJ Delivered <span class="stat-label-cn">已送货</span></div><div class="stat-val">{{ $pipeline->sj_received }} <small>/ {{ $pipeline->sj_total }}</small></div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.sj_delivered') }}</div><div class="stat-val">{{ $pipeline->sj_received }} <small>/ {{ $pipeline->sj_total }}</small></div></div>
         </div>
     </div>
     @else
     <div class="stat-row">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Sent Value</div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Sent</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
-            <div class="stat-info"><div class="stat-label">SJ Received</div><div class="stat-val">{{ $pipeline->sj_received }} <small>/ {{ $pipeline->sj_total }}</small></div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.sj_received') }}</div><div class="stat-val">{{ $pipeline->sj_received }} <small>/ {{ $pipeline->sj_total }}</small></div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
-            <div class="stat-info"><div class="stat-label">Awaiting Confirm</div><div class="stat-val">{{ $pipeline->sj_submitted }} <small>to scan</small></div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.awaiting_confirm') }}</div><div class="stat-val">{{ $pipeline->sj_submitted }} <small>{{ __('labels.to_scan') }}</small></div></div>
         </div>
     </div>
     @endif    
@@ -639,11 +637,11 @@
         ═══════════════════════════════════════ --}}
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
-                <a href="{{ $level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry' }}" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> {{ __('labels.purchase_information') }}</div>
+                <a href="{{ $level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry' }}" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @if($level === 'supplier')
                     @forelse($recentSO as $so)
@@ -651,22 +649,22 @@
                         <td><span class="code-chip chip-amber">{{ $so->Code ?? '-' }}</span></td>
                         <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
                         <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
-                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ $so->Status ?? 'Draft' }}</span></td>
+                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($so->Status ?? 'Draft') }}</span></td>
                         <td>@include('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'])</td>
                         <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '{{ $so->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                     </tr>
-                    @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                    @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
                 @else
                     @forelse($recentPI as $pi)
                     <tr class="row-click" onclick="window.location='/Buying/PurchaseInquiry?open={{ $pi->SW }}'">
                         <td><span class="code-chip chip-amber">{{ $pi->Code ?? '-' }}</span></td>
                         <td><span class="date-text">{{ $pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-' }}</span></td>
                         <td class="hide-mobile"><span class="sup-text">{{ $pi->Remarks ?? '-' }}</span></td>
-                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->Status ?? 'draft') }}">{{ $pi->Status ?? 'Draft' }}</span></td>
+                        <td class="td-c"><span class="badge-sm badge-{{ strtolower($pi->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($pi->Status ?? 'Draft') }}</span></td>
                         <td>@include('components._progress_dots', ['lastStep' => $pi->last_step ?? 'PI', 'module' => 'PI'])</td>
                         <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PI', '{{ $pi->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                     </tr>
-                    @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                    @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
                 @endif
             </tbody></table></div>
         </div></div>
@@ -677,22 +675,22 @@
         @if($level === 'superuser')
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> RPI Supplier <span class="cn">供应商报价</span></div>
-                <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> {{ __('labels.rpi_supplier') }}</div>
+                <a href="/Buying/SupplierOffer" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentSO as $so)
                 <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open={{ $so->RefNo }}'">
                     <td><span class="code-chip chip-orange">{{ $so->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
-                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ $so->Status ?? 'Draft' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($so->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($so->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '{{ $so->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
         @endif
@@ -703,22 +701,22 @@
         @if(in_array($level, ['supplier', 'superuser']))
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> RPI Final <span class="cn">最终采购信息</span></div>
-                <a href="/Buying/RPIFinal" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> {{ __('labels.rpi_final') }}</div>
+                <a href="/Buying/RPIFinal" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentRPIF as $rpif)
                 <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open={{ $rpif->RefNo }}'">
                     <td><span class="code-chip chip-teal">{{ $rpif->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $rpif->Remarks ?? '-' }}</span></td>
-                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($rpif->Status ?? 'draft') }}">{{ $rpif->Status ?? 'Draft' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($rpif->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($rpif->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $rpif->last_step ?? 'PIF', 'module' => 'PIF'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PIF', '{{ $rpif->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
         @endif
@@ -731,13 +729,13 @@
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
-                    <i class="fa-solid fa-paper-plane"></i> Request For Quotation <span class="cn">询价单</span>
-                    @if($rfqVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                    <i class="fa-solid fa-paper-plane"></i> {{ __('labels.request_for_quotation') }}
+                    @if($rfqVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                 </div>
-                <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <a href="/Buying/RequestQuotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentRFQ as $rfq)
                 <tr class="{{ $rfqVO ? '' : 'row-click' }}" @if(!$rfqVO) onclick="window.location='/Buying/RequestQuotation?open={{ $rfq->RefNo }}'" @endif>
@@ -745,13 +743,13 @@
                     <td><span class="date-text">{{ $rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $rfq->Remarks ?? '-' }}</span></td>
                     <td class="td-c">
-                        @if(strtolower($rfq->Status ?? '') === 'replied')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
-                        @else<span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span>@endif
+                        @if(strtolower($rfq->Status ?? '') === 'replied')<span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.replied') }}</span>
+                        @else<span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> {{ __('labels.pending') }}</span>@endif
                     </td>
                     <td>@include('components._progress_dots', ['lastStep' => $rfq->last_step ?? 'RFQ', 'module' => 'RFQ'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('RFQ', '{{ $rfq->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
 
@@ -762,24 +760,24 @@
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
-                    <i class="fa-solid fa-file-lines"></i> Quotation <span class="cn">报价单</span>
-                    @if($qtnVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                    <i class="fa-solid fa-file-lines"></i> {{ __('labels.quotation') }}
+                    @if($qtnVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                 </div>
-                <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <a href="/Buying/Quotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentQuo as $q)
                 <tr class="{{ $qtnVO ? '' : 'row-click' }}" @if(!$qtnVO) onclick="window.location='/Buying/Quotation?open={{ $q->RefNo }}'" @endif>
                     <td><span class="code-chip chip-indigo">{{ $q->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
-                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($q->Status ?? 'draft') }}">{{ $q->Status ?? 'Draft' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($q->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($q->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $q->last_step ?? 'QTN', 'module' => 'QTN'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('QTN', '{{ $q->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="6" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
 
@@ -791,19 +789,18 @@
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    {{ $poVO ? 'PO Received' : 'Purchase Orders' }}
-                    <span class="cn">{{ $poVO ? '已收采购订单' : '采购订单' }}</span>
-                    @if($poVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                    {{ $poVO ? __('labels.po_received') : __('labels.purchase_orders') }}
+                    @if($poVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                     @if($poVO && ($pendingPOtoInvoice ?? 0) > 0)
-                        <span class="badge-sm" style="background:#ef4444;color:#fff;">{{ $pendingPOtoInvoice }} new</span>
+                        <span class="badge-sm" style="background:#ef4444;color:#fff;">{{ $pendingPOtoInvoice }} {{ __('labels.badge_new') }}</span>
                     @endif
                 </div>
-                @if(!$poVO)<a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
+                @if(!$poVO)<a href="/Buying/PurchaseOrder" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>PO Code</th><th>Date</th>
-                @if(!$poVO)<th class="hide-mobile">Supplier</th>@endif
-                <th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.po_code') }}</th><th>{{ __('labels.date') }}</th>
+                @if(!$poVO)<th class="hide-mobile">{{ __('labels.supplier') }}</th>@endif
+                <th class="td-r">{{ __('labels.amount') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @php $poList = $poVO ? $recentPOReceived : $recentPO; @endphp
                 @forelse($poList as $po)
@@ -812,11 +809,11 @@
                     <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
                     @if(!$poVO)<td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>@endif
                     <td class="td-r"><span class="amount-val">{{ number_format($po->GrandTotal ?? 0, 2) }}</span></td>
-                    <td class="td-c"><span class="badge-sm badge-{{ strtolower(str_replace(' ', '', $po->Status ?? 'draft')) }}">{{ $po->Status ?? 'Draft' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower(str_replace(' ', '', $po->Status ?? 'draft')) }}">{{ \App\Helpers\StatusTracker::statusLabel($po->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '{{ $po->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="{{ $poVO ? 6 : 7 }}" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="{{ $poVO ? 6 : 7 }}" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
 
@@ -828,14 +825,13 @@
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
-                    {{ $level === 'supplier' ? 'My Invoices' : 'Invoices' }}
-                    <span class="cn">发票</span>
-                    @if($invVO)<span class="badge-sm badge-viewonly">VIEW ONLY</span>@endif
+                    {{ $level === 'supplier' ? __('labels.my_invoices') : __('labels.invoices') }}
+                    @if($invVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                 </div>
-                @if(!$invVO)<a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
+                @if(!$invVO)<a href="/Buying/PurchaseInvoice" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.invoice') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.supplier') }}</th><th class="td-r">{{ __('labels.amount') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentInv as $inv)
                 <tr class="{{ $invVO ? '' : 'row-click' }}" @if(!$invVO) onclick="window.location='/Buying/PurchaseInvoice?open={{ $inv->ID }}'" @endif>
@@ -843,11 +839,11 @@
                     <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
                     <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
-                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($inv->Status ?? 'draft') }}">{{ $inv->Status ?? 'Draft' }}</span></td>
+                    <td class="td-c"><span class="badge-sm badge-{{ strtolower($inv->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($inv->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '{{ $inv->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="7" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="7" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
 
@@ -858,11 +854,11 @@
         @if(in_array($level, ['supplier', 'superuser']))
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> {{ $level === 'supplier' ? 'My Delivery Notes' : 'Delivery Notes' }} <span class="cn">送货单</span></div>
-                <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> {{ $level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes') }}</div>
+                <a href="/Buying/DeliveryNote" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>SJ Code</th><th>Date</th>@if($level === 'superuser')<th class="hide-mobile">Supplier</th>@endif<th class="td-c">Items</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.sj_code') }}</th><th>{{ __('labels.date') }}</th>@if($level === 'superuser')<th class="hide-mobile">{{ __('labels.supplier') }}</th>@endif<th class="td-c">{{ __('labels.items') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentSJ as $sj)
                 <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open={{ $sj->ID }}'">
@@ -872,14 +868,14 @@
                     <td class="td-c">{{ $sj->TotalItem ?? 0 }}</td>
                     <td class="td-c">
                         @php $sjSts = strtolower($sj->Status ?? 'draft'); @endphp
-                        @if($sjSts === 'received')<span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
-                        @elseif($sjSts === 'submitted')<span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                        @else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span>@endif
+                        @if($sjSts === 'received')<span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.confirmed') }}</span>
+                        @elseif($sjSts === 'submitted')<span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> {{ __('labels.transit') }}</span>
+                        @else<span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> {{ __('labels.badge_draft') }}</span>@endif
                     </td>
                     <td>@include('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '{{ $sj->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="{{ $level === 'superuser' ? 7 : 6 }}" class="dash-empty">No data</td></tr>@endforelse
+                @empty<tr><td colspan="{{ $level === 'superuser' ? 7 : 6 }}" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
         @endif

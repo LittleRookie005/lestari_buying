@@ -56,6 +56,8 @@ class LoginController extends Controller
             if ($res == "Supplier") {
                 $company_name = "Cinyie Jewellry Equipment Indonesia PT";
                 $logo = "favicon_supplier.png";
+                // Supplier default ke bahasa Mandarin saat login
+                $request->session()->put('locale', 'zh');
             }else{
                 $company_name = "PT. Lestari Mulia Sentosa";
                 $logo = "favicon.png";

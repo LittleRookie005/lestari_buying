@@ -258,20 +258,20 @@
     <?php if($level === 'admin pembelian'): ?>
     <div class="role-banner role-banner-buyer">
         <i class="fa-solid fa-bag-shopping"></i>
-        <span>Buying Dashboard</span>
-        <span class="role-badge role-badge-buyer">Buyer</span>
+        <span><?php echo e(__('labels.buying_dashboard')); ?></span>
+        <span class="role-badge role-badge-buyer"><?php echo e(__('labels.badge_buyer')); ?></span>
     </div>
     <?php elseif($level === 'supplier'): ?>
     <div class="role-banner role-banner-supplier">
         <i class="fa-solid fa-industry"></i>
-        <span>Supplier Dashboard</span>
-        <span class="role-badge role-badge-supplier">Supplier</span>
+        <span><?php echo e(__('labels.supplier_dashboard')); ?></span>
+        <span class="role-badge role-badge-supplier"><?php echo e(__('labels.badge_supplier')); ?></span>
     </div>
     <?php else: ?>
     <div class="role-banner role-banner-superuser">
         <i class="fa-solid fa-shield-halved"></i>
-        <span>Full Overview Dashboard</span>
-        <span class="role-badge role-badge-superuser">Superuser</span>
+        <span><?php echo e(__('labels.full_overview_dashboard')); ?></span>
+        <span class="role-badge role-badge-superuser"><?php echo e(__('labels.badge_superuser')); ?></span>
     </div>
     <?php endif; ?>
 
@@ -280,11 +280,10 @@
     <div class="sj-confirm-banner">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-clipboard-check"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">SJ Awaiting Confirmation</div>
-            <div class="sj-confirm-banner-sub">有送货单等待确认</div>
+            <div class="sj-confirm-banner-title"><?php echo e(__('labels.sj_awaiting_confirmation')); ?></div>
         </div>
         <div class="sj-confirm-banner-count"><?php echo e($pipeline->sj_submitted); ?></div>
-        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> Scan</a>
+        <a href="/scan" class="btn-goto-scan"><i class="fa-solid fa-qrcode"></i> <?php echo e(__('labels.scan')); ?></a>
     </div>
     <?php endif; ?>
 
@@ -292,12 +291,12 @@
     <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #7c3aed, #4f46e5);">
         <div class="sj-confirm-banner-icon"><i class="fa-solid fa-cart-shopping"></i></div>
         <div class="sj-confirm-banner-info">
-            <div class="sj-confirm-banner-title">New PO Received</div>
-            <div class="sj-confirm-banner-sub">您收到新的采购订单</div>
+            <div class="sj-confirm-banner-title"><?php echo e(__('labels.new_po_received')); ?></div>
         </div>
         <div class="sj-confirm-banner-count"><?php echo e($pendingPOtoInvoice); ?></div>
         <a href="/Buying/PurchaseInvoice" class="btn-goto-scan" style="color:#4f46e5;">
-            <i class="fa-solid fa-file-invoice-dollar"></i> Invoice
+            <i class="fa-solid fa-file-invoice-dollar"></i> <?php echo e(__('labels.invoice')); ?>
+
         </a>
     </div>
     <?php endif; ?>
@@ -306,9 +305,12 @@
     <div class="pipeline-section">
         <div class="pipeline-section-title">
             <i class="fa-solid fa-diagram-project"></i>
-            <?php if($level === 'supplier'): ?> Supply Flow
-            <?php elseif($level === 'admin pembelian'): ?> Buying Flow
-            <?php else: ?> Full Pipeline
+            <?php if($level === 'supplier'): ?> <?php echo e(__('labels.supply_flow')); ?>
+
+            <?php elseif($level === 'admin pembelian'): ?> <?php echo e(__('labels.buying_flow')); ?>
+
+            <?php else: ?> <?php echo e(__('labels.full_pipeline')); ?>
+
             <?php endif; ?>
         </div>
 
@@ -321,9 +323,9 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
-                    <div class="pipe-label">Purchase Info</div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_info')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> offered</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> <?php echo e(__('labels.offered')); ?></span>
                     </div>
                 </div>
 
@@ -334,10 +336,10 @@
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rfq_total); ?></div>
-                    <div class="pipe-label">RFQ</div>
+                    <div class="pipe-label"><?php echo e(__('labels.rfq')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> pending</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rfq_replied); ?> replied</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> <?php echo e(__('labels.pending')); ?></span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rfq_replied); ?> <?php echo e(__('labels.replied')); ?></span>
                     </div>
                 </div>
 
@@ -345,10 +347,10 @@
                 <div class="pipe-stage stage-quo view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->quo_total); ?></div>
-                    <div class="pipe-label">Quotation</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label"><?php echo e(__('labels.quotation')); ?></div>
+                    <div class="pipe-viewonly-tag"><?php echo e(__('labels.view_only')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> approved</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> <?php echo e(__('labels.approved')); ?></span>
                     </div>
                 </div>
 
@@ -356,10 +358,10 @@
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->po_total); ?></div>
-                    <div class="pipe-label">Purchase Order</div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_order')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->po_draft); ?> draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> sent</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->po_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> <?php echo e(__('labels.badge_sent')); ?></span>
                     </div>
                 </div>
 
@@ -367,10 +369,10 @@
                 <div class="pipe-stage stage-inv view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->inv_total); ?></div>
-                    <div class="pipe-label">Invoice</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label"><?php echo e(__('labels.invoice')); ?></div>
+                    <div class="pipe-viewonly-tag"><?php echo e(__('labels.view_only')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> sent</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> <?php echo e(__('labels.badge_sent')); ?></span>
                     </div>
                 </div>
 
@@ -378,9 +380,9 @@
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_submitted); ?></div>
-                    <div class="pipe-label">Confirm SJ</div>
+                    <div class="pipe-label"><?php echo e(__('labels.confirm_sj')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> done</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> <?php echo e(__('labels.done')); ?></span>
                     </div>
                 </div>
 
@@ -391,9 +393,9 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
-                    <div class="pipe-label">Purchase Info</div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_info')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> offered</span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> <?php echo e(__('labels.offered')); ?></span>
                     </div>
                 </div>
 
@@ -404,10 +406,10 @@
                 <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rpif_total); ?></div>
-                    <div class="pipe-label">RPI Final</div>
+                    <div class="pipe-label"><?php echo e(__('labels.rpi_final')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> draft</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> submitted</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> <?php echo e(__('labels.badge_submitted')); ?></span>
                     </div>
                 </div>
 
@@ -415,10 +417,10 @@
                 <div class="pipe-stage stage-rfq view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rfq_total); ?></div>
-                    <div class="pipe-label">RFQ Received</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label"><?php echo e(__('labels.rfq_received')); ?></div>
+                    <div class="pipe-viewonly-tag"><?php echo e(__('labels.view_only')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> pending</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> <?php echo e(__('labels.pending')); ?></span>
                     </div>
                 </div>
 
@@ -426,10 +428,10 @@
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->quo_total); ?></div>
-                    <div class="pipe-label">My Quotation</div>
+                    <div class="pipe-label"><?php echo e(__('labels.my_quotation')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->quo_draft); ?> draft</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> approved</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->quo_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> <?php echo e(__('labels.approved')); ?></span>
                     </div>
                 </div>
 
@@ -437,10 +439,10 @@
                 <div class="pipe-stage stage-po view-only">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->po_sent); ?></div>
-                    <div class="pipe-label">PO Received</div>
-                    <div class="pipe-viewonly-tag">View Only</div>
+                    <div class="pipe-label"><?php echo e(__('labels.po_received')); ?></div>
+                    <div class="pipe-viewonly-tag"><?php echo e(__('labels.view_only')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> active</span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> <?php echo e(__('labels.active')); ?></span>
                     </div>
                 </div>
 
@@ -448,10 +450,10 @@
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->inv_total); ?></div>
-                    <div class="pipe-label">My Invoice</div>
+                    <div class="pipe-label"><?php echo e(__('labels.my_invoice')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->inv_draft); ?> draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> sent</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->inv_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> <?php echo e(__('labels.badge_sent')); ?></span>
                     </div>
                 </div>
 
@@ -459,11 +461,11 @@
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_total); ?></div>
-                    <div class="pipe-label">Delivery Note</div>
+                    <div class="pipe-label"><?php echo e(__('labels.delivery_note')); ?></div>
                     <div class="pipe-sub">
-                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->sj_draft); ?> draft</span>
-                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->sj_submitted); ?> transit</span>
-                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> done</span>
+                        <span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->sj_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->sj_submitted); ?> <?php echo e(__('labels.transit')); ?></span>
+                        <span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> <?php echo e(__('labels.done')); ?></span>
                     </div>
                 </div>
 
@@ -473,56 +475,56 @@
                 <div class="pipe-stage stage-pi" onclick="window.location='/Buying/PurchaseInquiry'">
                     <div class="pipe-icon"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->pi_total); ?></div>
-                    <div class="pipe-label">Purchase Info</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> offered</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_info')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->pi_has_offer); ?> <?php echo e(__('labels.offered')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-so" onclick="window.location='/Buying/SupplierOffer'">
                     <div class="pipe-icon"><i class="fa-solid fa-handshake"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->so_total); ?></div>
-                    <div class="pipe-label">Purchase Info Supplier</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->so_draft); ?> draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->so_submitted); ?> submitted</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_info_supplier')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->so_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->so_submitted); ?> <?php echo e(__('labels.badge_submitted')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-rpif" onclick="window.location='/Buying/RPIFinal'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-circle-check"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rpif_total); ?></div>
-                    <div class="pipe-label">RPI Final</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> submitted</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.rpi_final')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rpif_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rpif_submitted); ?> <?php echo e(__('labels.badge_submitted')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-rfq" onclick="window.location='/Buying/RequestQuotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->rfq_total); ?></div>
-                    <div class="pipe-label">RFQ</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> pending</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rfq_replied); ?> replied</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.rfq')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->rfq_pending); ?> <?php echo e(__('labels.pending')); ?></span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->rfq_replied); ?> <?php echo e(__('labels.replied')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-quo" onclick="window.location='/Buying/Quotation'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->quo_total); ?></div>
-                    <div class="pipe-label">Quotation</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->quo_draft); ?> draft</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> approved</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.quotation')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->quo_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->quo_approved); ?> <?php echo e(__('labels.approved')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-po" onclick="window.location='/Buying/PurchaseOrder'">
                     <div class="pipe-icon"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->po_total); ?></div>
-                    <div class="pipe-label">Purchase Order</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->po_draft); ?> draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> sent</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.purchase_order')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->po_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->po_sent); ?> <?php echo e(__('labels.badge_sent')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-inv" onclick="window.location='/Buying/PurchaseInvoice'">
                     <div class="pipe-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->inv_total); ?></div>
-                    <div class="pipe-label">Invoice</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->inv_draft); ?> draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> sent</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.invoice')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->inv_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->inv_sent); ?> <?php echo e(__('labels.badge_sent')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-sj" onclick="window.location='/Buying/DeliveryNote'">
                     <div class="pipe-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_total); ?></div>
-                    <div class="pipe-label">Delivery Note</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->sj_draft); ?> draft</span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->sj_submitted); ?> transit</span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> done</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.delivery_note')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#fff0e0;color:#854f0b;"><?php echo e($pipeline->sj_draft); ?> <?php echo e(__('labels.badge_draft')); ?></span><span class="pipe-badge" style="background:#dbeafe;color:#1e40af;"><?php echo e($pipeline->sj_submitted); ?> <?php echo e(__('labels.transit')); ?></span><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> <?php echo e(__('labels.done')); ?></span></div>
                 </div>
                 <div class="pipe-stage stage-scan" onclick="window.location='/scan'">
                     <div class="pipe-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="pipe-num"><?php echo e($pipeline->sj_submitted); ?></div>
-                    <div class="pipe-label">Confirm SJ</div>
-                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> done</span></div>
+                    <div class="pipe-label"><?php echo e(__('labels.confirm_sj')); ?></div>
+                    <div class="pipe-sub"><span class="pipe-badge" style="background:#d1fae5;color:#065f46;"><?php echo e($pipeline->sj_received); ?> <?php echo e(__('labels.done')); ?></span></div>
                 </div>
 
             <?php endif; ?>
@@ -534,49 +536,49 @@
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Sent Value <span class="stat-label-cn">已发PO金额</span></div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Received <span class="stat-label-cn">已收发票</span></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_received')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
-            <div class="stat-info"><div class="stat-label">Awaiting Confirm <span class="stat-label-cn">待确认收货</span></div><div class="stat-val"><?php echo e($pipeline->sj_submitted); ?> <small>to scan</small></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.awaiting_confirm')); ?></div><div class="stat-val"><?php echo e($pipeline->sj_submitted); ?> <small><?php echo e(__('labels.to_scan')); ?></small></div></div>
         </div>
     </div>
     <?php elseif($level === 'supplier'): ?>
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Received <span class="stat-label-cn">已收PO</span></div><div class="stat-val"><?php echo e($pipeline->po_sent); ?> <small>/ <?php echo e($pipeline->po_total); ?></small></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_received')); ?></div><div class="stat-val"><?php echo e($pipeline->po_sent); ?> <small>/ <?php echo e($pipeline->po_total); ?></small></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Sent <span class="stat-label-cn">已发发票</span></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
-            <div class="stat-info"><div class="stat-label">SJ Delivered <span class="stat-label-cn">已送货</span></div><div class="stat-val"><?php echo e($pipeline->sj_received); ?> <small>/ <?php echo e($pipeline->sj_total); ?></small></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.sj_delivered')); ?></div><div class="stat-val"><?php echo e($pipeline->sj_received); ?> <small>/ <?php echo e($pipeline->sj_total); ?></small></div></div>
         </div>
     </div>
     <?php else: ?>
     <div class="stat-row">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">PO Sent Value</div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">Invoice Sent</div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
-            <div class="stat-info"><div class="stat-label">SJ Received</div><div class="stat-val"><?php echo e($pipeline->sj_received); ?> <small>/ <?php echo e($pipeline->sj_total); ?></small></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.sj_received')); ?></div><div class="stat-val"><?php echo e($pipeline->sj_received); ?> <small>/ <?php echo e($pipeline->sj_total); ?></small></div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
-            <div class="stat-info"><div class="stat-label">Awaiting Confirm</div><div class="stat-val"><?php echo e($pipeline->sj_submitted); ?> <small>to scan</small></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.awaiting_confirm')); ?></div><div class="stat-val"><?php echo e($pipeline->sj_submitted); ?> <small><?php echo e(__('labels.to_scan')); ?></small></div></div>
         </div>
     </div>
     <?php endif; ?>    
@@ -596,11 +598,11 @@
         
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> Purchase Information <span class="cn">采购信息</span></div>
-                <a href="<?php echo e($level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry'); ?>" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-clipboard-list"></i> <?php echo e(__('labels.purchase_information')); ?></div>
+                <a href="<?php echo e($level === 'supplier' ? '/Buying/SupplierOffer' : '/Buying/PurchaseInquiry'); ?>" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php if($level === 'supplier'): ?>
                     <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
@@ -608,22 +610,22 @@
                         <td><span class="code-chip chip-amber"><?php echo e($so->Code ?? '-'); ?></span></td>
                         <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
                         <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
-                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e($so->Status ?? 'Draft'); ?></span></td>
+                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($so->Status ?? 'Draft')); ?></span></td>
                         <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                         <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '<?php echo e($so->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                     </tr>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
                 <?php else: ?>
                     <?php $__empty_1 = true; $__currentLoopData = $recentPI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                     <tr class="row-click" onclick="window.location='/Buying/PurchaseInquiry?open=<?php echo e($pi->SW); ?>'">
                         <td><span class="code-chip chip-amber"><?php echo e($pi->Code ?? '-'); ?></span></td>
                         <td><span class="date-text"><?php echo e($pi->TransDate ? \Carbon\Carbon::parse($pi->TransDate)->format('d M Y') : '-'); ?></span></td>
                         <td class="hide-mobile"><span class="sup-text"><?php echo e($pi->Remarks ?? '-'); ?></span></td>
-                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->Status ?? 'draft')); ?>"><?php echo e($pi->Status ?? 'Draft'); ?></span></td>
+                        <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($pi->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($pi->Status ?? 'Draft')); ?></span></td>
                         <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $pi->last_step ?? 'PI', 'module' => 'PI'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                         <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PI', '<?php echo e($pi->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                     </tr>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
                 <?php endif; ?>
             </tbody></table></div>
         </div></div>
@@ -632,22 +634,22 @@
         <?php if($level === 'superuser'): ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> RPI Supplier <span class="cn">供应商报价</span></div>
-                <a href="/Buying/SupplierOffer" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> <?php echo e(__('labels.rpi_supplier')); ?></div>
+                <a href="/Buying/SupplierOffer" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open=<?php echo e($so->RefNo); ?>'">
                     <td><span class="code-chip chip-orange"><?php echo e($so->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
-                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e($so->Status ?? 'Draft'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($so->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($so->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $so->last_step ?? 'SO', 'module' => 'SO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SO', '<?php echo e($so->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
         <?php endif; ?>
@@ -656,22 +658,22 @@
         <?php if(in_array($level, ['supplier', 'superuser'])): ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> RPI Final <span class="cn">最终采购信息</span></div>
-                <a href="/Buying/RPIFinal" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> <?php echo e(__('labels.rpi_final')); ?></div>
+                <a href="/Buying/RPIFinal" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentRPIF; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rpif): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open=<?php echo e($rpif->RefNo); ?>'">
                     <td><span class="code-chip chip-teal"><?php echo e($rpif->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($rpif->Remarks ?? '-'); ?></span></td>
-                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($rpif->Status ?? 'draft')); ?>"><?php echo e($rpif->Status ?? 'Draft'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($rpif->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($rpif->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $rpif->last_step ?? 'PIF', 'module' => 'PIF'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PIF', '<?php echo e($rpif->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
         <?php endif; ?>
@@ -682,13 +684,14 @@
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
-                    <i class="fa-solid fa-paper-plane"></i> Request For Quotation <span class="cn">询价单</span>
-                    <?php if($rfqVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                    <i class="fa-solid fa-paper-plane"></i> <?php echo e(__('labels.request_for_quotation')); ?>
+
+                    <?php if($rfqVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                 </div>
-                <a href="/Buying/RequestQuotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <a href="/Buying/RequestQuotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentRFQ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rfq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="<?php echo e($rfqVO ? '' : 'row-click'); ?>" <?php if(!$rfqVO): ?> onclick="window.location='/Buying/RequestQuotation?open=<?php echo e($rfq->RefNo); ?>'" <?php endif; ?>>
@@ -696,13 +699,13 @@
                     <td><span class="date-text"><?php echo e($rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($rfq->Remarks ?? '-'); ?></span></td>
                     <td class="td-c">
-                        <?php if(strtolower($rfq->Status ?? '') === 'replied'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> Replied</span>
-                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span><?php endif; ?>
+                        <?php if(strtolower($rfq->Status ?? '') === 'replied'): ?><span class="badge-sm badge-approved"><i class="fa-solid fa-circle-check fa-2xs"></i> <?php echo e(__('labels.replied')); ?></span>
+                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-solid fa-clock fa-2xs"></i> <?php echo e(__('labels.pending')); ?></span><?php endif; ?>
                     </td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $rfq->last_step ?? 'RFQ', 'module' => 'RFQ'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('RFQ', '<?php echo e($rfq->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
 
@@ -711,24 +714,25 @@
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
-                    <i class="fa-solid fa-file-lines"></i> Quotation <span class="cn">报价单</span>
-                    <?php if($qtnVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                    <i class="fa-solid fa-file-lines"></i> <?php echo e(__('labels.quotation')); ?>
+
+                    <?php if($qtnVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                 </div>
-                <a href="/Buying/Quotation" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <a href="/Buying/Quotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Code</th><th>Date</th><th class="hide-mobile">Remarks</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="<?php echo e($qtnVO ? '' : 'row-click'); ?>" <?php if(!$qtnVO): ?> onclick="window.location='/Buying/Quotation?open=<?php echo e($q->RefNo); ?>'" <?php endif; ?>>
                     <td><span class="code-chip chip-indigo"><?php echo e($q->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
-                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($q->Status ?? 'draft')); ?>"><?php echo e($q->Status ?? 'Draft'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($q->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($q->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $q->last_step ?? 'QTN', 'module' => 'QTN'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('QTN', '<?php echo e($q->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
 
@@ -738,20 +742,19 @@
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    <?php echo e($poVO ? 'PO Received' : 'Purchase Orders'); ?>
+                    <?php echo e($poVO ? __('labels.po_received') : __('labels.purchase_orders')); ?>
 
-                    <span class="cn"><?php echo e($poVO ? '已收采购订单' : '采购订单'); ?></span>
-                    <?php if($poVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                    <?php if($poVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                     <?php if($poVO && ($pendingPOtoInvoice ?? 0) > 0): ?>
-                        <span class="badge-sm" style="background:#ef4444;color:#fff;"><?php echo e($pendingPOtoInvoice); ?> new</span>
+                        <span class="badge-sm" style="background:#ef4444;color:#fff;"><?php echo e($pendingPOtoInvoice); ?> <?php echo e(__('labels.badge_new')); ?></span>
                     <?php endif; ?>
                 </div>
-                <?php if(!$poVO): ?><a href="/Buying/PurchaseOrder" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
+                <?php if(!$poVO): ?><a href="/Buying/PurchaseOrder" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>PO Code</th><th>Date</th>
-                <?php if(!$poVO): ?><th class="hide-mobile">Supplier</th><?php endif; ?>
-                <th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.po_code')); ?></th><th><?php echo e(__('labels.date')); ?></th>
+                <?php if(!$poVO): ?><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><?php endif; ?>
+                <th class="td-r"><?php echo e(__('labels.amount')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $poList = $poVO ? $recentPOReceived : $recentPO; ?>
                 <?php $__empty_1 = true; $__currentLoopData = $poList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $po): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
@@ -760,11 +763,11 @@
                     <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <?php if(!$poVO): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td><?php endif; ?>
                     <td class="td-r"><span class="amount-val"><?php echo e(number_format($po->GrandTotal ?? 0, 2)); ?></span></td>
-                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower(str_replace(' ', '', $po->Status ?? 'draft'))); ?>"><?php echo e($po->Status ?? 'Draft'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower(str_replace(' ', '', $po->Status ?? 'draft'))); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($po->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '<?php echo e($po->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($poVO ? 6 : 7); ?>" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($poVO ? 6 : 7); ?>" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
 
@@ -774,15 +777,14 @@
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
-                    <?php echo e($level === 'supplier' ? 'My Invoices' : 'Invoices'); ?>
+                    <?php echo e($level === 'supplier' ? __('labels.my_invoices') : __('labels.invoices')); ?>
 
-                    <span class="cn">发票</span>
-                    <?php if($invVO): ?><span class="badge-sm badge-viewonly">VIEW ONLY</span><?php endif; ?>
+                    <?php if($invVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                 </div>
-                <?php if(!$invVO): ?><a href="/Buying/PurchaseInvoice" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
+                <?php if(!$invVO): ?><a href="/Buying/PurchaseInvoice" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>Invoice</th><th>Date</th><th class="hide-mobile">Supplier</th><th class="td-r">Amount</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.invoice')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><th class="td-r"><?php echo e(__('labels.amount')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="<?php echo e($invVO ? '' : 'row-click'); ?>" <?php if(!$invVO): ?> onclick="window.location='/Buying/PurchaseInvoice?open=<?php echo e($inv->ID); ?>'" <?php endif; ?>>
@@ -790,11 +792,11 @@
                     <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
                     <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
-                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($inv->Status ?? 'draft')); ?>"><?php echo e($inv->Status ?? 'Draft'); ?></span></td>
+                    <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($inv->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($inv->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '<?php echo e($inv->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="7" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="7" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
 
@@ -802,11 +804,11 @@
         <?php if(in_array($level, ['supplier', 'superuser'])): ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> <?php echo e($level === 'supplier' ? 'My Delivery Notes' : 'Delivery Notes'); ?> <span class="cn">送货单</span></div>
-                <a href="/Buying/DeliveryNote" class="view-all-link">View All <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> <?php echo e($level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes')); ?></div>
+                <a href="/Buying/DeliveryNote" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>SJ Code</th><th>Date</th><?php if($level === 'superuser'): ?><th class="hide-mobile">Supplier</th><?php endif; ?><th class="td-c">Items</th><th class="td-c">Status</th><th>Progress</th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.sj_code')); ?></th><th><?php echo e(__('labels.date')); ?></th><?php if($level === 'superuser'): ?><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><?php endif; ?><th class="td-c"><?php echo e(__('labels.items')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentSJ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sj): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open=<?php echo e($sj->ID); ?>'">
@@ -816,14 +818,14 @@
                     <td class="td-c"><?php echo e($sj->TotalItem ?? 0); ?></td>
                     <td class="td-c">
                         <?php $sjSts = strtolower($sj->Status ?? 'draft'); ?>
-                        <?php if($sjSts === 'received'): ?><span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> Confirmed</span>
-                        <?php elseif($sjSts === 'submitted'): ?><span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> Transit</span>
-                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> Draft</span><?php endif; ?>
+                        <?php if($sjSts === 'received'): ?><span class="badge-sm badge-received"><i class="fa-solid fa-circle-check fa-2xs"></i> <?php echo e(__('labels.confirmed')); ?></span>
+                        <?php elseif($sjSts === 'submitted'): ?><span class="badge-sm badge-submitted"><i class="fa-solid fa-truck fa-2xs"></i> <?php echo e(__('labels.transit')); ?></span>
+                        <?php else: ?><span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.badge_draft')); ?></span><?php endif; ?>
                     </td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '<?php echo e($sj->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($level === 'superuser' ? 7 : 6); ?>" class="dash-empty">No data</td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($level === 'superuser' ? 7 : 6); ?>" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
         <?php endif; ?>

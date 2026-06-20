@@ -52,6 +52,9 @@
         get_items:      "{{ __('labels.get_items') }}",
         ok:             "{{ __('labels.ok') }}",
         yes_remove:     "{{ __('labels.yes_remove') }}",
+        purchase_order:     "{{ __('labels.purchase_order') }}",
+        purchase_invoice:     "{{ __('labels.purchase_invoice') }}",
+        ph_optional:     "{{ __('labels.ph_optional') }}",
 
         // ── Messages / Swal ──────────────────────────────────
         success:            "{{ __('messages.title_success') }}",
@@ -94,6 +97,7 @@
         final_selection_msg:  "{{ __('messages.final_selection_msg') }}",
         multiple_email_msg:  "{{ __('messages.multiple_email_msg') }}",
         email_notif_msg:  "{{ __('messages.email_notif_msg') }}",
+        confirm_sj_be_received:  "{{ __('messages.confirm_sj_be_received') }}",
         submit_send_email:  "{{ __('labels.submit_send_email') }}",
 
         // ── Result Titles ────────────────────────────────────
@@ -130,6 +134,7 @@
         currency_req:    "{{ __('messages.currency_req') }}",
         price_req:    "{{ __('messages.price_req') }}",
         supplier_req:    "{{ __('messages.supplier_req') }}",
+        please_select_item:    "{{ __('messages.please_select_item') }}",
 
 
         // ─── Batch 2 (auto-added) ───
@@ -160,6 +165,8 @@
         item_discount:           "{{ __('labels.item_discount') }}",
         addtl_discount:          "{{ __('labels.addtl_discount') }}",
         total_items:             "{{ __('labels.total_items') }}",
+        total:             "{{ __('labels.total') }}",
+        received_by:             "{{ __('labels.received_by') }}",
         manual:                  "{{ __('labels.manual') }}",
         lost:                    "{{ __('labels.lost') }}",
         in_use:                  "{{ __('labels.in_use') }}",
@@ -244,8 +251,12 @@
         loading_po_details:      "{{ __('labels.loading_po_details') }}",
         failed_to_load:          "{{ __('labels.failed_to_load') }}",
         error_loading_data:      "{{ __('labels.error_loading_data') }}",
+        loading_data:      "{{ __('labels.loading_data') }}",
         not_yet:                 "{{ __('labels.not_yet') }}",
         done:                    "{{ __('labels.done') }}",
+        items_from:                    "{{ __('labels.items_from') }}",
+        cannot_be_added:                    "{{ __('labels.cannot_be_added') }}",
+        items_added:                    "{{ __('labels.items_added') }}",
         items_incomplete_full:   "{{ __('messages.items_incomplete_full') }}",
         nothing_selected:        "{{ __('messages.nothing_selected') }}",
         name_required:           "{{ __('messages.name_required') }}",
@@ -256,6 +267,10 @@
         asset_already_disposed:  "{{ __('messages.asset_already_disposed') }}",
         all_items_generated:     "{{ __('messages.all_items_generated') }}",
         confirm_submit_send_email: "{{ __('messages.confirm_submit_send_email') }}",
+        po_cannot_combine_inv_sj: "{{ __('messages.po_cannot_combine_inv_sj') }}",
+        inv_cannot_combine_po_sj: "{{ __('messages.inv_cannot_combine_po_sj') }}",
+        sj_already_contain_items: "{{ __('messages.sj_already_contain_items') }}",
+        no_items_available: "{{ __('messages.no_items_available') }}",
     };
 </script>
 

@@ -52,6 +52,9 @@
         get_items:      "<?php echo e(__('labels.get_items')); ?>",
         ok:             "<?php echo e(__('labels.ok')); ?>",
         yes_remove:     "<?php echo e(__('labels.yes_remove')); ?>",
+        purchase_order:     "<?php echo e(__('labels.purchase_order')); ?>",
+        purchase_invoice:     "<?php echo e(__('labels.purchase_invoice')); ?>",
+        ph_optional:     "<?php echo e(__('labels.ph_optional')); ?>",
 
         // ── Messages / Swal ──────────────────────────────────
         success:            "<?php echo e(__('messages.title_success')); ?>",
@@ -94,6 +97,7 @@
         final_selection_msg:  "<?php echo e(__('messages.final_selection_msg')); ?>",
         multiple_email_msg:  "<?php echo e(__('messages.multiple_email_msg')); ?>",
         email_notif_msg:  "<?php echo e(__('messages.email_notif_msg')); ?>",
+        confirm_sj_be_received:  "<?php echo e(__('messages.confirm_sj_be_received')); ?>",
         submit_send_email:  "<?php echo e(__('labels.submit_send_email')); ?>",
 
         // ── Result Titles ────────────────────────────────────
@@ -130,6 +134,7 @@
         currency_req:    "<?php echo e(__('messages.currency_req')); ?>",
         price_req:    "<?php echo e(__('messages.price_req')); ?>",
         supplier_req:    "<?php echo e(__('messages.supplier_req')); ?>",
+        please_select_item:    "<?php echo e(__('messages.please_select_item')); ?>",
 
 
         // ─── Batch 2 (auto-added) ───
@@ -160,6 +165,8 @@
         item_discount:           "<?php echo e(__('labels.item_discount')); ?>",
         addtl_discount:          "<?php echo e(__('labels.addtl_discount')); ?>",
         total_items:             "<?php echo e(__('labels.total_items')); ?>",
+        total:             "<?php echo e(__('labels.total')); ?>",
+        received_by:             "<?php echo e(__('labels.received_by')); ?>",
         manual:                  "<?php echo e(__('labels.manual')); ?>",
         lost:                    "<?php echo e(__('labels.lost')); ?>",
         in_use:                  "<?php echo e(__('labels.in_use')); ?>",
@@ -244,8 +251,12 @@
         loading_po_details:      "<?php echo e(__('labels.loading_po_details')); ?>",
         failed_to_load:          "<?php echo e(__('labels.failed_to_load')); ?>",
         error_loading_data:      "<?php echo e(__('labels.error_loading_data')); ?>",
+        loading_data:      "<?php echo e(__('labels.loading_data')); ?>",
         not_yet:                 "<?php echo e(__('labels.not_yet')); ?>",
         done:                    "<?php echo e(__('labels.done')); ?>",
+        items_from:                    "<?php echo e(__('labels.items_from')); ?>",
+        cannot_be_added:                    "<?php echo e(__('labels.cannot_be_added')); ?>",
+        items_added:                    "<?php echo e(__('labels.items_added')); ?>",
         items_incomplete_full:   "<?php echo e(__('messages.items_incomplete_full')); ?>",
         nothing_selected:        "<?php echo e(__('messages.nothing_selected')); ?>",
         name_required:           "<?php echo e(__('messages.name_required')); ?>",
@@ -256,6 +267,10 @@
         asset_already_disposed:  "<?php echo e(__('messages.asset_already_disposed')); ?>",
         all_items_generated:     "<?php echo e(__('messages.all_items_generated')); ?>",
         confirm_submit_send_email: "<?php echo e(__('messages.confirm_submit_send_email')); ?>",
+        po_cannot_combine_inv_sj: "<?php echo e(__('messages.po_cannot_combine_inv_sj')); ?>",
+        inv_cannot_combine_po_sj: "<?php echo e(__('messages.inv_cannot_combine_po_sj')); ?>",
+        sj_already_contain_items: "<?php echo e(__('messages.sj_already_contain_items')); ?>",
+        no_items_available: "<?php echo e(__('messages.no_items_available')); ?>",
     };
 </script>
 

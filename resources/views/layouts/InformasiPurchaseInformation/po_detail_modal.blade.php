@@ -182,7 +182,7 @@
                     </div>
                     <div class="po-modal-meta-item" id="poModalInvWrap">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
-                        Invoice: <span id="poModalInvStatus"></span>
+                        {{ __('labels.invoice') }}: <span id="poModalInvStatus"></span>
                     </div>
                 </div>
             </div>
@@ -194,19 +194,19 @@
         <div class="po-modal-body" id="poModalBody">
             <div class="po-modal-loading">
                 <i class="fa-solid fa-spinner fa-spin"></i>
-                <span>Loading PO details...</span>
+                <span>{{ __('labels.loading_po_details') }}</span>
             </div>
         </div>
 
         <div class="po-modal-foot" id="poModalFoot" style="display:none;">
             <div class="po-modal-foot-left">
                 <button class="po-btn" onclick="printPOFromModal()">
-                    <i class="fa-solid fa-print"></i> Print
+                    <i class="fa-solid fa-print"></i> {{ __('labels.print') }}
                 </button>
             </div>
             @if($level === 'supplier')
             <button class="po-btn po-btn-primary" id="poModalCreateInv" onclick="createInvoiceFromPO()" style="display:none;">
-                <i class="fa-solid fa-file-invoice-dollar"></i> Create Invoice
+                <i class="fa-solid fa-file-invoice-dollar"></i> {{ __('labels.create_invoice') }}
             </button>
             @endif
         </div>
@@ -223,7 +223,7 @@ function openPOModal(poId) {
     var foot    = document.getElementById('poModalFoot');
 
     // Reset & show loading
-    body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading PO details...</span></div>';
+    body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-spinner fa-spin"></i><span>{{ __('labels.loading_po_details') }}</span></div>';
     foot.style.display = 'none';
     overlay.classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -235,7 +235,7 @@ function openPOModal(poId) {
         dataType: 'JSON',
         success: function(res) {
             if (!res.success) {
-                body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-circle-exclamation"></i><span>Failed to load</span></div>';
+                body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-circle-exclamation"></i><span>{{ __('labels.failed_to_load') }}</span></div>';
                 return;
             }
 
@@ -252,13 +252,13 @@ function openPOModal(poId) {
             var createBtn = document.getElementById('poModalCreateInv');
 
             if (po.invoice_status === 'full') {
-                invStatus.innerHTML = '<span class="po-inv-status po-inv-done"><i class="fa-solid fa-circle-check fa-2xs"></i> All Invoiced (' + po.invoiced_items + '/' + po.total_items + ')</span>';
+                invStatus.innerHTML = '<span class="po-inv-status po-inv-done"><i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.all_invoiced') }} (' + po.invoiced_items + '/' + po.total_items + ')</span>';
                 if (createBtn) createBtn.style.display = 'none';
             } else if (po.invoice_status === 'partial') {
-                invStatus.innerHTML = '<span class="po-inv-status" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-circle-half-stroke fa-2xs"></i> Partial (' + po.invoiced_items + '/' + po.total_items + ')</span>';
+                invStatus.innerHTML = '<span class="po-inv-status" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-circle-half-stroke fa-2xs"></i> {{ __('labels.partial') }} (' + po.invoiced_items + '/' + po.total_items + ')</span>';
                 if (createBtn) createBtn.style.display = '';
             } else {
-                invStatus.innerHTML = '<span class="po-inv-status po-inv-none"><i class="fa-solid fa-clock fa-2xs"></i> Not yet</span>';
+                invStatus.innerHTML = '<span class="po-inv-status po-inv-none"><i class="fa-solid fa-clock fa-2xs"></i> {{ __('labels.not_yet') }}</span>';
                 if (createBtn) createBtn.style.display = '';
             }
 
@@ -267,14 +267,14 @@ function openPOModal(poId) {
 
             // Remarks
             if (po.Remarks) {
-                html += '<div class="po-section-label"><i class="fa-solid fa-message"></i> Remarks</div>';
+                html += '<div class="po-section-label"><i class="fa-solid fa-message"></i> {{ __('labels.remarks') }}</div>';
                 html += '<div class="po-remarks-box">' + escHtml(po.Remarks) + '</div>';
             }
 
             // Items table
             // Items table — dengan kolom invoice status per item
             html += '<div class="po-items-wrap"><table class="po-items-tbl">';
-            html += '<thead><tr><th>#</th><th>Item</th><th class="td-c">Qty</th><th class="td-r">Price</th><th class="td-r">Total</th><th class="td-c">Invoice</th></tr></thead>';
+            html += '<thead><tr><th>#</th><th>{{ __('labels.item') }}</th><th class="td-c">{{ __('labels.qty') }}</th><th class="td-r">{{ __('labels.price') }}</th><th class="td-r">{{ __('labels.total') }}</th><th class="td-c">{{ __('labels.invoice') }}</th></tr></thead>';
             html += '<tbody>';
 
             var grandTotal = 0;
@@ -299,9 +299,9 @@ function openPOModal(poId) {
 
                 // Invoice status per item
                 if (it.is_invoiced) {
-                    html += '<td class="td-c"><span style="font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;background:#d1fae5;color:#065f46;"><i class="fa-solid fa-check fa-2xs"></i> Done</span></td>';
+                    html += '<td class="td-c"><span style="font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;background:#d1fae5;color:#065f46;"><i class="fa-solid fa-check fa-2xs"></i> {{ __('labels.done') }}</span></td>';
                 } else {
-                    html += '<td class="td-c"><span style="font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;background:#fff0e0;color:#854f0b;"><i class="fa-solid fa-clock fa-2xs"></i> Pending</span></td>';
+                    html += '<td class="td-c"><span style="font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;background:#fff0e0;color:#854f0b;"><i class="fa-solid fa-clock fa-2xs"></i> {{ __('labels.pending') }}</span></td>';
                 }
                 html += '</tr>';
             }
@@ -309,15 +309,15 @@ function openPOModal(poId) {
 
             // Summary
             html += '<div class="po-summary">';
-            html += '<div class="po-summary-row"><span class="po-summary-label">Total Items</span><span class="po-summary-val">' + items.length + '</span></div>';
-            html += '<div class="po-summary-row po-summary-grand"><span class="po-summary-label">Grand Total</span><span class="po-summary-val">' + formatNum(grandTotal, 2) + '</span></div>';
+            html += '<div class="po-summary-row"><span class="po-summary-label">{{ __('labels.total_items') }}</span><span class="po-summary-val">' + items.length + '</span></div>';
+            html += '<div class="po-summary-row po-summary-grand"><span class="po-summary-label">{{ __('labels.grand_total') }}</span><span class="po-summary-val">' + formatNum(grandTotal, 2) + '</span></div>';
             html += '</div>';
 
             body.innerHTML = html;
             foot.style.display = '';
         },
         error: function(xhr) {
-            body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-circle-exclamation" style="color:#ef4444;"></i><span>Error loading data</span></div>';
+            body.innerHTML = '<div class="po-modal-loading"><i class="fa-solid fa-circle-exclamation" style="color:#ef4444;"></i><span>{{ __('labels.error_loading_data') }}</span></div>';
         }
     });
 }

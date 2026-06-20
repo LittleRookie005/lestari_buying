@@ -30,9 +30,9 @@ class TimelineController extends Controller
 
         // Title & subtitle dari item pertama
         $first = $timeline[0] ?? null;
-        $title    = $first ? ($first['label'] . ' — ' . ($first['code'] ?? $id)) : 'Timeline';
-        $subtitle = $first && $first['date'] 
-            ? 'Created By: ' . \Carbon\Carbon::parse($first['date'])->format('d M Y')
+        $title    = $first ? ($first['label'] . ' — ' . ($first['code'] ?? $id)) : __('labels.document_timeline');
+        $subtitle = $first && $first['date']
+            ? __('labels.created_by') . ': ' . \Carbon\Carbon::parse($first['date'])->format('d M Y')
             : '';
 
         return response()->json([

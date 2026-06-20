@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Packing List - {{ $Header->SW ?? '' }}</title>
+    <title>{{ __('labels.packing_list') }} - {{ $Header->SW ?? '' }}</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Courier New',Courier,monospace;font-size:12px;color:#000;background:#fff;}
@@ -99,24 +99,23 @@
 
     {{-- Title --}}
     <div class="title-row">
-        <h1>Packing List</h1>
-        <div class="cn">装箱单</div>
+        <h1>{{ __('labels.packing_list') }}</h1>
     </div>
 
-    <div class="no-price">※ This document contains no pricing information / 本文件不含价格信息 ※</div>
+    <div class="no-price">※ {{ __('labels.no_pricing_info') }} ※</div>
 
     {{-- Doc Info --}}
     <table class="info-tbl">
         <tr>
-            <td class="lbl">No. Document</td>
+            <td class="lbl">{{ __('labels.doc_no') }}</td>
             <td class="sep">:</td>
             <td class="val">{{ $Header->SW ?? '-' }}</td>
-            <td class="lbl">Date / 日期</td>
+            <td class="lbl">{{ __('labels.date') }}</td>
             <td class="sep">:</td>
             <td class="val">{{ $Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d-M-Y') : '-' }}</td>
         </tr>
         <tr>
-            <td class="lbl">Supplier / 供应商</td>
+            <td class="lbl">{{ __('labels.supplier') }}</td>
             <td class="sep">:</td>
             <td class="val" colspan="4" style="font-weight:700;">{{ $Header->Supplier ?? '-' }}</td>
         </tr>
@@ -126,10 +125,10 @@
     <table class="itbl">
         <thead>
             <tr>
-                <th style="width:24px;">No</th>
-                <th style="min-width:140px;text-align:left;">Product / 产品</th>
-                <th style="width:55px;">Qty<br>数量</th>
-                <th style="width:36px;">UOM</th>
+                <th style="width:24px;">{{ __('labels.no') }}</th>
+                <th style="min-width:140px;text-align:left;">{{ __('labels.product') }}</th>
+                <th style="width:55px;">{{ __('labels.qty') }}</th>
+                <th style="width:36px;">{{ __('labels.uom') }}</th>
                 {{-- <th style="width:45px;">Ctn<br>箱数</th>
                 <th style="width:80px;">Ctn Size (cm)<br>箱尺寸</th>
                 <th style="width:55px;">G.W (kg)<br>毛重</th>
@@ -165,7 +164,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="c" colspan="2" style="text-align:right;">TOTAL :</td>
+                <td class="c" colspan="2" style="text-align:right;">{{ __('labels.total') }} :</td>
                 <td class="r">{{ number_format($tQ, 0) }}</td>
                 {{-- <td></td>
                 <td class="c">{{ $tC ?: '-' }}</td>
@@ -179,7 +178,7 @@
 
     {{-- Remarks --}}
     <div class="rmk">
-        <div class="rmk-lbl">Remarks / 备注 :</div>
+        <div class="rmk-lbl">{{ __('labels.remarks') }} :</div>
         {{ $Header->Remarks ?: '-' }}
     </div>
 
@@ -187,17 +186,17 @@
     <table class="sig-tbl">
         <tr>
             <td>
-                <div class="sig-lbl">Prepared By <span class="sig-lbl-cn">制单人</span></div>
+                <div class="sig-lbl">{{ __('labels.prepared_by') }}</div>
                 <div class="sig-line"></div>
                 <div class="sig-name">{{ $Header->UserName ?? session('UserEntry') ?? '' }}</div>
             </td>
             <td>
-                <div class="sig-lbl">Checked By <span class="sig-lbl-cn">审核人</span></div>
+                <div class="sig-lbl">{{ __('labels.checked_by') }}</div>
                 <div class="sig-line"></div>
                 <div class="sig-name"></div>
             </td>
             <td>
-                <div class="sig-lbl">Received By <span class="sig-lbl-cn">收货人</span></div>
+                <div class="sig-lbl">{{ __('labels.received_by') }}</div>
                 <div class="sig-line"></div>
                 <div class="sig-name"></div>
             </td>
@@ -206,8 +205,8 @@
 
     {{-- Footer --}}
     <div class="ftr">
-        <div>Printed: {{ now()->format('d-M-Y H:i') }} | {{ $Header->SW ?? '' }}</div>
-        <div>Page 1 of 1</div>
+        <div>{{ __('labels.printed') }}: {{ now()->format('d-M-Y H:i') }} | {{ $Header->SW ?? '' }}</div>
+        <div>{{ __('labels.page_x_of_y', ['current' => 1, 'total' => 1]) }}</div>
     </div>
 
 </div>

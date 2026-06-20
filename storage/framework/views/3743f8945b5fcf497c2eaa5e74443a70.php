@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice <?php echo e($Header->code_inv); ?></title>
+    <title><?php echo e(__('labels.invoice')); ?> <?php echo e($Header->code_inv); ?></title>
     <style>
         @page {
             size: A4;
@@ -332,16 +332,15 @@
     
     <div class="inv-header">
         <div class="inv-brand">
-            <h1>PURCHASE INVOICE</h1>
-            <div class="sub">采购发票 · Purchase Invoice Document</div>
+            <h1><?php echo e(__('labels.purchase_invoice')); ?></h1>
         </div>
         <div class="inv-meta">
             <div class="inv-code"><span>#</span> <?php echo e($Header->code_inv); ?></div>
             <div>
                 <?php if($Header->Status === 'Sent'): ?>
-                    <span class="inv-status status-sent">● Sent 已发送</span>
+                    <span class="inv-status status-sent">● <?php echo e(__('labels.badge_sent')); ?></span>
                 <?php else: ?>
-                    <span class="inv-status status-draft">● Draft 草稿</span>
+                    <span class="inv-status status-draft">● <?php echo e(__('labels.badge_draft')); ?></span>
                 <?php endif; ?>
             </div>
         </div>
@@ -350,45 +349,45 @@
     
     <div class="info-grid">
         <div class="info-block">
-            <div class="info-label">Supplier 供应商</div>
+            <div class="info-label"><?php echo e(__('labels.supplier')); ?></div>
             <div class="info-val supplier"><?php echo e($Header->Supplier); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Invoice Date 发票日期</div>
+            <div class="info-label"><?php echo e(__('labels.invoice_date')); ?></div>
             <div class="info-val"><?php echo e(\Carbon\Carbon::parse($Header->TransDate)->format('d M Y')); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Currency 货币</div>
+            <div class="info-label"><?php echo e(__('labels.currency')); ?></div>
             <div class="info-val"><?php echo e($Header->Currency); ?> @ <?php echo e(number_format($Header->ExchangeRate, 2)); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Due Date 到期日</div>
+            <div class="info-label"><?php echo e(__('labels.due_date')); ?></div>
             <div class="info-val"><?php echo e(\Carbon\Carbon::parse($Header->DueDate)->format('d M Y')); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Payment Terms 付款方式</div>
+            <div class="info-label"><?php echo e(__('labels.payment_terms')); ?></div>
             <div class="info-val"><?php echo e($Header->PaymentTerm ?? '-'); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Created By 创建者</div>
+            <div class="info-label"><?php echo e(__('labels.created_by')); ?></div>
             <div class="info-val"><?php echo e($Header->UserName); ?></div>
         </div>
     </div>
 
     
-    <div class="sec-title">Items 项目明细</div>
+    <div class="sec-title"><?php echo e(__('labels.items')); ?></div>
     <table class="items-tbl">
         <thead>
             <tr>
-                <th style="width:28px">No</th>
-                <th style="width:64px">Ref</th>
-                <th>Photo 照片</th>
-                <th>Product 产品</th>
-                <th class="c" style="width:48px">Qty</th>
-                <th class="c" style="width:38px">UOM</th>
-                <th class="r" style="width:70px">Price</th>
-                <th class="r" style="width:64px">Disc</th>
-                <th class="r" style="width:80px">Total</th>
+                <th style="width:28px"><?php echo e(__('labels.no')); ?></th>
+                <th style="width:64px"><?php echo e(__('labels.ref')); ?></th>
+                <th><?php echo e(__('labels.photo')); ?></th>
+                <th><?php echo e(__('labels.product')); ?></th>
+                <th class="c" style="width:48px"><?php echo e(__('labels.qty')); ?></th>
+                <th class="c" style="width:38px"><?php echo e(__('labels.uom')); ?></th>
+                <th class="r" style="width:70px"><?php echo e(__('labels.price')); ?></th>
+                <th class="r" style="width:64px"><?php echo e(__('labels.disc')); ?></th>
+                <th class="r" style="width:80px"><?php echo e(__('labels.total')); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -412,7 +411,7 @@
                                 style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0;margin:1px;">
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     <?php else: ?>
-                        <span style="font-size:9px;color:#cbd5e1;">No Photo</span>
+                        <span style="font-size:9px;color:#cbd5e1;"><?php echo e(__('labels.no_photo')); ?></span>
                     <?php endif; ?>
                 </td>
                 <td>
@@ -437,14 +436,14 @@
     
     <?php if(count($charges) > 0): ?>
     <div class="charges-section">
-        <div class="sec-title" style="color:#ea580c;border-color:#ea580c;">Additional Charges 附加费用</div>
+        <div class="sec-title" style="color:#ea580c;border-color:#ea580c;"><?php echo e(__('labels.additional_charges')); ?></div>
         <table class="charges-tbl">
             <thead>
                 <tr>
-                    <th style="width:28px">No</th>
-                    <th>Description 描述</th>
-                    <th class="r" style="width:100px">Amount 金额</th>
-                    <th style="width:120px">Note 备注</th>
+                    <th style="width:28px"><?php echo e(__('labels.no')); ?></th>
+                    <th><?php echo e(__('labels.description')); ?></th>
+                    <th class="r" style="width:100px"><?php echo e(__('labels.amount')); ?></th>
+                    <th style="width:120px"><?php echo e(__('labels.note')); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -471,42 +470,42 @@
     <div class="summary-wrap">
         <div class="summary-box">
             <div class="sum-row">
-                <span class="lbl">Subtotal 小计</span>
+                <span class="lbl"><?php echo e(__('labels.subtotal')); ?></span>
                 <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->SubTotal, 2)); ?></span>
             </div>
             <?php if($Header->DiscountAmount > 0): ?>
             <div class="sum-row discount">
-                <span class="lbl">Item Discount 项目折扣</span>
+                <span class="lbl"><?php echo e(__('labels.item_discount')); ?></span>
                 <span class="val">- <?php echo e(number_format($Header->DiscountAmount, 2)); ?></span>
             </div>
             <div class="sum-row">
-                <span class="lbl">Net Total 净额</span>
+                <span class="lbl"><?php echo e(__('labels.net_total')); ?></span>
                 <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($netTotal, 2)); ?></span>
             </div>
             <?php endif; ?>
             <?php if(($Header->DiscountGlobal ?? 0) > 0): ?>
             <div class="sum-row discount">
-                <span class="lbl">Addtl. Discount 额外折扣</span>
+                <span class="lbl"><?php echo e(__('labels.addtl_discount')); ?></span>
                 <span class="val">- <?php echo e(number_format($Header->DiscountGlobal, 2)); ?></span>
             </div>
             <?php endif; ?>
             <?php if($Header->ChargesTotal > 0): ?>
             <div class="sum-row charges">
-                <span class="lbl">Charges 附加费</span>
+                <span class="lbl"><?php echo e(__('labels.charges')); ?></span>
                 <span class="val">+ <?php echo e(number_format($Header->ChargesTotal, 2)); ?></span>
             </div>
             <?php endif; ?>
             <div class="sum-row grand">
-                <span class="lbl">GRAND TOTAL 总计</span>
+                <span class="lbl"><?php echo e(__('labels.grand_total')); ?></span>
                 <span class="val"><?php echo e($Header->Currency); ?> <?php echo e(number_format($Header->GrandTotal, 2)); ?></span>
             </div>
         </div>
-    </div>    
+    </div>
 
     
     <?php if($Header->Remarks): ?>
     <div class="remarks-box">
-        <div class="rlbl">Remarks 备注</div>
+        <div class="rlbl"><?php echo e(__('labels.remarks')); ?></div>
         <div class="rtxt"><?php echo e($Header->Remarks); ?></div>
     </div>
     <?php endif; ?>
@@ -515,24 +514,24 @@
     <div class="inv-footer">
         <div class="sig-block">
             <div class="sig-line"></div>
-            <div class="sig-label">Prepared By 编制人</div>
+            <div class="sig-label"><?php echo e(__('labels.prepared_by')); ?></div>
             
             <div class="sig-name">&nbsp;</div>
         </div>
         <div class="sig-block">
             <div class="sig-line"></div>
-            <div class="sig-label">Approved By 审批人</div>
+            <div class="sig-label"><?php echo e(__('labels.approved_by')); ?></div>
             <div class="sig-name">&nbsp;</div>
         </div>
         <div class="sig-block">
             <div class="sig-line"></div>
-            <div class="sig-label">Received By 接收人</div>
+            <div class="sig-label"><?php echo e(__('labels.received_by')); ?></div>
             <div class="sig-name">&nbsp;</div>
         </div>
     </div>
 
     <div class="footer-note">
-        This document is generated by ERP System · <?php echo e($Header->code_inv); ?> · Printed <?php echo e(now()->format('d M Y H:i')); ?>
+        <?php echo e(__('labels.computer_generated')); ?> · <?php echo e($Header->code_inv); ?> · <?php echo e(__('labels.printed')); ?> <?php echo e(now()->format('d M Y H:i')); ?>
 
     </div>
 </div>

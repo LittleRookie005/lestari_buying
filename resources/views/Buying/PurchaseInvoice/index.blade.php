@@ -1,13 +1,15 @@
-<?php $title = 'Purchase Invoice 发票'; ?>
 @extends('layouts.app')
+<?php 
+    $title =  __('labels.purchase_invoice');
+?>
 @section('title', $title)
 
 @section('Dashboard')
-    <h2 class="m-0">{{ $title }}</h2>
+    <h2 class="m-0">{{ __('labels.purchase_invoice') }}</h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
-        <li class="breadcrumb-item active">{{ $title }}</li>
+        <li class="breadcrumb-item"><a href="/">{{ __('labels.home') }}</a></li>
+        <li class="breadcrumb-item">{{ __('labels.buying') }}</li>
+        <li class="breadcrumb-item active">{{ __('labels.purchase_invoice') }}</li>
     </ol>
 @endsection
 
@@ -353,11 +355,11 @@ function klikAddPI() {
                 $('.pi-index-wrap').addClass('d-none');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                Swal.fire({ icon:'error', title:'Error 错误', text: res.message });
+                Swal.fire({ icon:'error', title:'{{ __('messages.title_error') }}', text: res.message });
             }
         },
         error(xhr) {
-            Swal.fire({ icon:'error', title:'Error 错误', text: xhr?.responseJSON?.message ?? 'Server Error 服务器错误' });
+            Swal.fire({ icon:'error', title:'{{ __('messages.title_error') }}', text: xhr?.responseJSON?.message ?? '{{ __('messages.server_error') }}' });
         }
     });
 }
@@ -376,11 +378,11 @@ function klikProses(id_inv) {
                 $('.pi-index-wrap').addClass('d-none');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                Swal.fire({ icon:'error', title:'Error 错误', text: res.message });
+                Swal.fire({ icon:'error', title:'{{ __('messages.title_error') }}', text: res.message });
             }
         },
         error(xhr) {
-            Swal.fire({ icon:'error', title:'Error 错误', text: xhr?.responseJSON?.message ?? 'Server Error 服务器错误' });
+            Swal.fire({ icon:'error', title:'{{ __('messages.title_error') }}', text: xhr?.responseJSON?.message ?? '{{ __('messages.server_error') }}' });
         }
     });
 }

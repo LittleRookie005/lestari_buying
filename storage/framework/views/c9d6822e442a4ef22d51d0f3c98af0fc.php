@@ -5,7 +5,7 @@
             <li class="menu-item active">
                 <a href="<?php echo e(route('dashboard.index')); ?>" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-smart-home"></i>
-                    <div data-i18n="Dashboards">Dashboards</div>
+                    <div><?php echo e(__('labels.dashboards')); ?></div>
                 </a>
             </li>
 
@@ -15,7 +15,7 @@
             <li class="menu-item">
                 <a href="javascript:void(0)" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                    <div data-i18n="Buying">Buying</div>
+                    <div><?php echo e(__('labels.buying')); ?></div>
                 </a>
 
                 <ul class="menu-sub">
@@ -23,99 +23,99 @@
                         <li class="menu-item">
                             <a href="/Buying/SupplierOffer" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-report-money"></i>
-                                <div>Purchase Information</div>
+                                <div><?php echo e(__('labels.purchase_information')); ?></div>
                             </a>
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/RPIFinal" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-circle-check"></i>
-                                <div>Purchase Information Final</div>
+                                <div><?php echo e(__('labels.purchase_information_final')); ?></div>
                             </a>
                         </li>                               
                         <li class="menu-item">
                             <a href="/Buying/Quotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-invoice"></i>
-                                <div>Quotation</div>
+                                <div><?php echo e(__('labels.quotation')); ?></div>
                             </a>
                         </li>   
                         <li class="menu-item">
                             <a href="/Buying/DeliveryNote" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
-                                <div>Delivery Note</div>
+                                <div><?php echo e(__('labels.delivery_note')); ?></div>
                             </a>
                         </li>                            
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInvoice" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-dollar"></i>
-                                <div>Purchase Invoice</div>
+                                <div><?php echo e(__('labels.purchase_invoice')); ?></div>
                             </a>
                         </li>                                               
                     <?php elseif(session('LevelUser') == 'Admin Pembelian'): ?>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-message-question"></i>
-                                <div>Purchase Information</div>
+                                <div><?php echo e(__('labels.purchase_information')); ?></div>
                             </a>
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/RequestQuotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-send"></i>
-                                <div>Request Quotation</div>
+                                <div><?php echo e(__('labels.request_quotation')); ?></div>
                             </a>
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseOrder" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                                <div>Purchase Order</div>
+                                <div><?php echo e(__('labels.purchase_order')); ?></div>
                             </a>
                         </li>
                     <?php else: ?>                
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-message-question"></i>
-                                <div>Purchase Information</div>
+                                <div><?php echo e(__('labels.purchase_information')); ?></div>
                             </a>
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/SupplierOffer" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-report-money"></i>
-                                <div>Supplier Offer</div>
+                                <div><?php echo e(__('labels.supplier_offer')); ?></div>
                             </a>
                         </li>
                         <li class="menu-item">
                             <a href="/Buying/RPIFinal" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-circle-check"></i>
-                                <div>Purchase Information Final</div>
+                                <div><?php echo e(__('labels.purchase_information_final')); ?></div>
                             </a>
                         </li>                        
                         <li class="menu-item">
                             <a href="/Buying/RequestQuotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-send"></i>
-                                <div>Request Quotation</div>
+                                <div><?php echo e(__('labels.request_quotation')); ?></div>
                             </a>
                         </li>                        
                         <li class="menu-item">
                             <a href="/Buying/Quotation" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-invoice"></i>
-                                <div>Quotation</div>
+                                <div><?php echo e(__('labels.quotation')); ?></div>
                             </a>
                         </li>    
                         <li class="menu-item">
                             <a href="/Buying/PurchaseOrder" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                                <div>Purchase Order</div>
+                                <div><?php echo e(__('labels.purchase_order')); ?></div>
                             </a>
                         </li>    
                         <li class="menu-item">
                             <a href="/Buying/DeliveryNote" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
-                                <div>Delivery Note</div>
+                                <div><?php echo e(__('labels.delivery_note')); ?></div>
                             </a>
                         </li>                         
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInvoice" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-dollar"></i>
-                                <div>Purchase Invoice</div>
+                                <div><?php echo e(__('labels.purchase_invoice')); ?></div>
                             </a>
                         </li>                                                             
                     <?php endif; ?>
@@ -127,14 +127,14 @@
                 <li class="menu-item">
                     <a href="javascript:void(0)" class="menu-link menu-toggle">
                         <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                        <div data-i18n="General Affair">General Affair</div>
+                        <div data-i18n="General Affair"><?php echo e(__('labels.general_affair')); ?></div>
                     </a>
 
                     <ul class="menu-sub">              
                         <li class="menu-item">
                             <a href="/GeneralAffair/AssetManagement" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-message-question"></i>
-                                <div>Asset Management</div>
+                                <div><?php echo e(__('labels.asset_management')); ?></div>
                             </a>
                         </li>                                                      
                     </ul>

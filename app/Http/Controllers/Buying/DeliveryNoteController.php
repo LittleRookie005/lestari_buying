@@ -417,16 +417,23 @@ class DeliveryNoteController extends Controller{
  
         $items = DB::table('surat_jalan_item as sji')
             ->join('unit as u', 'sji.Unit', '=', 'u.ID')
+            ->leftJoin('purchaseinvoice as pi', function ($join) {
+                $join->on('pi.ID', '=', 'sji.LinkID')
+                     ->where('sji.SourceType', '=', 'PI');
+            })
+            ->leftJoin('purchaseorder as po', 'po.ID', '=', 'sji.RefPO_ID')
             ->where('sji.IDM', $id)
             ->orderBy('sji.Ordinal')
             ->select(
                 'sji.*',
-                'u.SW as UnitSW'
+                'u.SW as UnitSW',
+                'pi.SW as PI_SW',
+                'po.SW as PO_SW'
             )
             ->get();
- 
+
         $verifyUrl = url('/scan/find/' . $Header->SW);
- 
+
         return view('Buying.DeliveryNote.print', compact('Header', 'items', 'verifyUrl'));
     }    
 

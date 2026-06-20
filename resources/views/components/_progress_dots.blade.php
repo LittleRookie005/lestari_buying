@@ -2,7 +2,7 @@
 @php
     $allSteps = ['PI','SO','PIF','RFQ','QTN','PO','INV','SJ','DONE'];
     $stepLabels = ['PI'=>'P','SO'=>'S','PIF'=>'F','RFQ'=>'R','QTN'=>'Q','PO'=>'O','INV'=>'I','SJ'=>'S','DONE'=>'✓'];
-    $stepNames = ['PI'=>'Purchase Info','SO'=>'PI Supplier','PIF'=>'RPI Final','RFQ'=>'RFQ','QTN'=>'Quotation','PO'=>'PO','INV'=>'Invoice','SJ'=>'Surat Jalan','DONE'=>'Selesai'];
+    $stepNames = ['PI'=>__('labels.purchase_info'),'SO'=>__('labels.purchase_info_supplier'),'PIF'=>__('labels.rpi_final'),'RFQ'=>__('labels.rfq'),'QTN'=>__('labels.quotation'),'PO'=>__('labels.po'),'INV'=>__('labels.invoice'),'SJ'=>__('labels.delivery_note'),'DONE'=>__('labels.done')];
     $module = $module ?? 'PI';
     $lastStep = $lastStep ?? $module;
     $startIdx = array_search($module, $allSteps) ?: 0;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delivery Note - <?php echo e($Header->SW ?? ''); ?></title>
+    <title><?php echo e(__('labels.delivery_note')); ?> - <?php echo e($Header->SW ?? ''); ?></title>
 
     <style>
         /* ── Reset & Base ── */
@@ -331,8 +331,7 @@
     
     <div class="doc-title-bar">
         <div>
-            <span class="doc-title">Delivery Note</span>
-            <span class="doc-title-cn">送货单</span>
+            <span class="doc-title"><?php echo e(__('labels.delivery_note')); ?></span>
         </div>
         <div class="doc-code"><?php echo e($Header->SW ?? '-'); ?></div>
     </div>
@@ -340,20 +339,20 @@
     
     <div class="info-grid">
         <div class="info-block">
-            <div class="info-label">Delivery Note No. <span class="cn">送货单号</span></div>
+            <div class="info-label"><?php echo e(__('labels.delivery_note_no')); ?></div>
             <div class="info-value" style="font-family:'Courier New',monospace;letter-spacing:.5px;"><?php echo e($Header->SW ?? '-'); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">TransDate <span class="cn">日期</span></div>
+            <div class="info-label"><?php echo e(__('labels.date')); ?></div>
             <div class="info-value"><?php echo e($Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></div>
         </div>
         <div class="info-block">
-            <div class="info-label">Supplier <span class="cn">供应商</span></div>
+            <div class="info-label"><?php echo e(__('labels.supplier')); ?></div>
             <div class="info-value supplier"><?php echo e($Header->Supplier ?? '-'); ?></div>
         </div>
         
         <div class="info-block">
-            <div class="info-label">Delivery Address <span class="cn">送货地址</span></div>
+            <div class="info-label"><?php echo e(__('labels.delivery_address')); ?></div>
             <div class="info-value"><?php echo e($Header->DeliveryAddress ?: '-'); ?></div>
         </div>
         
@@ -363,13 +362,13 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th class="th-c" style="width:30px;">No</th>
-                <th class="th-c" style="width:70px;">Ref PI</th>
-                <th class="th-c" style="width:65px;">Ref PO</th>
-                <th class="th-l" style="min-width:140px;">Product / 产品</th>
-                <th class="th-r" style="width:65px;">Qty / 数量</th>
-                <th class="th-c" style="width:45px;">UOM</th>
-                <th class="th-l" style="min-width:100px;">Note / 备注</th>
+                <th class="th-c" style="width:30px;"><?php echo e(__('labels.no')); ?></th>
+                <th class="th-c" style="width:70px;"><?php echo e(__('labels.ref_pi')); ?></th>
+                <th class="th-c" style="width:65px;"><?php echo e(__('labels.ref_po')); ?></th>
+                <th class="th-l" style="min-width:140px;"><?php echo e(__('labels.product')); ?></th>
+                <th class="th-r" style="width:65px;"><?php echo e(__('labels.qty')); ?></th>
+                <th class="th-c" style="width:45px;"><?php echo e(__('labels.uom')); ?></th>
+                <th class="th-l" style="min-width:100px;"><?php echo e(__('labels.note')); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -379,11 +378,17 @@
             <tr>
                 <td class="td-c"><span class="item-no"><?php echo e($loop->iteration); ?></span></td>
                 <td class="td-c">
-                    <span class="ref-tag ref-pi">PI #<?php echo e($item->LinkID); ?>-<?php echo e($item->LinkOrd); ?></span>
+                    <?php if($item->SourceType === 'PI' && $item->PI_SW): ?>
+                        <span class="ref-tag ref-pi"><?php echo e($item->PI_SW); ?></span>
+                        <div class="product-cn"><?php echo e(__('labels.ord')); ?> <?php echo e($item->LinkOrd); ?></div>
+                    <?php else: ?>
+                        <span style="color:#ccc;">-</span>
+                    <?php endif; ?>
                 </td>
                 <td class="td-c">
-                    <?php if($item->RefPO_ID): ?>
-                    <span class="ref-tag ref-po">PO #<?php echo e($item->RefPO_ID); ?>-<?php echo e($item->RefPO_Ord); ?></span>
+                    <?php if($item->PO_SW): ?>
+                    <span class="ref-tag ref-po"><?php echo e($item->PO_SW); ?></span>
+                    <div class="product-cn"><?php echo e(__('labels.ord')); ?> <?php echo e($item->RefPO_Ord); ?></div>
                     <?php else: ?>
                     <span style="color:#ccc;">-</span>
                     <?php endif; ?>
@@ -405,14 +410,15 @@
         <tfoot>
             <tr>
                 <td colspan="4" style="text-align:right;">
-                    TOTAL &nbsp; <span style="font-size:8px;color:#888;">总计</span>
+                    <?php echo e(__('labels.total')); ?>
+
                 </td>
                 <td class="td-r" style="font-size:12px; color:#2c2738;">
                     <?php echo e(number_format($totalQty, 0, '.', ',')); ?>
 
                 </td>
                 <td colspan="2">
-                    <span style="font-size:9px;color:#888;"><?php echo e(count($items)); ?> item(s)</span>
+                    <span style="font-size:9px;color:#888;"><?php echo e(count($items)); ?> <?php echo e(__('labels.items')); ?></span>
                 </td>
             </tr>
         </tfoot>
@@ -420,7 +426,7 @@
 
     
     <div class="remarks-box">
-        <div class="remarks-label">Remarks / 备注</div>
+        <div class="remarks-label"><?php echo e(__('labels.remarks')); ?></div>
         <div class="remarks-text"><?php echo e($Header->Remarks ?: '-'); ?></div>
     </div>
 
@@ -428,8 +434,8 @@
     <div class="sig-grid">
         <div class="sig-box">
             <div class="sig-title">
-                Created By
-                <span class="cn">制单人</span>
+                <?php echo e(__('labels.created_by')); ?>
+
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -438,8 +444,8 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Driver
-                <span class="cn">发货人</span>
+                <?php echo e(__('labels.driver')); ?>
+
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -448,8 +454,8 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Goods Recipient
-                <span class="cn">收货人</span>
+                <?php echo e(__('labels.goods_recipient')); ?>
+
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -461,13 +467,14 @@
     
     <div class="doc-footer">
         <div class="footer-left">
-            Printed: <?php echo e(now()->format('d M Y H:i')); ?>
+            <?php echo e(__('labels.printed')); ?>: <?php echo e(now()->format('d M Y H:i')); ?>
 
             &nbsp;|&nbsp; <?php echo e($Header->SW ?? ''); ?>
 
         </div>
         <div class="footer-right">
-            Page 1 of 1 &nbsp;|&nbsp; This is a computer-generated document 本文件由系统生成
+            <?php echo e(__('labels.page_x_of_y', ['current' => 1, 'total' => 1])); ?> &nbsp;|&nbsp; <?php echo e(__('labels.computer_generated')); ?>
+
         </div>
     </div>
 

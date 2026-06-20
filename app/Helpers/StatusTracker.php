@@ -47,16 +47,19 @@ class StatusTracker
         'SJ'  => ['save' => 'Draft',  'submit' => 'Submitted'],
     ];
 
+    // ── Saat SAVE (draft) — modul sebelumnya hanya "sedang diproses",
+    //    JANGAN ditutup. "Closed" baru terjadi saat SUBMIT (lihat parentOnSubmit).
     private static $parentOnSave = [
         'SO'  => ['PI'  => 'On Process'],
-        'PIF' => ['SO'  => 'Closed'],
-        'RFQ' => ['PIF' => 'Closed'],
-        'QTN' => ['RFQ' => 'Replied'],
+        'PIF' => ['SO'  => 'On Process'],
+        'RFQ' => ['PIF' => 'On Process'],
+        'QTN' => ['RFQ' => 'On Process'],
     ];
 
+    // ── Saat SUBMIT — barulah modul sebelumnya ditutup/difinalkan.
     private static $parentOnSubmit = [
         'SO'  => ['PI'  => 'Offered'],
-        'PIF' => ['PI'  => 'Closed'],
+        'PIF' => ['PI'  => 'Closed', 'SO' => 'Closed'],
         'RFQ' => ['PIF' => 'On RFQ'],
         'QTN' => ['RFQ' => 'Replied', 'PIF' => 'Closed'],
     ];
@@ -117,6 +120,19 @@ class StatusTracker
         }
     }
 
+    /**
+     * Backfill: hitung ulang penyelesaian semua PO (termasuk per-PI pada PO gabungan).
+     * Idempotent & hanya maju (tidak pernah mundur). Jalankan sekali untuk memperbaiki
+     * data lama yang SJ-nya sudah dikonfirmasi sebelum perbaikan ini, mis. via tinker:
+     *   \App\Helpers\StatusTracker::recalcAllCompletions();
+     */
+    public static function recalcAllCompletions()
+    {
+        foreach (DB::table('purchaseorder')->pluck('ID') as $poId) {
+            self::checkPOcompletion($poId);
+        }
+    }
+
     // ═══════════════════════════════════════════════════════════
     //  TIMELINE
     // ═══════════════════════════════════════════════════════════
@@ -133,15 +149,15 @@ class StatusTracker
         $tl   = [];
         $piSW = $pi->SW;
 
-        $tl[] = self::tlItem('PI',  'Purchase Information',            $pi);
-        $tl[] = self::tlItem('SO',  'Purchase Information (Supplier)', DB::table('supplieroffer')->where('RefNo', $piSW)->first());
-        $tl[] = self::tlItem('PIF', 'RPI Final',                       DB::table('rpifinal')->where('RefNo', $piSW)->first());
+        $tl[] = self::tlItem('PI',  __('labels.purchase_information'),     $pi);
+        $tl[] = self::tlItem('SO',  __('labels.purchase_info_supplier'),  DB::table('supplieroffer')->where('RefNo', $piSW)->first());
+        $tl[] = self::tlItem('PIF', __('labels.rpi_final'),               DB::table('rpifinal')->where('RefNo', $piSW)->first());
 
         $rfq  = DB::table('requestquotation')->where('RefNo', $piSW)->first();
-        $tl[] = self::tlItem('RFQ', 'Request for Quotation', $rfq);
+        $tl[] = self::tlItem('RFQ', __('labels.request_for_quotation'), $rfq);
 
         $qtn  = $rfq ? DB::table('quotation')->where('LinkID', $rfq->ID)->first() : null;
-        $tl[] = self::tlItem('QTN', 'Quotation', $qtn);
+        $tl[] = self::tlItem('QTN', __('labels.quotation'), $qtn);
 
         if ($qtn) {
             $poIds = DB::table('purchaseorderitem')->where('LinkID', $qtn->ID)->pluck('IDM')->unique();
@@ -149,27 +165,27 @@ class StatusTracker
 
             if ($pos->count() > 0) {
                 foreach ($pos as $po) {
-                    $tl[] = self::tlItem('PO', 'Purchase Order', $po);
+                    $tl[] = self::tlItem('PO', __('labels.purchase_order'), $po);
 
                     $invIds = DB::table('purchaseinvoiceitem')->where('LinkID', $po->ID)->pluck('IDM')->unique();
                     $invs   = DB::table('purchaseinvoice')->whereIn('ID', $invIds)->get();
-                    foreach ($invs as $inv) $tl[] = self::tlItem('INV', 'Purchase Invoice', $inv);
-                    if ($invs->isEmpty()) $tl[] = self::tlItem('INV', 'Purchase Invoice', null);
+                    foreach ($invs as $inv) $tl[] = self::tlItem('INV', __('labels.purchase_invoice'), $inv);
+                    if ($invs->isEmpty()) $tl[] = self::tlItem('INV', __('labels.purchase_invoice'), null);
 
                     $sjIds = DB::table('surat_jalan_item')->where('RefPO_ID', $po->ID)->pluck('IDM')->unique();
                     $sjs   = DB::table('surat_jalan')->whereIn('ID', $sjIds)->get();
-                    foreach ($sjs as $sj) $tl[] = self::tlItem('SJ', 'Surat Jalan', $sj);
-                    if ($sjs->isEmpty()) $tl[] = self::tlItem('SJ', 'Surat Jalan', null);
+                    foreach ($sjs as $sj) $tl[] = self::tlItem('SJ', __('labels.delivery_note'), $sj);
+                    if ($sjs->isEmpty()) $tl[] = self::tlItem('SJ', __('labels.delivery_note'), null);
                 }
             } else {
-                $tl[] = self::tlItem('PO',  'Purchase Order',   null);
-                $tl[] = self::tlItem('INV', 'Purchase Invoice', null);
-                $tl[] = self::tlItem('SJ',  'Surat Jalan',     null);
+                $tl[] = self::tlItem('PO',  __('labels.purchase_order'),   null);
+                $tl[] = self::tlItem('INV', __('labels.purchase_invoice'), null);
+                $tl[] = self::tlItem('SJ',  __('labels.delivery_note'),    null);
             }
         } else {
-            $tl[] = self::tlItem('PO',  'Purchase Order',   null);
-            $tl[] = self::tlItem('INV', 'Purchase Invoice', null);
-            $tl[] = self::tlItem('SJ',  'Surat Jalan',     null);
+            $tl[] = self::tlItem('PO',  __('labels.purchase_order'),   null);
+            $tl[] = self::tlItem('INV', __('labels.purchase_invoice'), null);
+            $tl[] = self::tlItem('SJ',  __('labels.delivery_note'),    null);
         }
 
         return $tl;
@@ -456,7 +472,66 @@ class StatusTracker
         if ($totalQty > 0 && $invQty >= $totalQty && $confQty >= $totalQty) {
             self::setField('PO', $poId, 'Status', 'Completed');
             self::cascadeDoneFromPO($poId);
+            return;
         }
+
+        // PO belum Completed secara keseluruhan (mis. PO gabungan dari beberapa PI).
+        // Tetap cek per-PI: PI yang item-nya sudah tuntas (fully invoiced + confirmed)
+        // harus ditandai DONE walau PI lain di PO yang sama belum selesai.
+        self::checkPartialCompletion($poId);
+    }
+
+    /**
+     * Cek penyelesaian per-PI pada PO gabungan.
+     * Setiap PO item membawa LinkID = QTN.ID, dan tiap QTN memetakan ke satu PI.
+     */
+    private static function checkPartialCompletion($poId)
+    {
+        $qtnIds = DB::table('purchaseorderitem')
+            ->where('IDM', $poId)->whereNotNull('LinkID')
+            ->pluck('LinkID')->unique();
+
+        foreach ($qtnIds as $qtnId) {
+            self::checkQTNcompletion($qtnId);
+        }
+    }
+
+    /**
+     * Sebuah QTN (→ PI) dianggap DONE jika SEMUA item PO miliknya
+     * (di PO manapun — QTN bisa terpecah ke beberapa PO) sudah
+     * fully invoiced DAN fully confirmed (SJ Received), terlepas
+     * dari status PO secara keseluruhan.
+     */
+    private static function checkQTNcompletion($qtnId)
+    {
+        $poItems = DB::table('purchaseorderitem')
+            ->where('LinkID', $qtnId)
+            ->get(['IDM', 'Ordinal', 'Qty']);
+        if ($poItems->isEmpty()) return;
+
+        foreach ($poItems as $it) {
+            $need = (float) $it->Qty;
+            if ($need <= 0) continue;
+            $poId = $it->IDM;
+
+            $invQty = (float) DB::table('purchaseinvoiceitem')
+                ->where('LinkID', $poId)->where('LinkOrd', $it->Ordinal)->sum('Qty');
+
+            $confQty = (float) DB::table('surat_jalan_item')
+                ->join('surat_jalan', 'surat_jalan.ID', '=', 'surat_jalan_item.IDM')
+                ->where('surat_jalan_item.RefPO_ID', $poId)
+                ->where('surat_jalan_item.RefPO_Ord', $it->Ordinal)
+                ->where('surat_jalan.Status', 'Received')
+                ->sum('surat_jalan_item.Qty');
+
+            // Salah satu item PI ini belum tuntas → belum DONE
+            if ($invQty < $need || $confQty < $need) return;
+        }
+
+        // Semua item PO milik PI ini tuntas → tandai DONE untuk rantai PI ini saja
+        self::setLastStepIfForward('QTN', $qtnId, 'DONE');
+        $sw = self::getPISW('QTN', $qtnId);
+        if ($sw) self::cascadeUpBySW($sw, 'DONE', 'QTN');
     }
 
     /**
@@ -519,17 +594,62 @@ class StatusTracker
     {
         if (!$row) return [
             'module' => $module, 'label' => $label, 'code' => null,
-            'date' => null, 'status' => null, 'id' => null,
+            'date' => null, 'status' => null, 'status_label' => null, 'id' => null,
             'amount' => null, 'exists' => false,
         ];
+        $status = $row->Status ?? 'Draft';
         return [
             'module' => $module, 'label' => $label,
             'code'   => $row->SW ?? $row->RefNo ?? $row->ID,
             'date'   => $row->TransDate ?? null,
-            'status' => $row->Status ?? 'Draft',
+            'status' => $status,
+            'status_label' => self::statusLabel($status),
             'id'     => $row->ID ?? null,
             'amount' => $row->GrandTotal ?? null,
             'exists' => true,
         ];
+    }
+
+    /**
+     * Terjemahkan nilai status DB ke bahasa aktif TANPA mengubah nilai di database.
+     * Status yang tidak dikenal dikembalikan apa adanya.
+     */
+    public static function statusLabel($status)
+    {
+        if ($status === null || $status === '') return '-';
+
+        $map = [
+            'draft'            => 'badge_draft',
+            'sent'             => 'badge_sent',
+            'submitted'        => 'badge_submitted',
+            'new'              => 'badge_new',
+            'standby'          => 'badge_standby',
+            'rejected'         => 'badge_rejected',
+            'closed'           => 'badge_closed',
+            'not created'      => 'badge_not_created',
+            'received'         => 'received',
+            'confirmed'        => 'confirmed',
+            'replied'          => 'replied',
+            'pending'          => 'pending',
+            'approved'         => 'approved',
+            'completed'        => 'completed',
+            'on process'       => 'on_process',
+            'on rfq'           => 'on_rfq',
+            'fully ordered'    => 'fully_ordered',
+            'partial order'    => 'partial_order',
+            'fully invoiced'   => 'fully_invoiced',
+            'partial invoice'  => 'partial_invoice',
+            'fully delivered'  => 'fully_delivered',
+            'partial delivery' => 'partial_delivery',
+            'active'           => 'active',
+            'transit'          => 'transit',
+            'in transit'       => 'in_transit',
+            'paid'             => 'paid',
+            'unpaid'           => 'unpaid',
+            'partial'          => 'partial',
+        ];
+
+        $key = $map[strtolower(trim($status))] ?? null;
+        return $key ? __('labels.' . $key) : $status;
     }
 }

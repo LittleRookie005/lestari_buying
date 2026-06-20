@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Packing List - <?php echo e($Header->SW ?? ''); ?></title>
+    <title><?php echo e(__('labels.packing_list')); ?> - <?php echo e($Header->SW ?? ''); ?></title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Courier New',Courier,monospace;font-size:12px;color:#000;background:#fff;}
@@ -93,24 +93,23 @@
 
     
     <div class="title-row">
-        <h1>Packing List</h1>
-        <div class="cn">装箱单</div>
+        <h1><?php echo e(__('labels.packing_list')); ?></h1>
     </div>
 
-    <div class="no-price">※ This document contains no pricing information / 本文件不含价格信息 ※</div>
+    <div class="no-price">※ <?php echo e(__('labels.no_pricing_info')); ?> ※</div>
 
     
     <table class="info-tbl">
         <tr>
-            <td class="lbl">No. Document</td>
+            <td class="lbl"><?php echo e(__('labels.doc_no')); ?></td>
             <td class="sep">:</td>
             <td class="val"><?php echo e($Header->SW ?? '-'); ?></td>
-            <td class="lbl">Date / 日期</td>
+            <td class="lbl"><?php echo e(__('labels.date')); ?></td>
             <td class="sep">:</td>
             <td class="val"><?php echo e($Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d-M-Y') : '-'); ?></td>
         </tr>
         <tr>
-            <td class="lbl">Supplier / 供应商</td>
+            <td class="lbl"><?php echo e(__('labels.supplier')); ?></td>
             <td class="sep">:</td>
             <td class="val" colspan="4" style="font-weight:700;"><?php echo e($Header->Supplier ?? '-'); ?></td>
         </tr>
@@ -120,10 +119,10 @@
     <table class="itbl">
         <thead>
             <tr>
-                <th style="width:24px;">No</th>
-                <th style="min-width:140px;text-align:left;">Product / 产品</th>
-                <th style="width:55px;">Qty<br>数量</th>
-                <th style="width:36px;">UOM</th>
+                <th style="width:24px;"><?php echo e(__('labels.no')); ?></th>
+                <th style="min-width:140px;text-align:left;"><?php echo e(__('labels.product')); ?></th>
+                <th style="width:55px;"><?php echo e(__('labels.qty')); ?></th>
+                <th style="width:36px;"><?php echo e(__('labels.uom')); ?></th>
                 
             </tr>
         </thead>
@@ -152,7 +151,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="c" colspan="2" style="text-align:right;">TOTAL :</td>
+                <td class="c" colspan="2" style="text-align:right;"><?php echo e(__('labels.total')); ?> :</td>
                 <td class="r"><?php echo e(number_format($tQ, 0)); ?></td>
                 
             </tr>
@@ -161,7 +160,7 @@
 
     
     <div class="rmk">
-        <div class="rmk-lbl">Remarks / 备注 :</div>
+        <div class="rmk-lbl"><?php echo e(__('labels.remarks')); ?> :</div>
         <?php echo e($Header->Remarks ?: '-'); ?>
 
     </div>
@@ -170,17 +169,17 @@
     <table class="sig-tbl">
         <tr>
             <td>
-                <div class="sig-lbl">Prepared By <span class="sig-lbl-cn">制单人</span></div>
+                <div class="sig-lbl"><?php echo e(__('labels.prepared_by')); ?></div>
                 <div class="sig-line"></div>
                 <div class="sig-name"><?php echo e($Header->UserName ?? session('UserEntry') ?? ''); ?></div>
             </td>
             <td>
-                <div class="sig-lbl">Checked By <span class="sig-lbl-cn">审核人</span></div>
+                <div class="sig-lbl"><?php echo e(__('labels.checked_by')); ?></div>
                 <div class="sig-line"></div>
                 <div class="sig-name"></div>
             </td>
             <td>
-                <div class="sig-lbl">Received By <span class="sig-lbl-cn">收货人</span></div>
+                <div class="sig-lbl"><?php echo e(__('labels.received_by')); ?></div>
                 <div class="sig-line"></div>
                 <div class="sig-name"></div>
             </td>
@@ -189,8 +188,8 @@
 
     
     <div class="ftr">
-        <div>Printed: <?php echo e(now()->format('d-M-Y H:i')); ?> | <?php echo e($Header->SW ?? ''); ?></div>
-        <div>Page 1 of 1</div>
+        <div><?php echo e(__('labels.printed')); ?>: <?php echo e(now()->format('d-M-Y H:i')); ?> | <?php echo e($Header->SW ?? ''); ?></div>
+        <div><?php echo e(__('labels.page_x_of_y', ['current' => 1, 'total' => 1])); ?></div>
     </div>
 
 </div>

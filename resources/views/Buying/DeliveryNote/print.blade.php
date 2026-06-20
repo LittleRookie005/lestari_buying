@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delivery Note - {{ $Header->SW ?? '' }}</title>
+    <title>{{ __('labels.delivery_note') }} - {{ $Header->SW ?? '' }}</title>
 
     <style>
         /* ── Reset & Base ── */
@@ -340,8 +340,7 @@
     {{-- ── Title Bar ── --}}
     <div class="doc-title-bar">
         <div>
-            <span class="doc-title">Delivery Note</span>
-            <span class="doc-title-cn">送货单</span>
+            <span class="doc-title">{{ __('labels.delivery_note') }}</span>
         </div>
         <div class="doc-code">{{ $Header->SW ?? '-' }}</div>
     </div>
@@ -349,27 +348,27 @@
     {{-- ── Info Grid ── --}}
     <div class="info-grid">
         <div class="info-block">
-            <div class="info-label">Delivery Note No. <span class="cn">送货单号</span></div>
+            <div class="info-label">{{ __('labels.delivery_note_no') }}</div>
             <div class="info-value" style="font-family:'Courier New',monospace;letter-spacing:.5px;">{{ $Header->SW ?? '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">TransDate <span class="cn">日期</span></div>
+            <div class="info-label">{{ __('labels.date') }}</div>
             <div class="info-value">{{ $Header->TransDate ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</div>
         </div>
         <div class="info-block">
-            <div class="info-label">Supplier <span class="cn">供应商</span></div>
+            <div class="info-label">{{ __('labels.supplier') }}</div>
             <div class="info-value supplier">{{ $Header->Supplier ?? '-' }}</div>
         </div>
         {{-- <div class="info-block">
-            <div class="info-label">Status <span class="cn">状态</span></div>
+            <div class="info-label">{{ __('labels.status') }}</div>
             <div class="info-value">{{ $Header->Status ?? 'Draft' }}</div>
         </div> --}}
         <div class="info-block">
-            <div class="info-label">Delivery Address <span class="cn">送货地址</span></div>
+            <div class="info-label">{{ __('labels.delivery_address') }}</div>
             <div class="info-value">{{ $Header->DeliveryAddress ?: '-' }}</div>
         </div>
         {{-- <div class="info-block">
-            <div class="info-label">Received By <span class="cn">签收人</span></div>
+            <div class="info-label">{{ __('labels.received_by') }}</div>
             <div class="info-value">{{ $Header->ReceivedBy ?: '-' }}</div>
         </div> --}}
     </div>
@@ -378,13 +377,13 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th class="th-c" style="width:30px;">No</th>
-                <th class="th-c" style="width:70px;">Ref PI</th>
-                <th class="th-c" style="width:65px;">Ref PO</th>
-                <th class="th-l" style="min-width:140px;">Product / 产品</th>
-                <th class="th-r" style="width:65px;">Qty / 数量</th>
-                <th class="th-c" style="width:45px;">UOM</th>
-                <th class="th-l" style="min-width:100px;">Note / 备注</th>
+                <th class="th-c" style="width:30px;">{{ __('labels.no') }}</th>
+                <th class="th-c" style="width:70px;">{{ __('labels.ref_pi') }}</th>
+                <th class="th-c" style="width:65px;">{{ __('labels.ref_po') }}</th>
+                <th class="th-l" style="min-width:140px;">{{ __('labels.product') }}</th>
+                <th class="th-r" style="width:65px;">{{ __('labels.qty') }}</th>
+                <th class="th-c" style="width:45px;">{{ __('labels.uom') }}</th>
+                <th class="th-l" style="min-width:100px;">{{ __('labels.note') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -394,11 +393,17 @@
             <tr>
                 <td class="td-c"><span class="item-no">{{ $loop->iteration }}</span></td>
                 <td class="td-c">
-                    <span class="ref-tag ref-pi">PI #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span>
+                    @if($item->SourceType === 'PI' && $item->PI_SW)
+                        <span class="ref-tag ref-pi">{{ $item->PI_SW }}</span>
+                        <div class="product-cn">{{ __('labels.ord') }} {{ $item->LinkOrd }}</div>
+                    @else
+                        <span style="color:#ccc;">-</span>
+                    @endif
                 </td>
                 <td class="td-c">
-                    @if($item->RefPO_ID)
-                    <span class="ref-tag ref-po">PO #{{ $item->RefPO_ID }}-{{ $item->RefPO_Ord }}</span>
+                    @if($item->PO_SW)
+                    <span class="ref-tag ref-po">{{ $item->PO_SW }}</span>
+                    <div class="product-cn">{{ __('labels.ord') }} {{ $item->RefPO_Ord }}</div>
                     @else
                     <span style="color:#ccc;">-</span>
                     @endif
@@ -420,13 +425,13 @@
         <tfoot>
             <tr>
                 <td colspan="4" style="text-align:right;">
-                    TOTAL &nbsp; <span style="font-size:8px;color:#888;">总计</span>
+                    {{ __('labels.total') }}
                 </td>
                 <td class="td-r" style="font-size:12px; color:#2c2738;">
                     {{ number_format($totalQty, 0, '.', ',') }}
                 </td>
                 <td colspan="2">
-                    <span style="font-size:9px;color:#888;">{{ count($items) }} item(s)</span>
+                    <span style="font-size:9px;color:#888;">{{ count($items) }} {{ __('labels.items') }}</span>
                 </td>
             </tr>
         </tfoot>
@@ -434,7 +439,7 @@
 
     {{-- ── Remarks ── --}}
     <div class="remarks-box">
-        <div class="remarks-label">Remarks / 备注</div>
+        <div class="remarks-label">{{ __('labels.remarks') }}</div>
         <div class="remarks-text">{{ $Header->Remarks ?: '-' }}</div>
     </div>
 
@@ -442,8 +447,7 @@
     <div class="sig-grid">
         <div class="sig-box">
             <div class="sig-title">
-                Created By
-                <span class="cn">制单人</span>
+                {{ __('labels.created_by') }}
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -452,8 +456,7 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Driver
-                <span class="cn">发货人</span>
+                {{ __('labels.driver') }}
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -462,8 +465,7 @@
         </div>
         <div class="sig-box">
             <div class="sig-title">
-                Goods Recipient
-                <span class="cn">收货人</span>
+                {{ __('labels.goods_recipient') }}
             </div>
             <div>
                 <div class="sig-line"></div>
@@ -475,11 +477,11 @@
     {{-- ── Footer ── --}}
     <div class="doc-footer">
         <div class="footer-left">
-            Printed: {{ now()->format('d M Y H:i') }}
+            {{ __('labels.printed') }}: {{ now()->format('d M Y H:i') }}
             &nbsp;|&nbsp; {{ $Header->SW ?? '' }}
         </div>
         <div class="footer-right">
-            Page 1 of 1 &nbsp;|&nbsp; This is a computer-generated document 本文件由系统生成
+            {{ __('labels.page_x_of_y', ['current' => 1, 'total' => 1]) }} &nbsp;|&nbsp; {{ __('labels.computer_generated') }}
         </div>
     </div>
 

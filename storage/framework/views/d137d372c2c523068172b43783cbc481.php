@@ -6,14 +6,14 @@
             <div class="pi-search-box">
                 <i class="fa-solid fa-magnifying-glass pi-search-icon"></i>
                 <input type="text" class="pi-search" id="searchInput"
-                       placeholder="Search invoice / supplier..."
+                       placeholder="<?php echo e(__('labels.ph_search_invoice')); ?>"
                        oninput="filterTable()">
             </div>
         </div>
         <div class="pi-toolbar-right">
-            <button class="btn-pi btn-pi-primary" onclick="klikAddPI()" title="新建采购发票">
+            <button class="btn-pi btn-pi-primary" onclick="klikAddPI()" title="<?php echo e(__('labels.new_invoice')); ?>">
                 <i class="fa-solid fa-plus fa-sm"></i>
-                <span>New Invoice</span>
+                <span><?php echo e(__('labels.new_invoice')); ?></span>
             </button>
         </div>
     </div>
@@ -21,16 +21,13 @@
     
     <div class="filter-tabs">
         <div class="filter-tab active" onclick="setFilter('all', this)">
-            <span class="ft-en">All</span>
-            <span class="ft-cn">全部</span>
+            <span class="ft-en"><?php echo e(__('labels.all')); ?></span>
         </div>
         <div class="filter-tab" onclick="setFilter('draft', this)">
-            <span class="ft-en">Draft</span>
-            <span class="ft-cn">草稿</span>
+            <span class="ft-en"><?php echo e(__('labels.badge_draft')); ?></span>
         </div>
         <div class="filter-tab" onclick="setFilter('sent', this)">
-            <span class="ft-en">Sent</span>
-            <span class="ft-cn">已发送</span>
+            <span class="ft-en"><?php echo e(__('labels.badge_sent')); ?></span>
         </div>
         
     </div>
@@ -43,41 +40,32 @@
                     <tr>
                         <th>#</th>
                         <th style="text-align:center;">
-                            <span class="th-en">Invoice</span>
-                            <span class="th-cn">发票编号</span>
+                            <span class="th-en"><?php echo e(__('labels.invoice')); ?></span>
                         </th>
                         <th>
-                            <span class="th-en">Date</span>
-                            <span class="th-cn">日期</span>
+                            <span class="th-en"><?php echo e(__('labels.date')); ?></span>
                         </th>
                         <th>
-                            <span class="th-en">Due Date</span>
-                            <span class="th-cn">到期日</span>
+                            <span class="th-en"><?php echo e(__('labels.due_date')); ?></span>
                         </th>
                         <th>
-                            <span class="th-en">Supplier</span>
-                            <span class="th-cn">供应商</span>
+                            <span class="th-en"><?php echo e(__('labels.supplier')); ?></span>
                         </th>
                         <th style="text-align:center;">
-                            <span class="th-en">Items</span>
-                            <span class="th-cn">项目</span>
+                            <span class="th-en"><?php echo e(__('labels.items')); ?></span>
                         </th>
                         <th style="text-align:center;">
-                            <span class="th-en">Currency</span>
-                            <span class="th-cn">币种</span>
+                            <span class="th-en"><?php echo e(__('labels.currency')); ?></span>
                         </th>
                         <th style="text-align:right;">
-                            <span class="th-en">Total</span>
-                            <span class="th-cn">总计</span>
+                            <span class="th-en"><?php echo e(__('labels.total')); ?></span>
                         </th>
                         <th style="text-align:center;">
-                            <span class="th-en">Status</span>
-                            <span class="th-cn">状态</span>
+                            <span class="th-en"><?php echo e(__('labels.status')); ?></span>
                         </th>
                         
                         <th style="text-align:center;">
-                            <span class="th-en">Action</span>
-                            <span class="th-cn">操作</span>
+                            <span class="th-en"><?php echo e(__('labels.action')); ?></span>
                         </th>
                     </tr>
                 </thead>
@@ -89,47 +77,49 @@
                         data-search="<?php echo e(strtolower(($q->Supplier ?? '') . ' ' . ($q->CodePI ?? ''))); ?>"
                         id="row-<?php echo e($q->ID); ?>" onclick="klikProses(<?php echo e($q->ID); ?>)">
 
-                        <td class="td-num" data-label="No."><?php echo e($loop->iteration); ?></td>
+                        <td class="td-num" data-label="<?php echo e(__('labels.no')); ?>"><?php echo e($loop->iteration); ?></td>
 
-                        <td style="text-align:center;" data-label="Invoice">
+                        <td style="text-align:center;" data-label="<?php echo e(__('labels.invoice')); ?>">
                             <span class="pi-chip"><?php echo e($q->CodePI ?? '-'); ?></span>
                         </td>
 
-                        <td class="td-date" data-label="Date">
+                        <td class="td-date" data-label="<?php echo e(__('labels.date')); ?>">
                             <?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?>
 
                         </td>
 
-                        <td class="td-date" data-label="Due Date">
+                        <td class="td-date" data-label="<?php echo e(__('labels.due_date')); ?>">
                             <?php echo e($q->DueDate ? \Carbon\Carbon::parse($q->DueDate)->format('d M Y') : '-'); ?>
 
                         </td>
 
-                        <td data-label="Supplier">
+                        <td data-label="<?php echo e(__('labels.supplier')); ?>">
                             <div class="sup-pill"><?php echo e($q->Supplier ?: '-'); ?></div>
                         </td>
 
-                        <td style="text-align:center;" data-label="Items">
+                        <td style="text-align:center;" data-label="<?php echo e(__('labels.items')); ?>">
                             <span class="item-count"><?php echo e($q->TotalItem ?? 0); ?></span>
                         </td>
 
-                        <td style="text-align:center;" class="td-currency" data-label="Currency">
+                        <td style="text-align:center;" class="td-currency" data-label="<?php echo e(__('labels.currency')); ?>">
                             <?php echo e($q->Currency ?? '-'); ?>
 
                         </td>
 
-                        <td style="text-align:right;" data-label="Total">
+                        <td style="text-align:right;" data-label="<?php echo e(__('labels.total')); ?>">
                             <span class="total-val"><?php echo e(number_format($q->GrandTotal ?? 0, 2, '.', ',')); ?></span>
                         </td>
 
-                        <td style="text-align:center;" data-label="Status">
+                        <td style="text-align:center;" data-label="<?php echo e(__('labels.status')); ?>">
                             <?php if(strtolower($q->StatusPI ?? '') === 'sent'): ?>
-                                <span class="badge-pi badge-pi-sent" title="已发送">
-                                    <i class="fa-solid fa-paper-plane fa-2xs"></i> Sent
+                                <span class="badge-pi badge-pi-sent" title="<?php echo e(__('labels.badge_sent')); ?>">
+                                    <i class="fa-solid fa-paper-plane fa-2xs"></i> <?php echo e(__('labels.badge_sent')); ?>
+
                                 </span>
                             <?php else: ?>
-                                <span class="badge-pi badge-pi-draft" title="草稿">
-                                    <i class="fa-regular fa-file fa-2xs"></i> Draft
+                                <span class="badge-pi badge-pi-draft" title="<?php echo e(__('labels.badge_draft')); ?>">
+                                    <i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.badge_draft')); ?>
+
                                 </span>
                             <?php endif; ?>
                         </td>
@@ -139,7 +129,7 @@
                         <td style="text-align:center;" data-label="">
                             <button class="btn-pi-action"
                                     onclick="klikProses(<?php echo e($q->ID); ?>)"
-                                    title="处理 Process">
+                                    title="<?php echo e(__('labels.process')); ?>">
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
                         </td>
@@ -151,11 +141,10 @@
                                 <div class="empty-icon">
                                     <i class="fa-solid fa-file-invoice"></i>
                                 </div>
-                                <div class="empty-title">No invoices yet</div>
-                                <div class="empty-sub">还没有创建采购发票</div>
+                                <div class="empty-title"><?php echo e(__('labels.no_invoices_yet')); ?></div>
                                 <button class="btn-pi btn-pi-primary" onclick="klikAddPI()" style="margin-top:1rem;">
                                     <i class="fa-solid fa-plus fa-sm"></i>
-                                    <span>Create First Invoice</span>
+                                    <span><?php echo e(__('labels.create_first_invoice')); ?></span>
                                 </button>
                             </div>
                         </td>

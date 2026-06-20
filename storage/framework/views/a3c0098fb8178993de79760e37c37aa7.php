@@ -121,7 +121,7 @@
                                 </span>
                             <?php else: ?>
                                 <span class="badge-pi badge-pi-draft" title="草稿">
-                                    <i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.draft')); ?>
+                                    <i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.badge_draft')); ?>
 
                                 </span>
                             <?php endif; ?>
