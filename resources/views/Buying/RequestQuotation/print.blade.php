@@ -164,6 +164,7 @@
     </style>
 </head>
 <body>
+@include('components._print_actions')
 <div class="paper">
 
     <div class="kop-surat">
@@ -180,8 +181,7 @@
     </div>
 
     <div class="surat-title">
-        <h1>Request for Quotation</h1>
-        <div class="title-cn">询价单</div>
+        <h1>{{ __('labels.request_quotation') }}</h1>
     </div>
 
     @php
@@ -190,33 +190,33 @@
     <div class="surat-meta">
         <table>
             <tr>
-                <td class="meta-label">To · 收件人</td>
+                <td class="meta-label">{{ __('labels.to') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">PT. Cinyie Jewellry Equipment Indonesia</td>
             </tr>
             <tr>
-                <td class="meta-label">RFQ ID · 单据号</td>
+                <td class="meta-label">{{ __('labels.rfq_id') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ $Header->CodeRFQ ?? '-' }}</td>
             </tr>
             <tr>
-                <td class="meta-label">Ref. No (RPI) · 参考号</td>
+                <td class="meta-label">{{ __('labels.ref_no_rpi') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><strong>{{ $Header->CodeRPI ?? '-' }}</strong></td>
             </tr>
             <tr>
-                <td class="meta-label">TransDate · 日期</td>
+                <td class="meta-label">{{ __('labels.transdate') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</td>
             </tr>
             {{-- <tr>
-                <td class="meta-label">Status · 状态</td>
+                <td class="meta-label">{{ __('labels.status') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value"><span class="badge-status">{{ $status }}</span></td>
             </tr> --}}
             @if(!empty($Header->Remarks))
             <tr>
-                <td class="meta-label">Remarks · 备注</td>
+                <td class="meta-label">{{ __('labels.remarks') }}</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-value">{{ $Header->Remarks }}</td>
             </tr>
@@ -227,19 +227,19 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="th-sub">请购图片</span></th>
-                <th class="photo-cell">Photo Sup.<span class="th-sub">供应商图片</span></th>
-                <th class="th-l">Product<span class="th-sub">产品名称</span></th>
-                <th class="th-l">Chinese<span class="th-sub">中文名称</span></th>
-                <th style="width:4%">Qty<span class="th-sub">数量</span></th>
-                <th style="width:4%">UOM<span class="th-sub">单位</span></th>
-                <th style="width:5%">Cur.<span class="th-sub">货币</span></th>
-                <th style="width:8%">Price<span class="th-sub">单价</span></th>
+                <th style="width:3%">{{ __('labels.no') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_pi') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_supplier') }}</th>
+                <th class="th-l">{{ __('labels.product_name') }}</th>
+                <th class="th-l">{{ __('labels.product_chinese_name') }}</th>
+                <th style="width:4%">{{ __('labels.qty') }}</th>
+                <th style="width:4%">{{ __('labels.uom') }}</th>
+                <th style="width:5%">{{ __('labels.cur') }}</th>
+                <th style="width:8%">{{ __('labels.price') }}</th>
                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                <th class="th-l">Supplier<span class="th-sub">供应商</span></th>
+                <th class="th-l">{{ __('labels.supplier') }}</th>
                 @endif
-                <th class="th-l">Note<span class="th-sub">说明</span></th>
+                <th class="th-l">{{ __('labels.note') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -256,7 +256,7 @@
                     @if(!empty($item->PhotoPI))
                         <img src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                     @else
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box">{{ __('labels.no_photo') }}</div>
                     @endif
                 </td>
                 <td class="photo-cell">
@@ -267,7 +267,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box">{{ __('labels.no_photo') }}</div>
                     @endif
                 </td>
                 <td class="td-left">{{ $item->Product ?? '-' }}</td>
@@ -293,16 +293,14 @@
 
     <div class="signature-section">
         <div class="signature-block">
-            <div class="signature-role">Approved By</div>
-            <div class="signature-role-cn">批准人</div>
+            <div class="signature-role">{{ __('labels.approved_by') }}</div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             {{-- <div class="signature-name">( ________________________ )</div>
             <div style="font-size:6pt; color:#999; margin-top:2px;">Direktur / 总监</div> --}}
         </div>
         <div class="signature-block">
-            <div class="signature-role">Prepared By</div>
-            <div class="signature-role-cn">制单人</div>
+            <div class="signature-role">{{ __('labels.prepared_by') }}</div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
             {{-- <div class="signature-name">( ________________________ )</div>
@@ -319,6 +317,5 @@
     </div>
 
 </div>
-<script>window.onload = function () { window.print(); };</script>
 </body>
 </html>

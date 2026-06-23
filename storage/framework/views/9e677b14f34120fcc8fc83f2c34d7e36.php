@@ -69,6 +69,7 @@
     </style>
 </head>
 <body>
+<?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 <div class="paper">
 
     <div class="letterhead">
@@ -180,6 +181,5 @@
     </div>
 
 </div>
-<script>window.onload = function () { window.print(); };</script>
 </body>
 </html><?php /**PATH /var/www/lestari_buying/resources/views/Buying/RPIFinal/print.blade.php ENDPATH**/ ?>

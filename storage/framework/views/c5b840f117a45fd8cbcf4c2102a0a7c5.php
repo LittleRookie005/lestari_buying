@@ -15,6 +15,15 @@
 
         </button>
 
+        
+        <div class="assign-bar d-none" id="assignSection">
+            <i class="fa-solid fa-user-group assign-inline-icon" title="<?php echo e(__('labels.assigned_to')); ?>"></i>
+            <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
+            <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="<?php echo e(__('labels.assign_a_user')); ?>">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+
         <button class="btn-vx btn-vx-save d-none" id="btnSimpan" onclick="klikSimpan()">
             
             <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save')); ?>
@@ -80,6 +89,28 @@
         <div class="empty-state">
             <div class="empty-icon"><i class="fa-solid fa-hand-pointer"></i></div>
             <p>Please select a Purchase Information record from the list.</p>
+        </div>
+    </div>
+</div>
+
+
+<div class="assign-modal-overlay d-none" id="assignModal" onclick="if(event.target===this) closeAssignModal()">
+    <div class="assign-modal">
+        <div class="assign-modal-head">
+            <span><?php echo e(__('labels.assignments')); ?></span>
+            <button type="button" class="assign-modal-close" onclick="closeAssignModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="assign-modal-body">
+            <label class="assign-modal-label"><?php echo e(__('labels.assign_a_user')); ?></label>
+            <div class="assign-input-row">
+                <input type="email" id="assignEmailInput" class="assign-input" placeholder="email1@example.com, email2@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAssign();}">
+                <button type="button" class="assign-input-add" id="assignSubmitBtn" onclick="submitAssign()"><?php echo e(__('labels.add')); ?></button>
+            </div>
+            <div class="assign-modal-note">
+                <i class="fa-solid fa-circle-info"></i> <?php echo e(__('labels.email_auto_sent_note')); ?>
+
+            </div>
+            <div class="assign-list" id="assignList"></div>
         </div>
     </div>
 </div><?php /**PATH /var/www/lestari_buying/resources/views/Buying/SupplierOffer/data.blade.php ENDPATH**/ ?>

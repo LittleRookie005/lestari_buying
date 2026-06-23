@@ -1,13 +1,13 @@
 
-<?php $title = 'Purchase Information'; ?>
+<?php $title = __('labels.purchase_information'); ?>
 
 <?php $__env->startSection('title', $title); ?>
 
 <?php $__env->startSection('Dashboard'); ?>
     <h2 class="m-0"><?php echo e($title); ?></h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/"><?php echo e(__('labels.home')); ?></a></li>
+        <li class="breadcrumb-item"><?php echo e(__('labels.buying')); ?></li>
         <li class="breadcrumb-item active"><?php echo e($title); ?></li>
     </ol>
 <?php $__env->stopSection(); ?>
@@ -141,9 +141,9 @@ input::-webkit-inner-spin-button { display: none; }
 .btn-add-pi:hover { background: var(--p-d); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(99,102,241,.45); }
 .btn-proses {
     display: inline-flex; align-items: center; gap: .3rem;
-    background: transparent; border: 1.5px solid var(--border);
+    background: var(--p); border: 1.5px solid var(--border);
     border-radius: 7px; padding: .25rem .65rem;
-    font-size: .73rem; font-weight: 600; color: var(--muted);
+    font-size: .73rem; font-weight: 600; color: white;
     cursor: pointer; transition: all .15s;
 }
 .btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
@@ -207,6 +207,80 @@ input::-webkit-inner-spin-button { display: none; }
     .form-fields-wrap { padding: 1rem .875rem; }
     .pi-wrap { padding: 1rem; }
 }
+
+/* ── Assign To (gaya ERPNext) ── */
+.assign-section { margin-bottom: 1rem; }
+.assign-bar { display: flex; align-items: center; gap: .4rem; }
+.assign-avatars { display: inline-flex; align-items: center; cursor: pointer; }
+.assign-avatars:empty::after {
+    content: attr(data-empty); font-size: .78rem; color: var(--muted); font-style: italic;
+}
+.assign-avatar {
+    width: 30px; height: 30px; border-radius: 50%; margin-left: -8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .7rem; font-weight: 700; color: #fff; text-transform: uppercase;
+    border: 2px solid var(--card); box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+    transition: transform .12s;
+}
+.assign-avatar:first-child { margin-left: 0; }
+.assign-avatars:hover .assign-avatar { transform: translateY(-1px); }
+.assign-avatar.is-closed { opacity: .4; filter: grayscale(.6); }
+.assign-add-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px dashed var(--border); background: var(--card); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .75rem; transition: all .15s;
+}
+.assign-add-btn:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
+.assign-inline-icon { color: var(--muted); font-size: .85rem; }
+.assign-bar { padding: 0 .25rem; }
+
+/* ── Modal Assignments ── */
+.assign-modal-overlay {
+    position: fixed; inset: 0; z-index: 20000;
+    background: rgba(17,24,39,.55); display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+}
+/* Pastikan SweetAlert tampil DI DEPAN modal assignment (modal z-index 20000) */
+.swal2-container { z-index: 30000 !important; }
+.assign-modal {
+    background: var(--card); width: 100%; max-width: 420px; border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; animation: assignPop .15s ease;
+}
+@keyframes assignPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.assign-modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .85rem 1.1rem; border-bottom: 1px solid var(--border);
+    font-size: .95rem; font-weight: 700; color: var(--text);
+}
+.assign-modal-close { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; }
+.assign-modal-close:hover { color: var(--text); }
+.assign-modal-body { padding: 1.1rem; }
+.assign-modal-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; display: block; }
+.assign-input-row { display: flex; gap: .5rem; }
+.assign-input { flex: 1; padding: .5rem .75rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: .85rem; color: var(--text); }
+.assign-input:focus { outline: none; border-color: var(--p); }
+.assign-input-add { padding: .5rem 1rem; border: none; border-radius: 8px; background: var(--p); color: #fff; font-weight: 600; font-size: .82rem; cursor: pointer; }
+.assign-input-add:hover { background: var(--p-d); }
+.assign-input-add:disabled { opacity: .6; cursor: progress; }
+.assign-modal-check { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--muted); margin: .6rem 0 .25rem; cursor: pointer; }
+.assign-modal-note { display: flex; align-items: center; gap: .4rem; font-size: .73rem; color: var(--muted); margin: .55rem 0 .25rem; }
+.assign-modal-note i { color: var(--p); }
+.assign-list { margin-top: .5rem; max-height: 260px; overflow-y: auto; }
+.assign-row { display: flex; align-items: center; gap: .6rem; padding: .5rem .25rem; border-top: 1px solid var(--border); }
+.assign-row:first-child { border-top: none; }
+.assign-row .assign-avatar { margin-left: 0; width: 32px; height: 32px; }
+.assign-row-info { flex: 1; min-width: 0; }
+.assign-row-email { font-size: .82rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.assign-row-meta { font-size: .68rem; color: var(--muted); }
+.assign-row-remove { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: .9rem; padding: .2rem .35rem; border-radius: 6px; }
+.assign-row-remove:hover { color: var(--danger); background: #fee2e2; }
+.assign-mail-badge { font-size: .85rem; margin-right: .2rem; }
+.assign-mail-badge.sent   { color: var(--success); }
+.assign-mail-badge.failed { color: var(--danger); }
+.assign-mail-badge.none   { color: var(--muted); }
+.assign-row.is-closed .assign-row-email { text-decoration: line-through; color: var(--muted); }
+.assign-empty { text-align: center; color: var(--muted); font-size: .8rem; padding: 1rem 0; font-style: italic; }
 </style>
 <?php $__env->stopSection(); ?>
 
@@ -221,23 +295,24 @@ input::-webkit-inner-spin-button { display: none; }
                     <div class="pi-left">
                         <div class="pi-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="pi-search" id="searchInput" placeholder="Find code PI, remarks..." oninput="filterTable()">
+                            <input type="text" class="pi-search" id="searchInput" placeholder="<?php echo e(__('labels.ph_find_pi')); ?>" oninput="filterTable()">
                         </div>
                     </div>
                     <div class="pi-right">
                         <?php if(strtolower(session('LevelUser') ?? '') !== 'supplier'): ?>
                         <button class="btn-add-pi" onclick="klikAddPI()">
-                            <i class="fa-solid fa-plus"></i> Add Purchase Inquiry
+                            <i class="fa-solid fa-plus"></i> <?php echo e(__('labels.add_purchase_inquiry')); ?>
+
                         </button>
                         <?php endif; ?>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
-                    <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
-                    <div class="filter-tab" onclick="setFilter('rejected',this)">Rejected</div>
+                    <div class="filter-tab active" onclick="setFilter('all',this)"><?php echo e(__('labels.all')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)"><?php echo e(__('labels.badge_draft')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)"><?php echo e(__('labels.badge_submitted')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('rejected',this)"><?php echo e(__('labels.badge_rejected')); ?></div>
                 </div>
 
                 <div class="pi-table-wrap">
@@ -245,14 +320,14 @@ input::-webkit-inner-spin-button { display: none; }
                         <table id="piTable">
                             <thead>
                                 <tr>
-                                    <th>No.</th>
-                                    <th>Code RPI</th>
-                                    <th>TransDate</th>
-                                    <th>Created By</th>
-                                    <th>Remarks</th>
-                                    <th style="text-align:center;">Items</th>
-                                    <th style="text-align:center;">Status</th>
-                                    <th style="text-align:center;">Action</th>
+                                    <th><?php echo e(__('labels.no')); ?></th>
+                                    <th><?php echo e(__('labels.code_rpi')); ?></th>
+                                    <th><?php echo e(__('labels.transdate')); ?></th>
+                                    <th><?php echo e(__('labels.created_by')); ?></th>
+                                    <th><?php echo e(__('labels.remarks')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.items')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.status')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.action')); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -263,18 +338,27 @@ input::-webkit-inner-spin-button { display: none; }
                                     <td><span class="pi-date"><?php echo e(date('d M Y', strtotime($pi->TransDate))); ?></span></td>
                                     <td><span class="pi-user"><?php echo e($pi->UserName ?? '-'); ?></span></td>
                                     <td><div class="pi-remarks-text" title="<?php echo e($pi->Remarks); ?>"><?php echo e($pi->Remarks ?: '-'); ?></div></td>
-                                    <td style="text-align:center;"><span class="pi-items-pill"><?php echo e($pi->TotalItem ?? 0); ?> item</span></td>
+                                    <td style="text-align:center;"><span class="pi-items-pill"><?php echo e($pi->TotalItem ?? 0); ?> <?php echo e(__('labels.item')); ?></span></td>
                                     <td style="text-align:center;">
-                                        <?php if($pi->Status==='Submitted'): ?><span class="badge-sent">Submitted</span>
-                                        <?php elseif($pi->Status==='Rejected'): ?><span class="badge-rejected">Rejected</span>
-                                        <?php elseif($pi->Status==='Draft'): ?><span class="badge-draft">Draft</span>
-                                        <?php else: ?><span class="badge-sent"><?php echo e($pi->Status); ?></span>
-                                        <?php endif; ?>
+                                        <?php
+                                            // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
+                                            $stMap = [
+                                                'draft'     => ['badge-draft',    __('labels.badge_draft')],
+                                                'submitted' => ['badge-sent',     __('labels.badge_submitted')],
+                                                'rejected'  => ['badge-rejected', __('labels.badge_rejected')],
+                                                'sent'      => ['badge-sent',     __('labels.badge_sent')],
+                                                'new'       => ['badge-draft',    __('labels.badge_new')],
+                                                'closed'    => ['badge-sent',     __('labels.badge_closed')],
+                                            ];
+                                            [$stClass, $stText] = $stMap[strtolower($pi->Status ?? '')] ?? ['badge-sent', $pi->Status];
+                                        ?>
+                                        <span class="<?php echo e($stClass); ?>"><?php echo e($stText); ?></span>
                                         
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('<?php echo e($pi->SW); ?>')">
-                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
+
                                         </button>
                                     </td>
                                 </tr>
@@ -283,7 +367,7 @@ input::-webkit-inner-spin-button { display: none; }
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-file-circle-plus"></i></div>
                                         
-                                        <p>No Purchase Request Information Available</p>
+                                        <p><?php echo e(__('labels.no_pi_available')); ?></p>
                                     </div>
                                 </td></tr>
                                 <?php endif; ?>
@@ -307,6 +391,20 @@ input::-webkit-inner-spin-button { display: none; }
 <script>
 window.userLevel = <?php echo json_encode(session('LevelUser'), 15, 512) ?>;
 
+/* Mapping status -> teks tampilan lintas bahasa (value DB tidak diubah). */
+const STATUS_LABELS = {
+    'draft':     <?php echo json_encode(__('labels.badge_draft'), 15, 512) ?>,
+    'submitted': <?php echo json_encode(__('labels.badge_submitted'), 15, 512) ?>,
+    'rejected':  <?php echo json_encode(__('labels.badge_rejected'), 15, 512) ?>,
+    'sent':      <?php echo json_encode(__('labels.badge_sent'), 15, 512) ?>,
+    'new':       <?php echo json_encode(__('labels.badge_new'), 15, 512) ?>,
+    'closed':    <?php echo json_encode(__('labels.badge_closed'), 15, 512) ?>,
+};
+function statusLabel(s) {
+    if (s === null || s === undefined || s === '') return '-';
+    return STATUS_LABELS[String(s).toLowerCase()] ?? s;
+}
+
 
 let currentFilter = 'all';
 let currentMode = 'index'; // 'index' | 'add' | 'view' | 'edit'
@@ -323,6 +421,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const openSW = new URLSearchParams(window.location.search).get('open');
     if (openSW) klikProses(openSW);  // atau nama fungsi detail-nya
 });
+
+<?php if($viewOnly ?? false): ?>
+/* ── View-only (role bukan pemilik modul): hanya lihat + print, kembali ke dashboard ── */
+(function () {
+    var WRITE_BTNS = ['btnSimpan','btnUbah','btnPosting','btnAddRow'];
+    function hideWrite() { WRITE_BTNS.forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }); }
+    if (typeof window.setButtons === 'function') {
+        var _sb = window.setButtons;
+        window.setButtons = function (cfg) { _sb(cfg); hideWrite(); };
+    }
+    if (typeof window.showIndex === 'function') { window.showIndex = function () { window.location = '/'; }; }
+    document.addEventListener('DOMContentLoaded', hideWrite);
+})();
+<?php endif; ?>
 
 
 function filterTable() {
@@ -527,7 +639,8 @@ $(document).on('change', '.gambar', function() {
             $newPreview.removeClass('d-none').append(`
                 <div>
                     <div style="font-size:.68rem;color:var(--muted);margin-bottom:2px;text-align:center;">
-                        <i class="fa-solid fa-arrow-down" style="color:var(--success);"></i> New Photo
+                        <i class="fa-solid fa-arrow-down" style="color:var(--success);"></i> <?php echo e(__('labels.new_photo')); ?>
+
                     </div>
                     <a href="${e.target.result}" data-lightbox="img-new-${rowIdx}">
                         <img src="${e.target.result}" 
@@ -561,9 +674,11 @@ $(document).on('change', '.data', function() {
 
     if ($oldPreview.length && $oldPreview.children().length) {
         $oldPreview.find('> div:first-child').html(`
-            <i class="fa-solid fa-paperclip"></i> Current Attachments
+            <i class="fa-solid fa-paperclip"></i> <?php echo e(__('labels.current_attachments')); ?>
+
             <span style="font-size:.65rem;color:var(--danger);margin-left:4px;">
-                <i class="fa-solid fa-arrow-right"></i> will be replaced
+                <i class="fa-solid fa-arrow-right"></i> <?php echo e(__('labels.will_be_replaced')); ?>
+
             </span>`);
     }
 
@@ -573,7 +688,8 @@ $(document).on('change', '.data', function() {
     $newPreview.removeClass('d-none');
     $newPreview.append(`
         <div class="w-100" style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
-            <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> New Attachments
+            <i class="fa-solid fa-arrow-up" style="color:var(--success);"></i> <?php echo e(__('labels.new_attachments')); ?>
+
         </div>`);
 
     Array.from(files).forEach(file => {
@@ -699,6 +815,7 @@ function klikBaru() {
     // Show input table, hide show table
     $('#tableInputSection').removeClass('d-none');
     $('#tampilSection').addClass('d-none');
+    $('#assignSection').addClass('d-none');
 
     // Buttons
     setButtons({ btnBatal: true, btnSimpan: true, btnUbah: false, btnPosting: false, btnCetak: false, btnAddRow: true });
@@ -726,7 +843,7 @@ function klikBaru() {
 ══════════════════════════════════════════ */
 function klikLihat() {
     let idcari = $('#idcari').val();
-    if (!idcari) return Swal.fire({ icon:'error', title:'Oops...', text:'ID cannot be null.' });
+    if (!idcari) return Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:<?php echo json_encode(__('messages.id_cannot_be_null'), 15, 512) ?> });
 
     $.ajax({
         type:'GET', url:'/Buying/PurchaseInquiry/show', data:{ idcari }, dataType:'JSON',
@@ -745,7 +862,7 @@ function klikLihat() {
             $('#id_purchaseinquiry').val(h.SW);
             $('#tanggal').val(h.TransDate);
             $('#catatan').val(h.Remarks ?? '');
-            $('#status').val(h.Status);
+            $('#status').val(statusLabel(h.Status));
 
             // Render items from show.blade
             $('#tampil').html(res.data.html);
@@ -783,6 +900,14 @@ function klikLihat() {
                 btnAddRow: false
             });
 
+            // Assign To: tampil saat dokumen sudah submit; muat assignment (avatar + tooltip)
+            if (isFinal) {
+                $('#assignSection').removeClass('d-none');
+                loadAssignments($('#idcari').val());
+            } else {
+                $('#assignSection').addClass('d-none');
+            }
+
             if (res.data.dataFinal) {
                 dataFinalId = res.data.dataFinal.idRPIFinal;  // atau field ID yang sesuai
             }
@@ -795,7 +920,7 @@ function klikLihat() {
 
             autoResizeAllInputs();
         },
-        error(xhr) { Swal.fire({ icon:'error', title:'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' }); }
+        error(xhr) { Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text: xhr?.responseJSON?.message ?? <?php echo json_encode(__('messages.server_error'), 15, 512) ?> }); }
     });
 }
 
@@ -849,7 +974,8 @@ function klikUbah() {
             oldPreviewHtml = `
                 <div id="preview_old_${rowIndex}" class="text-center mb-1">
                     <div style="font-size:.68rem;color:var(--muted);margin-bottom:2px;">
-                        <i class="fa-solid fa-image" style="color:var(--muted);"></i> Current Photo
+                        <i class="fa-solid fa-image" style="color:var(--muted);"></i> <?php echo e(__('labels.current_photo')); ?>
+
                     </div>
                     <a href="${existingImgSrc}?v=${Date.now()}" data-lightbox="img-old-${rowIndex}">
                         <img src="${existingImgSrc}?v=${Date.now()}" 
@@ -865,7 +991,8 @@ function klikUbah() {
         $td.html(`
             ${oldPreviewHtml}
             <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;text-align:center;">
-                Upload new photo (optional)
+                <?php echo e(__('labels.upload_new_photo')); ?>
+
             </div>
             <input class="form-control form-control-sm gambar" name="gambar[]" type="file" 
                 id="gambar_${rowIndex}" accept="image/*">
@@ -932,9 +1059,10 @@ function klikUbah() {
             oldFilesHtml = `
                 <div id="preview_old_data_${dataRowIndex}" class="mb-1">
                     <div style="font-size:.68rem;color:var(--muted);margin-bottom:3px;">
-                        <i class="fa-solid fa-paperclip"></i> Current Attachments
+                        <i class="fa-solid fa-paperclip"></i> <?php echo e(__('labels.current_attachments')); ?>
+
                     </div>
-                    <div class="d-flex flex-wrap gap-1">${filesHtml}</div>
+                    <div class="d-flex flex-wrap gap-1 mt-1 justify-content-center">${filesHtml}</div>
                 </div>`;
         } else {
             oldFilesHtml = `<div id="preview_old_data_${dataRowIndex}"></div>`;
@@ -943,7 +1071,8 @@ function klikUbah() {
         $td.html(`
             ${oldFilesHtml}
             <div style="font-size:.68rem;color:var(--muted);margin:.25rem 0 .2rem;">
-                Upload new attachments (optional, replaces all above)
+                <?php echo e(__('labels.upload_new_attachments')); ?>
+
             </div>
             <input class="form-control form-control-sm data" name="data[]" type="file" 
                 id="data_${dataRowIndex}" multiple>
@@ -1019,7 +1148,7 @@ function klikSimpan() {
     let reqUrl = action === 'update' ? '/Buying/PurchaseInquiry/update' : '/Buying/PurchaseInquiry/save';
 
     if (!$('#tanggal').val()) {
-        return Swal.fire({ icon:'error', title:'Oops...', text:'Date cannot be empty.' });
+        return Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:<?php echo json_encode(__('messages.date_cannot_be_empty'), 15, 512) ?> });
     }
 
     // Validate: find the correct form (could be in tableInputSection or tampilSection)
@@ -1033,7 +1162,7 @@ function klikSimpan() {
     let emptyUnit = $activeForm.find('[name="unit[]"]').filter(function() { return !$(this).val(); }).length;
 
     if (emptyName || emptyQty || emptyUnit) {
-        return Swal.fire({ icon:'error', title:'Oops...', text:'Some items are incomplete or quantity cannot be zero.' });
+        return Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:<?php echo json_encode(__('messages.items_incomplete'), 15, 512) ?> });
     }
 
     let formData = new FormData($activeForm[0]);
@@ -1058,10 +1187,10 @@ function klikSimpan() {
         complete:   () => hideBlockUI(),
         success(res) {
             $('#idcari').val(res.data.id_purchaseinquiry);
-            Swal.fire({ icon:'success', title:'Success', text: res.message })
+            Swal.fire({ icon:'success', title:<?php echo json_encode(__('messages.title_success'), 15, 512) ?>, text: res.message })
             .then(r => { if (r.isConfirmed) klikLihat(); });
         },
-        error(xhr) { Swal.fire({ icon:'error', title:'Oops...', text: xhr.responseJSON?.message ?? 'Error' }); }
+        error(xhr) { Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text: xhr.responseJSON?.message ?? <?php echo json_encode(__('messages.title_error'), 15, 512) ?> }); }
     });
 }
 
@@ -1073,15 +1202,16 @@ function klikCetak() {
 /* ── klikPosting ── */
 function klikPosting() {
     let id = $('#id_purchaseinquiry').val();
-    if (!id) return Swal.fire({ icon:'error', title:'Oops...', text:'Data not found.' });
+    if (!id) return Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:<?php echo json_encode(__('messages.data_not_found'), 15, 512) ?> });
 
     Swal.fire({
-        title: 'Submit Purchase Information',
-        // html: '<input id="swal_email" class="swal2-input" type="email" placeholder="email1@example.com, email2@example.com" required>',
-        html: '<input id="swal_email" class="form-control form-control-sm" type="email" placeholder="email1@example.com, email2@example.com">',
+        title: <?php echo json_encode(__('messages.confirm_submit_pi'), 15, 512) ?>,
+        html:
+            '<input id="swal_email" class="form-control form-control-sm mb-2" type="text" placeholder="email1@example.com, email2@example.com">' +
+            '<textarea id="swal_note" class="form-control form-control-sm" rows="2" placeholder="' + <?php echo json_encode(__('labels.assign_note_ph'), 15, 512) ?> + '"></textarea>',
         showCancelButton: true,
-        confirmButtonText: 'Submit & Send Email',
-        cancelButtonText: 'Cancel',
+        confirmButtonText: <?php echo json_encode(__('messages.confirm_submit_send_email'), 15, 512) ?>,
+        cancelButtonText: <?php echo json_encode(__('labels.cancel'), 15, 512) ?>,
         confirmButtonColor: '#6366f1',
         cancelButtonColor: '#6b7280',
         buttonsStyling: false,
@@ -1091,23 +1221,259 @@ function klikPosting() {
             cancelButton: 'btn btn-outline-secondary me-2'
         },
         preConfirm: () => {
-            // let email = document.getElementById('swal_email').value;
             let email = (document.getElementById('swal_email') || {}).value || '';
-            // if (!email) { Swal.showValidationMessage('Email cannot be null'); return false; }
-            return { email };
+            let note  = (document.getElementById('swal_note')  || {}).value || '';
+            return { email, note };
         }
     }).then(result => {
         if (!result.isConfirmed) return;
         $.ajax({
             type:'POST', url:'/Buying/PurchaseInquiry/submit',
-            data: { id_purchaseinquiry:id, email_tujuan:result.value.email.trim(), _token:$('meta[name="csrf-token"]').attr('content') },
+            data: {
+                id_purchaseinquiry:id,
+                email_tujuan:result.value.email.trim(),
+                assign_note:result.value.note.trim(),
+                _token:$('meta[name="csrf-token"]').attr('content')
+            },
             beforeSend: () => showBlockUI(),
             complete:   () => hideBlockUI(),
-            success(res) { Swal.fire({ icon:'success', title:'Success', text:res.message }).then(() => klikLihat()); },
-            error(xhr)   { Swal.fire({ icon:'error', title:'Oops...', text:xhr.responseJSON?.message }); }
+            success(res) { Swal.fire({ icon:'success', title:<?php echo json_encode(__('messages.title_success'), 15, 512) ?>, text:res.message }).then(() => klikLihat()); },
+            error(xhr)   { Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:xhr.responseJSON?.message }); }
         });
     });
 }
+
+/* ── klikActivity: tampilkan riwayat email + assignment (email yang ditugaskan) ── */
+function klikActivity() {
+    let id = $('#idcari').val();
+    if (!id) return Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:<?php echo json_encode(__('messages.data_not_found'), 15, 512) ?> });
+
+    $.ajax({
+        type:'GET', url:'/Buying/PurchaseInquiry/activity', data:{ id_purchaseinquiry:id }, dataType:'JSON',
+        beforeSend: () => showBlockUI(),
+        complete:   () => hideBlockUI(),
+        success(res) {
+            let emails      = (res.data && res.data.emails)      || [];
+            let assignments = (res.data && res.data.assignments) || [];
+
+            let esc = s => $('<div>').text(s == null ? '' : s).html();
+
+            let assignRows = assignments.length
+                ? assignments.map(a => {
+                    let badge = a.Status === 'Closed'
+                        ? '<span class="badge bg-secondary">Closed</span>'
+                        : '<span class="badge bg-warning text-dark">Open</span>';
+                    let btn = a.Status === 'Closed'
+                        ? '<button class="btn btn-sm btn-outline-success py-0" onclick="toggleAssignment('+a.ID+',\'Open\')">'+<?php echo json_encode(__('labels.reopen'), 15, 512) ?>+'</button>'
+                        : '<button class="btn btn-sm btn-outline-secondary py-0" onclick="toggleAssignment('+a.ID+',\'Closed\')">'+<?php echo json_encode(__('labels.close'), 15, 512) ?>+'</button>';
+                    return '<tr><td>'+esc(a.AssignedEmail)+'</td><td>'+esc(a.AssignedBy)+'</td><td>'+esc(a.Description)+'</td><td class="text-center">'+badge+'</td><td class="text-center">'+btn+'</td></tr>';
+                }).join('')
+                : '<tr><td colspan="5" class="text-center text-muted">-</td></tr>';
+
+            let emailRows = emails.length
+                ? emails.map(e => {
+                    let badge = e.Status === 'Failed'
+                        ? '<span class="badge bg-danger">Failed</span>'
+                        : '<span class="badge bg-success">Sent</span>';
+                    return '<tr><td>'+esc(e.Recipient)+'</td><td class="text-center">'+badge+'</td><td>'+esc(e.SentBy)+'</td><td>'+esc(e.created_at)+'</td></tr>';
+                }).join('')
+                : '<tr><td colspan="4" class="text-center text-muted">-</td></tr>';
+
+            Swal.fire({
+                title: <?php echo json_encode(__('labels.email_activity'), 15, 512) ?>,
+                width: 760,
+                html:
+                    '<div class="text-start">' +
+                        '<h6 class="mt-1 mb-1">'+<?php echo json_encode(__('labels.assigned_emails'), 15, 512) ?>+'</h6>' +
+                        '<div class="table-responsive"><table class="table table-sm table-bordered mb-3"><thead><tr>' +
+                            '<th>Email</th><th>'+<?php echo json_encode(__('labels.assigned_by'), 15, 512) ?>+'</th><th>'+<?php echo json_encode(__('labels.note'), 15, 512) ?>+'</th><th class="text-center">Status</th><th class="text-center">'+<?php echo json_encode(__('labels.action'), 15, 512) ?>+'</th>' +
+                        '</tr></thead><tbody>'+assignRows+'</tbody></table></div>' +
+                        '<h6 class="mb-1">'+<?php echo json_encode(__('labels.email_history'), 15, 512) ?>+'</h6>' +
+                        '<div class="table-responsive"><table class="table table-sm table-bordered mb-0"><thead><tr>' +
+                            '<th>Email</th><th class="text-center">Status</th><th>'+<?php echo json_encode(__('labels.sent_by'), 15, 512) ?>+'</th><th>'+<?php echo json_encode(__('labels.date'), 15, 512) ?>+'</th>' +
+                        '</tr></thead><tbody>'+emailRows+'</tbody></table></div>' +
+                    '</div>',
+                confirmButtonText: <?php echo json_encode(__('labels.close'), 15, 512) ?>,
+                buttonsStyling: false,
+                customClass: { confirmButton: 'btn btn-outline-secondary' }
+            });
+        },
+        error(xhr) { Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:xhr.responseJSON?.message }); }
+    });
+}
+
+/* ── Tutup / buka kembali assignment, lalu refresh modal aktivitas ── */
+function toggleAssignment(assignId, status) {
+    $.ajax({
+        type:'POST', url:'/Buying/PurchaseInquiry/assignment-status',
+        data: { assignment_id:assignId, status, _token:$('meta[name="csrf-token"]').attr('content') },
+        success() { klikActivity(); },
+        error(xhr) { Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:xhr.responseJSON?.message }); }
+    });
+}
+
+/* ══════════════════════════════════════════
+   Assign To (gaya ERPNext): widget avatar + modal tambah email realtime
+══════════════════════════════════════════ */
+let currentAssignments = [];
+let currentEmailLogs   = [];
+
+const ASSIGN_COLORS = ['#f59e0b','#10b981','#6366f1','#ef4444','#0ea5e9','#8b5cf6','#ec4899','#14b8a6'];
+
+/* Status email terakhir untuk sebuah alamat (dari email_logs). */
+function emailStatusFor(email){
+    let lc = (email||'').toLowerCase();
+    let log = currentEmailLogs.find(e => (e.Recipient||'').toLowerCase() === lc);
+    return log ? log.Status : null; // 'Sent' | 'Failed' | null
+}
+function assignColor(s){ let h=0; for(let i=0;i<(s||'').length;i++) h=(h*31+s.charCodeAt(i))>>>0; return ASSIGN_COLORS[h % ASSIGN_COLORS.length]; }
+function assignInitials(email){
+    let name=(email||'').split('@')[0].replace(/[._\-]+/g,' ').trim();
+    let parts=name.split(' ').filter(Boolean);
+    if(parts.length>=2) return (parts[0][0]+parts[1][0]);
+    return (name.substring(0,2) || '?');
+}
+
+/* Muat daftar assignment lalu render widget (dan modal kalau terbuka). */
+function loadAssignments(id){
+    if(!id) return;
+    $.ajax({
+        type:'GET', url:'/Buying/PurchaseInquiry/activity', data:{ id_purchaseinquiry:id }, dataType:'JSON',
+        success(res){
+            currentAssignments = (res.data && res.data.assignments) || [];
+            currentEmailLogs   = (res.data && res.data.emails) || [];
+            renderAssignWidget();
+            if(!$('#assignModal').hasClass('d-none')) renderAssignList();
+        }
+    });
+}
+
+/* Render avatar di widget + tooltip hover (daftar email tanpa harus klik). */
+function renderAssignWidget(){
+    let open = currentAssignments.filter(a => a.Status !== 'Closed');
+    let $box = $('#assignAvatars').empty().attr('data-empty', <?php echo json_encode(__('labels.no_assignee'), 15, 512) ?>);
+    let tip = [];
+    open.forEach(a => {
+        tip.push(a.AssignedEmail);
+        $box.append(
+            $('<div class="assign-avatar"></div>')
+                .css('background', assignColor(a.AssignedEmail))
+                .text(assignInitials(a.AssignedEmail))
+                .attr('title', a.AssignedEmail)
+        );
+    });
+    $box.attr('title', tip.join('\n'));
+}
+
+function openAssignModal(){
+    renderAssignList();
+    $('#assignEmailInput').val('');
+    $('#assignModal').removeClass('d-none');
+    setTimeout(() => $('#assignEmailInput').trigger('focus'), 50);
+}
+function closeAssignModal(){ $('#assignModal').addClass('d-none'); }
+
+function renderAssignList(){
+    let $list = $('#assignList').empty();
+    if(!currentAssignments.length){
+        $list.html('<div class="assign-empty">'+<?php echo json_encode(__('labels.no_assignee'), 15, 512) ?>+'</div>');
+        return;
+    }
+    let esc = s => $('<div>').text(s==null?'':s).html();
+    currentAssignments.forEach(a => {
+        let closed = a.Status === 'Closed';
+        let $row = $('<div class="assign-row"></div>').toggleClass('is-closed', closed);
+        $row.append($('<div class="assign-avatar"></div>').css('background', assignColor(a.AssignedEmail)).text(assignInitials(a.AssignedEmail)));
+        $row.append(`<div class="assign-row-info">
+                <div class="assign-row-email">`+esc(a.AssignedEmail)+`</div>
+            </div>`);
+        // $row.append('<div class="assign-row-info"><div class="assign-row-email">'+esc(a.AssignedEmail)+'</div><div class="assign-row-meta">'+esc(a.AssignedBy||'')+'</div></div>');
+        // Penanda status email (Sent / Failed / belum dikirim)
+        let st = emailStatusFor(a.AssignedEmail);
+        let mailBadge = st === 'Sent'
+            ? '<span class="assign-mail-badge sent" title="'+<?php echo json_encode(__('labels.email_sent_label'), 15, 512) ?>+'"><i class="fa-solid fa-circle-check"></i></span>'
+            : (st === 'Failed'
+                ? '<span class="assign-mail-badge failed" title="'+<?php echo json_encode(__('labels.email_failed_label'), 15, 512) ?>+'"><i class="fa-solid fa-circle-xmark"></i></span>'
+                : '<span class="assign-mail-badge none" title="'+<?php echo json_encode(__('labels.email_not_sent_label'), 15, 512) ?>+'"><i class="fa-regular fa-circle"></i></span>');
+        $row.append(mailBadge);
+        // let btn = closed
+        //     ? '<button class="assign-row-remove" title="'+<?php echo json_encode(__('labels.reopen'), 15, 512) ?>+'" onclick="reopenAssign('+a.ID+')"><i class="fa-solid fa-rotate-left"></i></button>'
+        //     : '<button class="assign-row-remove" title="'+<?php echo json_encode(__('labels.remove'), 15, 512) ?>+'" onclick="removeAssign('+a.ID+')"><i class="fa-solid fa-xmark"></i></button>';
+        // $row.append(btn);
+        $list.append($row);
+    });
+}
+
+/* Tambah email + opsional kirim email — update badge realtime tanpa refresh. */
+function submitAssign(){
+    let id = $('#idcari').val();
+    let emails = ($('#assignEmailInput').val()||'').trim();
+    if(!emails) return $('#assignEmailInput').trigger('focus');
+
+    // Cegah dobel: buang email yang sudah di-assign (status Open) — kirim hanya yang baru.
+    let openSet = currentAssignments.filter(a => a.Status !== 'Closed')
+                                    .map(a => (a.AssignedEmail||'').toLowerCase());
+    let fresh = emails.split(',').map(s => s.trim()).filter(Boolean)
+                      .filter(e => !openSet.includes(e.toLowerCase()));
+    if (fresh.length === 0) {
+        return Swal.fire({ icon:'warning', title:<?php echo json_encode(__('messages.title_warning'), 15, 512) ?>, text:<?php echo json_encode(__('messages.email_already_assigned'), 15, 512) ?> });
+    }
+    emails = fresh.join(', ');
+
+    let $btn = $('#assignSubmitBtn').prop('disabled', true);
+    // Loading block di atas modal (baseZ > z-index modal) selama proses kirim email
+    $('#assignModal .assign-modal').block({
+        baseZ: 25000,
+        message: '<div class="spinner-border text-primary" role="status"></div>',
+        css: { backgroundColor: 'transparent', border: '0' },
+        overlayCSS: { backgroundColor: '#fff', opacity: .6 }
+    });
+    $.ajax({
+        type:'POST', url:'/Buying/PurchaseInquiry/assignment-add',
+        data:{ id_purchaseinquiry:id, emails, _token:$('meta[name="csrf-token"]').attr('content') },
+        success(res){
+            let d = res.data || {};
+            currentAssignments = d.assignments || currentAssignments;
+            currentEmailLogs   = d.emails || currentEmailLogs;
+            $('#assignEmailInput').val('');
+            renderAssignWidget();
+            renderAssignList();
+
+            let esc = s => $('<div>').text(s==null?'':s).html();
+            let failed = d.failed || [];
+            if (failed.length) {
+                // Sebagian / semua email GAGAL terkirim — tampilkan alasannya
+                Swal.fire({
+                    icon: 'warning',
+                    title: <?php echo json_encode(__('messages.title_warning'), 15, 512) ?>,
+                    html: esc(res.message)
+                        + ((d.errors && d.errors.length)
+                            ? '<hr class="my-2"><small class="text-danger" style="white-space:pre-line;text-align:left;display:block">'+esc(d.errors.join('\n'))+'</small>'
+                            : '')
+                });
+            } else {
+                Swal.fire({ icon:'success', title:<?php echo json_encode(__('messages.title_success'), 15, 512) ?>, text: res.message });
+            }
+        },
+        error(xhr){ Swal.fire({ icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:xhr.responseJSON?.message ?? <?php echo json_encode(__('messages.server_error'), 15, 512) ?> }); },
+        complete(){ $btn.prop('disabled', false); $('#assignModal .assign-modal').unblock(); }
+    });
+}
+
+// function removeAssign(assignId){
+//     $.ajax({
+//         type:'POST', url:'/Buying/PurchaseInquiry/assignment-status',
+//         data:{ assignment_id:assignId, status:'Closed', _token:$('meta[name="csrf-token"]').attr('content') },
+//         success(){ loadAssignments($('#idcari').val()); }
+//     });
+// }
+// function reopenAssign(assignId){
+//     $.ajax({
+//         type:'POST', url:'/Buying/PurchaseInquiry/assignment-status',
+//         data:{ assignment_id:assignId, status:'Open', _token:$('meta[name="csrf-token"]').attr('content') },
+//         success(){ loadAssignments($('#idcari').val()); }
+//     });
+// }
 
 function klikPrintFinal() {
     window.open(`/Buying/RPIFinal/print?id_rpif=${dataFinalId}`, '_blank');

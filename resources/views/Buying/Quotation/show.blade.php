@@ -74,7 +74,7 @@
 {{-- ── Page Header ── --}}
 <div class="quo-ph">
     <div class="quo-ph-left">
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
             <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
@@ -87,6 +87,7 @@
         </a>
         @endif
 
+        @if(!($viewOnly ?? false))
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
                 <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
@@ -105,10 +106,11 @@
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
+        @endif
     </div>
 
     <div>
-        @if($mode === 'view')
+        @if($mode === 'view' && !($viewOnly ?? false))
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
                 <span class="d-none d-sm-inline">{{ __('labels.submit') }} &amp; {{ __('labels.send') }}</span>

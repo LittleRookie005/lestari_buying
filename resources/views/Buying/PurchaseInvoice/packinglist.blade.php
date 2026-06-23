@@ -296,11 +296,8 @@
         </style>
     </head>
     <body>
-        <div class="pbar no-print">
-            <button class="bp" onclick="window.print()">⎙ Print</button>
-            <button class="bc" onclick="window.close()">✕ Close</button>
-        </div>
-        <div class="page" style="margin-top:40px;">
+        @include('components._print_actions')
+        <div class="page">
             {{-- Header --}}
             <div class="hdr">
                 <div class="hdr-row">

@@ -64,8 +64,9 @@
     }
     .btn-po-primary { background: var(--po-purple); color: #fff; }
     .btn-po-primary:hover { background: var(--po-purple-d); box-shadow: 0 4px 12px rgba(115,103,240,.35); }
-    .btn-po-out { background: transparent; color: var(--po-muted); border: 1px solid var(--po-border); border-radius: 6px; padding: .4rem .875rem; font-size: .8125rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: .375rem; }
-    .btn-po-out:hover { border-color: var(--po-purple); color: var(--po-purple); }
+    .btn-po-out { background: #7367f0; color: white; border: 1px solid var(--po-border); border-radius: 6px; padding: .4rem .875rem; font-size: .8125rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: .375rem; }
+    /* .btn-po-out:hover { border-color: var(--po-purple); color: var(--po-purple); } */
+    .btn-po-out:hover { border-color: #7367f0; color: #7367f0; background: #f5f3ff; }
 
     /* ── Search ── */
     .po-search {
@@ -85,28 +86,28 @@
     }
 </style>
 
-<div class="po-index-wrap">
+<div class="po-index-wrap" @if($viewOnly ?? false) style="display:none;" @endif>
 
     {{-- ── Toolbar ── --}}
     <div class="po-toolbar">
         <div class="po-toolbar-left">
             <input type="text" class="po-search" id="searchInput"
-                   placeholder="Find code PO / supplier..."
+                   placeholder="{{ __('labels.ph_find_code_po') }}"
                    oninput="filterTable()">
         </div>
         <div class="po-toolbar-right">
             <button class="btn-po btn-po-primary" id="btnAddPO" onclick="klikAddPO()">
                 <i class="fa-solid fa-plus fa-sm"></i>
-                Add Purchase Order
+                {{ __('labels.add_purchase_order') }}
             </button>
         </div>
     </div>
 
     {{-- ── Filter tabs ── --}}
     <div class="filter-tabs">
-        <div class="filter-tab active" onclick="setFilter('all', this)">All</div>
-        <div class="filter-tab" onclick="setFilter('draft', this)">Draft</div>
-        <div class="filter-tab" onclick="setFilter('sent', this)">Sent</div>
+        <div class="filter-tab active" onclick="setFilter('all', this)">{{ __('labels.all') }}</div>
+        <div class="filter-tab" onclick="setFilter('draft', this)">{{ __('labels.badge_draft') }}</div>
+        <div class="filter-tab" onclick="setFilter('sent', this)">{{ __('labels.badge_sent') }}</div>
     </div>
 
     {{-- ── Table ── --}}
@@ -115,14 +116,14 @@
             <table id="poTable">
                 <thead>
                     <tr>
-                        <th>No.</th>
-                        <th style="text-align:center;">Code PO</th>
-                        <th>TransDate</th>
-                        <th>Supplier</th>
-                        <th style="text-align:center;">Items</th>
-                        <th style="text-align:right;">Total Value</th>
-                        <th style="text-align:center;">Status</th>
-                        <th style="text-align:center;">Action</th>
+                        <th>{{ __('labels.no') }}</th>
+                        <th style="text-align:center;">{{ __('labels.code_po') }}</th>
+                        <th>{{ __('labels.transdate') }}</th>
+                        <th>{{ __('labels.supplier') }}</th>
+                        <th style="text-align:center;">{{ __('labels.items') }}</th>
+                        <th style="text-align:right;">{{ __('labels.total_value') }}</th>
+                        <th style="text-align:center;">{{ __('labels.status') }}</th>
+                        <th style="text-align:center;">{{ __('labels.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -141,26 +142,29 @@
                             <div class="sup-pill">{{ $q->Supplier ?: '-' }}</div>
                         </td>
                         <td style="text-align:center;">
-                            <span class="item-count">{{ $q->TotalItem }} item</span>
+                            <span class="item-count">{{ $q->TotalItem }} {{ __('labels.item') }}</span>
                         </td>
                         <td style="text-align:right;">
                             <span class="total-val">{{ number_format($q->GrandTotal, 2, '.', ',') }}</span>
                         </td>
                         <td style="text-align:center;">
-                            @if($q->StatusPO === 'Sent')
-                                <span class="badge-po-sent">Sent</span>
-                            @elseif($q->StatusPO === 'Draft')
-                                <span class="badge-po-draft">Draft</span>
-                            @else
-                                <span class="badge-po-sent">{{ $q->StatusPO }}</span>
-                            @endif
+                            @php
+                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
+                                $poStMap = [
+                                    'sent'   => ['badge-po-sent',  __('labels.badge_sent')],
+                                    'draft'  => ['badge-po-draft', __('labels.badge_draft')],
+                                    'closed' => ['badge-po-sent',  __('labels.badge_closed')],
+                                ];
+                                [$poStClass, $poStText] = $poStMap[strtolower($q->StatusPO ?? '')] ?? ['badge-po-sent', $q->StatusPO];
+                            @endphp
+                            <span class="{{ $poStClass }}">{{ $poStText }}</span>
                         </td>
                         <td style="text-align:center;">
                             <button class="btn-po btn-po-out"
                                     style="padding:.25rem .625rem;font-size:.75rem;"
                                     onclick="klikProses({{ $q->ID }})">
                                 <i class="fa-solid fa-arrow-right fa-xs"></i>
-                                Process
+                                {{ __('labels.process') }}
                             </button>
                         </td>
                     </tr>
@@ -169,7 +173,7 @@
                         <td colspan="8">
                             <div class="empty-state">
                                 <i class="fa-solid fa-inbox"></i>
-                                No Purchase Order has been created.
+                                {{ __('labels.no_po_created') }}
                             </div>
                         </td>
                     </tr>

@@ -1,4 +1,4 @@
-<div class="pi-index-wrap">
+<div class="pi-index-wrap" @if($viewOnly ?? false) style="display:none;" @endif>
 
     {{-- ── Toolbar 工具栏 ── --}}
     <div class="pi-toolbar">

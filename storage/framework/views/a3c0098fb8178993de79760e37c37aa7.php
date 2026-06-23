@@ -1,6 +1,6 @@
 
 
-<div class="pi-index-wrap">
+<div class="pi-index-wrap" <?php if($viewOnly ?? false): ?> style="display:none;" <?php endif; ?>>
 
     
     <div class="pi-toolbar">

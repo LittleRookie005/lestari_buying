@@ -28,6 +28,12 @@ class QuotationController extends Controller{
 
     // ── LIST ──────────────────────────────────────────────────────
     public function index(Request $request){
+        $level    = strtolower(session('LevelUser') ?? '');
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'QTN');
+        if ($viewOnly && !$request->has('open')) {
+            return redirect('/');
+        }
+
         // Hanya tampilkan RFQ yang sudah Sent, LEFT JOIN quotation
         $dataRFI = DB::select("
             SELECT
@@ -53,7 +59,7 @@ class QuotationController extends Controller{
                 CASE WHEN D.ID IS NULL THEN 0 ELSE 1 END ASC, C.ID DESC, D.ID DESC, C.TransDate DESC
         ");
 
-        return view('Buying.Quotation.index', compact('dataRFI'));
+        return view('Buying.Quotation.index', compact('dataRFI','viewOnly'));
     }
 
     public function show(Request $request){
@@ -163,9 +169,10 @@ class QuotationController extends Controller{
 
         $countItems = count($items);
 
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'QTN');
         $returnHTML = view('Buying.Quotation.show', compact(
             'Header', 'items', 'listuom', 'listcurrency',
-            'countItems', 'mode'
+            'countItems', 'mode', 'viewOnly'
         ))->render();
 
         return response()->json(

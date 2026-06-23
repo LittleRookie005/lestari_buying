@@ -70,23 +70,27 @@
         }
 
         /* ══ TABLE ══ */
-        .items-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-bottom: 10px; }
+        /* border-collapse: separate => tiap sel gambar border sendiri; sel rowspan jadi kotak utuh
+           tanpa garis grid menembus di tengah (fix artefak collapse+rowspan di html2canvas/PDF). */
+        .items-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 6.5pt; margin-bottom: 10px;
+            border-top: 1px solid #ddd; border-left: 1px solid #ddd; }
+        .items-table th, .items-table td { border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; }
         /* .items-table thead tr { background: #222; color: #fff; } */
         .items-table thead th {
             padding: 4px 3px; text-align: center; font-weight: 600;
-            font-size: 6.5pt; border: 1px solid #ddd;
+            font-size: 6.5pt;
             white-space: nowrap; vertical-align: middle;
         }
         .items-table thead th .th-cn {
             display: block; font-size: 5.5pt; font-weight: 400;
             color: rgba(255,255,255,0.55); margin-top: 1px;
         }
-        .items-table tbody tr { border-bottom: 1px solid #ddd; }
+        /* Satu produk = satu <tbody>; rowspan untuk kolom info produk. Grup tak dipotong antar-halaman. */
+        .items-table tbody.po-group { page-break-inside: avoid; break-inside: avoid; }
         .items-table tbody tr.group-start td { border-top: 1.5px solid #888; }
-        .items-table tbody tr:nth-child(even) { background: #fafafa; }
         .items-table tbody td {
             padding: 3px 3px; text-align: center; vertical-align: middle;
-            border: 1px solid #ddd; color: #333; font-size: 6.5pt; word-break: break-word;
+            color: #333; font-size: 6.5pt; word-break: break-word;
         }
         .items-table tbody td.td-left { text-align: left; }
         .items-table tbody td.td-no { font-weight: 700; color: #111; font-size: 7.5pt; }
@@ -144,7 +148,8 @@
         }
     </style>
 </head>
-<body onload="window.print()">
+<body>
+<?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 <div class="paper">
 
     <div class="kop-surat">
@@ -208,22 +213,22 @@
                 <th>Note<span class="th-cn">说明</span></th>
             </tr>
         </thead>
-        <tbody>
             <?php $no = 0; ?>
             <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php
                     $details     = $item->Detail ?? [];
-                    $detailCount = count($details) > 0 ? count($details) : 1;
+                    $detailCount = count($details);
+                    $span        = $detailCount > 0 ? $detailCount : 1;
                     $no++;
                 ?>
-                <?php if(count($details) > 0): ?>
+                
+                <tbody class="po-group">
+                <?php if($detailCount > 0): ?>
                     <?php $__currentLoopData = $details; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $di => $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <tr class="<?php echo e($di === 0 ? 'group-start' : ''); ?>">
                         <?php if($di === 0): ?>
-                        <td class="td-no" rowspan="<?php echo e($detailCount); ?>"><?php echo e($no); ?></td>
-                        <?php endif; ?>
-                        <?php if($di === 0): ?>
-                        <td class="photo-cell" rowspan="<?php echo e($detailCount); ?>">
+                        <td class="td-no" rowspan="<?php echo e($span); ?>"><?php echo e($no); ?></td>
+                        <td class="photo-cell" rowspan="<?php echo e($span); ?>">
                             <?php if($item->Photo): ?>
                                 <img src="<?php echo e(asset('/upload/PurchaseInquiry/Photo/' . $item->Photo)); ?>" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
                             <?php else: ?>
@@ -247,16 +252,10 @@
                             <?php endif; ?>
                         </td>
                         <?php if($di === 0): ?>
-                        <td class="td-left" rowspan="<?php echo e($detailCount); ?>"><?php echo e($item->Product ?? '-'); ?></td>
-                        <?php endif; ?>
-                        <?php if($di === 0): ?>
-                        <td class="td-left" rowspan="<?php echo e($detailCount); ?>"><?php echo e($item->ProdChinese ?? '-'); ?></td>
-                        <?php endif; ?>
-                        <?php if($di === 0): ?>
-                        <td rowspan="<?php echo e($detailCount); ?>"><?php echo e($item->Qty ?? '-'); ?></td>
-                        <?php endif; ?>
-                        <?php if($di === 0): ?>
-                        <td rowspan="<?php echo e($detailCount); ?>"><?php echo e($item->UOM ?? '-'); ?></td>
+                        <td class="td-left" rowspan="<?php echo e($span); ?>"><?php echo e($item->Product ?? '-'); ?></td>
+                        <td class="td-left" rowspan="<?php echo e($span); ?>"><?php echo e($item->ProdChinese ?? '-'); ?></td>
+                        <td rowspan="<?php echo e($span); ?>"><?php echo e($item->Qty ?? '-'); ?></td>
+                        <td rowspan="<?php echo e($span); ?>"><?php echo e($item->UOM ?? '-'); ?></td>
                         <?php endif; ?>
                         <td><span class="badge-currency"><?php echo e($detail->Kurs ?? '-'); ?></span></td>
                         <td><span class="price-val"><?php echo e(isset($detail->Price) ? number_format($detail->Price, 2) : '-'); ?></span></td>
@@ -267,25 +266,27 @@
                     </tr>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 <?php else: ?>
-                <tr class="group-start">
-                    <td class="td-no"><?php echo e($no); ?></td>
-                    <td class="photo-cell">
-                        <?php if($item->Photo): ?>
-                            <img src="<?php echo e(asset('/upload/PurchaseInquiry/Photo/' . $item->Photo)); ?>" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
-                        <?php else: ?>
-                            <div class="no-photo-box">No<br>Photo</div>
-                        <?php endif; ?>
-                    </td>
-                    <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
-                    <td class="td-left"><?php echo e($item->Product ?? '-'); ?></td>
-                    <td class="td-left"><?php echo e($item->ProdChinese ?? '-'); ?></td>
-                    <td><?php echo e($item->Qty ?? '-'); ?></td>
-                    <td><?php echo e($item->UOM ?? '-'); ?></td>
-                    <td>-</td><td>-</td><td>-</td><td>-</td>
-                </tr>
+                    <tr class="group-start">
+                        <td class="td-no"><?php echo e($no); ?></td>
+                        <td class="photo-cell">
+                            <?php if($item->Photo): ?>
+                                <img src="<?php echo e(asset('/upload/PurchaseInquiry/Photo/' . $item->Photo)); ?>" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
+                            <?php else: ?>
+                                <div class="no-photo-box">No<br>Photo</div>
+                            <?php endif; ?>
+                        </td>
+                        <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
+                        <td class="td-left"><?php echo e($item->Product ?? '-'); ?></td>
+                        <td class="td-left"><?php echo e($item->ProdChinese ?? '-'); ?></td>
+                        <td><?php echo e($item->Qty ?? '-'); ?></td>
+                        <td><?php echo e($item->UOM ?? '-'); ?></td>
+                        <td>-</td><td>-</td>
+                        <?php if(session('LevelUser') == "Superuser"): ?><td>-</td><?php endif; ?>
+                        <td>-</td>
+                    </tr>
                 <?php endif; ?>
+                </tbody>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </tbody>
     </table>
 
     <div class="signature-section">

@@ -72,9 +72,9 @@
 </head>
 <body>
 
+<?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
-
-<div class="page" style="margin-top:40px;">
+<div class="page">
 
     
     <div class="hdr">
@@ -197,13 +197,6 @@
 
 <script src="<?php echo e(asset('assets/vendor/libs/qrcode/qrcode.min.js')); ?>"></script>
 <script>
-    window.onload = function () {
-        window.print();
-        window.onafterprint = function () {
-            window.close();
-        };
-    };
-
     (function() {
         // new QRCode(document.getElementById("qrcode"), {
         //     text: <?php echo json_encode($Header->SW ?? 'PL-00000'); ?>,
@@ -219,16 +212,24 @@
         var qr = qrcode(0, 'M');
         qr.addData(url);
         qr.make();
-        document.getElementById('qrcode').innerHTML = qr.createSvgTag({
-            cellSize: 2.5,
-            margin: 0,
-            scalable: true
-        });
-        // Size the SVG
-        var svg = document.querySelector('#qrCode svg');
-        if (svg) {
-            svg.setAttribute('width', '68');
-            svg.setAttribute('height', '68');
+
+        var holder = document.getElementById('qrcode');
+        holder.innerHTML = '';
+        // Render QR sebagai gambar raster (data URL), BUKAN SVG:
+        // html2canvas (Export PDF) tidak merender inline SVG -> QR jadi kosong di PDF.
+        if (typeof qr.createDataURL === 'function') {
+            var img = new Image();
+            img.src = qr.createDataURL(4, 0);   // cellSize 4px, margin 0 -> tajam saat diperkecil
+            img.width = 68;
+            img.height = 68;
+            img.alt = 'QR ' + url;
+            img.style.display = 'block';
+            holder.appendChild(img);
+        } else {
+            // Fallback (jika library tak punya createDataURL): tetap pakai SVG untuk print biasa.
+            holder.innerHTML = qr.createSvgTag({ cellSize: 2.5, margin: 0, scalable: true });
+            var svg = holder.querySelector('svg');
+            if (svg) { svg.setAttribute('width', '68'); svg.setAttribute('height', '68'); }
         }
     })();
 </script>

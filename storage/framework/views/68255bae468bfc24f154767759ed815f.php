@@ -41,9 +41,16 @@
         <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
             <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                 <i class="ti ti-language rounded-circle ti-md"></i>
-                <span class="align-middle ms-1"><?php echo e(App::getLocale() == 'zh' ? '中文' : 'EN'); ?></span>
+                <span class="align-middle ms-1"><?php echo e(['en' => 'EN', 'zh' => '中文', 'id' => 'ID'][App::getLocale()] ?? 'EN'); ?></span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item <?php echo e(App::getLocale() == 'id' ? 'active' : ''); ?>"
+                    href="<?php echo e(route('lang.switch', 'id')); ?>">
+                        <span class="fi fi-id fis me-2" style="font-size:1.1rem;"></span>
+                        Indonesia
+                    </a>
+                </li>                
                 <li>
                     <a class="dropdown-item <?php echo e(App::getLocale() == 'en' ? 'active' : ''); ?>"
                     href="<?php echo e(route('lang.switch', 'en')); ?>">
@@ -64,28 +71,7 @@
         <!--/ Language -->            
 
         <!-- Style Switcher -->
-        <li class="nav-item dropdown-style-switcher dropdown me-2 me-xl-0">
-            <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-            <i class="ti ti-md"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end dropdown-styles">
-            <li>
-                <a class="dropdown-item" href="javascript:void(0);" data-theme="light">
-                <span class="align-middle"><i class="ti ti-sun me-2"></i>Light</span>
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="javascript:void(0);" data-theme="dark">
-                <span class="align-middle"><i class="ti ti-moon me-2"></i>Dark</span>
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="javascript:void(0);" data-theme="system">
-                <span class="align-middle"><i class="ti ti-device-desktop me-2"></i>System</span>
-                </a>
-            </li>
-            </ul>
-        </li>
+        
         <!-- / Style Switcher-->
 
         <!-- Quick links  -->

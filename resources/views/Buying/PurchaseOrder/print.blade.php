@@ -173,6 +173,7 @@
     </style>
 </head>
 <body>
+@include('components._print_actions')
 <div class="paper">
 
     {{-- ══ KOP SURAT ══ --}}
@@ -186,8 +187,7 @@
 
     {{-- ══ JUDUL SURAT ══ --}}
     <div class="surat-title">
-        <h1>Purchase Order</h1>
-        <div class="title-cn">采购订单</div>
+        <h1>{{ __('labels.purchase_order') }}</h1>
     </div>
 
     {{-- ══ META SURAT — 2 KOLOM GRID ══ --}}
@@ -195,48 +195,48 @@
     <div class="meta-grid">
         {{-- Baris 1 --}}
         <div class="meta-row">
-            <div class="meta-label">No. PO · 订单号</div>
+            <div class="meta-label">{{ __('labels.code_po') }}</div>
             <div class="meta-value"><strong>{{ $Header->code_po ?? '-' }}</strong></div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Supplier · 供应商</div>
+            <div class="meta-label">{{ __('labels.supplier') }}</div>
             <div class="meta-value">{{ $Header->Supplier ?? '-' }}</div>
         </div>
 
         {{-- Baris 2 --}}
         <div class="meta-row">
-            <div class="meta-label">Tanggal PO · 日期</div>
+            <div class="meta-label">{{ __('labels.po_date') }}</div>
             <div class="meta-value">{{ isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-' }}</div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Currency · 货币</div>
+            <div class="meta-label">{{ __('labels.currency') }}</div>
             <div class="meta-value">{{ $Header->Currency ?? '-' }}</div>
         </div>
 
         {{-- Baris 3 --}}
         <div class="meta-row">
-            <div class="meta-label">Delivery Date · 交货</div>
+            <div class="meta-label">{{ __('labels.delivery_date') }}</div>
             <div class="meta-value">{{ isset($Header->DeliveryDate) ? \Carbon\Carbon::parse($Header->DeliveryDate)->format('d M Y') : '-' }}</div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Kurs · 汇率</div>
+            <div class="meta-label">{{ __('labels.exchange_rate') }}</div>
             <div class="meta-value">{{ $Header->ExchangeRate ?? '-' }}</div>
         </div>
 
         {{-- Baris 4 --}}
         <div class="meta-row">
-            <div class="meta-label">Payment · 付款</div>
+            <div class="meta-label">{{ __('labels.payment_terms') }}</div>
             <div class="meta-value">{{ $Header->PaymentTerm ?? '-' }}</div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Entry By · 制单人</div>
+            <div class="meta-label">{{ __('labels.entry_by') }}</div>
             <div class="meta-value">{{ $Header->UserName ?? '-' }}</div>
         </div>
 
         {{-- Baris 5 — Remarks full width --}}
         @if(!empty($Header->Remarks))
         <div class="meta-row full">
-            <div class="meta-label">Remarks · 备注</div>
+            <div class="meta-label">{{ __('labels.remarks') }}</div>
             <div class="meta-value">{{ $Header->Remarks }}</div>
         </div>
         @endif
@@ -246,21 +246,20 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="cn">请购图片</span></th>
-                <th class="photo-cell">Photo Sup.<span class="cn">供应商图片</span></th>
-                <th>Product<span class="cn">英文名称</span></th>
-                <th>Chinese<span class="cn">中文名称</span></th>
-                <th style="width:6%">Qty<span class="cn">数量</span></th>
-                <th style="width:4%">UOM<span class="cn">单位</span></th>
-                <th style="width:6%">Cur.<span class="cn">货币</span></th>
-                <th style="width:7%">Price<span class="cn">单价</span></th>
-                <th style="width:8%">Total<span class="cn">小计</span></th>
+                <th style="width:3%">{{ __('labels.no') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_pi') }}</th>
+                <th class="photo-cell">{{ __('labels.photo_supplier') }}</th>
+                <th>{{ __('labels.product_name') }}</th>
+                <th>{{ __('labels.product_chinese_name') }}</th>
+                <th style="width:6%">{{ __('labels.qty') }}</th>
+                <th style="width:4%">{{ __('labels.uom') }}</th>
+                <th style="width:6%">{{ __('labels.cur') }}</th>
+                <th style="width:7%">{{ __('labels.price') }}</th>
+                <th style="width:8%">{{ __('labels.total') }}</th>
                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                    <th>Supplier<span class="cn">供应商</span></th>
+                    <th>{{ __('labels.supplier') }}</th>
                 @endif
-                {{-- <th style="width:7%">Delivery<span class="cn">交货期</span></th> --}}
-                <th>Note<span class="cn">备注</span></th>
+                <th>{{ __('labels.note') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -283,7 +282,7 @@
                     @if(!empty($item->PhotoPI))
                         <img src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                     @else
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box">{{ __('labels.no_photo') }}</div>
                     @endif
                 </td>
 
@@ -295,7 +294,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box">{{ __('labels.no_photo') }}</div>
                     @endif
                 </td>
 
@@ -318,7 +317,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="9" style="text-align:right;color:#333;font-size:7pt;">Grand Total · 合计</td>
+                <td colspan="9" style="text-align:right;color:#333;font-size:7pt;">{{ __('labels.grand_total') }}</td>
                 <td colspan="4" style="color:#111;font-size:7pt;">
                     @foreach($grandTotal as $cur => $amt)
                         <div>{{ $cur }} {{ number_format($amt, 2) }}</div>
@@ -331,15 +330,13 @@
     {{-- ══ TANDA TANGAN ══ --}}
     <div class="signature-section">
         <div class="signature-block">
-            <div class="signature-role">Approved By</div>
-            <div class="signature-role-cn">批准人</div>
+            <div class="signature-role">{{ __('labels.approved_by') }}</div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
         </div>
 
         <div class="signature-block">
-            <div class="signature-role">Prepared By</div>
-            <div class="signature-role-cn">制单人</div>
+            <div class="signature-role">{{ __('labels.prepared_by') }}</div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
         </div>
@@ -354,11 +351,5 @@
     </div>
 
 </div>
-<script>
-    window.onload = function () {
-        window.print();
-        window.onafterprint = function () { window.close(); };
-    };
-</script>
 </body>
 </html>

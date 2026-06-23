@@ -20,7 +20,7 @@
             print-color-adjust: exact;
         }
 
-        .page { max-width: 210mm; margin: 0 auto; padding: 10mm 0; }
+        .page { width: 210mm; max-width: 210mm; margin: 0 auto; padding: 10mm 12mm; }
 
         /* ── Top accent bar ── */
         .accent-bar {
@@ -324,10 +324,7 @@
 </head>
 <body>
 
-{{-- <div class="print-controls">
-    <button class="btn-back" onclick="window.close()">← Back</button>
-    <button onclick="window.print()">🖨 Print Invoice</button>
-</div> --}}
+@include('components._print_actions')
 
 <div class="page">
     <div class="accent-bar"></div>
@@ -562,12 +559,4 @@
 </div>
 
 </body>
-<script>
-    window.onload = function () {
-        window.print();
-        window.onafterprint = function () {
-            window.close();
-        };
-    };
-</script>
 </html>

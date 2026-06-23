@@ -77,7 +77,7 @@
     .so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .so-date { font-size: .78rem; color: var(--muted); }
 
-    .btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+    .btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: var(--p); border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: white; cursor: pointer; transition: all .15s; }
     .btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
     .empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }

@@ -99,61 +99,86 @@
     }
 </style>
 
+@php
+    // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
+    $rfqStMap = [
+        'draft'     => __('labels.badge_draft'),
+        'submitted' => __('labels.badge_submitted'),
+        'replied'   => __('labels.badge_replied'),
+        'closed'    => __('labels.badge_closed'),
+        'rejected'  => __('labels.badge_rejected'),
+    ];
+    $rfqStText = $rfqStMap[strtolower($Header->Status ?? '')] ?? $Header->Status;
+@endphp
+
 {{-- ══════════════════════════════════════════════════════
      TOP BAR — button visibility per mode
 ══════════════════════════════════════════════════════ --}}
 <div class="rfq-ph">
     <div class="rfq-ph-left">
         {{-- Back — always visible --}}
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
 
         {{-- Print — only when RFQ exists (Draft or Sent) --}}
         @if($mode === 'view' || $mode === 'submitted')
             <button class="btn-vx-out" id="btnPrint" onclick="doPrint()">
                 <i class="fa-solid fa-print fa-sm"></i>
-                <span class="d-none d-sm-inline">Print</span>
+                <span class="d-none d-sm-inline">{{ __('labels.print') }}</span>
             </button>
         @endif
 
+        {{-- ── Assign To (gaya ERPNext) — HANYA saat sudah Submitted (Active 'P'); Draft belum boleh assign/kirim email ── --}}
+        @if($mode === 'submitted')
+            <div class="assign-bar" id="assignSection">
+                <i class="fa-solid fa-user-group assign-inline-icon" title="{{ __('labels.assigned_to') }}"></i>
+                <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
+                <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="{{ __('labels.assign_a_user') }}">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        @endif
+
+        @if(!($viewOnly ?? false))
         {{-- Save Draft — only on create (no RFQ yet) --}}
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" onclick="doSave()">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
             </button>
         @endif
 
         {{-- Edit — only when Draft exists (view mode) --}}
         @if($mode === 'view')
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
             </button>
         @endif
 
         {{-- Cancel + Update — hidden, shown via JS when editing --}}
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="doUpdate()">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
+        @endif
     </div>
 
     <div>
         {{-- Submit — only when Draft exists (view mode, not editing) --}}
-        @if($mode === 'view')
+        @if($mode === 'view' && !($viewOnly ?? false))
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openSubmitModal()">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Send Email</span>
-                <span class="d-sm-none">Submit</span>
+                <span class="d-none d-sm-inline">{{ __('labels.submit_send_email') }}</span>
+                <span class="d-sm-none">{{ __('labels.submit') }}</span>
             </button>
 
         {{-- Badge — when already sent --}}
         @elseif($mode === 'submitted')
             <span class="badge-sent-ph">
-                <i class="fa-solid fa-circle-check fa-xs"></i> {{ $Header->Status }}
+                <i class="fa-solid fa-circle-check fa-xs"></i> {{ $rfqStText }}
             </span>
         @endif
     </div>
@@ -163,15 +188,15 @@
 <div class="doc-info">
     <div class="row g-2">
         <div class="col-6 col-md doc-field">
-            <label>Date</label>
+            <label>{{ __('labels.date') }}</label>
             <div class="doc-val">{{ $Header->TransDate }}</div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Ref. No</label>
+            <label>{{ __('labels.ref_no') }}</label>
             <div class="doc-val" style="color:var(--vx-primary);">{{ $Header->Code }}</div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Status</label>
+            <label>{{ __('labels.status') }}</label>
             {{-- <div class="doc-val">
                 @if($Header->Status === 'Submitted')
                     <span class="badge-status bs-sent">Submitted</span>
@@ -183,22 +208,22 @@
             </div> --}}
             <div class="doc-val">
                 @if(empty($Header->Status))
-                    <span class="badge-status bs-offer">New</span>
+                    <span class="badge-status bs-offer">{{ __('labels.badge_new') }}</span>
                 @elseif($Header->Status === 'Draft')
-                    <span class="badge-status bs-draft">Draft</span>
+                    <span class="badge-status bs-draft">{{ __('labels.badge_draft') }}</span>
                 @else
-                    <span class="badge-status bs-final">{{$Header->Status}}</span>
+                    <span class="badge-status bs-final">{{ $rfqStText }}</span>
                 @endif
-            </div>               
+            </div>
         </div>
         <div class="col-6 col-md doc-field">
-            <label>Entry</label>
+            <label>{{ __('labels.entry') }}</label>
             <div class="doc-val" style="font-size:.78rem;color:var(--vx-muted);font-weight:400;">{{ session('UserEntry') }}</div>
         </div>
     </div>
     <div style="margin-top:.625rem;">
         <div class="doc-field">
-            <label>Remarks</label>
+            <label>{{ __('labels.remarks') }}</label>
             <textarea id="rfqRemarks" class="rfq-remarks-input"
                 {{ ($mode === 'submitted' || $mode === 'view') ? 'disabled' : '' }}>{{ $Header->Remarks ?? '' }}</textarea>
         </div>
@@ -208,8 +233,8 @@
 {{-- ── SUMMARY ── --}}
 <div class="summary-bar">
     <div class="d-flex gap-3 flex-wrap">
-        <span>Total Items: <strong>{{ $countItems }}</strong></span>
-        <span style="font-size:.72rem;color:var(--vx-primary);"><i class="fa-solid fa-lock fa-xs"></i> Items from RPI Final (read-only)</span>
+        <span>{{ __('labels.total_items') }}: <strong>{{ $countItems }}</strong></span>
+        <span style="font-size:.72rem;color:var(--vx-primary);"><i class="fa-solid fa-lock fa-xs"></i> {{ __('labels.items_from_rpi_final') }}</span>
     </div>
 </div>
 
@@ -219,17 +244,17 @@
         <table class="rfq-table">
             <thead>
                 <tr>
-                    <th style="width:36px;">No</th>
-                    <th style="width:56px;">Photo PI</th>
-                    <th style="width:72px;">Photo Supplier</th>
-                    <th class="th-l" style="min-width:120px;">Product</th>
-                    <th class="th-l" style="min-width:100px;">Chinese</th>
-                    <th style="width:70px;">Qty</th>
-                    <th style="width:50px;">UOM</th>
-                    <th style="width:60px;">Cur.</th>
-                    <th style="width:90px;">Price</th>
+                    <th style="width:36px;">{{ __('labels.no') }}</th>
+                    <th style="width:56px;">{{ __('labels.photo_pi') }}</th>
+                    <th style="width:72px;">{{ __('labels.photo_supplier') }}</th>
+                    <th class="th-l" style="min-width:120px;">{{ __('labels.product') }}</th>
+                    <th class="th-l" style="min-width:100px;">{{ __('labels.chinese') }}</th>
+                    <th style="width:70px;">{{ __('labels.qty') }}</th>
+                    <th style="width:50px;">{{ __('labels.uom') }}</th>
+                    <th style="width:60px;">{{ __('labels.cur') }}</th>
+                    <th style="width:90px;">{{ __('labels.price') }}</th>
                     @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                        <th class="th-l" style="min-width:100px;">Supplier</th>
+                        <th class="th-l" style="min-width:100px;">{{ __('labels.supplier') }}</th>
                     @endif
                 </tr>
             </thead>
@@ -246,7 +271,7 @@
                         @if(!empty($item->PhotoPI))
                             <img class="photo-thumb" src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}" onclick="openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                         @else
-                            <div class="no-photo">No<br>Photo</div>
+                            <div class="no-photo">{{ __('labels.no_photo') }}</div>
                         @endif
                     </td>
                     <td>
@@ -254,7 +279,7 @@
                             @forelse($chinesePhotos as $photo)
                                 <img class="photo-thumb" src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onclick="openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                             @empty
-                                <div class="no-photo">No<br>Photo</div>
+                                <div class="no-photo">{{ __('labels.no_photo') }}</div>
                             @endforelse
                         </div>
                     </td>
@@ -297,10 +322,10 @@
                 </div>
             </div>
             <div class="rfq-card-body">
-                <div class="oc-field"><label>Qty</label><div class="oc-val">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</div></div>
+                <div class="oc-field"><label>{{ __('labels.qty') }}</label><div class="oc-val">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</div></div>
                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
                 <div class="oc-field">
-                    <label>Supplier</label>
+                    <label>{{ __('labels.supplier') }}</label>
                     <div class="oc-val">{{ $item->Supplier }}</div>
                 </div>
                 @endif
@@ -321,23 +346,23 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6">Submit &amp; Send RFQ</h5>
+                <h5 class="modal-title fw-bold fs-6">{{ __('labels.submit_send_rfq') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted mb-3" style="font-size:.8rem;">The following items will be sent as an official Request for Quotation:</p>
+                <p class="text-muted mb-3" style="font-size:.8rem;">{{ __('labels.rfq_official_intro') }}</p>
                 <div class="table-responsive">
                     <table class="table table-bordered confirm-table">
                         <thead>
                             <tr>
-                                <th>No</th>
-                                <th>Product</th>
+                                <th>{{ __('labels.no') }}</th>
+                                <th>{{ __('labels.product') }}</th>
                                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                                    <th>Supplier</th>
-                                @endif                                    
-                                <th>Currency</th>
-                                <th>Qty</th>
-                                <th>Price</th>
+                                    <th>{{ __('labels.supplier') }}</th>
+                                @endif
+                                <th>{{ __('labels.currency') }}</th>
+                                <th>{{ __('labels.qty') }}</th>
+                                <th>{{ __('labels.price') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -359,22 +384,43 @@
                 </div>
                 <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #dbdade;">
                     <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;">
-                        <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> Send Email to
+                        <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i> {{ __('labels.send_email_to') }}
                     </label>
                     <input type="text" id="rfqEmailTo" class="form-control form-control-sm" placeholder="email1@supplier.com, email2@supplier.com" style="font-size:.8125rem;">
                     <div style="font-size:.72rem;color:black;margin-top:4px;">
-                        <i class="fa-solid fa-circle-info fa-xs"></i> Separate multiple email addresses with commas.
+                        <i class="fa-solid fa-circle-info fa-xs"></i> {{ __('messages.multiple_email_msg') }}
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn-vx-out" data-bs-dismiss="modal" style="background:transparent;color:var(--vx-muted);border:1px solid var(--vx-border);border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
-                    <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+                    <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
                 </button>
                 <button onclick="doSubmit()" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;">
-                    <i class="fa-solid fa-paper-plane fa-sm"></i> Submit &amp; Send
+                    <i class="fa-solid fa-paper-plane fa-sm"></i> {{ __('messages.confirm_submit_send') }}
                 </button>
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- ── Modal Assignments (gaya ERPNext) — tanpa remove/reopen & tanpa assign-by ── --}}
+<div class="assign-modal-overlay d-none" id="assignModal" onclick="if(event.target===this) closeAssignModal()">
+    <div class="assign-modal">
+        <div class="assign-modal-head">
+            <span>{{ __('labels.assignments') }}</span>
+            <button type="button" class="assign-modal-close" onclick="closeAssignModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="assign-modal-body">
+            <label class="assign-modal-label">{{ __('labels.assign_a_user') }}</label>
+            <div class="assign-input-row">
+                <input type="email" id="assignEmailInput" class="assign-input" placeholder="email1@example.com, email2@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAssign();}">
+                <button type="button" class="assign-input-add" id="assignSubmitBtn" onclick="submitAssign()">{{ __('labels.add') }}</button>
+            </div>
+            <div class="assign-modal-note">
+                <i class="fa-solid fa-circle-info"></i> {{ __('labels.email_auto_sent_note') }}
+            </div>
+            <div class="assign-list" id="assignList"></div>
         </div>
     </div>
 </div>
@@ -423,10 +469,10 @@ function doSave() {
         beforeSend:function(){ showBlockUI(); },
         success:function(res){
             hideBlockUI();
-            Swal.fire({icon:res.success?'success':'error', title:res.success?'Saved!':'Failed', text:res.message})
+            Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_saved')):@json(__('messages.title_failed')), text:res.message})
                 .then(function(){ if(res.success) klikProses(ID_PI); });
         },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });
 }
 
@@ -443,10 +489,10 @@ function doUpdate() {
         beforeSend:function(){ showBlockUI(); },
         success:function(res){
             hideBlockUI();
-            Swal.fire({icon:res.success?'success':'error', title:res.success?'Updated!':'Failed', text:res.message})
+            Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_updated')):@json(__('messages.title_failed')), text:res.message})
                 .then(function(){ if(res.success) klikProses(ID_PI); });
         },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });
 }
 
@@ -467,10 +513,10 @@ function doSubmit() {
         success:function(res){
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide();
-            Swal.fire({icon:res.success?'success':'error', title:res.success?'RFQ Sent!':'Failed', text:res.message})
+            Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_rfq_sent')):@json(__('messages.title_failed')), text:res.message})
                 .then(function(){ if(res.success) klikProses(ID_PI); });
         },
-        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
+        error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });
 }
 
@@ -488,6 +534,80 @@ window.cancelEditMode = cancelEditMode;
 window.openSubmitModal = openSubmitModal;
 window.doSubmit = doSubmit;
 window.doPrint = doPrint;
+
+/* ══════════════════════════════════════════
+   Assign To (gaya ERPNext) — TANPA remove/reopen & TANPA assign-by
+══════════════════════════════════════════ */
+var _assignList = [];
+var _emailLogs  = [];
+var _ASSIGN_COLORS = ['#f59e0b','#10b981','#6366f1','#ef4444','#0ea5e9','#8b5cf6','#ec4899','#14b8a6'];
+function _assignColor(s){ var h=0; for(var i=0;i<(s||'').length;i++) h=(h*31+s.charCodeAt(i))>>>0; return _ASSIGN_COLORS[h % _ASSIGN_COLORS.length]; }
+function _assignInitials(email){ var name=(email||'').split('@')[0].replace(/[._\-]+/g,' ').trim(); var p=name.split(' ').filter(Boolean); return (p.length>=2?(p[0][0]+p[1][0]):(name.substring(0,2)||'?')); }
+function _emailStatusFor(email){ var lc=(email||'').toLowerCase(); var log=_emailLogs.find(function(e){ return (e.Recipient||'').toLowerCase()===lc; }); return log?log.Status:null; }
+
+function loadAssignments(id){
+    if(!id) return;
+    $.ajax({ type:'GET', url:'/Buying/RequestQuotation/activity', data:{ id_rfq:id }, dataType:'JSON',
+        success:function(res){ _assignList=(res.data&&res.data.assignments)||[]; _emailLogs=(res.data&&res.data.emails)||[]; renderAssignWidget(); if(!$('#assignModal').hasClass('d-none')) renderAssignList(); }
+    });
+}
+function renderAssignWidget(){
+    var open=_assignList.filter(function(a){ return a.Status!=='Closed'; });
+    var $box=$('#assignAvatars').empty().attr('data-empty', @json(__('labels.no_assignee')));
+    var tip=[];
+    open.forEach(function(a){ tip.push(a.AssignedEmail); $box.append($('<div class="assign-avatar"></div>').css('background',_assignColor(a.AssignedEmail)).text(_assignInitials(a.AssignedEmail)).attr('title',a.AssignedEmail)); });
+    $box.attr('title', tip.join('\n'));
+}
+function openAssignModal(){ renderAssignList(); $('#assignEmailInput').val(''); $('#assignModal').removeClass('d-none'); setTimeout(function(){ $('#assignEmailInput').trigger('focus'); },50); }
+function closeAssignModal(){ $('#assignModal').addClass('d-none'); }
+function renderAssignList(){
+    var $list=$('#assignList').empty();
+    var open=_assignList.filter(function(a){ return a.Status!=='Closed'; });
+    if(!open.length){ $list.html('<div class="assign-empty">'+@json(__('labels.no_assignee'))+'</div>'); return; }
+    var esc=function(s){ return $('<div>').text(s==null?'':s).html(); };
+    open.forEach(function(a){
+        var $row=$('<div class="assign-row"></div>');
+        $row.append($('<div class="assign-avatar"></div>').css('background',_assignColor(a.AssignedEmail)).text(_assignInitials(a.AssignedEmail)));
+        $row.append('<div class="assign-row-info"><div class="assign-row-email">'+esc(a.AssignedEmail)+'</div></div>');
+        var st=_emailStatusFor(a.AssignedEmail);
+        var badge = st==='Sent' ? '<span class="assign-mail-badge sent" title="'+@json(__('labels.email_sent_label'))+'"><i class="fa-solid fa-circle-check"></i></span>'
+                  : (st==='Failed' ? '<span class="assign-mail-badge failed" title="'+@json(__('labels.email_failed_label'))+'"><i class="fa-solid fa-circle-xmark"></i></span>'
+                  : '<span class="assign-mail-badge none" title="'+@json(__('labels.email_not_sent_label'))+'"><i class="fa-regular fa-circle"></i></span>');
+        $row.append(badge);
+        $list.append($row);
+    });
+}
+function submitAssign(){
+    var id = ID_RFQ;
+    var emails=($('#assignEmailInput').val()||'').trim();
+    if(!emails) return $('#assignEmailInput').trigger('focus');
+    var openSet=_assignList.filter(function(a){ return a.Status!=='Closed'; }).map(function(a){ return (a.AssignedEmail||'').toLowerCase(); });
+    var fresh=emails.split(',').map(function(s){ return s.trim(); }).filter(Boolean).filter(function(e){ return openSet.indexOf(e.toLowerCase())===-1; });
+    if(fresh.length===0){ return Swal.fire({icon:'warning', title:@json(__('messages.title_warning')), text:@json(__('messages.email_already_assigned'))}); }
+    emails=fresh.join(', ');
+    var $btn=$('#assignSubmitBtn').prop('disabled',true);
+    $('#assignModal .assign-modal').block({ baseZ:25000, message:'<div class="spinner-border text-primary" role="status"></div>', css:{backgroundColor:'transparent',border:'0'}, overlayCSS:{backgroundColor:'#fff',opacity:.6} });
+    $.ajax({ type:'POST', url:'/Buying/RequestQuotation/assignment-add',
+        data:{ id_rfq:id, emails:emails, _token:$('meta[name="csrf-token"]').attr('content') },
+        success:function(res){
+            var d=res.data||{};
+            _assignList=d.assignments||_assignList; _emailLogs=d.emails||_emailLogs;
+            $('#assignEmailInput').val(''); renderAssignWidget(); renderAssignList();
+            var esc=function(s){ return $('<div>').text(s==null?'':s).html(); };
+            var failed=d.failed||[];
+            if(failed.length){ Swal.fire({icon:'warning', title:@json(__('messages.title_warning')), html: esc(res.message)+((d.errors&&d.errors.length)?'<hr class="my-2"><small class="text-danger" style="white-space:pre-line;text-align:left;display:block">'+esc(d.errors.join('\n'))+'</small>':'')}); }
+            else { Swal.fire({icon:'success', title:@json(__('messages.title_success')), text:res.message}); }
+        },
+        error:function(xhr){ Swal.fire({icon:'error', title:@json(__('messages.title_oops')), text:(xhr.responseJSON&&xhr.responseJSON.message) || @json(__('messages.server_error'))}); },
+        complete:function(){ $btn.prop('disabled',false); $('#assignModal .assign-modal').unblock(); }
+    });
+}
+window.openAssignModal  = openAssignModal;
+window.closeAssignModal = closeAssignModal;
+window.submitAssign     = submitAssign;
+
+// Muat assignment HANYA saat dokumen sudah Submitted (Draft belum boleh assign)
+if (MODE === 'submitted') { loadAssignments(ID_RFQ); }
 
 })();
 </script>

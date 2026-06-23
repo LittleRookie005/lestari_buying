@@ -44,7 +44,7 @@ Route::get('/welcome', function () {
 });
 
 Route::get('/lang/{locale}', function ($locale) {
-    if (in_array($locale, ['en', 'zh'])) {
+    if (in_array($locale, ['en', 'zh', 'id'])) {
         Session::put('locale', $locale);
     }
     return redirect()->back();
@@ -67,6 +67,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/PurchaseInquiry/save', [PurchaseInquiryController::class, 'store']);
     Route::post('/Buying/PurchaseInquiry/update', [PurchaseInquiryController::class, 'update']);
     Route::post('/Buying/PurchaseInquiry/submit', [PurchaseInquiryController::class, 'submit']);
+    Route::get('/Buying/PurchaseInquiry/activity', [PurchaseInquiryController::class, 'activity']);
+    Route::post('/Buying/PurchaseInquiry/assignment-status', [PurchaseInquiryController::class, 'assignmentStatus']);
+    Route::post('/Buying/PurchaseInquiry/assignment-add', [PurchaseInquiryController::class, 'assignmentAdd']);
 
 
     // ================== Supplier Offer / Supplier Response ==================
@@ -76,6 +79,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/SupplierOffer/save', [SupplierOfferController::class, 'store']);
     Route::post('/Buying/SupplierOffer/update', [SupplierOfferController::class, 'update']);
     Route::post('/Buying/SupplierOffer/submit', [SupplierOfferController::class, 'submit']);
+    Route::get('/Buying/SupplierOffer/activity', [SupplierOfferController::class, 'activity']);
+    Route::post('/Buying/SupplierOffer/assignment-status', [SupplierOfferController::class, 'assignmentStatus']);
+    Route::post('/Buying/SupplierOffer/assignment-add', [SupplierOfferController::class, 'assignmentAdd']);
 
     Route::prefix('Buying/RPIFinal')->group(function () {
         Route::get('/',       [RPIFinalController::class, 'index']);
@@ -83,6 +89,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/save',  [RPIFinalController::class, 'store']);
         Route::post('/submit',[RPIFinalController::class, 'submit']);
         Route::get('/print',  [RPIFinalController::class, 'print']);
+        Route::get('/activity', [RPIFinalController::class, 'activity']);
+        Route::post('/assignment-add', [RPIFinalController::class, 'assignmentAdd']);
     });    
 
     // ================== Request for Quotation RFQ ==================
@@ -92,6 +100,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/RequestQuotation/save', [RequestQuotationController::class, 'store']);
     Route::post('/Buying/RequestQuotation/update', [RequestQuotationController::class, 'update']);
     Route::post('/Buying/RequestQuotation/submit', [RequestQuotationController::class, 'submit']);
+    Route::get('/Buying/RequestQuotation/activity', [RequestQuotationController::class, 'activity']);
+    Route::post('/Buying/RequestQuotation/assignment-add', [RequestQuotationController::class, 'assignmentAdd']);
 
 
     // ================== Quotation  ==================

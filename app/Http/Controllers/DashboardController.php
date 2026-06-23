@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use App\Helpers\ModuleAccess;
 
 use stdClass;
 
@@ -52,6 +53,17 @@ class DashboardController extends Controller{
         $supWhereB     = ($level === 'supplier' && $supplierName) ? "AND B.Supplier = '" . addslashes($supplierName) . "'" : "";
         $supWherePlain = ($level === 'supplier' && $supplierName) ? "AND Supplier = '" . addslashes($supplierName) . "'" : "";
         $supWhereSJ    = ($level === 'supplier' && $supplierName) ? "AND sj.Supplier = '" . addslashes($supplierName) . "'" : "";
+
+        // ── Filter Active='P' hanya untuk modul yang VIEW-ONLY bagi role ini ──
+        //    (owner lihat semua status termasuk Draft; view-only hanya yang sudah submitted/'P')
+        $actPI   = ModuleAccess::isViewOnly($level, 'PI')   ? "AND A.Active='P'"  : "";
+        $actSO   = ModuleAccess::isViewOnly($level, 'SO')   ? "AND A.Active='P'"  : "";
+        $actRPIF = ModuleAccess::isViewOnly($level, 'RPIF') ? "AND A.Active='P'"  : "";
+        $actRFQ  = ModuleAccess::isViewOnly($level, 'RFQ')  ? "AND Active='P'"    : "";
+        $actQTN  = ModuleAccess::isViewOnly($level, 'QTN')  ? "AND Active='P'"    : "";
+        $actPO   = ModuleAccess::isViewOnly($level, 'PO')   ? "AND A.Active='P'"  : "";
+        $actINV  = ModuleAccess::isViewOnly($level, 'INV')  ? "AND Active='P'"    : "";
+        $actSJ   = ModuleAccess::isViewOnly($level, 'SJ')   ? "AND sj.Active='P'" : "";
 
         // ══════════════════════════════════════════════════════════
         //  PIPELINE COUNTS
@@ -217,6 +229,7 @@ class DashboardController extends Controller{
                 B.ID as OfferID, B.Status as OfferStatus, B.TransDate as OfferDate, A.last_step
             FROM purchaseinquiry A
             LEFT JOIN supplieroffer B ON A.SW = B.RefNo
+            WHERE 1=1 {$actPI}
             ORDER BY A.ID DESC
             LIMIT 10
         "));
@@ -227,37 +240,34 @@ class DashboardController extends Controller{
             CONCAT('RPI ', LPAD(DAY(B.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0')) Code
             FROM supplieroffer A
             JOIN purchaseinquiry B ON A.RefNo = B.SW
-            WHERE 1=1 {$supWherePlain}
+            WHERE 1=1 {$supWherePlain} {$actSO}
             ORDER BY A.ID DESC
             LIMIT 10
         "));
 
         // Recent RPI Final (supplier & superuser only)
         // ⚠️  Sesuaikan nama tabel & kolom jika berbeda
-        $recentRPIF = collect();
-        if (in_array($level, ['supplier', 'superuser'])) {
-            $recentRPIF = collect(DB::select("
-                SELECT A.ID, A.RefNo, A.TransDate, A.Status, A.Remarks, CONCAT(
-                        'RPI ',
-                        DAY ( A.TransDate ),
-                        '/',
-                        LPAD( MONTH ( A.TransDate ), 2, '0' ),
-                        '/',
-                    LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS Code, A.last_step
-                FROM rpifinal A
-								JOIN supplieroffer B ON A.RefNo = B.RefNo
-								JOIN purchaseinquiry C ON B.RefNo = C.SW
-                WHERE 1=1 {$supWherePlain}
-                ORDER BY A.ID DESC
-                LIMIT 10
-            "));
-        }
+        $recentRPIF = collect(DB::select("
+            SELECT A.ID, A.RefNo, A.TransDate, A.Status, A.Remarks, CONCAT(
+                    'RPI ',
+                    DAY ( A.TransDate ),
+                    '/',
+                    LPAD( MONTH ( A.TransDate ), 2, '0' ),
+                    '/',
+                LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS Code, A.last_step
+            FROM rpifinal A
+                            JOIN supplieroffer B ON A.RefNo = B.RefNo
+                            JOIN purchaseinquiry C ON B.RefNo = C.SW
+            WHERE 1=1 {$supWherePlain} {$actRPIF}
+            ORDER BY A.ID DESC
+            LIMIT 10
+        "));
 
         // Recent RFQ
         $recentRFQ = collect(DB::select("
             SELECT ID, RefNo, TransDate, Status, Remarks, CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/' ,LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
             FROM requestquotation
-            WHERE 1=1 {$supWherePlain}
+            WHERE 1=1 {$supWherePlain} {$actRFQ}
             ORDER BY ID DESC
             LIMIT 10
         "));
@@ -266,7 +276,7 @@ class DashboardController extends Controller{
         $recentQuo = collect(DB::select("
             SELECT ID, RefNo, TransDate, Status, Remarks, CONCAT('QUO ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'), '/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
             FROM quotation
-            WHERE 1=1 {$supWherePlain}
+            WHERE 1=1 {$supWherePlain} {$actQTN}
             ORDER BY ID DESC
             LIMIT 10
         "));
@@ -278,7 +288,7 @@ class DashboardController extends Controller{
                 SUM(B.Total) as GrandTotal, A.last_step
             FROM purchaseorder A
             JOIN purchaseorderitem B ON A.ID = B.IDM
-            WHERE 1=1 {$supWhere}
+            WHERE 1=1 {$supWhere} {$actPO}
             GROUP BY A.ID, A.SW, A.TransDate, A.Supplier, A.Status
             ORDER BY A.ID DESC
             LIMIT 10
@@ -288,7 +298,7 @@ class DashboardController extends Controller{
         $recentInv = collect(DB::select("
             SELECT ID, SW, TransDate, Supplier, Status, GrandTotal, last_step
             FROM purchaseinvoice
-            WHERE 1=1 {$supWherePlain}
+            WHERE 1=1 {$supWherePlain} {$actINV}
             ORDER BY ID DESC
             LIMIT 10
         "));
@@ -305,7 +315,7 @@ class DashboardController extends Controller{
                 FROM surat_jalan_item
                 GROUP BY IDM
             ) d ON d.IDM = sj.ID
-            WHERE 1=1 {$supWhereSJ}
+            WHERE 1=1 {$supWhereSJ} {$actSJ}
             ORDER BY sj.ID DESC
             LIMIT 10
         "));

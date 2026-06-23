@@ -672,11 +672,14 @@
         {{-- ═══════════════════════════════════════
              2. SUPPLIER OFFER — Superuser only
         ═══════════════════════════════════════ --}}
-        @if($level === 'superuser')
+        @if(in_array($level, ['superuser']))
+        @php $soVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'SO'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> {{ __('labels.rpi_supplier') }}</div>
-                <a href="/Buying/SupplierOffer" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> {{ __('labels.rpi_supplier') }}
+                    @if($soVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
+                </div>
+                @if(!$soVO)<a href="/Buying/SupplierOffer" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
@@ -698,11 +701,13 @@
         {{-- ═══════════════════════════════════════
              3. RPI FINAL — Supplier & Superuser
         ═══════════════════════════════════════ --}}
-        @if(in_array($level, ['supplier', 'superuser']))
+        @php $rpifVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'RPIF'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> {{ __('labels.rpi_final') }}</div>
-                <a href="/Buying/RPIFinal" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> {{ __('labels.rpi_final') }}
+                    @if($rpifVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
+                </div>
+                @if(!$rpifVO)<a href="/Buying/RPIFinal" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
@@ -719,26 +724,24 @@
                 @empty<tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
-        @endif
 
         {{-- ═══════════════════════════════════════
              4. RFQ — Buyer(full), Supplier(VIEW ONLY), Superuser(full)
         ═══════════════════════════════════════ --}}
-        {{-- @php $rfqVO = in_array($level, ['admin pembelian', 'supplier']); @endphp --}}
-        @php $rfqVO = in_array($level, ['supplier']); @endphp
+        @php $rfqVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'RFQ'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-paper-plane"></i> {{ __('labels.request_for_quotation') }}
                     @if($rfqVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                 </div>
-                <a href="/Buying/RequestQuotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                @if(!$rfqVO)<a href="/Buying/RequestQuotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentRFQ as $rfq)
-                <tr class="{{ $rfqVO ? '' : 'row-click' }}" @if(!$rfqVO) onclick="window.location='/Buying/RequestQuotation?open={{ $rfq->RefNo }}'" @endif>
+                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open={{ $rfq->RefNo }}'">
                     <td><span class="code-chip chip-blue">{{ $rfq->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $rfq->Remarks ?? '-' }}</span></td>
@@ -756,20 +759,20 @@
         {{-- ═══════════════════════════════════════
              5. QUOTATION — Buyer(VIEW ONLY), Supplier(full), Superuser(full)
         ═══════════════════════════════════════ --}}
-        @php $qtnVO = ($level === 'admin pembelian'); @endphp
+        @php $qtnVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'QTN'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
                     <i class="fa-solid fa-file-lines"></i> {{ __('labels.quotation') }}
                     @if($qtnVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
                 </div>
-                <a href="/Buying/Quotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                @if(!$qtnVO)<a href="/Buying/Quotation" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentQuo as $q)
-                <tr class="{{ $qtnVO ? '' : 'row-click' }}" @if(!$qtnVO) onclick="window.location='/Buying/Quotation?open={{ $q->RefNo }}'" @endif>
+                <tr class="row-click" onclick="window.location='/Buying/Quotation?open={{ $q->RefNo }}'">
                     <td><span class="code-chip chip-indigo">{{ $q->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
@@ -784,7 +787,7 @@
         {{-- ═══════════════════════════════════════
              6. PURCHASE ORDER — Buyer(full), Supplier(VIEW ONLY→modal), Superuser(full)
         ═══════════════════════════════════════ --}}
-        @php $poVO = ($level === 'supplier'); @endphp
+        @php $poVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'PO'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -820,7 +823,7 @@
         {{-- ═══════════════════════════════════════
              7. INVOICE — Buyer(VIEW ONLY), Supplier(full), Superuser(full)
         ═══════════════════════════════════════ --}}
-        @php $invVO = ($level === 'admin pembelian'); @endphp
+        @php $invVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'INV'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -834,7 +837,7 @@
                 <th>{{ __('labels.invoice') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.supplier') }}</th><th class="td-r">{{ __('labels.amount') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentInv as $inv)
-                <tr class="{{ $invVO ? '' : 'row-click' }}" @if(!$invVO) onclick="window.location='/Buying/PurchaseInvoice?open={{ $inv->ID }}'" @endif>
+                <tr class="row-click" onclick="window.location='/Buying/PurchaseInvoice?open={{ $inv->ID }}'">
                     <td><span class="code-chip chip-pink">{{ $inv->SW ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
@@ -851,20 +854,22 @@
              8. SURAT JALAN — Supplier(full) & Superuser(full)
              Buyer tidak lihat tabel ini (confirm via scan banner)
         ═══════════════════════════════════════ --}}
-        @if(in_array($level, ['supplier', 'superuser']))
+        @php $sjVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'SJ'); $sjShowSup = ($level !== 'supplier'); @endphp
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> {{ $level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes') }}</div>
-                <a href="/Buying/DeliveryNote" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> {{ $level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes') }}
+                    @if($sjVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
+                </div>
+                @if(!$sjVO)<a href="/Buying/DeliveryNote" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>@endif
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th>{{ __('labels.sj_code') }}</th><th>{{ __('labels.date') }}</th>@if($level === 'superuser')<th class="hide-mobile">{{ __('labels.supplier') }}</th>@endif<th class="td-c">{{ __('labels.items') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
+                <th>{{ __('labels.sj_code') }}</th><th>{{ __('labels.date') }}</th>@if($sjShowSup)<th class="hide-mobile">{{ __('labels.supplier') }}</th>@endif<th class="td-c">{{ __('labels.items') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentSJ as $sj)
                 <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open={{ $sj->ID }}'">
                     <td><span class="code-chip chip-green">{{ $sj->SW ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-' }}</span></td>
-                    @if($level === 'superuser')<td class="hide-mobile"><span class="sup-text">{{ $sj->Supplier ?? '-' }}</span></td>@endif
+                    @if($sjShowSup)<td class="hide-mobile"><span class="sup-text">{{ $sj->Supplier ?? '-' }}</span></td>@endif
                     <td class="td-c">{{ $sj->TotalItem ?? 0 }}</td>
                     <td class="td-c">
                         @php $sjSts = strtolower($sj->Status ?? 'draft'); @endphp
@@ -875,10 +880,9 @@
                     <td>@include('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '{{ $sj->ID }}')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                @empty<tr><td colspan="{{ $level === 'superuser' ? 7 : 6 }}" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
+                @empty<tr><td colspan="{{ $sjShowSup ? 7 : 6 }}" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
-        @endif
 
     </div>
 

@@ -67,6 +67,9 @@ return [
     'po_already_submitted'  => 'PO has already been submitted.',
     'po_cannot_modify'      => 'PO has already been submitted and cannot be modified.',
     'po_processed'          => 'Purchase Order processed successfully.',
+    'po_updated'            => 'PO updated successfully.',
+    'po_draft_saved'        => 'PO draft saved successfully.',
+    'item_used_other_po'    => 'Item ":item" is already used in another PO.',
 
     // ─── Invoice ─────────────────────────────────────────────
     'invoice_not_found'     => 'Invoice not found.',
@@ -95,6 +98,8 @@ return [
     'rfq_not_found'         => 'RFQ not found.',
     'rfq_already_submitted' => 'RFQ has already been submitted.',
     'rfq_submitted'         => 'RFQ submitted successfully.',
+    'rfq_updated'           => 'RFQ updated successfully.',
+    'rfq_draft_saved'       => 'RFQ draft saved successfully.',
 
     // ─── RPI Final ───────────────────────────────────────────
     'rpi_final_not_found'   => 'RPI Final not found.',
@@ -199,4 +204,11 @@ return [
     'po_cannot_combine_inv_sj'  => 'Purchase Order items already exist and cannot be combined with Invoice items.',
     'inv_cannot_combine_po_sj'  => 'Items from an Invoice already exist and cannot be mixed with Purchase Order items.',
     'sj_already_contain_items'  => 'This Delivery Note already contains items from ',
+
+    // ─── Assign To ───────────────────────────────────────────
+    'assigned_success'          => 'Assignee added.',
+    'assigned_no_email'         => 'Assignee added (email not sent).',
+    'title_warning'             => 'Warning',
+    'email_already_assigned'    => 'This email is already assigned.',
+    'already_assigned_skipped'  => 'Already assigned (skipped)',
 ];

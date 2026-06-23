@@ -631,11 +631,15 @@
         </div></div>
 
         
-        <?php if($level === 'superuser'): ?>
+        <?php if(in_array($level, ['superuser'])): ?>
+        <?php $soVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'SO'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> <?php echo e(__('labels.rpi_supplier')); ?></div>
-                <a href="/Buying/SupplierOffer" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-handshake" style="color:#c2410c;"></i> <?php echo e(__('labels.rpi_supplier')); ?>
+
+                    <?php if($soVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
+                </div>
+                <?php if(!$soVO): ?><a href="/Buying/SupplierOffer" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
@@ -655,11 +659,14 @@
         <?php endif; ?>
 
         
-        <?php if(in_array($level, ['supplier', 'superuser'])): ?>
+        <?php $rpifVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'RPIF'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> <?php echo e(__('labels.rpi_final')); ?></div>
-                <a href="/Buying/RPIFinal" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-file-circle-check" style="color:#0f766e;"></i> <?php echo e(__('labels.rpi_final')); ?>
+
+                    <?php if($rpifVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
+                </div>
+                <?php if(!$rpifVO): ?><a href="/Buying/RPIFinal" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
@@ -676,11 +683,9 @@
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
-        <?php endif; ?>
 
         
-        
-        <?php $rfqVO = in_array($level, ['supplier']); ?>
+        <?php $rfqVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'RFQ'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -688,13 +693,13 @@
 
                     <?php if($rfqVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                 </div>
-                <a href="/Buying/RequestQuotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <?php if(!$rfqVO): ?><a href="/Buying/RequestQuotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentRFQ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rfq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="<?php echo e($rfqVO ? '' : 'row-click'); ?>" <?php if(!$rfqVO): ?> onclick="window.location='/Buying/RequestQuotation?open=<?php echo e($rfq->RefNo); ?>'" <?php endif; ?>>
+                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open=<?php echo e($rfq->RefNo); ?>'">
                     <td><span class="code-chip chip-blue"><?php echo e($rfq->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($rfq->Remarks ?? '-'); ?></span></td>
@@ -710,7 +715,7 @@
         </div></div>
 
         
-        <?php $qtnVO = ($level === 'admin pembelian'); ?>
+        <?php $qtnVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'QTN'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -718,13 +723,13 @@
 
                     <?php if($qtnVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
                 </div>
-                <a href="/Buying/Quotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <?php if(!$qtnVO): ?><a href="/Buying/Quotation" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="<?php echo e($qtnVO ? '' : 'row-click'); ?>" <?php if(!$qtnVO): ?> onclick="window.location='/Buying/Quotation?open=<?php echo e($q->RefNo); ?>'" <?php endif; ?>>
+                <tr class="row-click" onclick="window.location='/Buying/Quotation?open=<?php echo e($q->RefNo); ?>'">
                     <td><span class="code-chip chip-indigo"><?php echo e($q->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
@@ -737,7 +742,7 @@
         </div></div>
 
         
-        <?php $poVO = ($level === 'supplier'); ?>
+        <?php $poVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'PO'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -772,7 +777,7 @@
         </div></div>
 
         
-        <?php $invVO = ($level === 'admin pembelian'); ?>
+        <?php $invVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'INV'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
                 <div class="dash-card-title">
@@ -787,7 +792,7 @@
                 <th><?php echo e(__('labels.invoice')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><th class="td-r"><?php echo e(__('labels.amount')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentInv; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $inv): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="<?php echo e($invVO ? '' : 'row-click'); ?>" <?php if(!$invVO): ?> onclick="window.location='/Buying/PurchaseInvoice?open=<?php echo e($inv->ID); ?>'" <?php endif; ?>>
+                <tr class="row-click" onclick="window.location='/Buying/PurchaseInvoice?open=<?php echo e($inv->ID); ?>'">
                     <td><span class="code-chip chip-pink"><?php echo e($inv->SW ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
@@ -801,20 +806,23 @@
         </div></div>
 
         
-        <?php if(in_array($level, ['supplier', 'superuser'])): ?>
+        <?php $sjVO = \App\Helpers\ModuleAccess::isViewOnly($level, 'SJ'); $sjShowSup = ($level !== 'supplier'); ?>
         <div class="dash-section"><div class="dash-card">
             <div class="dash-card-header">
-                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> <?php echo e($level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes')); ?></div>
-                <a href="/Buying/DeliveryNote" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+                <div class="dash-card-title"><i class="fa-solid fa-truck-ramp-box"></i> <?php echo e($level === 'supplier' ? __('labels.my_delivery_notes') : __('labels.delivery_notes')); ?>
+
+                    <?php if($sjVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
+                </div>
+                <?php if(!$sjVO): ?><a href="/Buying/DeliveryNote" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a><?php endif; ?>
             </div>
             <div class="tbl-scroll"><table class="dtbl"><thead><tr>
-                <th><?php echo e(__('labels.sj_code')); ?></th><th><?php echo e(__('labels.date')); ?></th><?php if($level === 'superuser'): ?><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><?php endif; ?><th class="td-c"><?php echo e(__('labels.items')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
+                <th><?php echo e(__('labels.sj_code')); ?></th><th><?php echo e(__('labels.date')); ?></th><?php if($sjShowSup): ?><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><?php endif; ?><th class="td-c"><?php echo e(__('labels.items')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentSJ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sj): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <tr class="row-click" onclick="window.location='/Buying/DeliveryNote?open=<?php echo e($sj->ID); ?>'">
                     <td><span class="code-chip chip-green"><?php echo e($sj->SW ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($sj->TransDate ? \Carbon\Carbon::parse($sj->TransDate)->format('d M Y') : '-'); ?></span></td>
-                    <?php if($level === 'superuser'): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($sj->Supplier ?? '-'); ?></span></td><?php endif; ?>
+                    <?php if($sjShowSup): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($sj->Supplier ?? '-'); ?></span></td><?php endif; ?>
                     <td class="td-c"><?php echo e($sj->TotalItem ?? 0); ?></td>
                     <td class="td-c">
                         <?php $sjSts = strtolower($sj->Status ?? 'draft'); ?>
@@ -825,10 +833,9 @@
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $sj->last_step ?? 'SJ', 'module' => 'SJ'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('SJ', '<?php echo e($sj->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
                 </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($level === 'superuser' ? 7 : 6); ?>" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($sjShowSup ? 7 : 6); ?>" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
-        <?php endif; ?>
 
     </div>
 

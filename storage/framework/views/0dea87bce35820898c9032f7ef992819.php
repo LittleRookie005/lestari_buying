@@ -171,7 +171,7 @@
 
 <div class="rpif-ph">
     <div class="rpif-ph-left">
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="<?php echo e(($viewOnly ?? false) ? "window.location='/'" : 'klikBack()'); ?>">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
             
             <span class="d-none d-sm-inline"><?php echo e(__('labels.back')); ?></span>
@@ -185,6 +185,18 @@
             </button>
         <?php endif; ?>
 
+        
+        <?php if($mode === 'submitted'): ?>
+            <div class="assign-bar" id="assignSection">
+                <i class="fa-solid fa-user-group assign-inline-icon" title="<?php echo e(__('labels.assigned_to')); ?>"></i>
+                <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
+                <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="<?php echo e(__('labels.assign_a_user')); ?>">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        <?php endif; ?>
+
+        <?php if(!($viewOnly ?? false)): ?>
         <?php if($mode === 'create'): ?>
             <button class="btn-vx-out" onclick="doReset()">
                 <i class="fa-solid fa-rotate-left fa-sm"></i>
@@ -222,10 +234,11 @@
             <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
 
         </button>
+        <?php endif; ?>
     </div>
 
     <div>
-        <?php if($mode === 'view'): ?>
+        <?php if($mode === 'view' && !($viewOnly ?? false)): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('finalize')">
                 <i class="fa-solid fa-check-double fa-sm"></i>
                 
@@ -477,6 +490,28 @@
                 <button class="btn-vx" id="rpifModalAction" style="background:var(--vx-primary);color:#fff;border:none;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;"><?php echo e(__('labels.confirm')); ?></button>
                 
             </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="assign-modal-overlay d-none" id="assignModal" onclick="if(event.target===this) closeAssignModal()">
+    <div class="assign-modal">
+        <div class="assign-modal-head">
+            <span><?php echo e(__('labels.assignments')); ?></span>
+            <button type="button" class="assign-modal-close" onclick="closeAssignModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="assign-modal-body">
+            <label class="assign-modal-label"><?php echo e(__('labels.assign_a_user')); ?></label>
+            <div class="assign-input-row">
+                <input type="email" id="assignEmailInput" class="assign-input" placeholder="email1@example.com, email2@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAssign();}">
+                <button type="button" class="assign-input-add" id="assignSubmitBtn" onclick="submitAssign()"><?php echo e(__('labels.add')); ?></button>
+            </div>
+            <div class="assign-modal-note">
+                <i class="fa-solid fa-circle-info"></i> <?php echo e(__('labels.email_auto_sent_note')); ?>
+
+            </div>
+            <div class="assign-list" id="assignList"></div>
         </div>
     </div>
 </div>
@@ -838,6 +873,80 @@ window.enterEditMode = enterEditMode;
 window.cancelEditMode = cancelEditMode;
 window.openConfirmModal = openConfirmModal;
 window.doPrint = doPrint;
+
+/* ══════════════════════════════════════════
+   Assign To (gaya ERPNext) — TANPA remove/reopen & TANPA assign-by
+══════════════════════════════════════════ */
+let _assignList = [];
+let _emailLogs  = [];
+const _ASSIGN_COLORS = ['#f59e0b','#10b981','#6366f1','#ef4444','#0ea5e9','#8b5cf6','#ec4899','#14b8a6'];
+function _assignColor(s){ let h=0; for(let i=0;i<(s||'').length;i++) h=(h*31+s.charCodeAt(i))>>>0; return _ASSIGN_COLORS[h % _ASSIGN_COLORS.length]; }
+function _assignInitials(email){ let name=(email||'').split('@')[0].replace(/[._\-]+/g,' ').trim(); let p=name.split(' ').filter(Boolean); return (p.length>=2?(p[0][0]+p[1][0]):(name.substring(0,2)||'?')); }
+function _emailStatusFor(email){ let lc=(email||'').toLowerCase(); let log=_emailLogs.find(e=>(e.Recipient||'').toLowerCase()===lc); return log?log.Status:null; }
+
+function loadAssignments(id){
+    if(!id) return;
+    $.ajax({ type:'GET', url:'/Buying/RPIFinal/activity', data:{ id_rpif:id }, dataType:'JSON',
+        success(res){ _assignList=(res.data&&res.data.assignments)||[]; _emailLogs=(res.data&&res.data.emails)||[]; renderAssignWidget(); if(!$('#assignModal').hasClass('d-none')) renderAssignList(); }
+    });
+}
+function renderAssignWidget(){
+    let open=_assignList.filter(a=>a.Status!=='Closed');
+    let $box=$('#assignAvatars').empty().attr('data-empty', <?php echo json_encode(__('labels.no_assignee'), 15, 512) ?>);
+    let tip=[];
+    open.forEach(a=>{ tip.push(a.AssignedEmail); $box.append($('<div class="assign-avatar"></div>').css('background',_assignColor(a.AssignedEmail)).text(_assignInitials(a.AssignedEmail)).attr('title',a.AssignedEmail)); });
+    $box.attr('title', tip.join('\n'));
+}
+function openAssignModal(){ renderAssignList(); $('#assignEmailInput').val(''); $('#assignModal').removeClass('d-none'); setTimeout(()=>$('#assignEmailInput').trigger('focus'),50); }
+function closeAssignModal(){ $('#assignModal').addClass('d-none'); }
+function renderAssignList(){
+    let $list=$('#assignList').empty();
+    let open=_assignList.filter(a=>a.Status!=='Closed');
+    if(!open.length){ $list.html('<div class="assign-empty">'+<?php echo json_encode(__('labels.no_assignee'), 15, 512) ?>+'</div>'); return; }
+    let esc=s=>$('<div>').text(s==null?'':s).html();
+    open.forEach(a=>{
+        let $row=$('<div class="assign-row"></div>');
+        $row.append($('<div class="assign-avatar"></div>').css('background',_assignColor(a.AssignedEmail)).text(_assignInitials(a.AssignedEmail)));
+        $row.append('<div class="assign-row-info"><div class="assign-row-email">'+esc(a.AssignedEmail)+'</div></div>');
+        let st=_emailStatusFor(a.AssignedEmail);
+        let badge = st==='Sent' ? '<span class="assign-mail-badge sent" title="'+<?php echo json_encode(__('labels.email_sent_label'), 15, 512) ?>+'"><i class="fa-solid fa-circle-check"></i></span>'
+                  : (st==='Failed' ? '<span class="assign-mail-badge failed" title="'+<?php echo json_encode(__('labels.email_failed_label'), 15, 512) ?>+'"><i class="fa-solid fa-circle-xmark"></i></span>'
+                  : '<span class="assign-mail-badge none" title="'+<?php echo json_encode(__('labels.email_not_sent_label'), 15, 512) ?>+'"><i class="fa-regular fa-circle"></i></span>');
+        $row.append(badge);
+        $list.append($row);
+    });
+}
+function submitAssign(){
+    let id = ID_RPIF;
+    let emails=($('#assignEmailInput').val()||'').trim();
+    if(!emails) return $('#assignEmailInput').trigger('focus');
+    let openSet=_assignList.filter(a=>a.Status!=='Closed').map(a=>(a.AssignedEmail||'').toLowerCase());
+    let fresh=emails.split(',').map(s=>s.trim()).filter(Boolean).filter(e=>!openSet.includes(e.toLowerCase()));
+    if(fresh.length===0){ return Swal.fire({icon:'warning', title:<?php echo json_encode(__('messages.title_warning'), 15, 512) ?>, text:<?php echo json_encode(__('messages.email_already_assigned'), 15, 512) ?>}); }
+    emails=fresh.join(', ');
+    let $btn=$('#assignSubmitBtn').prop('disabled',true);
+    $('#assignModal .assign-modal').block({ baseZ:25000, message:'<div class="spinner-border text-primary" role="status"></div>', css:{backgroundColor:'transparent',border:'0'}, overlayCSS:{backgroundColor:'#fff',opacity:.6} });
+    $.ajax({ type:'POST', url:'/Buying/RPIFinal/assignment-add',
+        data:{ id_rpif:id, emails, _token:$('meta[name="csrf-token"]').attr('content') },
+        success(res){
+            let d=res.data||{};
+            _assignList=d.assignments||_assignList; _emailLogs=d.emails||_emailLogs;
+            $('#assignEmailInput').val(''); renderAssignWidget(); renderAssignList();
+            let esc=s=>$('<div>').text(s==null?'':s).html();
+            let failed=d.failed||[];
+            if(failed.length){ Swal.fire({icon:'warning', title:<?php echo json_encode(__('messages.title_warning'), 15, 512) ?>, html: esc(res.message)+((d.errors&&d.errors.length)?'<hr class="my-2"><small class="text-danger" style="white-space:pre-line;text-align:left;display:block">'+esc(d.errors.join('\n'))+'</small>':'')}); }
+            else { Swal.fire({icon:'success', title:<?php echo json_encode(__('messages.title_success'), 15, 512) ?>, text:res.message}); }
+        },
+        error(xhr){ Swal.fire({icon:'error', title:<?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text:xhr.responseJSON?.message ?? <?php echo json_encode(__('messages.server_error'), 15, 512) ?>}); },
+        complete(){ $btn.prop('disabled',false); $('#assignModal .assign-modal').unblock(); }
+    });
+}
+window.openAssignModal  = openAssignModal;
+window.closeAssignModal = closeAssignModal;
+window.submitAssign     = submitAssign;
+
+// Muat assignment HANYA saat dokumen sudah Submitted (Draft belum boleh assign)
+if (INIT_MODE === 'submitted') { loadAssignments(ID_RPIF); }
 
 })();
 </script><?php /**PATH /var/www/lestari_buying/resources/views/Buying/RPIFinal/show.blade.php ENDPATH**/ ?>

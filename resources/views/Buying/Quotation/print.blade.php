@@ -127,6 +127,7 @@
     </style>
 </head>
 <body>
+@include('components._print_actions')
 <div class="paper">
 
     {{-- ── LETTERHEAD ── --}}
@@ -301,6 +302,5 @@
     </div>
 
 </div>
-<script>window.onload = function () { window.print(); };</script>
 </body>
 </html>

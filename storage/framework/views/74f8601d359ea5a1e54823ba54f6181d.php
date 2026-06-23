@@ -1,13 +1,13 @@
 
-<?php $title = 'Request Quotation'; ?>
+<?php $title = __('labels.request_quotation'); ?>
 
 <?php $__env->startSection('title', $title); ?>
 
 <?php $__env->startSection('Dashboard'); ?>
     <h2 class="m-0"><?php echo e($title); ?></h2>
     <ol class="breadcrumb sm-2">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">Buying</li>
+        <li class="breadcrumb-item"><a href="/"><?php echo e(__('labels.home')); ?></a></li>
+        <li class="breadcrumb-item"><?php echo e(__('labels.buying')); ?></li>
         <li class="breadcrumb-item active"><?php echo e($title); ?></li>
     </ol>
 <?php $__env->stopSection(); ?>
@@ -55,7 +55,7 @@
     .so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .so-date { font-size: .78rem; color: var(--muted); }
 
-    .btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+    .btn-proses { display: inline-flex; align-items: center; gap: .3rem; background: var(--p); border: 1.5px solid var(--border); border-radius: 7px; padding: .25rem .65rem; font-size: .73rem; font-weight: 600; color: white; cursor: pointer; transition: all .15s; }
     .btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
     .empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
@@ -65,6 +65,55 @@
     #cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
 
     @media (max-width:640px) { .so-wrap { padding: 1rem; } }
+
+    /* ── Assign To (gaya ERPNext) — tanpa remove/reopen & tanpa assign-by ── */
+    .assign-bar { display: flex; align-items: center; gap: .4rem; padding: 0 .25rem; }
+    .assign-inline-icon { color: #9ca3af; font-size: .85rem; }
+    .assign-avatars { display: inline-flex; align-items: center; cursor: pointer; }
+    .assign-avatars:empty::after { content: attr(data-empty); font-size: .78rem; color: #9ca3af; font-style: italic; }
+    .assign-avatar {
+        width: 30px; height: 30px; border-radius: 50%; margin-left: -8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .7rem; font-weight: 700; color: #fff; text-transform: uppercase;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+    }
+    .assign-avatar:first-child { margin-left: 0; }
+    .assign-add-btn {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1.5px dashed #e5e7eb; background: #fff; color: #9ca3af;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: .75rem; transition: all .15s;
+    }
+    .assign-add-btn:hover { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
+
+    .assign-modal-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(17,24,39,.55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .swal2-container { z-index: 30000 !important; }
+    .assign-modal { background: #fff; width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; animation: assignPop .15s ease; }
+    @keyframes assignPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .assign-modal-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.1rem; border-bottom: 1px solid #e5e7eb; font-size: .95rem; font-weight: 700; color: #111827; }
+    .assign-modal-close { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 1rem; }
+    .assign-modal-close:hover { color: #111827; }
+    .assign-modal-body { padding: 1.1rem; }
+    .assign-modal-label { font-size: .72rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; display: block; }
+    .assign-input-row { display: flex; gap: .5rem; }
+    .assign-input { flex: 1; padding: .5rem .75rem; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: .85rem; color: #111827; }
+    .assign-input:focus { outline: none; border-color: #6366f1; }
+    .assign-input-add { padding: .5rem 1rem; border: none; border-radius: 8px; background: #6366f1; color: #fff; font-weight: 600; font-size: .82rem; cursor: pointer; }
+    .assign-input-add:hover { background: #4f46e5; }
+    .assign-input-add:disabled { opacity: .6; cursor: progress; }
+    .assign-modal-note { display: flex; align-items: center; gap: .4rem; font-size: .73rem; color: #9ca3af; margin: .55rem 0 .25rem; }
+    .assign-modal-note i { color: #6366f1; }
+    .assign-list { margin-top: .5rem; max-height: 260px; overflow-y: auto; }
+    .assign-row { display: flex; align-items: center; gap: .6rem; padding: .55rem .25rem; border-top: 1px solid #e5e7eb; }
+    .assign-row:first-child { border-top: none; }
+    .assign-row .assign-avatar { margin-left: 0; width: 32px; height: 32px; }
+    .assign-row-info { flex: 1; min-width: 0; }
+    .assign-row-email { font-size: .82rem; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .assign-empty { text-align: center; color: #9ca3af; font-size: .8rem; padding: 1rem 0; font-style: italic; }
+    .assign-mail-badge { font-size: .85rem; }
+    .assign-mail-badge.sent   { color: #10b981; }
+    .assign-mail-badge.failed { color: #ef4444; }
+    .assign-mail-badge.none   { color: #9ca3af; }
 </style>
 <?php $__env->stopSection(); ?>
 
@@ -78,16 +127,16 @@
                     <div class="so-left">
                         <div class="so-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="so-search" id="searchInput" placeholder="Find ref no, remarks..." oninput="filterTable()">
+                            <input type="text" class="so-search" id="searchInput" placeholder="<?php echo e(__('labels.ph_find_ref')); ?>" oninput="filterTable()">
                         </div>
                     </div>
                 </div>
 
                 <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
-                    <div class="filter-tab" onclick="setFilter('new',this)">Not Created</div>
-                    <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
-                    <div class="filter-tab" onclick="setFilter('submitted',this)">Submitted</div>
+                    <div class="filter-tab active" onclick="setFilter('all',this)"><?php echo e(__('labels.all')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('new',this)"><?php echo e(__('labels.badge_not_created')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('draft',this)"><?php echo e(__('labels.badge_draft')); ?></div>
+                    <div class="filter-tab" onclick="setFilter('submitted',this)"><?php echo e(__('labels.badge_submitted')); ?></div>
                 </div>
 
                 <div class="so-table-wrap">
@@ -95,13 +144,13 @@
                         <table id="soTable">
                             <thead>
                                 <tr>
-                                    <th>No.</th>
-                                    <th>Ref. No</th>
-                                    <th>Date RFQ</th>
-                                    <th>Date RPI Final</th>
-                                    <th>Remarks</th>
-                                    <th style="text-align:center;">Status</th>
-                                    <th style="text-align:center;">Action</th>
+                                    <th><?php echo e(__('labels.no')); ?></th>
+                                    <th><?php echo e(__('labels.ref_no')); ?></th>
+                                    <th><?php echo e(__('labels.date_rfq')); ?></th>
+                                    <th><?php echo e(__('labels.date_rpi_final')); ?></th>
+                                    <th><?php echo e(__('labels.remarks')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.status')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.action')); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -117,16 +166,25 @@
                                     <td><div class="so-remarks-text" title="<?php echo e($item->RFQRemarks ?? $item->RPIFRemarks); ?>"><?php echo e($item->RFQRemarks ?? $item->RPIFRemarks ?? '-'); ?></div></td>
                                     <td style="text-align:center;">
                                         
-                                        <?php if($sts==='Submitted'): ?><span class="badge-sent">Submitted</span>
-                                        <?php elseif($sts==='Rejected'): ?><span class="badge-rejected">Rejected</span>
-                                        <?php elseif($sts==='Draft'): ?><span class="badge-draft">Draft</span>
-                                        <?php elseif($sts === 'new'): ?><span class="badge-null">Not Created</span>
-                                        <?php else: ?><span class="badge-sent"><?php echo e($item->RFQStatus); ?></span>
-                                        <?php endif; ?>
+                                        <?php
+                                            // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
+                                            $stMap = [
+                                                'draft'     => ['badge-draft',    __('labels.badge_draft')],
+                                                'submitted' => ['badge-sent',     __('labels.badge_submitted')],
+                                                'replied'   => ['badge-sent',     __('labels.badge_replied')],
+                                                'closed'    => ['badge-sent',     __('labels.badge_closed')],
+                                                'rejected'  => ['badge-rejected', __('labels.badge_rejected')],
+                                                'new'       => ['badge-null',     __('labels.badge_not_created')],
+                                            ];
+                                            $stKey = ($sts === '' || $sts === 'null') ? 'new' : $sts;
+                                            [$stClass, $stText] = $stMap[$stKey] ?? ['badge-sent', $item->RFQStatus];
+                                        ?>
+                                        <span class="<?php echo e($stClass); ?>"><?php echo e($stText); ?></span>
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
-                                            <i class="fa-solid fa-arrow-right fa-xs"></i> Detail
+                                            <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
+
                                         </button>
                                     </td>
                                 </tr>
@@ -134,7 +192,7 @@
                                 <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-paper-plane"></i></div>
-                                        <p>No finalized RPI available for Request Quotation.</p>
+                                        <p><?php echo e(__('labels.no_finalized_rpi')); ?></p>
                                     </div>
                                 </td></tr>
                                 <?php endif; ?>
@@ -234,7 +292,7 @@ function klikProses(id_purchaseinquiry) {
             $('#tampil').html(res.data.html);
         },
         error: function(xhr) {
-            Swal.fire({ icon: 'error', title: 'Oops...', text: xhr?.responseJSON?.message ?? 'Server Error' });
+            Swal.fire({ icon: 'error', title: <?php echo json_encode(__('messages.title_oops'), 15, 512) ?>, text: xhr?.responseJSON?.message ?? <?php echo json_encode(__('messages.server_error'), 15, 512) ?> });
         }
     });
 }

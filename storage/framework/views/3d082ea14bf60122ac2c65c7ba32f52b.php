@@ -131,7 +131,7 @@
 
 <div class="po-ph">
     <div class="po-ph-left">
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="<?php echo e(($viewOnly ?? false) ? "window.location='/'" : 'klikBack()'); ?>">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
             <span class="d-none d-sm-inline"><?php echo e(__('labels.back')); ?></span>
         </button>
@@ -149,6 +149,7 @@
         </a>
         <?php endif; ?>
 
+        <?php if(!($viewOnly ?? false)): ?>
         <?php if($mode === 'create'): ?>
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
                 <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save_draft')); ?>
@@ -171,10 +172,11 @@
             <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
 
         </button>
+        <?php endif; ?>
     </div>
 
     <div>
-        <?php if($mode === 'view'): ?>
+        <?php if($mode === 'view' && !($viewOnly ?? false)): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
                 <span class="d-none d-sm-inline"><?php echo e(__('labels.submit_delivery_note')); ?></span>
@@ -227,7 +229,7 @@
             <input type="text" id="supplier" value="<?php echo e($Header->Supplier); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>
 
-                   placeholder="Supplier Name...">
+                   placeholder="<?php echo e(__('labels.ph_supplier_name')); ?>">
         </div>
         <div class="po-fld">
             
@@ -235,7 +237,7 @@
             <input type="text" id="deliveryAddress" value="<?php echo e($Header->DeliveryAddress ?? ''); ?>"
                    <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'readonly' : ''); ?>
 
-                   placeholder="Alamat tujuan pengiriman...">
+                   placeholder="<?php echo e(__('labels.ph_delivery_address')); ?>">
         </div>
         <div class="po-fld">
             

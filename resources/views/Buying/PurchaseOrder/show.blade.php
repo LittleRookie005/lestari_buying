@@ -77,52 +77,66 @@
 
 <div class="po-wrap">
 
+@php
+    // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
+    $poStMap = [
+        'sent'   => __('labels.badge_sent'),
+        'draft'  => __('labels.badge_draft'),
+        'closed' => __('labels.badge_closed'),
+    ];
+    $poStText = empty($Header->StatusPO)
+        ? __('labels.badge_new')
+        : ($poStMap[strtolower($Header->StatusPO)] ?? $Header->StatusPO);
+@endphp
+
 {{-- ── Page Header ── --}}
 <div class="po-ph">
     <div class="po-ph-left">
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
-            <span class="d-none d-sm-inline">Back</span>
+            <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
 
         @if($Header->idPO)
         <a href="/Buying/PurchaseOrder/print?id_po={{ $Header->idPO }}"
            target="_blank" class="btn-vx-out" id="btnPrint" style="text-decoration:none;">
             <i class="fa-solid fa-print fa-sm"></i>
-            <span class="d-none d-sm-inline">Print</span>
+            <span class="d-none d-sm-inline">{{ __('labels.print') }}</span>
         </a>
         @endif
 
+        @if(!($viewOnly ?? false))
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> Save Draft
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
             </button>
         @endif
 
         @if($mode === 'view')
             <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> Edit
+                <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
             </button>
         @endif
 
         <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> Cancel
+            <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
         </button>
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> Update
+            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
+        @endif
     </div>
 
     <div>
-        @if($mode === 'view')
+        @if($mode === 'view' && !($viewOnly ?? false))
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
-                <span class="d-none d-sm-inline">Submit &amp; Send</span>
-                <span class="d-sm-none">Submit</span>
+                <span class="d-none d-sm-inline">{{ __('messages.confirm_submit_send') }}</span>
+                <span class="d-sm-none">{{ __('labels.submit') }}</span>
             </button>
         @elseif($mode === 'sent')
             <span class="badge-sent">
-                <i class="fa-solid fa-circle-check fa-xs"></i> PO Sent
+                <i class="fa-solid fa-circle-check fa-xs"></i> {{ __('labels.po_sent') }}
             </span>
         @endif
     </div>
@@ -132,59 +146,59 @@
 <div class="po-doc">
     <div class="po-field-grid">
         <div class="po-fld">
-            <label>PO ID</label>
+            <label>{{ __('labels.po_id') }}</label>
             <input readonly value="{{ $Header->idPO ?? '' }}">
         </div>
         <div class="po-fld">
-            <label>Code PO</label>
+            <label>{{ __('labels.code_po') }}</label>
             <input readonly value="{{ $Header->SW ?? '' }}">
         </div>
         <div class="po-fld">
-            <label>PO Date 日期</label>
+            <label>{{ __('labels.po_date') }}</label>
             <input type="date" id="transDate" value="{{ $Header->TransDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="po-fld">
-            <label>Delivery date 交货日期</label>
+            <label>{{ __('labels.delivery_date') }}</label>
             <input type="date" id="deliveryDate" value="{{ $Header->DeliveryDate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}>
         </div>
         <div class="po-fld">
-            <label>Status</label>
-            <input readonly value="{{ $Header->StatusPO ?? 'New' }}">
+            <label>{{ __('labels.status') }}</label>
+            <input readonly value="{{ $poStText }}">
         </div>
         <div class="po-fld">
-            <label>Entry by</label>
+            <label>{{ __('labels.entry_by') }}</label>
             <input readonly value="{{ $Header->UserName ?? session('UserEntry') }}">
         </div>
     </div>
 
     <div class="po-field-grid-4" style="margin-top:.625rem">
         <div class="po-fld">
-            <label>Supplier 供应商</label>
+            <label>{{ __('labels.supplier') }}</label>
             <input type="text" id="supplier" value="{{ $Header->Supplier }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Supplier Name...">
+                   placeholder="{{ __('labels.ph_supplier_name') }}">
         </div>
         <div class="po-fld">
-            <label>Currency 货币</label>
+            <label>{{ __('labels.currency') }}</label>
             <select id="currency" {{ $mode !== 'create' && $mode !== 'edit' ? 'disabled' : '' }}>
-                <option value="">— select —</option>
+                <option value="">— {{ __('labels.select') }} —</option>
                 @foreach($listcurrency as $cu)
                     <option value="{{ $cu->ID }}" {{ $Header->Currency == $cu->ID ? 'selected' : '' }}>{{ $cu->SW }}</option>
                 @endforeach
             </select>
         </div>
         <div class="po-fld">
-            <label>Exchange Rate 汇率</label>
+            <label>{{ __('labels.exchange_rate') }}</label>
             <input type="number" id="exchangerate" value="{{ $Header->ExchangeRate }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Exchange Rate ....">
+                   placeholder="{{ __('labels.exchange_rate') }}">
         </div>
         <div class="po-fld">
-            <label>Payment terms 付款方式</label>
+            <label>{{ __('labels.payment_terms') }}</label>
             <select id="paymentTerms" {{ $mode !== 'create' && $mode !== 'edit' ? 'disabled' : '' }}>
-                <option value="">— select —</option>
+                <option value="">— {{ __('labels.select') }} —</option>
                 @foreach($listpaymentterm as $pt)
                     <option value="{{ $pt->ID }}" {{ $Header->PaymentTerm == $pt->ID ? 'selected' : '' }}>{{ $pt->DescriptionEN }}</option>
                 @endforeach
@@ -194,20 +208,20 @@
 
     <div class="po-field" style="margin-top:.625rem">
         <div class="po-fld">
-            <label>Remarks 备注</label>
+            <label>{{ __('labels.remarks') }}</label>
             <textarea id="remarksInput"
                       {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                      placeholder="Optional remarks...">{{ $Header->Remarks }}</textarea>
+                      placeholder="{{ __('labels.ph_optional') }}">{{ $Header->Remarks }}</textarea>
         </div>
     </div>
 </div>
 
 {{-- ── Items Table ── --}}
 <div class="po-section-title">
-    <span>Items · <span id="itemCountLabel">{{ $countItems }}</span> rows</span>
+    <span>{{ __('labels.items') }} · <span id="itemCountLabel">{{ $countItems }}</span> {{ __('labels.rows') }}</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
             onclick="openGetItemsModal()">
-        <i class="fa-solid fa-list-check fa-sm"></i> Get Items from Quotation
+        <i class="fa-solid fa-list-check fa-sm"></i> {{ __('labels.get_items_from_quotation') }}
     </button>
 </div>
 <div class="po-tbl-outer">
@@ -215,21 +229,21 @@
         <table class="po-tbl">
             <thead>
                 <tr>
-                    <th style="width:36px">No.</th>
-                    <th style="width:88px">Ref Quo</th>
-                    <th style="width:54px">Photo PI</th>
-                    <th style="width:64px">Photo sup.</th>
-                    <th class="th-l" style="min-width:120px">Product</th>
-                    <th class="th-l" style="min-width:110px">Chinese</th>
-                    <th style="min-width:65px">Qty</th>
-                    <th style="min-width:65px">UOM</th>
-                    <th style="min-width:72px">Currency</th>
-                    <th style="min-width:85px">Price</th>
-                    <th style="min-width:85px">Total</th>
+                    <th style="width:36px">{{ __('labels.no') }}</th>
+                    <th style="width:88px">{{ __('labels.ref_quo') }}</th>
+                    <th style="width:54px">{{ __('labels.photo_pi') }}</th>
+                    <th style="width:64px">{{ __('labels.photo_supplier') }}</th>
+                    <th class="th-l" style="min-width:120px">{{ __('labels.product') }}</th>
+                    <th class="th-l" style="min-width:110px">{{ __('labels.chinese') }}</th>
+                    <th style="min-width:65px">{{ __('labels.qty') }}</th>
+                    <th style="min-width:65px">{{ __('labels.uom') }}</th>
+                    <th style="min-width:72px">{{ __('labels.currency') }}</th>
+                    <th style="min-width:85px">{{ __('labels.price') }}</th>
+                    <th style="min-width:85px">{{ __('labels.total') }}</th>
                     @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                        <th class="th-l" style="min-width:220px">Supplier</th>
+                        <th class="th-l" style="min-width:220px">{{ __('labels.supplier') }}</th>
                     @endif
-                    <th class="th-l" style="min-width:100px">Note</th>
+                    <th class="th-l" style="min-width:100px">{{ __('labels.note') }}</th>
                     <th style="width:44px"></th>
                 </tr>
             </thead>
@@ -253,7 +267,7 @@
                                  onclick="openLb(this.src)"
                                  onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                         @else
-                            <div class="no-photo">No<br>Photo</div>
+                            <div class="no-photo">{{ __('labels.no_photo') }}</div>
                         @endif
                     </td>
                     <td>
@@ -263,7 +277,7 @@
                                  onclick="openLb(this.src)"
                                  onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                         @empty
-                            <div class="no-photo">No<br>Photo</div>
+                            <div class="no-photo">{{ __('labels.no_photo') }}</div>
                         @endforelse
                     </td>
 
@@ -336,7 +350,7 @@
                     </td> --}}
                     <td class="td-l">
                         <input class="tbl-inp item-note" value="{{ $item->Note ?? '' }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="Optional...">
+                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="{{ __('labels.ph_optional') }}">
                     </td>
                     <td>
                         @if($mode !== 'sent')
@@ -352,7 +366,7 @@
     </div>
     <div class="po-empty-items" id="poEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
         <i class="fa-solid fa-box-open"></i>
-        No items found. <strong>Click Get Items from Quotation to add items. </strong>
+        {{ __('messages.no_items_found') }} <strong>{{ __('labels.click_get_items_to_add') }}</strong>
     </div>
 </div>
 
@@ -360,17 +374,17 @@
 <div class="po-action-bar">
     <div style="font-size:.8rem;color:black;">
         @if($mode === 'sent')
-            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> PO has been sent.</span>
+            <span style="color:#28c76f;"><i class="fa-solid fa-circle-check fa-sm"></i> {{ __('labels.po_has_been_sent') }}</span>
         @elseif($mode === 'view')
-            <span class="badge-draft">Draft</span>
-            &nbsp; Click <strong>Edit</strong> to modify the data
+            <span class="badge-draft">{{ __('labels.badge_draft') }}</span>
+            &nbsp; {{ __('labels.press') }} <strong>{{ __('labels.edit') }}</strong> {{ __('labels.to_modify_the_data') }}
         @else
             <span style="color:#7367f0;"><i class="fa-solid fa-circle-info fa-xs"></i>
-            Select items from the Quotation, fill in the details, then save</span>
+            {{ __('labels.select_items_quo_fill_save') }}</span>
         @endif
     </div>
     <div style="font-size:.75rem;color:black;">
-        Total item: <strong id="itemCountFooter" style="color:#2c2738;">{{ $countItems }}</strong>
+        {{ __('labels.total_item') }}: <strong id="itemCountFooter" style="color:#2c2738;">{{ $countItems }}</strong>
     </div>
 </div>
 
@@ -389,20 +403,20 @@
             <div class="modal-header">
                 <h5 class="modal-title fw-bold fs-6">
                     <i class="fa-solid fa-list-check me-2" style="color:#7367f0;"></i>
-                    Select Items from Quotation
+                    {{ __('labels.select_items_from_quotation') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="font-size:.78rem;color:#a8aaae;margin-bottom:.625rem;">
-                    Select the items to include in this PO. Items from different quotations can be combined. Only items that have not yet been assigned to a PO are shown.
+                    {{ __('labels.select_items_combine_po_desc') }}
                 </p>
                 <div class="gi-toolbar">
                     <input type="text" class="gi-search" id="giSearch"
-                           placeholder="Find product / quotation code..."
+                           placeholder="{{ __('labels.ph_find_product_quo') }}"
                            oninput="renderGiList()">
                     <button class="btn-vx-out" type="button" onclick="loadGiItems()">
-                        <i class="fa-solid fa-rotate fa-sm"></i> Refresh
+                        <i class="fa-solid fa-rotate fa-sm"></i> {{ __('labels.refresh') }}
                     </button>
                 </div>
                 <div class="gi-scroll">
@@ -413,33 +427,33 @@
                                     <input type="checkbox" class="gi-chk" id="giCheckAll"
                                            onchange="giToggleAll(this)">
                                 </th>
-                                <th style="width:96px;">Ref Quo</th>
-                                <th>Product</th>
-                                <th>Chinese</th>
-                                <th style="width:60px;text-align:right;">Qty</th>
-                                <th style="width:50px;">UOM</th>
-                                <th style="width:90px;text-align:right;">Price</th>
+                                <th style="width:96px;">{{ __('labels.ref_quo') }}</th>
+                                <th>{{ __('labels.product') }}</th>
+                                <th>{{ __('labels.chinese') }}</th>
+                                <th style="width:60px;text-align:right;">{{ __('labels.qty') }}</th>
+                                <th style="width:50px;">{{ __('labels.uom') }}</th>
+                                <th style="width:90px;text-align:right;">{{ __('labels.price') }}</th>
                                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                                    <th>Supplier</th>
+                                    <th>{{ __('labels.supplier') }}</th>
                                 @endif
                             </tr>
                         </thead>
                         <tbody id="giBody">
                             <tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">
-                                Loading...
+                                {{ __('labels.loading') }}
                             </td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div style="font-size:.75rem;color:#7367f0;margin-top:.5rem;">
                     <i class="fa-solid fa-circle-check fa-xs"></i>
-                    <span id="giSelCount">0</span> item selected
+                    <span id="giSelCount">0</span> {{ __('labels.item_selected') }}
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">{{ __('labels.cancel') }}</button>
                 <button class="btn btn-primary btn-sm" id="btnGiConfirm" onclick="confirmGetItems()">
-                    <i class="fa-solid fa-plus fa-sm me-1"></i> Add to PO
+                    <i class="fa-solid fa-plus fa-sm me-1"></i> {{ __('labels.add_to_po') }}
                 </button>
             </div>
         </div>
@@ -451,7 +465,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius:10px;">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">Confirmation</h5>
+                <h5 class="modal-title fw-bold fs-6" id="poModalTitle">{{ __('messages.confirmation') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -460,14 +474,14 @@
                     <table class="table table-bordered table-sm">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Product</th>
+                                <th>{{ __('labels.no') }}</th>
+                                <th>{{ __('labels.product') }}</th>
                                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                                    <th>Supplier</th>
+                                    <th>{{ __('labels.supplier') }}</th>
                                 @endif
-                                <th>Cur</th>
-                                <th class="text-end">Qty</th><th class="text-end">Price</th>
-                                <th class="text-end">Total</th></tr>
+                                <th>{{ __('labels.cur') }}</th>
+                                <th class="text-end">{{ __('labels.qty') }}</th><th class="text-end">{{ __('labels.price') }}</th>
+                                <th class="text-end">{{ __('labels.total') }}</th></tr>
                         </thead>
                         <tbody id="poModalBody"></tbody>
                     </table>
@@ -476,9 +490,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; Cancel
+                    <i class="fa-solid fa-xmark fa-sm"></i>&nbsp; {{ __('labels.cancel') }}
                 </button>
-                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; Confirm</button>
+                <button class="btn btn-primary btn-sm" id="poModalAction">&nbsp; {{ __('labels.confirm') }}</button>
             </div>
         </div>
     </div>
@@ -556,7 +570,7 @@
 
     // ── Bangun sel foto ───────────────────────────────────────────
     function photoCellPI(photo) {
-        if (!photo) return `<div class="no-photo">No<br>Photo</div>`;
+        if (!photo) return `<div class="no-photo">{{ __('labels.no_photo') }}</div>`;
         return `<img class="photo-thumb" src="${PHOTO_PI_BASE}${escAttr(photo)}"
                      onclick="openLb(this.src)" onerror="this.src='${PHOTO_FALLBACK}'">`;
     }
@@ -571,7 +585,7 @@
             }
         }
         list = list.filter(Boolean);
-        if (list.length === 0) return `<div class="no-photo">No<br>Photo</div>`;
+        if (list.length === 0) return `<div class="no-photo">{{ __('labels.no_photo') }}</div>`;
         return list.map(p =>
             `<img class="photo-thumb" src="${PHOTO_SUP_BASE}${escAttr(p)}"
                   onclick="openLb(this.src)" onerror="this.src='${PHOTO_FALLBACK}'">`
@@ -613,7 +627,7 @@
                        readonly value="${total}"></td>
             ${supplierRow}
             <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
-                       placeholder="Optional..."></td>
+                       placeholder="{{ __('labels.ph_optional') }}"></td>
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
                     <i class="fa-solid fa-trash"></i></button></td>
         `;
@@ -653,7 +667,7 @@
 
     function loadGiItems() {
         document.getElementById('giBody').innerHTML =
-            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">Memuat data...</td></tr>`;
+            `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">{{ __('labels.loading') }}</td></tr>`;
         $.ajax({
             type: 'GET', url: '/Buying/PurchaseOrder/availableItems',
             data: { current_po: ID_PO ?? '' },
@@ -664,7 +678,7 @@
             },
             error() {
                 document.getElementById('giBody').innerHTML =
-                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">Failed memuat data.</td></tr>`;
+                    `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#dc2626;">{{ __('labels.failed_load_data') }}</td></tr>`;
             }
         });
     }
@@ -685,7 +699,7 @@
 
         if (filtered.length === 0) {
             body.innerHTML =
-                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">No items available.</td></tr>`;
+                `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:#a8aaae;">{{ __('messages.no_items_available') }}</td></tr>`;
             updateGiCount();
             return;
         }
@@ -719,7 +733,7 @@
                            value="${key}" onchange="updateGiCount()">
                 </td>
                 <td><span class="quo-tag">${it.CodeQuo ?? ('#' + it.IDQuot)}</span><br>
-                    <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdQuot}</span></td>
+                    <span style="font-size:.66rem;color:#a8aaae;">{{ __('labels.item') }} ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
                 <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
@@ -748,7 +762,7 @@
     function confirmGetItems() {
         const picked = [...document.querySelectorAll('.gi-row-chk:checked')].map(cb => cb.value);
         if (picked.length === 0) {
-            Swal.fire({ icon:'info', title:'No items found.', text:'Select at least one item.' });
+            Swal.fire({ icon:'info', title:lang.no_items_found, text:lang.select_at_least_1_item });
             return;
         }
         const already = existingLinkKeys();
@@ -768,7 +782,7 @@
 
         bootstrap.Modal.getInstance(document.getElementById('getItemsModal'))?.hide();
         if (added > 0) {
-            Swal.fire({ icon:'success', title:'Added', text:`${added} Items have been added to the PO.`,
+            Swal.fire({ icon:'success', title:lang.added, text:@json(__('labels.items_added_to_po')).replace(':count', added),
                         timer:1400, showConfirmButton:false });
         }
     }
@@ -876,13 +890,13 @@
         
         const items = collectItems();
         if ((mode === 'save' || mode === 'update') && items.length === 0) {
-            Swal.fire({ icon:'warning', title:'No Items', text:'Please add at least one item.' });
+            Swal.fire({ icon:'warning', title:lang.no_items, text:lang.add_at_least_1_item });
             return;
         }
         const cfg = {
-            save  : { title:'Save PO Draft', desc:lang.selection_save_draft, btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
-            update: { title:'Update PO',       desc:lang.data_will_update,    btn:'Update',       icon:'fa-floppy-disk', fn: doSave },
-            submit: { title:'Submit & Send PO',desc:'The PO will be sent to the supplier:',    btn:'Send PO',     icon:'fa-paper-plane', fn: doSubmit },
+            save  : { title:lang.confirm_save_po_draft, desc:lang.selection_save_draft, btn:lang.save_draft, icon:'fa-floppy-disk', fn: doSave },
+            update: { title:lang.confirm_update_po,     desc:lang.data_will_update,     btn:lang.update,     icon:'fa-floppy-disk', fn: doSave },
+            submit: { title:lang.confirm_submit_send_po,desc:@json(__('labels.po_will_be_sent')), btn:@json(__('labels.send_po')), icon:'fa-paper-plane', fn: doSubmit },
         };
         // const cfg = {
         //     save  : { title:'Save PO Draft', desc:'The following data will be saved:', btn:'Save Draft', icon:'fa-floppy-disk', fn: doSave },
@@ -929,13 +943,13 @@
                     <label style="font-size:.72rem;font-weight:700;color:black;text-transform:uppercase;
                         letter-spacing:.5px;display:block;margin-bottom:6px;">
                         <i class="fa-solid fa-envelope fa-xs" style="color:#7367f0;margin-right:4px;"></i>
-                        Send Email to Supplier
+                        {{ __('labels.send_email_to_supplier') }}
                     </label>
                     <input type="text" id="poEmailTo" class="form-control form-control-sm"
                         placeholder="email1@supplier.com, email2@supplier.com">
                     <div style="font-size:.72rem;color:black;margin-top:4px;">
                         <i class="fa-solid fa-circle-info fa-xs"></i>
-                        Separate multiple email addresses with commas.
+                        {{ __('messages.multiple_email_msg') }}
                     </div>
                 </div>`;
         } else {
@@ -958,15 +972,15 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Success!', text: res.message })
+                    Swal.fire({ icon:'success', title:lang.success, text: res.message })
                         .then(() => { klikProses(res.data.idPO); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
+                    Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }
             },
             error(xhr) {
                 hideBlockUI();
-                Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+                Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
             }
         });
     }
@@ -984,15 +998,15 @@
                 hideBlockUI();
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'PO Sent!', text: res.message })
+                    Swal.fire({ icon:'success', title:lang.po_sent, text: res.message })
                         .then(() => { klikProses(ID_PO); });
                 } else {
-                    Swal.fire({ icon:'error', title:'Failed', text: res.message });
+                    Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }
             },
             error(xhr) {
                 hideBlockUI();
-                Swal.fire({ icon:'error', title:'Error', text: xhr?.responseJSON?.message ?? 'Server error' });
+                Swal.fire({ icon:'error', title:lang.error, text: xhr?.responseJSON?.message ?? lang.server_error });
             }
         });
     }

@@ -4,22 +4,22 @@
         <table class="table table-sm" id="tabel1" disabled>
             <thead class="table-secondary">
                 <tr style="text-align: center">
-                    <th width="3%">NO.</th>
-                    <th>Photo</th>
-                    <th>Photo Chinese</th>
-                    <th>Product Name</th>
-                    <th>Product Chinese Name</th>
-                    <th>Qty</th>
-                    <th>UOM</th>
-                    <th>Currency</th>
-                    <th>Price</th>
+                    <th width="3%"><?php echo e(__('labels.no')); ?></th>
+                    <th><?php echo e(__('labels.photo')); ?></th>
+                    <th><?php echo e(__('labels.photo_chinese')); ?></th>
+                    <th><?php echo e(__('labels.product_name')); ?></th>
+                    <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                    <th><?php echo e(__('labels.qty')); ?></th>
+                    <th><?php echo e(__('labels.uom')); ?></th>
+                    <th><?php echo e(__('labels.currency')); ?></th>
+                    <th><?php echo e(__('labels.price')); ?></th>
                     <?php if(session('LevelUser') == "Superuser"): ?>
-                        <th>Supplier</th>
+                        <th><?php echo e(__('labels.supplier')); ?></th>
                     <?php endif; ?>
-                    <th>Remarks</th>
-                    <th>Attachment</th>
-                    <th>Attachment Supplier</th>
-                    <th>Action</th>
+                    <th><?php echo e(__('labels.remarks')); ?></th>
+                    <th><?php echo e(__('labels.attachment')); ?></th>
+                    <th><?php echo e(__('labels.attachment_supplier')); ?></th>
+                    <th><?php echo e(__('labels.action')); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -166,9 +166,10 @@
                                                     </div>
                                                 </a>
                                             <?php endif; ?>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>                                        
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                     <?php else: ?>
-                                        No Data yet
+                                        <?php echo e(__('labels.no_data_yet')); ?>
+
                                     <?php endif; ?>
                                 </div>
                                 <input type="hidden" name="existing_data_json[]" value='<?php echo e($item->Data ?? ''); ?>'>
@@ -325,9 +326,10 @@
                                             </a>
                                         <?php endif; ?>
                                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                    
+
                                 <?php else: ?>
-                                    No data yet
+                                    <?php echo e(__('labels.no_data_yet')); ?>
+
                                 <?php endif; ?>
                             </div>
                             <input type="hidden" name="existing_data_json[]" value='<?php echo e($item->Data ?? ''); ?>'>
@@ -335,7 +337,8 @@
 
                         
                         <td class="m-0 p-0 align-middle" style="min-width:120px; text-align:center;">
-                            No supplier data yet
+                            <?php echo e(__('labels.no_supplier_data_yet')); ?>
+
                         </td>
                         <td class="m-0 p-0 text-center">
                             <button type="button" class="btn btn-danger btn-sm delete">
@@ -350,7 +353,8 @@
         </table>
         <div id="addRowContainer" class="text-left mt-2">
             <button type="button" class="btn btn-light btn-sm border" onclick="newRow()" disabled id="newrow">
-                <i class="fas fa-plus"></i> Add Row
+                <i class="fas fa-plus"></i> <?php echo e(__('labels.add_row')); ?>
+
             </button>
         </div>
     </div>

@@ -51,7 +51,7 @@
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button { display: none; }
 
-    :root {
+    /* :root {
         --p: #f59e0b;
         --p-d: #d97706;
         --p-l: #fffbeb;
@@ -66,7 +66,25 @@
         --card: #ffffff;
         --radius: 12px;
         --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-    }
+    } */
+
+    :root {
+        --p: #6366f1;
+        --p-d: #4f46e5;
+        --p-l: #eef2ff;
+        --p-xl: #e0e7ff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #9ca3af;
+        --bg: #f9fafb;
+        --card: #ffffff;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+    }    
 
     #cardIndex { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
     .so-wrap { padding: 1.5rem; }
@@ -94,8 +112,8 @@
         font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
         background: var(--card); color: var(--muted); transition: all .15s;
     }
-    .filter-tab.active { background: #92400e; color: #fff; border-color: #92400e; }
-    .filter-tab:hover:not(.active) { border-color: #92400e; color: #92400e; }
+    .filter-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
+    .filter-tab:hover:not(.active) { border-color: var(--p); color: var(--p); }
 
     .so-table-wrap {
         background: var(--card); border: 1px solid var(--border);
@@ -119,20 +137,20 @@
     .badge-sent     { background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
     .badge-rejected { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
 
-    .so-code { font-size: .72rem; color: #92400e; background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
+    .so-code { font-size: .72rem; color: var(--p-d); background: var(--p-xl); padding: 2px 9px; border-radius: 5px; font-weight: 700; }
     .so-remarks-text { font-size: .78rem; color: var(--muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .so-date { font-size: .78rem; color: var(--muted); }
 
     .btn-proses {
         display: inline-flex; align-items: center; gap: .3rem;
-        background: #92400e; border: 1.5px solid var(--border);
+        background: var(--p); border: 1.5px solid var(--border);
         border-radius: 7px; padding: .25rem .65rem;
         font-size: .73rem; font-weight: 600; 
         color: white;
         /* color: var(--muted); */
         cursor: pointer; transition: all .15s;
     }
-    .btn-proses:hover { border-color: #92400e; color: #92400e; background: var(--p-l); }
+    .btn-proses:hover { border-color: var(--p); color: var(--p); background: var(--p-l); }
 
     .empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
     .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
@@ -144,11 +162,11 @@
     .po-ph-left { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
     .btn-vx { display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s; }
     .btn-vx-out { background:transparent;color:black;border:1px solid #dbdade;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;transition:all .15s; }
-    .btn-vx-out:hover { border-color:#92400e;color:#92400e; }
+    .btn-vx-out:hover { border-color:#7367f0;color:#7367f0; }
     .btn-vx-save   { background:#28c76f;color:#fff; }
     .btn-vx-save:hover   { background:#22a85f; }
-    .btn-vx-submit { background:#92400e;color:#fff; }
-    .btn-vx-submit:hover { background:#78350f;box-shadow:0 4px 12px rgba(146,64,14,.35); }
+    .btn-vx-submit { background:#7367f0;color:#fff; }
+    .btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(146,64,14,.35); }
 
     .form-fields-wrap { padding: 1.25rem 1.5rem; }
     .field-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; }
@@ -156,7 +174,7 @@
     @media (max-width: 480px) { .field-group { grid-template-columns: 1fr; } }
     .field-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .3rem; display: block; }
     .field-input { width: 100%; padding: .45rem .75rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: .825rem; color: var(--text); background: var(--card); transition: border-color .15s; }
-    .field-input:focus { outline: none; border-color: #92400e; }
+    .field-input:focus { outline: none; border-color: var(--p); }
     .field-input:disabled { background: var(--bg); color: var(--muted); }
     .field-textarea { resize: none; }
 
@@ -215,6 +233,63 @@
         .table-section { padding-left:.875rem;padding-right:.875rem; }
         .form-fields-wrap { padding: 1rem .875rem; }
     }
+
+    /* ── Assign To (gaya ERPNext) — sama persis Purchase Inquiry ── */
+    .assign-bar { display: flex; align-items: center; gap: .4rem; padding: 0 .25rem; }
+    .assign-inline-icon { color: #9ca3af; font-size: .85rem; }
+    .assign-avatars { display: inline-flex; align-items: center; cursor: pointer; }
+    .assign-avatars:empty::after { content: attr(data-empty); font-size: .78rem; color: #9ca3af; font-style: italic; }
+    .assign-avatar {
+        width: 30px; height: 30px; border-radius: 50%; margin-left: -8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .7rem; font-weight: 700; color: #fff; text-transform: uppercase;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+    }
+    .assign-avatar:first-child { margin-left: 0; }
+    .assign-add-btn {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1.5px dashed #e5e7eb; background: #fff; color: #9ca3af;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: .75rem; transition: all .15s;
+    }
+    .assign-add-btn:hover { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
+
+    .assign-modal-overlay {
+        position: fixed; inset: 0; z-index: 20000;
+        background: rgba(17,24,39,.55); display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    /* Pastikan SweetAlert tampil DI DEPAN modal assignment */
+    .swal2-container { z-index: 30000 !important; }
+    .assign-modal { background: #fff; width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; animation: assignPop .15s ease; }
+    @keyframes assignPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .assign-modal-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.1rem; border-bottom: 1px solid #e5e7eb; font-size: .95rem; font-weight: 700; color: #111827; }
+    .assign-modal-close { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 1rem; }
+    .assign-modal-close:hover { color: #111827; }
+    .assign-modal-body { padding: 1.1rem; }
+    .assign-modal-label { font-size: .72rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; display: block; }
+    .assign-input-row { display: flex; gap: .5rem; }
+    .assign-input { flex: 1; padding: .5rem .75rem; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: .85rem; color: #111827; }
+    .assign-input:focus { outline: none; border-color: #6366f1; }
+    .assign-input-add { padding: .5rem 1rem; border: none; border-radius: 8px; background: #6366f1; color: #fff; font-weight: 600; font-size: .82rem; cursor: pointer; }
+    .assign-input-add:hover { background: #4f46e5; }
+    .assign-input-add:disabled { opacity: .6; cursor: progress; }
+    .assign-modal-note { display: flex; align-items: center; gap: .4rem; font-size: .73rem; color: #9ca3af; margin: .55rem 0 .25rem; }
+    .assign-modal-note i { color: #6366f1; }
+    .assign-list { margin-top: .5rem; max-height: 260px; overflow-y: auto; }
+    .assign-row { display: flex; align-items: center; gap: .6rem; padding: .5rem .25rem; border-top: 1px solid #e5e7eb; }
+    .assign-row:first-child { border-top: none; }
+    .assign-row .assign-avatar { margin-left: 0; width: 32px; height: 32px; }
+    .assign-row-info { flex: 1; min-width: 0; }
+    .assign-row-email { font-size: .82rem; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .assign-row-meta { font-size: .68rem; color: #9ca3af; }
+    .assign-row-remove { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: .9rem; padding: .2rem .35rem; border-radius: 6px; }
+    .assign-row-remove:hover { color: #ef4444; background: #fee2e2; }
+    .assign-row.is-closed .assign-row-email { text-decoration: line-through; color: #9ca3af; }
+    .assign-empty { text-align: center; color: #9ca3af; font-size: .8rem; padding: 1rem 0; font-style: italic; }
+    .assign-mail-badge { font-size: .85rem; margin-right: .2rem; }
+    .assign-mail-badge.sent   { color: #10b981; }
+    .assign-mail-badge.failed { color: #ef4444; }
+    .assign-mail-badge.none   { color: #9ca3af; }
 </style>
 @endsection
 
@@ -402,6 +477,7 @@ function klikProses(id_purchaseinquiry) {
     ['btnSimpan','btnUbah','btnPosting','btnCetak'].forEach(id => {
         document.getElementById(id)?.classList.add('d-none');
     });
+    document.getElementById('assignSection')?.classList.add('d-none');
 
     $.ajax({
         type: 'GET',
@@ -411,6 +487,12 @@ function klikProses(id_purchaseinquiry) {
         beforeSend: () => showBlockUI(),
         complete: () => hideBlockUI(),
         success: function(data) {
+            // Cegah dropdown currency/unit DOBEL: selectpicker dengan data-container="body"
+            // menaruh menu di <body>. Saat #tampil diganti, menu lama tidak ikut terhapus dan
+            // bisa menumpuk. Hancurkan instance lama + buang menu yatim sebelum render baru.
+            try { $('#tampil .selectpicker').selectpicker('destroy'); } catch (e) {}
+            $('body > .bs-container').remove();
+
             $('#tampil').html(data.data.html);
 
             // Cache bust: update src DAN href lightbox
@@ -444,7 +526,7 @@ function klikProses(id_purchaseinquiry) {
             // ── PI fields always disabled (buyer's data, read-only) ──
             $("input[name='product_name[]']").prop('disabled', true);
             $("input[name='qty[]']").prop('disabled', true);
-            $('.unit').attr("disabled", true).selectpicker('destroy').selectpicker();
+            $('.unit').attr("disabled", true).selectpicker();
 
             if (status === null || status === '' || status === undefined) {
                 // ══════════════════════════════════════════════
@@ -461,12 +543,12 @@ function klikProses(id_purchaseinquiry) {
                 // Show Save button
                 document.getElementById('btnSimpan')?.classList.remove('d-none');
 
-                // Enable supplier fields
-                $('.currency').removeAttr("disabled").selectpicker('destroy').selectpicker();
-                $('.currency').each(function() {
-                    this.value = 26; // set native select value
-                    $(this).selectpicker('refresh');
-                });                    
+                // Enable supplier fields — set nilai default (RMB) ke <select> native SEBELUM init,
+                // supaya tidak perlu selectpicker('refresh') (refresh+data-container=body bikin menu dobel).
+                $('.currency').removeAttr("disabled").each(function() {
+                    this.value = 26; // default RMB (native)
+                });
+                $('.currency').selectpicker();
 
                 $("input[name='price[]']").prop('disabled', false);
                 $("input[name='supplier[]']").prop('disabled', false);
@@ -497,7 +579,7 @@ function klikProses(id_purchaseinquiry) {
                 document.getElementById('btnPosting')?.classList.remove('d-none');
 
                 // Disable supplier fields (view mode, until Edit clicked)
-                $('.currency').attr("disabled", true).selectpicker('destroy').selectpicker();
+                $('.currency').attr("disabled", true).selectpicker();
                 $("input[name='price[]']").prop('disabled', true);
                 $("input[name='supplier[]']").prop('disabled', true);
                 $("input[name='note[]']").prop('disabled', true);
@@ -524,8 +606,12 @@ function klikProses(id_purchaseinquiry) {
                 // Show Print button only
                 document.getElementById('btnCetak')?.classList.remove('d-none');
 
+                // Assign To: tampil saat dokumen sudah submit (Sent/final)
+                document.getElementById('assignSection')?.classList.remove('d-none');
+                loadAssignments($('#id_purchaseinquiry').val());
+
                 // Disable everything
-                $('.currency').attr("disabled", true).selectpicker('destroy').selectpicker();
+                $('.currency').attr("disabled", true).selectpicker();
                 $("input[name='price[]']").prop('disabled', true);
                 $("input[name='supplier[]']").prop('disabled', true);
                 $("input[name='note[]']").prop('disabled', true);
@@ -956,9 +1042,8 @@ function addDetailRow(btn) {
     const $newRow = $lastOfGroup.next('tr');
     // $newRow.find('.currency').selectpicker();
     const $currencySelect = $newRow.find('.currency');
+    $currencySelect[0].value = 26;          // set native value SEBELUM init (hindari refresh -> menu dobel)
     $currencySelect.selectpicker();
-    $currencySelect[0].value = 26;          // set native select value
-    $currencySelect.selectpicker('refresh');
 
     updateGroupButtons(linkid);
 }
@@ -1078,5 +1163,117 @@ document.addEventListener('DOMContentLoaded', function() {
     const openSW = new URLSearchParams(window.location.search).get('open');
     if (openSW) klikProses(openSW);  // atau nama fungsi detail-nya
 });
+
+@if($viewOnly ?? false)
+/* ── View-only (role bukan pemilik modul): hanya lihat + print, kembali ke dashboard ── */
+(function () {
+    var WRITE_BTNS = ['btnSimpan','btnUbah','btnPosting'];
+    function hideWrite() { WRITE_BTNS.forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('d-none'); }); }
+    if (typeof window.setButtons === 'function') {
+        var _sb = window.setButtons;
+        window.setButtons = function (cfg) { _sb(cfg); hideWrite(); };
+    }
+    if (typeof window.showIndex === 'function') { window.showIndex = function () { window.location = '/'; }; }
+    document.addEventListener('DOMContentLoaded', hideWrite);
+})();
+@endif
+
+/* ══════════════════════════════════════════
+   Assign To (gaya ERPNext) — sama persis Purchase Inquiry
+══════════════════════════════════════════ */
+let currentAssignments = [];
+let currentEmailLogs   = [];
+const ASSIGN_COLORS = ['#f59e0b','#10b981','#6366f1','#ef4444','#0ea5e9','#8b5cf6','#ec4899','#14b8a6'];
+function assignColor(s){ let h=0; for(let i=0;i<(s||'').length;i++) h=(h*31+s.charCodeAt(i))>>>0; return ASSIGN_COLORS[h % ASSIGN_COLORS.length]; }
+function assignInitials(email){
+    let name=(email||'').split('@')[0].replace(/[._\-]+/g,' ').trim();
+    let parts=name.split(' ').filter(Boolean);
+    if(parts.length>=2) return (parts[0][0]+parts[1][0]);
+    return (name.substring(0,2) || '?');
+}
+function emailStatusFor(email){
+    let lc=(email||'').toLowerCase();
+    let log=currentEmailLogs.find(e => (e.Recipient||'').toLowerCase() === lc);
+    return log ? log.Status : null;
+}
+function assignDocId(){ return $('#id_purchaseinquiry').val(); }
+
+function loadAssignments(id){
+    if(!id) return;
+    $.ajax({
+        type:'GET', url:'/Buying/SupplierOffer/activity', data:{ id_purchaseinquiry:id }, dataType:'JSON',
+        success(res){
+            currentAssignments = (res.data && res.data.assignments) || [];
+            currentEmailLogs   = (res.data && res.data.emails) || [];
+            renderAssignWidget();
+            if(!$('#assignModal').hasClass('d-none')) renderAssignList();
+        }
+    });
+}
+function renderAssignWidget(){
+    let open = currentAssignments.filter(a => a.Status !== 'Closed');
+    let $box = $('#assignAvatars').empty().attr('data-empty', @json(__('labels.no_assignee')));
+    let tip=[];
+    open.forEach(a => {
+        tip.push(a.AssignedEmail);
+        $box.append($('<div class="assign-avatar"></div>').css('background', assignColor(a.AssignedEmail)).text(assignInitials(a.AssignedEmail)).attr('title', a.AssignedEmail));
+    });
+    $box.attr('title', tip.join('\n'));
+}
+function openAssignModal(){ renderAssignList(); $('#assignEmailInput').val(''); $('#assignModal').removeClass('d-none'); setTimeout(()=>$('#assignEmailInput').trigger('focus'),50); }
+function closeAssignModal(){ $('#assignModal').addClass('d-none'); }
+function renderAssignList(){
+    let $list=$('#assignList').empty();
+    if(!currentAssignments.length){ $list.html('<div class="assign-empty">'+@json(__('labels.no_assignee'))+'</div>'); return; }
+    let esc=s=>$('<div>').text(s==null?'':s).html();
+    // tanpa remove/reopen & tanpa assign-by: hanya avatar + email + status email
+    currentAssignments.filter(a => a.Status !== 'Closed').forEach(a => {
+        let $row=$('<div class="assign-row"></div>');
+        $row.append($('<div class="assign-avatar"></div>').css('background',assignColor(a.AssignedEmail)).text(assignInitials(a.AssignedEmail)));
+        $row.append('<div class="assign-row-info"><div class="assign-row-email">'+esc(a.AssignedEmail)+'</div></div>');
+        let st=emailStatusFor(a.AssignedEmail);
+        let mailBadge = st==='Sent'
+            ? '<span class="assign-mail-badge sent" title="'+@json(__('labels.email_sent_label'))+'"><i class="fa-solid fa-circle-check"></i></span>'
+            : (st==='Failed'
+                ? '<span class="assign-mail-badge failed" title="'+@json(__('labels.email_failed_label'))+'"><i class="fa-solid fa-circle-xmark"></i></span>'
+                : '<span class="assign-mail-badge none" title="'+@json(__('labels.email_not_sent_label'))+'"><i class="fa-regular fa-circle"></i></span>');
+        $row.append(mailBadge);
+        $list.append($row);
+    });
+}
+function submitAssign(){
+    let id=assignDocId();
+    let emails=($('#assignEmailInput').val()||'').trim();
+    if(!emails) return $('#assignEmailInput').trigger('focus');
+    // Cegah dobel: buang email yang sudah di-assign (Open) — kirim hanya yang baru
+    let openSet=currentAssignments.filter(a=>a.Status!=='Closed').map(a=>(a.AssignedEmail||'').toLowerCase());
+    let fresh=emails.split(',').map(s=>s.trim()).filter(Boolean).filter(e=>!openSet.includes(e.toLowerCase()));
+    if(fresh.length===0){ return Swal.fire({icon:'warning', title:@json(__('messages.title_warning')), text:@json(__('messages.email_already_assigned'))}); }
+    emails=fresh.join(', ');
+    let $btn=$('#assignSubmitBtn').prop('disabled',true);
+    $('#assignModal .assign-modal').block({ baseZ:25000, message:'<div class="spinner-border text-primary" role="status"></div>', css:{backgroundColor:'transparent',border:'0'}, overlayCSS:{backgroundColor:'#fff',opacity:.6} });
+    $.ajax({
+        type:'POST', url:'/Buying/SupplierOffer/assignment-add',
+        data:{ id_purchaseinquiry:id, emails, _token:$('meta[name="csrf-token"]').attr('content') },
+        success(res){
+            let d=res.data||{};
+            currentAssignments=d.assignments||currentAssignments;
+            currentEmailLogs=d.emails||currentEmailLogs;
+            $('#assignEmailInput').val('');
+            renderAssignWidget(); renderAssignList();
+            let esc=s=>$('<div>').text(s==null?'':s).html();
+            let failed=d.failed||[];
+            if(failed.length){
+                Swal.fire({ icon:'warning', title:@json(__('messages.title_warning')), html: esc(res.message) + ((d.errors&&d.errors.length)?'<hr class="my-2"><small class="text-danger" style="white-space:pre-line;text-align:left;display:block">'+esc(d.errors.join('\n'))+'</small>':'') });
+            } else {
+                Swal.fire({ icon:'success', title:@json(__('messages.title_success')), text:res.message });
+            }
+        },
+        error(xhr){ Swal.fire({ icon:'error', title:@json(__('messages.title_oops')), text:xhr.responseJSON?.message ?? @json(__('messages.server_error')) }); },
+        complete(){ $btn.prop('disabled',false); $('#assignModal .assign-modal').unblock(); }
+    });
+}
+function removeAssign(assignId){ $.ajax({ type:'POST', url:'/Buying/SupplierOffer/assignment-status', data:{ assignment_id:assignId, status:'Closed', _token:$('meta[name="csrf-token"]').attr('content') }, success(){ loadAssignments(assignDocId()); } }); }
+function reopenAssign(assignId){ $.ajax({ type:'POST', url:'/Buying/SupplierOffer/assignment-status', data:{ assignment_id:assignId, status:'Open', _token:$('meta[name="csrf-token"]').attr('content') }, success(){ loadAssignments(assignDocId()); } }); }
 </script>
 @endsection

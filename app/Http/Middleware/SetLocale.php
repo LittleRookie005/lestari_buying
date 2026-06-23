@@ -18,7 +18,7 @@ class SetLocale
     {
         $locale = Session::get('locale', config('app.locale', 'en'));
 
-        if (in_array($locale, ['en', 'zh'])) {
+        if (in_array($locale, ['en', 'zh', 'id'])) {
             App::setLocale($locale);
         }
 

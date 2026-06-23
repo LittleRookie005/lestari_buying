@@ -70,23 +70,27 @@
         }
 
         /* ══ TABLE ══ */
-        .items-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-bottom: 10px; }
+        /* border-collapse: separate => tiap sel gambar border sendiri; sel rowspan jadi kotak utuh
+           tanpa garis grid menembus di tengah (fix artefak collapse+rowspan di html2canvas/PDF). */
+        .items-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 6.5pt; margin-bottom: 10px;
+            border-top: 1px solid #ddd; border-left: 1px solid #ddd; }
+        .items-table th, .items-table td { border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; }
         /* .items-table thead tr { background: #222; color: #fff; } */
         .items-table thead th {
             padding: 4px 3px; text-align: center; font-weight: 600;
-            font-size: 6.5pt; border: 1px solid #ddd;
+            font-size: 6.5pt;
             white-space: nowrap; vertical-align: middle;
         }
         .items-table thead th .th-cn {
             display: block; font-size: 5.5pt; font-weight: 400;
             color: rgba(255,255,255,0.55); margin-top: 1px;
         }
-        .items-table tbody tr { border-bottom: 1px solid #ddd; }
+        /* Satu produk = satu <tbody>; rowspan untuk kolom info produk. Grup tak dipotong antar-halaman. */
+        .items-table tbody.po-group { page-break-inside: avoid; break-inside: avoid; }
         .items-table tbody tr.group-start td { border-top: 1.5px solid #888; }
-        .items-table tbody tr:nth-child(even) { background: #fafafa; }
         .items-table tbody td {
             padding: 3px 3px; text-align: center; vertical-align: middle;
-            border: 1px solid #ddd; color: #333; font-size: 6.5pt; word-break: break-word;
+            color: #333; font-size: 6.5pt; word-break: break-word;
         }
         .items-table tbody td.td-left { text-align: left; }
         .items-table tbody td.td-no { font-weight: 700; color: #111; font-size: 7.5pt; }
@@ -142,7 +146,8 @@
         }
     </style>
 </head>
-<body onload="window.print()">
+<body>
+@include('components._print_actions')
 <div class="paper">
 
     <div class="kop-surat">
@@ -229,22 +234,22 @@
                 <th>Note<span class="th-cn">说明</span></th>
             </tr> --}}
         </thead>
-        <tbody>
             @php $no = 0; @endphp
             @foreach ($items as $item)
                 @php
                     $details     = $item->Detail ?? [];
-                    $detailCount = count($details) > 0 ? count($details) : 1;
+                    $detailCount = count($details);
+                    $span        = $detailCount > 0 ? $detailCount : 1;
                     $no++;
                 @endphp
-                @if(count($details) > 0)
+                {{-- Satu produk = satu <tbody>: kolom info produk pakai rowspan, grup tidak dipotong antar-halaman --}}
+                <tbody class="po-group">
+                @if($detailCount > 0)
                     @foreach ($details as $di => $detail)
                     <tr class="{{ $di === 0 ? 'group-start' : '' }}">
                         @if($di === 0)
-                        <td class="td-no" rowspan="{{ $detailCount }}">{{ $no }}</td>
-                        @endif
-                        @if($di === 0)
-                        <td class="photo-cell" rowspan="{{ $detailCount }}">
+                        <td class="td-no" rowspan="{{ $span }}">{{ $no }}</td>
+                        <td class="photo-cell" rowspan="{{ $span }}">
                             @if($item->Photo)
                                 <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
                             @else
@@ -268,16 +273,10 @@
                             @endif
                         </td>
                         @if($di === 0)
-                        <td class="td-left" rowspan="{{ $detailCount }}">{{ $item->Product ?? '-' }}</td>
-                        @endif
-                        @if($di === 0)
-                        <td class="td-left" rowspan="{{ $detailCount }}">{{ $item->ProdChinese ?? '-' }}</td>
-                        @endif
-                        @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">{{ $item->Qty ?? '-' }}</td>
-                        @endif
-                        @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">{{ $item->UOM ?? '-' }}</td>
+                        <td class="td-left" rowspan="{{ $span }}">{{ $item->Product ?? '-' }}</td>
+                        <td class="td-left" rowspan="{{ $span }}">{{ $item->ProdChinese ?? '-' }}</td>
+                        <td rowspan="{{ $span }}">{{ $item->Qty ?? '-' }}</td>
+                        <td rowspan="{{ $span }}">{{ $item->UOM ?? '-' }}</td>
                         @endif
                         <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
                         <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
@@ -286,25 +285,25 @@
                     </tr>
                     @endforeach
                 @else
-                <tr class="group-start">
-                    <td class="td-no">{{ $no }}</td>
-                    <td class="photo-cell">
-                        @if($item->Photo)
-                            <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                        @else
-                            <div class="no-photo-box">No<br>Photo</div>
-                        @endif
-                    </td>
-                    <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
-                    <td class="td-left">{{ $item->Product ?? '-' }}</td>
-                    <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
-                    <td>{{ $item->Qty ?? '-' }}</td>
-                    <td>{{ $item->UOM ?? '-' }}</td>
-                    <td>-</td><td>-</td><td>-</td><td>-</td>
-                </tr>
+                    <tr class="group-start">
+                        <td class="td-no">{{ $no }}</td>
+                        <td class="photo-cell">
+                            @if($item->Photo)
+                                <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                            @else
+                                <div class="no-photo-box">No<br>Photo</div>
+                            @endif
+                        </td>
+                        <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
+                        <td class="td-left">{{ $item->Product ?? '-' }}</td>
+                        <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
+                        <td>{{ $item->Qty ?? '-' }}</td>
+                        <td>{{ $item->UOM ?? '-' }}</td>
+                        <td>-</td><td>-</td><td>-</td><td>-</td>
+                    </tr>
                 @endif
+                </tbody>
             @endforeach
-        </tbody>
     </table>
 
     <div class="signature-section">

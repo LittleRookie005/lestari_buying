@@ -131,7 +131,7 @@
 {{-- ── Page Header ── --}}
 <div class="po-ph">
     <div class="po-ph-left">
-        <button class="btn-vx-out" onclick="klikBack()">
+        <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
             <span class="d-none d-sm-inline">{{ __('labels.back') }}</span>
         </button>
@@ -149,6 +149,7 @@
         </a>
         @endif
 
+        @if(!($viewOnly ?? false))
         @if($mode === 'create')
             <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
                 <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
@@ -167,10 +168,11 @@
         <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
             <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
         </button>
+        @endif
     </div>
 
     <div>
-        @if($mode === 'view')
+        @if($mode === 'view' && !($viewOnly ?? false))
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
                 <span class="d-none d-sm-inline">{{ __('labels.submit_delivery_note') }}</span>
@@ -245,14 +247,14 @@
             <label>{{ __('labels.supplier') }}</label>
             <input type="text" id="supplier" value="{{ $Header->Supplier }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Supplier Name...">
+                   placeholder="{{ __('labels.ph_supplier_name') }}">
         </div>
         <div class="po-fld">
             {{-- <label>Delivery Address 送货地址</label> --}}
             <label>{{ __('labels.delivery_address') }}</label>
             <input type="text" id="deliveryAddress" value="{{ $Header->DeliveryAddress ?? '' }}"
                    {{ $mode !== 'create' && $mode !== 'edit' ? 'readonly' : '' }}
-                   placeholder="Alamat tujuan pengiriman...">
+                   placeholder="{{ __('labels.ph_delivery_address') }}">
         </div>
         <div class="po-fld">
             {{-- <label>Received By 签收人</label> --}}

@@ -25,6 +25,12 @@ class RequestQuotationController extends Controller{
     }
 
     public function index(){
+        $level    = strtolower(session('LevelUser') ?? '');
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'RFQ');
+        if ($viewOnly && !request()->has('open')) {
+            return redirect('/');
+        }
+
         $tanggal = date('Y-m-d');
 
         // Hanya tampilkan PI yang sudah punya RPI Final status 'Final'
@@ -57,7 +63,7 @@ class RequestQuotationController extends Controller{
             CASE WHEN R.ID IS NULL THEN 0 ELSE 1 END ASC,F.ID DESC, R.ID DESC, R.TransDate DESC, F.TransDate DESC
         ");
 
-        return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ'));
+        return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ','viewOnly'));
     }
 
     public function show(Request $request){
@@ -91,7 +97,7 @@ class RequestQuotationController extends Controller{
         ",[$id_purchaseinquiry]);
 
         if (!$getHeader) {
-            return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
 
@@ -141,11 +147,12 @@ class RequestQuotationController extends Controller{
 
         $countItems = count($items);
 
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'RFQ');
         $returnHTML = view('Buying.RequestQuotation.show', compact(
-            'Header','items','countItems','mode'
+            'Header','items','countItems','mode','viewOnly'
         ))->render();
 
-        return response()->json($this->SetReturn(true, "Success", [
+        return response()->json($this->SetReturn(true, __('messages.success'), [
             'html'   => $returnHTML,
             'items'  => $items,
             'header' => $Header,
@@ -195,7 +202,7 @@ class RequestQuotationController extends Controller{
                 ->first();
 
             if (!$rpif) {
-                return response()->json($this->SetReturn(false, 'RPI Final not found or not yet finalized.', null, null), 404);
+                return response()->json($this->SetReturn(false, __('messages.rpi_final_not_finalized'), null, null), 404);
             }
 
             $existing = DB::table('requestquotation')->where('RefNo', $idPI)->first();
@@ -254,7 +261,7 @@ class RequestQuotationController extends Controller{
             StatusTracker::onSave('RFQ', $idRFQ);
 
             DB::commit();
-            $msg = $existing ? 'RFQ updated successfully.' : 'RFQ draft saved successfully.';
+            $msg = $existing ? __('messages.rfq_updated') : __('messages.rfq_draft_saved');
             return response()->json($this->SetReturn(true, $msg, ['idRFQ' => $idRFQ], null));
         } catch (\Exception $e) {
             DB::rollBack();
@@ -272,10 +279,10 @@ class RequestQuotationController extends Controller{
         try {
             $rfq = DB::table('requestquotation')->where('ID', $idRFQ)->first();
             if (!$rfq) {
-                return response()->json($this->SetReturn(false, 'RFQ not found.', null, null), 404);
+                return response()->json($this->SetReturn(false, __('messages.rfq_not_found'), null, null), 404);
             }
             if ($rfq->Status === 'Submitted') {
-                return response()->json($this->SetReturn(false, 'RFQ has already been submitted.', null, null), 422);
+                return response()->json($this->SetReturn(false, __('messages.rfq_already_submitted'), null, null), 422);
             }
 
             // Ambil items untuk email
@@ -318,8 +325,11 @@ class RequestQuotationController extends Controller{
 
             DB::commit();
 
-            // ── Kirim email ──
-            $msg = 'RFQ submitted successfully.';
+            // ── Kirim email + catat log + assignment (logika SAMA dengan assignmentAdd) ──
+            $username = session('UserEntry');
+            $now      = date('Y-m-d H:i:s');
+
+            $msg = __('messages.rfq_submitted');
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -327,37 +337,26 @@ class RequestQuotationController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
-                    $data = [
-                        'refno'   => $pi?->Code ?? '-',
-                        'tanggal' => $pi?->TransDate ?? now()->toDateString(),
-                        'catatan' => $rfq->Remarks ?? null,
-                        'items'   => collect($items)->map(fn($i) => [
-                            'product_name'  => $i->Product,
-                            'prod_chinese'  => $i->ProductChinese,
-                            'qty'           => $i->Qty,
-                            'unit_label'    => $i->UnitSW,
-                            'supplier'      => $i->Supplier,
-                            'currency_label'=> $i->CurrencySW,
-                            'price'         => $i->Price,
-                            'note'          => $i->Note,
-                        ])->toArray(),
-                        '_attach_files' => [],
-                    ];
+                    $hdr = $this->getRfqHeader($idRFQ);
+                    [$sentOk, $failed] = $this->sendRfqEmailsAndLog($hdr, $emailList, $username, $now);
+                    if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+                    if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
 
-                    $subject = 'Request for Quotation - ' . ($pi?->Code ?? '') . ' - ' . ($pi?->TransDate ?? '');
-
-                    try {
-                        foreach ($emailList as $email) {
-                            Mail::to($email)->send(
-                                new GeneralMail($data, $subject, 'Buying.RequestQuotation.mail')
-                            );
-                        }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
-                    } catch (\Exception $e) {
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                    foreach ($emailList as $email) {
+                        FacadesDB::table('document_assignments')->updateOrInsert(
+                            ['Module' => 'RFQ', 'DocID' => $idRFQ, 'AssignedEmail' => $email],
+                            [
+                                'DocCode'     => $hdr->Code ?? null,
+                                'AssignedBy'  => $username,
+                                'Description' => null,
+                                'Status'      => 'Open',
+                                'ClosedAt'    => null,
+                                'created_at'  => $now,
+                            ]
+                        );
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }
 
@@ -428,5 +427,204 @@ class RequestQuotationController extends Controller{
         ", [$id_rfq]);
 
         return view('Buying.RequestQuotation.print', compact('Header', 'items'));
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  ASSIGN TO / EMAIL ACTIVITY  (konsep sama dengan Purchase Inquiry)
+    // ══════════════════════════════════════════════════════════
+
+    public function activity(Request $request){
+        $key = $request->id_rfq ?? $request->id_purchaseinquiry ?? $request->id;
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+        $docId = $this->resolveDocId($key);
+        if (!$docId) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$docId]);
+        $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$docId]);
+
+        return response()->json($this->SetReturn(true, 'OK', ['emails' => $emails, 'assignments' => $assignments], null), 200);
+    }
+
+    // Tambah assignee (email) + selalu kirim email. Anti-dobel: email yang sudah Open dilewati.
+    public function assignmentAdd(Request $request){
+        $key      = $request->id_rfq ?? $request->id_purchaseinquiry ?? $request->id;
+        $emailRaw = $request->emails ?? $request->email_tujuan ?? '';
+
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $getHeader = $this->getRfqHeader($key);
+        if (!$getHeader) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        // Hanya boleh assign/kirim email kalau dokumen SUDAH disubmit (Active 'P'). Draft belum boleh.
+        if (($getHeader->Status ?? '') !== 'Submitted' && ($getHeader->Active ?? '') !== 'P') {
+            return response()->json($this->SetReturn(false, __('messages.document_not_submitted'), null, null), 422);
+        }
+
+        $emailList = array_values(array_unique(array_filter(
+            array_map('trim', explode(',', $emailRaw)),
+            fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+        )));
+        if (empty($emailList)) {
+            return response()->json($this->SetReturn(false, __('messages.email_cannot_be_null'), null, null), 422);
+        }
+
+        // Buang email yang SUDAH di-assign (Open) supaya tidak dobel & tidak kirim ulang.
+        $existingOpen = FacadesDB::select("SELECT LOWER(AssignedEmail) AS e FROM document_assignments WHERE Module='RFQ' AND DocID=? AND Status='Open'", [$getHeader->ID]);
+        $existingSet  = array_map(fn($r) => $r->e, $existingOpen);
+        $skipped   = [];
+        $newEmails = [];
+        foreach ($emailList as $email) {
+            if (in_array(strtolower($email), $existingSet, true)) {
+                $skipped[] = $email;
+            } else {
+                $newEmails[] = $email;
+            }
+        }
+
+        if (empty($newEmails)) {
+            $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            return response()->json($this->SetReturn(false, __('messages.email_already_assigned') . ' (' . implode(', ', $skipped) . ')', [
+                'assignments' => $assignments, 'emails' => $emails, 'skipped' => $skipped,
+            ], null), 409);
+        }
+
+        $username = session('UserEntry');
+        $now      = date('Y-m-d H:i:s');
+
+        FacadesDB::beginTransaction();
+        try {
+            foreach ($newEmails as $email) {
+                FacadesDB::table('document_assignments')->updateOrInsert(
+                    ['Module' => 'RFQ', 'DocID' => $getHeader->ID, 'AssignedEmail' => $email],
+                    [
+                        'DocCode'     => $getHeader->Code ?? null,
+                        'AssignedBy'  => $username,
+                        'Description' => null,
+                        'Status'      => 'Open',
+                        'ClosedAt'    => null,
+                        'created_at'  => $now,
+                    ]
+                );
+            }
+
+            [$sentOk, $failed, $errors] = $this->sendRfqEmailsAndLog($getHeader, $newEmails, $username, $now);
+
+            FacadesDB::commit();
+
+            $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='RFQ' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+
+            $msg = __('messages.assigned_success');
+            if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+            if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
+            if (!empty($skipped)) $msg .= ' ' . __('messages.already_assigned_skipped') . ': ' . implode(', ', $skipped) . '.';
+
+            return response()->json($this->SetReturn(true, $msg, [
+                'assignments' => $assignments,
+                'emails'      => $emails,
+                'sent'        => $sentOk,
+                'failed'      => $failed,
+                'errors'      => $errors,
+                'skipped'     => $skipped,
+                'email_sent'  => !empty($sentOk),
+            ], null), 200);
+        } catch (\Exception $e) {
+            FacadesDB::rollBack();
+            return response()->json($this->SetReturn(false, $e->getMessage(), null, [["error" => $e->getMessage()]]), 500);
+        }
+    }
+
+    // Resolusi RefNo (= PI SW) atau ID -> ID numerik requestquotation
+    private function resolveDocId($key){
+        $hdr = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE RefNo = ? LIMIT 1", [$key]);
+        if ($hdr) return $hdr->ID;
+        if (is_numeric($key)) {
+            $h2 = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE ID = ? LIMIT 1", [$key]);
+            if ($h2) return $h2->ID;
+        }
+        return null;
+    }
+
+    // Header RFQ (untuk email) berdasarkan RefNo (= PI SW) atau ID
+    private function getRfqHeader($key){
+        $h = FacadesDB::select("
+            SELECT ID, RefNo, TransDate, Remarks, Status, Active,
+                   CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) AS Code
+            FROM requestquotation
+            WHERE RefNo = ? OR ID = ?
+            LIMIT 1
+        ", [$key, is_numeric($key) ? (int)$key : 0]);
+        return $h ? $h[0] : null;
+    }
+
+    // Kirim email RFQ + catat ke email_logs (dipakai submit & assignmentAdd)
+    private function sendRfqEmailsAndLog($getHeader, array $emailList, $username, $now){
+        [$mailData, $subject] = $this->buildRfqMailData($getHeader);
+        $sent = []; $failed = []; $errors = [];
+        foreach ($emailList as $email) {
+            $status = 'Sent'; $error = null;
+            try {
+                Mail::to($email)->send(new GeneralMail($mailData, $subject, 'Buying.RequestQuotation.mail'));
+                $sent[] = $email;
+            } catch (\Exception $e) {
+                $status = 'Failed'; $error = $e->getMessage();
+                $failed[] = $email;
+                $errors[] = $email . ': ' . $e->getMessage();
+            }
+            FacadesDB::table('email_logs')->insert([
+                'Module'     => 'RFQ',
+                'DocID'      => $getHeader->ID,
+                'DocCode'    => $getHeader->Code ?? null,
+                'Recipient'  => $email,
+                'Subject'    => $subject,
+                'Status'     => $status,
+                'Error'      => $error,
+                'SentBy'     => $username,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+        return [$sent, $failed, $errors];
+    }
+
+    // Bangun payload email RFQ (dipakai bersama submit & assignmentAdd)
+    private function buildRfqMailData($getHeader){
+        $items = FacadesDB::select("
+            SELECT R.Ordinal, R.Product, R.ProductChinese, R.Qty, R.Price, R.Supplier, R.Note,
+                   UC.SW AS CurrencySW, UU.SW AS UnitSW
+            FROM requestquotationitem R
+            JOIN unit UC ON R.Currency = UC.ID
+            JOIN unit UU ON R.Unit     = UU.ID
+            WHERE R.IDM = ?
+            ORDER BY R.Ordinal
+        ", [$getHeader->ID]);
+
+        $data = [
+            'refno'   => $getHeader->Code ?? '-',
+            'tanggal' => $getHeader->TransDate ?? now()->toDateString(),
+            'catatan' => $getHeader->Remarks ?? null,
+            'items'   => collect($items)->map(fn($i) => [
+                'product_name'   => $i->Product,
+                'prod_chinese'   => $i->ProductChinese,
+                'qty'            => $i->Qty,
+                'unit_label'     => $i->UnitSW,
+                'supplier'       => $i->Supplier,
+                'currency_label' => $i->CurrencySW,
+                'price'          => $i->Price,
+                'note'           => $i->Note,
+            ])->toArray(),
+            '_attach_files' => [],
+        ];
+        $subject = 'Request for Quotation - ' . ($getHeader->Code ?? '') . ' - ' . ($getHeader->TransDate ?? '');
+        return [$data, $subject];
     }
 }

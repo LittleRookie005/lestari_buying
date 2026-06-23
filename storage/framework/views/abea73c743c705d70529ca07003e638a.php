@@ -1,4 +1,4 @@
-<?php $title = 'Scan Surat Jalan 扫描送货单'; ?>
+<?php $title = __('labels.scan_delivery_note'); ?>
 
 <?php $__env->startSection('title', $title); ?>
 
@@ -338,8 +338,8 @@
             <i class="fa-solid fa-qrcode"></i>
         </div>
         <div>
-            <h4>Scan Delivery Note</h4>
-            <small>扫描送货单 · Scan the QR Code to view and confirm receipt.</small>
+            <h4><?php echo e(__('labels.scan_delivery_note')); ?></h4>
+            <small><?php echo e(__('labels.scan_qr_hint')); ?></small>
         </div>
     </div>
 
@@ -348,18 +348,20 @@
         
         <div class="scan-card">
             <div class="scan-card-header">
-                <h5><i class="fa-solid fa-camera"></i> Scanner 扫描器</h5>
-                <span id="camStatusBadge" class="badge-pi badge-secondary">Standby</span>
+                <h5><i class="fa-solid fa-camera"></i> <?php echo e(__('labels.scanner')); ?></h5>
+                <span id="camStatusBadge" class="badge-pi badge-secondary"><?php echo e(__('labels.badge_standby')); ?></span>
             </div>
             <div class="scan-card-body">
 
                 
                 <div class="mode-toggle">
                     <div class="mode-tab active" id="tabCamera" onclick="setMode('camera')">
-                        <i class="fa-solid fa-camera"></i> Camera
+                        <i class="fa-solid fa-camera"></i> <?php echo e(__('labels.camera')); ?>
+
                     </div>
                     <div class="mode-tab" id="tabManual" onclick="setMode('manual')">
-                        <i class="fa-solid fa-keyboard"></i> Manual
+                        <i class="fa-solid fa-keyboard"></i> <?php echo e(__('labels.manual')); ?>
+
                     </div>
                 </div>
 
@@ -374,42 +376,45 @@
                         <div class="vf-line" id="vfLine"></div>
                         <div class="vf-idle" id="vfIdle">
                             <i class="fa-solid fa-qrcode"></i>
-                            <small>Camera is not active.</small>
+                            <small><?php echo e(__('labels.camera_not_active')); ?></small>
                         </div>
                     </div>
                     <div class="cam-controls">
                         <button class="btn-pi btn-pi-primary" id="btnStart" onclick="startCamera()">
-                            <i class="fa-solid fa-play"></i> Start Scanning
+                            <i class="fa-solid fa-play"></i> <?php echo e(__('labels.start_scanning')); ?>
+
                         </button>
                         <button class="btn-pi btn-pi-outline d-none" id="btnStop" onclick="stopCamera()">
-                            <i class="fa-solid fa-stop"></i> Stop
+                            <i class="fa-solid fa-stop"></i> <?php echo e(__('labels.stop')); ?>
+
                         </button>
-                        <button class="btn-pi btn-pi-outline btn-pi-icon d-none" id="btnFlip" onclick="flipCamera()" title="Ganti kamera">
+                        <button class="btn-pi btn-pi-outline btn-pi-icon d-none" id="btnFlip" onclick="flipCamera()" title="<?php echo e(__('labels.flip_camera')); ?>">
                             <i class="fa-solid fa-rotate"></i>
                         </button>
                     </div>
                     <div class="cam-status-row">
-                        <small class="form-hint" id="camHint">Point the camera at the document QR Code.</small>
+                        <small class="form-hint" id="camHint"><?php echo e(__('labels.point_camera_hint')); ?></small>
                     </div>
                 </div>
 
                 
                 <div id="manualSec" style="display:none;">
                     <label style="font-size:.78rem;font-weight:600;color:var(--pi-text);margin-bottom:.375rem;display:block;">
-                        Doc. No 文件编号
+                        <?php echo e(__('labels.doc_no')); ?>
+
                     </label>
                     <div class="manual-group">
                         <div class="manual-input-wrap">
                             <i class="fa-solid fa-barcode manual-input-icon"></i>
                             <input type="text" id="manualInput" class="manual-input"
-                                placeholder="Contoh: SJ-20250520-00001"
+                                placeholder="<?php echo e(__('labels.ph_doc_no_example')); ?>"
                                 onkeydown="if(event.key==='Enter') doSearch(this.value)">
                         </div>
                         <button class="btn-pi btn-pi-primary" onclick="doSearch(document.getElementById('manualInput').value)">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
-                    <div class="form-hint">Enter the document number and press Enter or click Search.</div>
+                    <div class="form-hint"><?php echo e(__('labels.manual_search_hint')); ?></div>
                 </div>
 
             </div>
@@ -418,7 +423,7 @@
         
         <div class="scan-card" id="resultCard">
             <div class="scan-card-header">
-                <h5><i class="fa-solid fa-file-lines"></i> Scan Result 扫描结果</h5>
+                <h5><i class="fa-solid fa-file-lines"></i> <?php echo e(__('labels.scan_result')); ?></h5>
                 <span id="docTypeBadge" style="display:none;" class="badge-pi badge-submitted"></span>
             </div>
             <div class="scan-card-body" id="resultBody">
@@ -428,8 +433,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-qrcode"></i>
                     </div>
-                    <div class="state-title">No scan results yet.</div>
-                    <div class="state-sub">Enable the camera or enter manually to search for a document.</div>
+                    <div class="state-title"><?php echo e(__('labels.no_scan_yet')); ?></div>
+                    <div class="state-sub"><?php echo e(__('labels.scan_idle_hint')); ?></div>
                 </div>
 
                 
@@ -437,8 +442,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-circle-notch fa-spin"></i>
                     </div>
-                    <div class="state-title">Searching for document...</div>
-                    <div class="state-sub">Please wait. 请稍候</div>
+                    <div class="state-title"><?php echo e(__('labels.searching_document')); ?></div>
+                    <div class="state-sub"><?php echo e(__('labels.please_wait')); ?></div>
                 </div>
 
                 
@@ -446,10 +451,11 @@
                     <div class="state-icon state-icon-error">
                         <i class="fa-solid fa-xmark"></i>
                     </div>
-                    <div class="state-title" id="errTitle">Document not found.</div>
+                    <div class="state-title" id="errTitle"><?php echo e(__('messages.document_not_found')); ?></div>
                     <div class="state-sub" id="errSub"></div>
                     <button class="btn-pi btn-pi-outline" style="margin-top:1rem;" onclick="resetResult()">
-                        <i class="fa-solid fa-rotate-left"></i> Scan Again
+                        <i class="fa-solid fa-rotate-left"></i> <?php echo e(__('labels.scan_again')); ?>
+
                     </button>
                 </div>
 
@@ -468,19 +474,19 @@
                     
                     <div class="info-grid" id="infoGrid">
                         <div class="info-cell">
-                            <div class="info-cell-label">Doc. No</div>
+                            <div class="info-cell-label"><?php echo e(__('labels.doc_no')); ?></div>
                             <div class="info-cell-val mono" id="rDocNo">-</div>
                         </div>
                         <div class="info-cell">
-                            <div class="info-cell-label">TransDate</div>
+                            <div class="info-cell-label"><?php echo e(__('labels.transdate')); ?></div>
                             <div class="info-cell-val" id="rDate">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
-                            <div class="info-cell-label">Supplier 供应商</div>
+                            <div class="info-cell-label"><?php echo e(__('labels.supplier')); ?></div>
                             <div class="info-cell-val" id="rSupplier">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
-                            <div class="info-cell-label">Delivery Address 收货地址</div>
+                            <div class="info-cell-label"><?php echo e(__('labels.delivery_address')); ?></div>
                             <div class="info-cell-val" id="rAddress">-</div>
                         </div>
                     </div>
@@ -494,10 +500,10 @@
                             <thead>
                                 <tr>
                                     <th style="width:28px;">#</th>
-                                    <th>Product 产品</th>
-                                    <th style="text-align:right;width:60px;">Qty</th>
-                                    <th style="text-align:center;width:44px;">UOM</th>
-                                    <th style="width:90px;">Note</th>
+                                    <th><?php echo e(__('labels.product')); ?></th>
+                                    <th style="text-align:right;width:60px;"><?php echo e(__('labels.qty')); ?></th>
+                                    <th style="text-align:center;width:44px;"><?php echo e(__('labels.uom')); ?></th>
+                                    <th style="width:90px;"><?php echo e(__('labels.note')); ?></th>
                                 </tr>
                             </thead>
                             <tbody id="itemsTbody"></tbody>
@@ -507,7 +513,7 @@
                     
                     <div id="remarksWrap" style="display:none;">
                         <div class="remarks-box">
-                            <div class="remarks-label">Note / 备注</div>
+                            <div class="remarks-label"><?php echo e(__('labels.note')); ?></div>
                             <div id="rRemarks"></div>
                         </div>
                     </div>
@@ -515,15 +521,18 @@
                     
                     <div class="action-row">
                         <button id="btnConfirm" class="btn-pi btn-pi-success d-none" onclick="konfirmasiTerima()">
-                            <i class="fa-solid fa-circle-check"></i> Confirm Receipt 确认收货
+                            <i class="fa-solid fa-circle-check"></i> <?php echo e(__('labels.confirm_receipt')); ?>
+
                         </button>
                         <?php if(session('LevelUser') == "Superuser"): ?>
                             <button class="btn-pi btn-pi-outline" onclick="cetakDoc()">
-                                <i class="fa-solid fa-print"></i> Print
+                                <i class="fa-solid fa-print"></i> <?php echo e(__('labels.print')); ?>
+
                             </button>
                         <?php endif; ?>
                         <button class="btn-pi btn-pi-outline" onclick="resetResult()">
-                            <i class="fa-solid fa-rotate-left"></i> Scan Again
+                            <i class="fa-solid fa-rotate-left"></i> <?php echo e(__('labels.scan_again')); ?>
+
                         </button>
                     </div>
 
@@ -537,13 +546,14 @@
     
     <div class="scan-card history-card d-none">
         <div class="scan-card-header">
-            <h5><i class="fa-solid fa-clock-rotate-left"></i> History Scan 扫描历史</h5>
+            <h5><i class="fa-solid fa-clock-rotate-left"></i> <?php echo e(__('labels.scan_history')); ?></h5>
             <button class="btn-pi btn-pi-outline" style="padding:.3rem .75rem;font-size:.75rem;" onclick="clearHistory()">
-                <i class="fa-solid fa-trash-can"></i> Delete
+                <i class="fa-solid fa-trash-can"></i> <?php echo e(__('labels.delete')); ?>
+
             </button>
         </div>
         <div>
-            <div class="history-empty" id="historyEmpty">No scan history in this session yet · 暂无扫描记录</div>
+            <div class="history-empty" id="historyEmpty"><?php echo e(__('labels.no_scan_history')); ?></div>
             <ul class="history-list" id="historyList"></ul>
         </div>
     </div>
@@ -584,8 +594,8 @@ function startCamera() {
     document.getElementById('btnStart').classList.add('d-none');
     document.getElementById('btnStop').classList.remove('d-none');
     document.getElementById('btnFlip').classList.remove('d-none');
-    setCamStatus('Scanning...', 'badge-success');
-    document.getElementById('camHint').textContent = 'Scanning... 正在扫描';
+    setCamStatus(<?php echo json_encode(__('labels.scanning_status'), 15, 512) ?>, 'badge-success');
+    document.getElementById('camHint').textContent = <?php echo json_encode(__('labels.scanning_status'), 15, 512) ?>;
     scanning = true;
 
     html5QrCode = new Html5Qrcode("reader");
@@ -595,8 +605,8 @@ function startCamera() {
         (decoded) => { stopCamera(); doSearch(decoded); },
         () => {}
     ).catch(err => {
-        setCamStatus('Access Denied', 'badge-danger');
-        document.getElementById('camHint').textContent = 'Camera permission denied. Please use manual mode.';
+        setCamStatus(<?php echo json_encode(__('labels.access_denied'), 15, 512) ?>, 'badge-danger');
+        document.getElementById('camHint').textContent = <?php echo json_encode(__('labels.camera_denied_hint'), 15, 512) ?>;
         resetCamButtons();
         scanning = false;
     });
@@ -608,8 +618,8 @@ function stopCamera() {
             scanning = false;
             document.getElementById('vfIdle').style.display = 'flex';
             document.getElementById('vfLine').style.display = 'none';
-            document.getElementById('camHint').textContent = 'Point the camera at the document QR Code.';
-            setCamStatus('Standby', 'badge-secondary');
+            document.getElementById('camHint').textContent = <?php echo json_encode(__('labels.point_camera_hint'), 15, 512) ?>;
+            setCamStatus(<?php echo json_encode(__('labels.badge_standby'), 15, 512) ?>, 'badge-secondary');
             resetCamButtons();
         });
     }
@@ -660,13 +670,13 @@ function doSearch(code) {
                 renderResult(res.data);
                 updateHistory(code, 'success', res.data.status);
             } else {
-                showError(res.message || 'Document not Found', 'Code: ' + code);
+                showError(res.message || <?php echo json_encode(__('messages.document_not_found'), 15, 512) ?>, 'Code: ' + code);
                 updateHistory(code, 'error', null);
             }
         },
         error(xhr) {
-            const msg = xhr?.responseJSON?.message || 'Document not Found';
-            showError(msg, 'Kode: ' + code);
+            const msg = xhr?.responseJSON?.message || <?php echo json_encode(__('messages.document_not_found'), 15, 512) ?>;
+            showError(msg, 'Code: ' + code);
             updateHistory(code, 'error', null);
         }
     });
@@ -696,18 +706,18 @@ function renderResult(data) {
     if (status === 'received') {
         alert.className = 'status-alert received';
         icon.className  = 'fa-solid fa-circle-check';
-        title.textContent = 'Received 已收货';
-        desc.textContent  = `Received By: ${data.received_by || '-'} · ${data.received_date || '-'}`;
+        title.textContent = <?php echo json_encode(__('labels.received'), 15, 512) ?>;
+        desc.textContent  = `${<?php echo json_encode(__('labels.received_by'), 15, 512) ?>}: ${data.received_by || '-'} · ${data.received_date || '-'}`;
     } else if (status === 'submitted') {
         alert.className = 'status-alert submitted';
         icon.className  = 'fa-solid fa-truck';
-        title.textContent = 'In Transit 运送中';
-        desc.textContent  = 'Goods have been shipped and are awaiting receipt confirmation.';
+        title.textContent = <?php echo json_encode(__('labels.in_transit'), 15, 512) ?>;
+        desc.textContent  = <?php echo json_encode(__('labels.goods_shipped_awaiting'), 15, 512) ?>;
     } else {
         alert.className = 'status-alert pending';
         icon.className  = 'fa-solid fa-clock';
-        title.textContent = 'Draft 草稿';
-        desc.textContent  = 'Document has not been submitted yet.';
+        title.textContent = <?php echo json_encode(__('labels.badge_draft'), 15, 512) ?>;
+        desc.textContent  = <?php echo json_encode(__('labels.doc_not_submitted_yet'), 15, 512) ?>;
     }
 
     // Info cells
@@ -719,8 +729,8 @@ function renderResult(data) {
     // Chips
     const chipRow = document.getElementById('chipRow');
     chipRow.innerHTML  = '';
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} Item</span>`;
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} Qty</span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} <?php echo e(__('labels.item')); ?></span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} <?php echo e(__('labels.qty')); ?></span>`;
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-tag"></i>${data.status}</span>`;
 
     // Items table
@@ -759,12 +769,12 @@ function renderResult(data) {
 // ─────────────────────────────────────────
 function konfirmasiTerima() {
     Swal.fire({
-        title: 'Confirm Receipt',
-        html: `Mark <strong>${currentSW}</strong> as <strong>Received</strong>?<br><small style="color:#888;">确认收货此送货单</small>`,
+        title: <?php echo json_encode(__('labels.confirm_receipt'), 15, 512) ?>,
+        html: <?php echo json_encode(__('labels.mark_as_received_confirm'), 15, 512) ?>.replace(':code', `<strong>${currentSW}</strong>`),
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>Yes, Confirm',
-        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>Cancel',
+        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>' + <?php echo json_encode(__('labels.yes_confirm'), 15, 512) ?>,
+        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>' + <?php echo json_encode(__('labels.cancel'), 15, 512) ?>,
         confirmButtonColor: '#28c76f',
         cancelButtonColor: '#ea5455',
         reverseButtons: true,
@@ -797,30 +807,30 @@ function konfirmasiTerima() {
                     // Update alert → received
                     document.getElementById('statusAlert').className = 'status-alert received';
                     document.getElementById('statusIcon').className  = 'fa-solid fa-circle-check';
-                    document.getElementById('statusTitle').textContent = 'Received 已收货';
+                    document.getElementById('statusTitle').textContent = <?php echo json_encode(__('labels.received'), 15, 512) ?>;
                     document.getElementById('statusDesc').textContent  =
-                        `Received By: ${res.data.received_by} · ${res.data.received_date}`;
+                        `${<?php echo json_encode(__('labels.received_by'), 15, 512) ?>}: ${res.data.received_by} · ${res.data.received_date}`;
 
                     // Update chip status
                     const chipRow = document.getElementById('chipRow');
                     const chipStatus = chipRow.querySelector('.chip:last-child');
-                    if (chipStatus) chipStatus.innerHTML = '<i class="fa-solid fa-tag"></i>Received';
+                    if (chipStatus) chipStatus.innerHTML = '<i class="fa-solid fa-tag"></i>' + <?php echo json_encode(__('labels.received'), 15, 512) ?>;
 
                     updateHistoryStatus(currentSW, 'confirmed');
 
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success! 成功',
+                        title: <?php echo json_encode(__('messages.title_success'), 15, 512) ?>,
                         text: res.message,
                         timer: 2000,
                         showConfirmButton: false,
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Failed', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?php echo json_encode(__('messages.title_failed'), 15, 512) ?>, text: res.message });
                 }
             },
             error(xhr) {
-                Swal.fire({ icon: 'error', title: 'Error', text: xhr?.responseJSON?.message || 'An error occurred.' });
+                Swal.fire({ icon: 'error', title: <?php echo json_encode(__('messages.title_error'), 15, 512) ?>, text: xhr?.responseJSON?.message || <?php echo json_encode(__('messages.an_error_occurred'), 15, 512) ?> });
             }
         });
     });
@@ -908,10 +918,10 @@ function renderHistory() {
         confirmed: 'badge-submitted',
     };
     const badgeLabel = {
-        success:   'Found',
-        error:     'Not Found',
+        success:   <?php echo json_encode(__('labels.found'), 15, 512) ?>,
+        error:     <?php echo json_encode(__('labels.not_found'), 15, 512) ?>,
         loading:   '...',
-        confirmed: 'Confirmed',
+        confirmed: <?php echo json_encode(__('labels.confirmed'), 15, 512) ?>,
     };
 
     list.innerHTML = scanHistory.slice(0, 10).map(h => `

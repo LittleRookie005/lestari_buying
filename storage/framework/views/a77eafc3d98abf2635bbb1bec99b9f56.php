@@ -172,6 +172,20 @@
     .btn-pi-action {
         width: 32px; height: 32px; border-radius: 50%;
         display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--pi-border); background: var(--pi-purple);
+        color: #fff; cursor: pointer;
+        transition: all .2s; font-size: .75rem;
+    }
+    .btn-pi-action:hover {
+        background: #fff; color: var(--pi-purple);
+        border-color: var(--pi-purple);
+        box-shadow: 0 2px 8px rgba(115,103,240,.3);
+        transform: scale(1.1);
+    }
+
+    /* .btn-pi-action {
+        width: 32px; height: 32px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
         border: 1px solid var(--pi-border); background: #fff;
         color: var(--pi-muted); cursor: pointer;
         transition: all .2s; font-size: .75rem;
@@ -181,7 +195,7 @@
         border-color: var(--pi-purple);
         box-shadow: 0 2px 8px rgba(115,103,240,.3);
         transform: scale(1.1);
-    }
+    } */
 
     /* ── Empty state ── */
     .empty-state {

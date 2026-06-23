@@ -17,13 +17,19 @@ class DeliveryNoteController extends Controller{
 
     // ── Index: daftar Invoice ──────────────────────────────────────
     public function index(){
+        $level    = strtolower(session('LevelUser') ?? '');
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'SJ');
+        if ($viewOnly && !request()->has('open')) {
+            return redirect('/');
+        }
+
         $dataSJ = DB::table('surat_jalan as sj')
             ->leftJoin(DB::raw('(SELECT IDM, COUNT(*) as TotalItem, SUM(Qty) as TotalQty FROM surat_jalan_item GROUP BY IDM) as d'), 'd.IDM', '=', 'sj.ID')
             ->select('sj.*', 'sj.SW as CodeSJ', 'sj.Status as StatusSJ', 'd.TotalItem', 'd.TotalQty')
             ->orderByDesc('sj.ID')
             ->get();
 
-        return view('Buying.DeliveryNote.index', compact('dataSJ'));
+        return view('Buying.DeliveryNote.index', compact('dataSJ', 'viewOnly'));
     }
 
     // ── Create: form Invoice kosong ───────────────────────────────
@@ -88,7 +94,9 @@ class DeliveryNoteController extends Controller{
             default     => 'view',
         };
 
-        $returnHTML = view('Buying.DeliveryNote.show', compact('Header', 'items', 'countItems', 'mode'))->render();
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'SJ');
+
+        $returnHTML = view('Buying.DeliveryNote.show', compact('Header', 'items', 'countItems', 'mode', 'viewOnly'))->render();
 
         return response()->json(
             $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
@@ -487,7 +495,7 @@ class DeliveryNoteController extends Controller{
             ->select('sji.*', 'u.SW as UnitSW')
             ->get();
 
-        return response()->json($this->SetReturn(true, 'Success', [
+        return response()->json($this->SetReturn(true, __('messages.success'), [
             'id'               => $Header->ID,
             'sw'               => $Header->SW,
             'trans_date'       => $Header->TransDate

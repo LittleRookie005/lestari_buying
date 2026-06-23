@@ -17,6 +17,13 @@ class PurchaseInvoiceController extends Controller{
 
     // ── Index: daftar Invoice ──────────────────────────────────────
     public function index(){
+        $level    = strtolower(session('LevelUser') ?? '');
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'INV');
+        // View-only role tidak boleh melihat list; hanya buka 1 record dari dashboard
+        if ($viewOnly && !request()->has('open')) {
+            return redirect('/');
+        }
+
         $dataINV = DB::select("
             SELECT
                 PI.ID,
@@ -40,7 +47,7 @@ class PurchaseInvoiceController extends Controller{
                 PI.ID DESC
         ");
 
-        return view('Buying.PurchaseInvoice.index', compact('dataINV'));
+        return view('Buying.PurchaseInvoice.index', compact('dataINV', 'viewOnly'));
     }
 
     // ── Create: form Invoice kosong ───────────────────────────────
@@ -167,9 +174,11 @@ class PurchaseInvoiceController extends Controller{
             ORDER BY PIC.Ordinal
         ", [$id_inv]);
 
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'INV');
+
         $returnHTML = view('Buying.PurchaseInvoice.show', compact(
             'Header', 'items', 'charges', 'listuom', 'listcurrency',
-            'countItems', 'mode', 'listpaymentterm'
+            'countItems', 'mode', 'listpaymentterm', 'viewOnly'
         ))->render();
 
         return response()->json(

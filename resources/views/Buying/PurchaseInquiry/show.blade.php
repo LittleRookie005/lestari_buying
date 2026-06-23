@@ -4,22 +4,22 @@
         <table class="table table-sm" id="tabel1" disabled>
             <thead class="table-secondary">
                 <tr style="text-align: center">
-                    <th width="3%">NO.</th>
-                    <th>Photo</th>
-                    <th>Photo Chinese</th>
-                    <th>Product Name</th>
-                    <th>Product Chinese Name</th>
-                    <th>Qty</th>
-                    <th>UOM</th>
-                    <th>Currency</th>
-                    <th>Price</th>
+                    <th width="3%">{{ __('labels.no') }}</th>
+                    <th>{{ __('labels.photo') }}</th>
+                    <th>{{ __('labels.photo_chinese') }}</th>
+                    <th>{{ __('labels.product_name') }}</th>
+                    <th>{{ __('labels.product_chinese_name') }}</th>
+                    <th>{{ __('labels.qty') }}</th>
+                    <th>{{ __('labels.uom') }}</th>
+                    <th>{{ __('labels.currency') }}</th>
+                    <th>{{ __('labels.price') }}</th>
                     @if (session('LevelUser') == "Superuser")
-                        <th>Supplier</th>
+                        <th>{{ __('labels.supplier') }}</th>
                     @endif
-                    <th>Remarks</th>
-                    <th>Attachment</th>
-                    <th>Attachment Supplier</th>
-                    <th>Action</th>
+                    <th>{{ __('labels.remarks') }}</th>
+                    <th>{{ __('labels.attachment') }}</th>
+                    <th>{{ __('labels.attachment_supplier') }}</th>
+                    <th>{{ __('labels.action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -166,9 +166,9 @@
                                                     </div>
                                                 </a>
                                             @endif
-                                        @endforeach                                        
+                                        @endforeach
                                     @else
-                                        No Data yet
+                                        {{ __('labels.no_data_yet') }}
                                     @endif
                                 </div>
                                 <input type="hidden" name="existing_data_json[]" value='{{ $item->Data ?? '' }}'>
@@ -325,9 +325,9 @@
                                             </a>
                                         @endif
                                     @endforeach
-                                    
+
                                 @else
-                                    No data yet
+                                    {{ __('labels.no_data_yet') }}
                                 @endif
                             </div>
                             <input type="hidden" name="existing_data_json[]" value='{{ $item->Data ?? '' }}'>
@@ -335,7 +335,7 @@
 
                         {{-- Attachment Supplier - per detail, bisa banyak file --}}
                         <td class="m-0 p-0 align-middle" style="min-width:120px; text-align:center;">
-                            No supplier data yet
+                            {{ __('labels.no_supplier_data_yet') }}
                         </td>
                         <td class="m-0 p-0 text-center">
                             <button type="button" class="btn btn-danger btn-sm delete">
@@ -350,7 +350,7 @@
         </table>
         <div id="addRowContainer" class="text-left mt-2">
             <button type="button" class="btn btn-light btn-sm border" onclick="newRow()" disabled id="newrow">
-                <i class="fas fa-plus"></i> Add Row
+                <i class="fas fa-plus"></i> {{ __('labels.add_row') }}
             </button>
         </div>
     </div>

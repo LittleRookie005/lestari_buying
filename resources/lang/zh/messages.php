@@ -28,10 +28,10 @@ return [
     'email_notif_msg' => '发送电子邮件通知（可选）',
     'failed_send_email_msg' => ' 警告：邮件发送失败。 — ',
     'skip_email_msg'    => ' 电子邮件地址无效，已跳过。',
-    'chinese_name_req'    => '中文名称 必须填写',
-    'currency_req'    => '货币 必须选择',
-    'price_req'    => '单价 必须填写',
-    'supplier_req'    => '供应商 必须填写',
+    'chinese_name_req'    => '中文名称必须填写',
+    'currency_req'    => '货币必须选择',
+    'price_req'    => '单价必须填写',
+    'supplier_req'    => '供应商必须填写',
     'fill_data_save'    => '请填写数据并保存',
 
     // ─── Validation ──────────────────────────────────────────
@@ -63,10 +63,13 @@ return [
     'email_cannot_be_null'  => '电子邮件不能为空',
 
     // ─── Purchase Order ──────────────────────────────────────
-    'po_not_found'          => 'PO 未找到。',
-    'po_already_submitted'  => 'PO 已提交。',
-    'po_cannot_modify'      => 'PO 已提交，无法修改。',
+    'po_not_found'          => '采购订单未找到。',
+    'po_already_submitted'  => '采购订单已提交。',
+    'po_cannot_modify'      => '采购订单已提交，无法修改。',
     'po_processed'          => '采购订单处理成功。',
+    'po_updated'            => '采购订单更新成功。',
+    'po_draft_saved'        => '采购订单草稿保存成功。',
+    'item_used_other_po'    => '项目“:item”已在其他采购订单中使用。',
 
     // ─── Invoice ─────────────────────────────────────────────
     'invoice_not_found'     => '发票未找到。',
@@ -91,16 +94,18 @@ return [
     'quotation_cannot_modify'=> '报价已提交，无法修改。',
     'quotation_submitted'   => '报价提交成功。',
 
-    // ─── RFQ ─────────────────────────────────────────────────
-    'rfq_not_found'         => 'RFQ 未找到。',
-    'rfq_already_submitted' => 'RFQ 已提交。',
-    'rfq_submitted'         => 'RFQ 提交成功。',
+    // ─── 询价单 ─────────────────────────────────────────────────
+    'rfq_not_found'         => '询价单未找到。',
+    'rfq_already_submitted' => '询价单已提交。',
+    'rfq_submitted'         => '询价单提交成功。',
+    'rfq_updated'           => '询价单更新成功。',
+    'rfq_draft_saved'       => '询价单草稿保存成功。',
 
-    // ─── RPI Final ───────────────────────────────────────────
-    'rpi_final_not_found'   => 'RPI Final 未找到。',
-    'rpi_final_already_finalized' => 'RPI Final 已定稿。',
+    // ─── 最终采购信息 ───────────────────────────────────────────
+    'rpi_final_not_found'   => '最终采购信息未找到。',
+    'rpi_final_already_finalized' => '最终采购信息已定稿。',
     'rpi_final_finalized'   => '采购信息已成功最终确定。',
-    'rpi_final_not_finalized'=> 'RPI Final 未找到或尚未定稿。',
+    'rpi_final_not_finalized'=> '最终采购信息未找到或尚未定稿。',
 
     // ─── Delivery Note ───────────────────────────────────────
     'sj_not_found'          => '送货单未找到。',
@@ -118,25 +123,25 @@ return [
 
     // ─── Confirm Dialog Titles ───────────────────────────────
     'confirm_save'              => '保存',
-    'confirm_save_po_draft'     => '保存 PO 草稿',
+    'confirm_save_po_draft'     => '保存采购订单草稿',
     'confirm_save_quo_draft'    => '保存报价草稿',
-    'confirm_save_rpi_draft'    => '保存 RPI Final 草稿',
+    'confirm_save_rpi_draft'    => '保存最终采购信息草稿',
     'confirm_save_dn_draft'     => '保存送货单草稿',
     'confirm_save_inv_draft'    => '保存发票草稿',
     'confirm_save_new_asset'    => '保存新资产',
-    'confirm_update_po'         => '更新 PO',
+    'confirm_update_po'         => '更新采购订单',
     'confirm_update_quo'        => '更新报价',
-    'confirm_update_rpi'        => '更新 RPI Final',
+    'confirm_update_rpi'        => '更新最终采购信息',
     'confirm_update_dn'         => '更新送货单',
     'confirm_update_inv'        => '更新发票',
     'confirm_update_asset'      => '更新资产',
     'confirm_submit_send'       => '提交并发送',
-    'confirm_submit_send_po'    => '提交并发送 PO',
+    'confirm_submit_send_po'    => '提交并发送采购订单',
     'confirm_submit_send_inv'   => '提交并发送发票',
     'confirm_submit_dn'         => '提交送货单',
     'confirm_submit_pi'         => '提交采购信息',
     'confirm_submit_inquiry'    => '提交采购询价',
-    'confirm_finalize_rpi'      => '定稿 RPI',
+    'confirm_finalize_rpi'      => '定稿采购信息',
     'confirm_goods_receipt'     => '确认收货',
     'confirm_sj_be_received' => '以下货物将被确认收货：',
 
@@ -146,11 +151,11 @@ return [
     'title_updated'         => '已更新！',
     'title_added'           => '已添加',
     'title_sent'            => '已发送！',
-    'title_po_sent'         => 'PO 已发送！',
+    'title_po_sent'         => '采购订单已发送！',
     'title_invoice_sent'    => '发票已发送！',
     'title_dn_submitted'    => '送货单已提交！',
     'title_goods_received'  => '已收货！',
-    'title_rfq_sent'        => 'RFQ 已发送！',
+    'title_rfq_sent'        => '询价单已发送！',
     'confirmation'        => '确认',
 
     // ─── Error Titles ────────────────────────────────────────
@@ -187,8 +192,8 @@ return [
     'name_required'               => '名称必填',
     'select_items_to_generate'    => '请先勾选要生成的项目。',
     'sj_must_be_received'         => '送货单状态必须为 Received。当前状态：',
-    'po_already_sent'             => 'PO 已发送。',
-    'po_sent_cannot_modify'       => 'PO 已发送，无法修改。',
+    'po_already_sent'             => '采购订单已发送。',
+    'po_sent_cannot_modify'       => '采购订单已发送，无法修改。',
     'asset_already_disposed'      => '资产已处置。',
     'all_items_generated'         => '所有项目均已生成为资产。',
     'confirm_submit_send_email'   => '提交并发送邮件',
@@ -199,4 +204,11 @@ return [
     'po_cannot_combine_inv_sj'  => '采购订单明细已存在，无法与发票明细合并。',
     'inv_cannot_combine_po_sj'  => '发票明细已存在，无法与采购订单明细同时使用。',
     'sj_already_contain_items'  => '此送货单已包含来自以下来源的明细：',
+
+    // ─── Assign To ───────────────────────────────────────────
+    'assigned_success'          => '已添加分配人。',
+    'assigned_no_email'         => '已添加分配人（未发送邮件）。',
+    'title_warning'             => '警告',
+    'email_already_assigned'    => '该邮箱已被分配。',
+    'already_assigned_skipped'  => '已分配（已跳过）',
 ];

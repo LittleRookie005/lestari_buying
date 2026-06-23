@@ -1,4 +1,4 @@
-<?php $title = 'Scan Surat Jalan 扫描送货单'; ?>
+<?php $title = __('labels.scan_delivery_note'); ?>
 @extends('layouts.app')
 @section('title', $title)
 
@@ -345,8 +345,8 @@
             <i class="fa-solid fa-qrcode"></i>
         </div>
         <div>
-            <h4>Scan Delivery Note</h4>
-            <small>扫描送货单 · Scan the QR Code to view and confirm receipt.</small>
+            <h4>{{ __('labels.scan_delivery_note') }}</h4>
+            <small>{{ __('labels.scan_qr_hint') }}</small>
         </div>
     </div>
 
@@ -355,18 +355,18 @@
         {{-- ══════════════════ SCANNER CARD ══════════════════ --}}
         <div class="scan-card">
             <div class="scan-card-header">
-                <h5><i class="fa-solid fa-camera"></i> Scanner 扫描器</h5>
-                <span id="camStatusBadge" class="badge-pi badge-secondary">Standby</span>
+                <h5><i class="fa-solid fa-camera"></i> {{ __('labels.scanner') }}</h5>
+                <span id="camStatusBadge" class="badge-pi badge-secondary">{{ __('labels.badge_standby') }}</span>
             </div>
             <div class="scan-card-body">
 
                 {{-- Mode toggle --}}
                 <div class="mode-toggle">
                     <div class="mode-tab active" id="tabCamera" onclick="setMode('camera')">
-                        <i class="fa-solid fa-camera"></i> Camera
+                        <i class="fa-solid fa-camera"></i> {{ __('labels.camera') }}
                     </div>
                     <div class="mode-tab" id="tabManual" onclick="setMode('manual')">
-                        <i class="fa-solid fa-keyboard"></i> Manual
+                        <i class="fa-solid fa-keyboard"></i> {{ __('labels.manual') }}
                     </div>
                 </div>
 
@@ -381,42 +381,42 @@
                         <div class="vf-line" id="vfLine"></div>
                         <div class="vf-idle" id="vfIdle">
                             <i class="fa-solid fa-qrcode"></i>
-                            <small>Camera is not active.</small>
+                            <small>{{ __('labels.camera_not_active') }}</small>
                         </div>
                     </div>
                     <div class="cam-controls">
                         <button class="btn-pi btn-pi-primary" id="btnStart" onclick="startCamera()">
-                            <i class="fa-solid fa-play"></i> Start Scanning
+                            <i class="fa-solid fa-play"></i> {{ __('labels.start_scanning') }}
                         </button>
                         <button class="btn-pi btn-pi-outline d-none" id="btnStop" onclick="stopCamera()">
-                            <i class="fa-solid fa-stop"></i> Stop
+                            <i class="fa-solid fa-stop"></i> {{ __('labels.stop') }}
                         </button>
-                        <button class="btn-pi btn-pi-outline btn-pi-icon d-none" id="btnFlip" onclick="flipCamera()" title="Ganti kamera">
+                        <button class="btn-pi btn-pi-outline btn-pi-icon d-none" id="btnFlip" onclick="flipCamera()" title="{{ __('labels.flip_camera') }}">
                             <i class="fa-solid fa-rotate"></i>
                         </button>
                     </div>
                     <div class="cam-status-row">
-                        <small class="form-hint" id="camHint">Point the camera at the document QR Code.</small>
+                        <small class="form-hint" id="camHint">{{ __('labels.point_camera_hint') }}</small>
                     </div>
                 </div>
 
                 {{-- Manual section --}}
                 <div id="manualSec" style="display:none;">
                     <label style="font-size:.78rem;font-weight:600;color:var(--pi-text);margin-bottom:.375rem;display:block;">
-                        Doc. No 文件编号
+                        {{ __('labels.doc_no') }}
                     </label>
                     <div class="manual-group">
                         <div class="manual-input-wrap">
                             <i class="fa-solid fa-barcode manual-input-icon"></i>
                             <input type="text" id="manualInput" class="manual-input"
-                                placeholder="Contoh: SJ-20250520-00001"
+                                placeholder="{{ __('labels.ph_doc_no_example') }}"
                                 onkeydown="if(event.key==='Enter') doSearch(this.value)">
                         </div>
                         <button class="btn-pi btn-pi-primary" onclick="doSearch(document.getElementById('manualInput').value)">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
-                    <div class="form-hint">Enter the document number and press Enter or click Search.</div>
+                    <div class="form-hint">{{ __('labels.manual_search_hint') }}</div>
                 </div>
 
             </div>
@@ -425,7 +425,7 @@
         {{-- ══════════════════ RESULT CARD ══════════════════ --}}
         <div class="scan-card" id="resultCard">
             <div class="scan-card-header">
-                <h5><i class="fa-solid fa-file-lines"></i> Scan Result 扫描结果</h5>
+                <h5><i class="fa-solid fa-file-lines"></i> {{ __('labels.scan_result') }}</h5>
                 <span id="docTypeBadge" style="display:none;" class="badge-pi badge-submitted"></span>
             </div>
             <div class="scan-card-body" id="resultBody">
@@ -435,8 +435,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-qrcode"></i>
                     </div>
-                    <div class="state-title">No scan results yet.</div>
-                    <div class="state-sub">Enable the camera or enter manually to search for a document.</div>
+                    <div class="state-title">{{ __('labels.no_scan_yet') }}</div>
+                    <div class="state-sub">{{ __('labels.scan_idle_hint') }}</div>
                 </div>
 
                 {{-- Loading --}}
@@ -444,8 +444,8 @@
                     <div class="state-icon state-icon-idle">
                         <i class="fa-solid fa-circle-notch fa-spin"></i>
                     </div>
-                    <div class="state-title">Searching for document...</div>
-                    <div class="state-sub">Please wait. 请稍候</div>
+                    <div class="state-title">{{ __('labels.searching_document') }}</div>
+                    <div class="state-sub">{{ __('labels.please_wait') }}</div>
                 </div>
 
                 {{-- Error --}}
@@ -453,10 +453,10 @@
                     <div class="state-icon state-icon-error">
                         <i class="fa-solid fa-xmark"></i>
                     </div>
-                    <div class="state-title" id="errTitle">Document not found.</div>
+                    <div class="state-title" id="errTitle">{{ __('messages.document_not_found') }}</div>
                     <div class="state-sub" id="errSub"></div>
                     <button class="btn-pi btn-pi-outline" style="margin-top:1rem;" onclick="resetResult()">
-                        <i class="fa-solid fa-rotate-left"></i> Scan Again
+                        <i class="fa-solid fa-rotate-left"></i> {{ __('labels.scan_again') }}
                     </button>
                 </div>
 
@@ -475,19 +475,19 @@
                     {{-- Info grid --}}
                     <div class="info-grid" id="infoGrid">
                         <div class="info-cell">
-                            <div class="info-cell-label">Doc. No</div>
+                            <div class="info-cell-label">{{ __('labels.doc_no') }}</div>
                             <div class="info-cell-val mono" id="rDocNo">-</div>
                         </div>
                         <div class="info-cell">
-                            <div class="info-cell-label">TransDate</div>
+                            <div class="info-cell-label">{{ __('labels.transdate') }}</div>
                             <div class="info-cell-val" id="rDate">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
-                            <div class="info-cell-label">Supplier 供应商</div>
+                            <div class="info-cell-label">{{ __('labels.supplier') }}</div>
                             <div class="info-cell-val" id="rSupplier">-</div>
                         </div>
                         <div class="info-cell" style="grid-column:1/-1;">
-                            <div class="info-cell-label">Delivery Address 收货地址</div>
+                            <div class="info-cell-label">{{ __('labels.delivery_address') }}</div>
                             <div class="info-cell-val" id="rAddress">-</div>
                         </div>
                     </div>
@@ -501,10 +501,10 @@
                             <thead>
                                 <tr>
                                     <th style="width:28px;">#</th>
-                                    <th>Product 产品</th>
-                                    <th style="text-align:right;width:60px;">Qty</th>
-                                    <th style="text-align:center;width:44px;">UOM</th>
-                                    <th style="width:90px;">Note</th>
+                                    <th>{{ __('labels.product') }}</th>
+                                    <th style="text-align:right;width:60px;">{{ __('labels.qty') }}</th>
+                                    <th style="text-align:center;width:44px;">{{ __('labels.uom') }}</th>
+                                    <th style="width:90px;">{{ __('labels.note') }}</th>
                                 </tr>
                             </thead>
                             <tbody id="itemsTbody"></tbody>
@@ -514,7 +514,7 @@
                     {{-- Remarks --}}
                     <div id="remarksWrap" style="display:none;">
                         <div class="remarks-box">
-                            <div class="remarks-label">Note / 备注</div>
+                            <div class="remarks-label">{{ __('labels.note') }}</div>
                             <div id="rRemarks"></div>
                         </div>
                     </div>
@@ -522,15 +522,15 @@
                     {{-- Action buttons --}}
                     <div class="action-row">
                         <button id="btnConfirm" class="btn-pi btn-pi-success d-none" onclick="konfirmasiTerima()">
-                            <i class="fa-solid fa-circle-check"></i> Confirm Receipt 确认收货
+                            <i class="fa-solid fa-circle-check"></i> {{ __('labels.confirm_receipt') }}
                         </button>
                         @if (session('LevelUser') == "Superuser")
                             <button class="btn-pi btn-pi-outline" onclick="cetakDoc()">
-                                <i class="fa-solid fa-print"></i> Print
+                                <i class="fa-solid fa-print"></i> {{ __('labels.print') }}
                             </button>
                         @endif
                         <button class="btn-pi btn-pi-outline" onclick="resetResult()">
-                            <i class="fa-solid fa-rotate-left"></i> Scan Again
+                            <i class="fa-solid fa-rotate-left"></i> {{ __('labels.scan_again') }}
                         </button>
                     </div>
 
@@ -544,13 +544,13 @@
     {{-- ══════════════════ HISTORY ══════════════════ --}}
     <div class="scan-card history-card d-none">
         <div class="scan-card-header">
-            <h5><i class="fa-solid fa-clock-rotate-left"></i> History Scan 扫描历史</h5>
+            <h5><i class="fa-solid fa-clock-rotate-left"></i> {{ __('labels.scan_history') }}</h5>
             <button class="btn-pi btn-pi-outline" style="padding:.3rem .75rem;font-size:.75rem;" onclick="clearHistory()">
-                <i class="fa-solid fa-trash-can"></i> Delete
+                <i class="fa-solid fa-trash-can"></i> {{ __('labels.delete') }}
             </button>
         </div>
         <div>
-            <div class="history-empty" id="historyEmpty">No scan history in this session yet · 暂无扫描记录</div>
+            <div class="history-empty" id="historyEmpty">{{ __('labels.no_scan_history') }}</div>
             <ul class="history-list" id="historyList"></ul>
         </div>
     </div>
@@ -591,8 +591,8 @@ function startCamera() {
     document.getElementById('btnStart').classList.add('d-none');
     document.getElementById('btnStop').classList.remove('d-none');
     document.getElementById('btnFlip').classList.remove('d-none');
-    setCamStatus('Scanning...', 'badge-success');
-    document.getElementById('camHint').textContent = 'Scanning... 正在扫描';
+    setCamStatus(@json(__('labels.scanning_status')), 'badge-success');
+    document.getElementById('camHint').textContent = @json(__('labels.scanning_status'));
     scanning = true;
 
     html5QrCode = new Html5Qrcode("reader");
@@ -602,8 +602,8 @@ function startCamera() {
         (decoded) => { stopCamera(); doSearch(decoded); },
         () => {}
     ).catch(err => {
-        setCamStatus('Access Denied', 'badge-danger');
-        document.getElementById('camHint').textContent = 'Camera permission denied. Please use manual mode.';
+        setCamStatus(@json(__('labels.access_denied')), 'badge-danger');
+        document.getElementById('camHint').textContent = @json(__('labels.camera_denied_hint'));
         resetCamButtons();
         scanning = false;
     });
@@ -615,8 +615,8 @@ function stopCamera() {
             scanning = false;
             document.getElementById('vfIdle').style.display = 'flex';
             document.getElementById('vfLine').style.display = 'none';
-            document.getElementById('camHint').textContent = 'Point the camera at the document QR Code.';
-            setCamStatus('Standby', 'badge-secondary');
+            document.getElementById('camHint').textContent = @json(__('labels.point_camera_hint'));
+            setCamStatus(@json(__('labels.badge_standby')), 'badge-secondary');
             resetCamButtons();
         });
     }
@@ -667,13 +667,13 @@ function doSearch(code) {
                 renderResult(res.data);
                 updateHistory(code, 'success', res.data.status);
             } else {
-                showError(res.message || 'Document not Found', 'Code: ' + code);
+                showError(res.message || @json(__('messages.document_not_found')), 'Code: ' + code);
                 updateHistory(code, 'error', null);
             }
         },
         error(xhr) {
-            const msg = xhr?.responseJSON?.message || 'Document not Found';
-            showError(msg, 'Kode: ' + code);
+            const msg = xhr?.responseJSON?.message || @json(__('messages.document_not_found'));
+            showError(msg, 'Code: ' + code);
             updateHistory(code, 'error', null);
         }
     });
@@ -703,18 +703,18 @@ function renderResult(data) {
     if (status === 'received') {
         alert.className = 'status-alert received';
         icon.className  = 'fa-solid fa-circle-check';
-        title.textContent = 'Received 已收货';
-        desc.textContent  = `Received By: ${data.received_by || '-'} · ${data.received_date || '-'}`;
+        title.textContent = @json(__('labels.received'));
+        desc.textContent  = `${@json(__('labels.received_by'))}: ${data.received_by || '-'} · ${data.received_date || '-'}`;
     } else if (status === 'submitted') {
         alert.className = 'status-alert submitted';
         icon.className  = 'fa-solid fa-truck';
-        title.textContent = 'In Transit 运送中';
-        desc.textContent  = 'Goods have been shipped and are awaiting receipt confirmation.';
+        title.textContent = @json(__('labels.in_transit'));
+        desc.textContent  = @json(__('labels.goods_shipped_awaiting'));
     } else {
         alert.className = 'status-alert pending';
         icon.className  = 'fa-solid fa-clock';
-        title.textContent = 'Draft 草稿';
-        desc.textContent  = 'Document has not been submitted yet.';
+        title.textContent = @json(__('labels.badge_draft'));
+        desc.textContent  = @json(__('labels.doc_not_submitted_yet'));
     }
 
     // Info cells
@@ -726,8 +726,8 @@ function renderResult(data) {
     // Chips
     const chipRow = document.getElementById('chipRow');
     chipRow.innerHTML  = '';
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} Item</span>`;
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} Qty</span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} {{ __('labels.item') }}</span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} {{ __('labels.qty') }}</span>`;
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-tag"></i>${data.status}</span>`;
 
     // Items table
@@ -766,12 +766,12 @@ function renderResult(data) {
 // ─────────────────────────────────────────
 function konfirmasiTerima() {
     Swal.fire({
-        title: 'Confirm Receipt',
-        html: `Mark <strong>${currentSW}</strong> as <strong>Received</strong>?<br><small style="color:#888;">确认收货此送货单</small>`,
+        title: @json(__('labels.confirm_receipt')),
+        html: @json(__('labels.mark_as_received_confirm')).replace(':code', `<strong>${currentSW}</strong>`),
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>Yes, Confirm',
-        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>Cancel',
+        confirmButtonText: '<i class="fa-solid fa-circle-check me-1"></i>' + @json(__('labels.yes_confirm')),
+        cancelButtonText:  '<i class="fa-solid fa-xmark fa-sm me-1"></i>' + @json(__('labels.cancel')),
         confirmButtonColor: '#28c76f',
         cancelButtonColor: '#ea5455',
         reverseButtons: true,
@@ -804,30 +804,30 @@ function konfirmasiTerima() {
                     // Update alert → received
                     document.getElementById('statusAlert').className = 'status-alert received';
                     document.getElementById('statusIcon').className  = 'fa-solid fa-circle-check';
-                    document.getElementById('statusTitle').textContent = 'Received 已收货';
+                    document.getElementById('statusTitle').textContent = @json(__('labels.received'));
                     document.getElementById('statusDesc').textContent  =
-                        `Received By: ${res.data.received_by} · ${res.data.received_date}`;
+                        `${@json(__('labels.received_by'))}: ${res.data.received_by} · ${res.data.received_date}`;
 
                     // Update chip status
                     const chipRow = document.getElementById('chipRow');
                     const chipStatus = chipRow.querySelector('.chip:last-child');
-                    if (chipStatus) chipStatus.innerHTML = '<i class="fa-solid fa-tag"></i>Received';
+                    if (chipStatus) chipStatus.innerHTML = '<i class="fa-solid fa-tag"></i>' + @json(__('labels.received'));
 
                     updateHistoryStatus(currentSW, 'confirmed');
 
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success! 成功',
+                        title: @json(__('messages.title_success')),
                         text: res.message,
                         timer: 2000,
                         showConfirmButton: false,
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Failed', text: res.message });
+                    Swal.fire({ icon: 'error', title: @json(__('messages.title_failed')), text: res.message });
                 }
             },
             error(xhr) {
-                Swal.fire({ icon: 'error', title: 'Error', text: xhr?.responseJSON?.message || 'An error occurred.' });
+                Swal.fire({ icon: 'error', title: @json(__('messages.title_error')), text: xhr?.responseJSON?.message || @json(__('messages.an_error_occurred')) });
             }
         });
     });
@@ -915,10 +915,10 @@ function renderHistory() {
         confirmed: 'badge-submitted',
     };
     const badgeLabel = {
-        success:   'Found',
-        error:     'Not Found',
+        success:   @json(__('labels.found')),
+        error:     @json(__('labels.not_found')),
         loading:   '...',
-        confirmed: 'Confirmed',
+        confirmed: @json(__('labels.confirmed')),
     };
 
     list.innerHTML = scanHistory.slice(0, 10).map(h => `

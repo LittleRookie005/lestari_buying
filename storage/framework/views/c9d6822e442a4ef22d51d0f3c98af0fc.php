@@ -127,7 +127,7 @@
                 <li class="menu-item">
                     <a href="javascript:void(0)" class="menu-link menu-toggle">
                         <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
-                        <div data-i18n="General Affair"><?php echo e(__('labels.general_affair')); ?></div>
+                        <div><?php echo e(__('labels.general_affair')); ?></div>
                     </a>
 
                     <ul class="menu-sub">              

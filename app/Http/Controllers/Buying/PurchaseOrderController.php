@@ -18,6 +18,12 @@ class PurchaseOrderController extends Controller
 
     // ── Index: daftar PO yang sudah dibuat ─────────────────────
     public function index(){
+        $level    = strtolower(session('LevelUser') ?? '');
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'PO');
+        if ($viewOnly && !request()->has('open')) {
+            return redirect('/');
+        }
+
         $dataPO = FacadesDB::select("
             SELECT
                 PO.ID,
@@ -38,7 +44,7 @@ class PurchaseOrderController extends Controller
                 PO.ID DESC
         ");
 
-        return view('Buying.PurchaseOrder.index', compact('dataPO'));
+        return view('Buying.PurchaseOrder.index', compact('dataPO', 'viewOnly'));
     }
 
     // ── Form create PO kosong ──────────────────────────────────
@@ -65,13 +71,14 @@ class PurchaseOrderController extends Controller
         $countItems = 0;
         $mode       = 'create';
 
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
         $returnHTML = view('Buying.PurchaseOrder.show', compact(
             'Header', 'items', 'listuom', 'listcurrency',
-            'countItems', 'mode', 'listpaymentterm'
+            'countItems', 'mode', 'listpaymentterm', 'viewOnly'
         ))->render();
 
         return response()->json(
-            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+            $this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null)
         );
     }
 
@@ -102,7 +109,7 @@ class PurchaseOrderController extends Controller
         ", [$id_po]);
 
         if (!$Header) {
-            return response()->json($this->SetReturn(false, 'PO not Found', null, null), 404);
+            return response()->json($this->SetReturn(false, __('messages.po_not_found'), null, null), 404);
         }
 
         // $mode = match ($Header->StatusPO ?? null) {
@@ -152,13 +159,14 @@ class PurchaseOrderController extends Controller
 
         $countItems = count($items);
 
+        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
         $returnHTML = view('Buying.PurchaseOrder.show', compact(
             'Header', 'items', 'listuom', 'listcurrency',
-            'countItems', 'mode', 'listpaymentterm'
+            'countItems', 'mode', 'listpaymentterm', 'viewOnly'
         ))->render();
 
         return response()->json(
-            $this->SetReturn(true, 'Success', ['html' => $returnHTML], null)
+            $this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null)
         );
     }
 
@@ -247,7 +255,7 @@ class PurchaseOrderController extends Controller
             $result[] = $r;
         }
  
-        return response()->json($this->SetReturn(true, 'Success', ['items' => $result], null));
+        return response()->json($this->SetReturn(true, __('messages.success'), ['items' => $result], null));
     }
 
     // ── Save: simpan / update draft ────────────────────────────
@@ -257,16 +265,16 @@ class PurchaseOrderController extends Controller
 
         if (empty($payload['items'])) {
             return response()->json(
-                $this->SetReturn(false, 'At least one item must be selected.', null, null), 422
+                $this->SetReturn(false, __('messages.at_least_one_item'), null, null), 422
             );
         }
 
         $required = [
-            'trans_date'    => 'PO Date',
-            'currency'      => 'Currency',
-            'exchangerate'  => 'Exchange Rate',
-            'supplier'      => 'Supplier',
-            'payment_terms' => 'Payment Terms',
+            'trans_date'    => __('labels.po_date'),
+            'currency'      => __('labels.currency'),
+            'exchangerate'  => __('labels.exchange_rate'),
+            'supplier'      => __('labels.supplier'),
+            'payment_terms' => __('labels.payment_terms'),
         ];
 
         $errors = [];
@@ -278,7 +286,7 @@ class PurchaseOrderController extends Controller
         }
 
         if (!empty($errors)) {
-            $message = 'The following fields are required: ' . implode(', ', $errors);
+            $message = __('messages.fields_required') . ' ' . implode(', ', $errors);
             return response()->json(
                 $this->SetReturn(false, $message, null, null), 422
             );
@@ -303,7 +311,7 @@ class PurchaseOrderController extends Controller
                     DB::rollBack();
                     return response()->json($this->SetReturn(
                         false,
-                        "Item \"{$item['product']}\" is already used in another PO.",
+                        __('messages.item_used_other_po', ['item' => $item['product']]),
                         null, null
                     ), 422);
                 }
@@ -314,13 +322,13 @@ class PurchaseOrderController extends Controller
                 if (!$existing) {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO not found.', null, null), 404
+                        $this->SetReturn(false, __('messages.po_not_found'), null, null), 404
                     );
                 }
                 if ($existing->Status === 'Sent') {
                     DB::rollBack();
                     return response()->json(
-                        $this->SetReturn(false, 'PO has already been sent and cannot be modified.', null, null), 422
+                        $this->SetReturn(false, __('messages.po_sent_cannot_modify'), null, null), 422
                     );
                 }
                 DB::table('purchaseorder')->where('ID', $idPO)->update([
@@ -403,7 +411,7 @@ class PurchaseOrderController extends Controller
             StatusTracker::onSave('PO', $idPO);
 
             DB::commit();
-            $msg = $existing ? 'PO updated successfully.' : 'Draft PO draft saved successfully.';
+            $msg = $existing ? __('messages.po_updated') : __('messages.po_draft_saved');
             return response()->json($this->SetReturn(true, $msg, ['idPO' => $idPO], null));
 
         } catch (\Exception $e) {
@@ -425,12 +433,12 @@ class PurchaseOrderController extends Controller
             $po = DB::table('purchaseorder')->where('ID', $idPO)->first();
             if (!$po) {
                 return response()->json(
-                    $this->SetReturn(false, 'PO not found.', null, null), 404
+                    $this->SetReturn(false, __('messages.po_not_found'), null, null), 404
                 );
             }
             if ($po->Status === 'Sent') {
                 return response()->json(
-                    $this->SetReturn(false, 'PO has already been sent.', null, null), 422
+                    $this->SetReturn(false, __('messages.po_already_sent'), null, null), 422
                 );
             }
 
@@ -477,7 +485,7 @@ class PurchaseOrderController extends Controller
 
             DB::commit();
 
-            $msg = 'Purchase Order processed successfully.';
+            $msg = __('messages.po_processed');
             if (!empty(trim($emailRaw))) {
                 $emailList = array_values(array_filter(
                     array_map('trim', explode(',', $emailRaw)),
@@ -520,12 +528,12 @@ class PurchaseOrderController extends Controller
                                 new GeneralMail($data, $subject, 'Buying.PurchaseOrder.mail')
                             );
                         }
-                        $msg .= ' Email sent to: ' . implode(', ', $emailList) . '.';
+                        $msg .= __('messages.email_sent_to_label') . implode(', ', $emailList) . '.';
                     } catch (\Exception $e) {
-                        $msg .= ' Warning: Failed to send email. — ' . $e->getMessage();
+                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
                     }
                 } else {
-                    $msg .= ' Invalid email address, skipped.';
+                    $msg .= __('messages.skip_email_msg');
                 }
             }
 
