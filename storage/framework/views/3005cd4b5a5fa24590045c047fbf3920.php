@@ -150,13 +150,16 @@
                         </td>
                         <td style="text-align:center;">
                             <?php
-                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah)
-                                $poStMap = [
-                                    'sent'   => ['badge-po-sent',  __('labels.badge_sent')],
-                                    'draft'  => ['badge-po-draft', __('labels.badge_draft')],
-                                    'closed' => ['badge-po-sent',  __('labels.badge_closed')],
+                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                // Kelas badge ditentukan lokal; teks di-resolve via StatusTracker::statusLabel()
+                                // agar status apa pun (Fully Invoiced/Partial Invoice/Fully Delivered/dll) ikut terjemah.
+                                $poStClassMap = [
+                                    'sent'   => 'badge-po-sent',
+                                    'draft'  => 'badge-po-draft',
+                                    'closed' => 'badge-po-sent',
                                 ];
-                                [$poStClass, $poStText] = $poStMap[strtolower($q->StatusPO ?? '')] ?? ['badge-po-sent', $q->StatusPO];
+                                $poStClass = $poStClassMap[strtolower($q->StatusPO ?? '')] ?? 'badge-po-sent';
+                                $poStText  = $q->StatusPO ? \App\Helpers\StatusTracker::statusLabel($q->StatusPO) : __('labels.badge_draft');
                             ?>
                             <span class="<?php echo e($poStClass); ?>"><?php echo e($poStText); ?></span>
                         </td>

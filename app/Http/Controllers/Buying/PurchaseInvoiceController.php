@@ -1010,7 +1010,10 @@ class PurchaseInvoiceController extends Controller{
 
             DB::commit();
 
-            // ── Kirim email (di luar transaksi agar tidak rollback data) ──
+            // ── Kirim email + catat log + assignment (logika SAMA dengan assignmentAdd) ──
+            $username = session('UserEntry');
+            $now      = date('Y-m-d H:i:s');
+
             $msg = __('messages.invoice_processed');
             if ($sjCreated) {
                 $msg .= __('messages.dn_pl_created');
@@ -1023,65 +1026,23 @@ class PurchaseInvoiceController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
-                    // Susun data untuk template email
-                    $data = [
-                        'code_inv'       => $Header->SW,
-                        'inv_date'       => $Header->TransDate,
-                        'due_date'       => $Header->DueDate,
-                        'supplier'       => $Header->Supplier,
-                        'currency'       => $Header->Currency,
-                        'exchange_rate'  => $Header->ExchangeRate,
-                        'payment_terms'  => $Header->PaymentTerm,
-                        'sub_total'      => $Header->SubTotal,
-                        'discount'       => $Header->DiscountAmount,
-                        'discount_global' => $Header->DiscountGlobal ?? 0,
-                        'charges_total'  => $Header->ChargesTotal,
-                        'grand_total'    => $Header->GrandTotal,
-                        'status'         => 'Sent',
-                        'entry_by'       => $Header->UserName,
-                        'entry_date'     => \Carbon\Carbon::parse($Header->EntryDate ?? now())->format('d M Y'),
-                        'remarks'        => $Header->Remarks ?? null,
-                        '_attach_files'  => [],
-                        'items'          => collect($items)->map(fn ($i) => [
-                            'product'         => $i->Product,
-                            'product_chinese' => $i->ProductChinese,
-                            'qty'             => $i->Qty,
-                            'qty_po'          => $i->QtyPO,
-                            'uom'             => $i->UnitSW,
-                            'currency'        => $i->CurrencySW,
-                            'price'           => $i->Price,
-                            'discount'        => $i->Discount,
-                            'total_price'     => $i->Total,
-                            'note'            => $i->Note,
-                            'link_id'         => $i->LinkID,
-                            'link_ord'        => $i->LinkOrd,
-                            'ImageSupplier'   => $i->ImageSupplier,
-                        ])->toArray(),
-                        'charges'        => collect($charges)->map(fn ($c) => [
-                            'description' => $c->Description,
-                            'amount'      => $c->Amount,
-                            'note'        => $c->Note,
-                        ])->toArray(),
-                    ];
+                    $hdr = $this->getInvHeader($idInv);
+                    [$sentOk, $failed] = $this->sendInvEmailsAndLog($hdr, $emailList, $username, $now);
+                    if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+                    if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
 
-                    $subject = 'Invoice ' . $Header->SW . ' — '
-                        . $Header->Supplier . ' — '
-                        . \Carbon\Carbon::parse($Header->TransDate)->format('d M Y');
-
-                    try {
-                        foreach ($emailList as $email) {
-                            Mail::to($email)->send(
-                                new GeneralMail($data, $subject, 'Buying.PurchaseInvoice.mail')
-                            );
-                        }
-                        $msg .= __('messages.email_sent_to_label') . implode(', ', $emailList) . '.';
-                    } catch (\Exception $e) {
-                        \Log::warning('Invoice email failed', [
-                            'invoice' => $Header->SW,
-                            'emails'  => $emailList,
-                            'error'   => $e->getMessage(),
-                        ]);
-                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
+                    foreach ($emailList as $email) {
+                        DB::table('document_assignments')->updateOrInsert(
+                            ['Module' => 'INV', 'DocID' => $idInv, 'AssignedEmail' => $email],
+                            [
+                                'DocCode'     => $hdr->Code ?? null,
+                                'AssignedBy'  => $username,
+                                'Description' => null,
+                                'Status'      => 'Open',
+                                'ClosedAt'    => null,
+                                'created_at'  => $now,
+                            ]
+                        );
                     }
                 } else {
                     $msg .= __('messages.skip_email_msg');
@@ -1230,5 +1191,277 @@ class PurchaseInvoiceController extends Controller{
         ", [$id_inv]);
 
         return view('Buying.PurchaseInvoice.print', compact('Header', 'items', 'charges'));
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  ASSIGN TO / EMAIL ACTIVITY  (konsep sama dengan Purchase Order)
+    // ══════════════════════════════════════════════════════════
+
+    public function activity(Request $request){
+        $key = $request->id_inv ?? $request->id;
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+        $docId = $this->resolveDocId($key);
+        if (!$docId) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $emails = DB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$docId]);
+        $assignments = DB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$docId]);
+
+        return response()->json($this->SetReturn(true, 'OK', ['emails' => $emails, 'assignments' => $assignments], null), 200);
+    }
+
+    // Tambah assignee (email) + selalu kirim email. Anti-dobel: email yang sudah Open dilewati.
+    public function assignmentAdd(Request $request){
+        $key      = $request->id_inv ?? $request->id;
+        $emailRaw = $request->emails ?? $request->email_tujuan ?? '';
+
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $getHeader = $this->getInvHeader($key);
+        if (!$getHeader) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        // Hanya boleh assign/kirim email kalau dokumen SUDAH disubmit (Active 'P'). Draft belum boleh.
+        if (($getHeader->Status ?? '') !== 'Sent' && ($getHeader->Active ?? '') !== 'P') {
+            return response()->json($this->SetReturn(false, __('messages.document_not_submitted'), null, null), 422);
+        }
+
+        $emailList = array_values(array_unique(array_filter(
+            array_map('trim', explode(',', $emailRaw)),
+            fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+        )));
+        if (empty($emailList)) {
+            return response()->json($this->SetReturn(false, __('messages.email_cannot_be_null'), null, null), 422);
+        }
+
+        // Buang email yang SUDAH di-assign (Open) supaya tidak dobel & tidak kirim ulang.
+        $existingOpen = DB::select("SELECT LOWER(AssignedEmail) AS e FROM document_assignments WHERE Module='INV' AND DocID=? AND Status='Open'", [$getHeader->ID]);
+        $existingSet  = array_map(fn($r) => $r->e, $existingOpen);
+        $skipped   = [];
+        $newEmails = [];
+        foreach ($emailList as $email) {
+            if (in_array(strtolower($email), $existingSet, true)) {
+                $skipped[] = $email;
+            } else {
+                $newEmails[] = $email;
+            }
+        }
+
+        if (empty($newEmails)) {
+            $assignments = DB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = DB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            return response()->json($this->SetReturn(false, __('messages.email_already_assigned') . ' (' . implode(', ', $skipped) . ')', [
+                'assignments' => $assignments, 'emails' => $emails, 'skipped' => $skipped,
+            ], null), 409);
+        }
+
+        $username = session('UserEntry');
+        $now      = date('Y-m-d H:i:s');
+
+        DB::beginTransaction();
+        try {
+            foreach ($newEmails as $email) {
+                DB::table('document_assignments')->updateOrInsert(
+                    ['Module' => 'INV', 'DocID' => $getHeader->ID, 'AssignedEmail' => $email],
+                    [
+                        'DocCode'     => $getHeader->Code ?? null,
+                        'AssignedBy'  => $username,
+                        'Description' => null,
+                        'Status'      => 'Open',
+                        'ClosedAt'    => null,
+                        'created_at'  => $now,
+                    ]
+                );
+            }
+
+            [$sentOk, $failed, $errors] = $this->sendInvEmailsAndLog($getHeader, $newEmails, $username, $now);
+
+            DB::commit();
+
+            $assignments = DB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = DB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='INV' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+
+            $msg = __('messages.assigned_success');
+            if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+            if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
+            if (!empty($skipped)) $msg .= ' ' . __('messages.already_assigned_skipped') . ': ' . implode(', ', $skipped) . '.';
+
+            return response()->json($this->SetReturn(true, $msg, [
+                'assignments' => $assignments,
+                'emails'      => $emails,
+                'sent'        => $sentOk,
+                'failed'      => $failed,
+                'errors'      => $errors,
+                'skipped'     => $skipped,
+                'email_sent'  => !empty($sentOk),
+            ], null), 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json($this->SetReturn(false, $e->getMessage(), null, [["error" => $e->getMessage()]]), 500);
+        }
+    }
+
+    // Resolusi ID/SW -> ID numerik purchaseinvoice
+    private function resolveDocId($key){
+        if (is_numeric($key)) {
+            $h2 = DB::selectOne("SELECT ID FROM purchaseinvoice WHERE ID = ? LIMIT 1", [$key]);
+            if ($h2) return $h2->ID;
+        }
+        $hdr = DB::selectOne("SELECT ID FROM purchaseinvoice WHERE SW = ? LIMIT 1", [$key]);
+        if ($hdr) return $hdr->ID;
+        return null;
+    }
+
+    // Header Invoice (untuk email) berdasarkan ID atau SW
+    private function getInvHeader($key){
+        $h = DB::select("
+            SELECT
+                PI.ID,
+                DATE_FORMAT(PI.TransDate, '%Y-%m-%d')       TransDate,
+                DATE_FORMAT(PI.DueDate,   '%Y-%m-%d')       DueDate,
+                PI.SW,
+                PI.Supplier,
+                PT.DescriptionEN                            PaymentTerm,
+                PI.Remarks,
+                PI.Status,
+                PI.Active,
+                IFNULL(PI.SubTotal, 0)                      SubTotal,
+                IFNULL(PI.DiscountAmount, 0)                DiscountAmount,
+                IFNULL(PI.DiscountGlobal, 0)                DiscountGlobal,
+                IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
+                IFNULL(PI.GrandTotal, 0)                    GrandTotal,
+                PI.UserName,
+                PI.EntryDate,
+                UC.SW                                       Currency,
+                PI.ExchangeRate,
+                PI.SW AS Code
+            FROM purchaseinvoice PI
+            LEFT JOIN paymenttermm PT ON PI.PaymentTerm = PT.ID
+            LEFT JOIN unit UC        ON PI.Currency     = UC.ID
+            WHERE PI.ID = ? OR PI.SW = ?
+            LIMIT 1
+        ", [is_numeric($key) ? (int)$key : 0, $key]);
+        return $h ? $h[0] : null;
+    }
+
+    // Kirim email Invoice + catat ke email_logs (dipakai submit & assignmentAdd)
+    private function sendInvEmailsAndLog($getHeader, array $emailList, $username, $now){
+        [$mailData, $subject] = $this->buildInvMailData($getHeader);
+        $sent = []; $failed = []; $errors = [];
+        foreach ($emailList as $email) {
+            $status = 'Sent'; $error = null;
+            try {
+                Mail::to($email)->send(new GeneralMail($mailData, $subject, 'Buying.PurchaseInvoice.mail'));
+                $sent[] = $email;
+            } catch (\Exception $e) {
+                $status = 'Failed'; $error = $e->getMessage();
+                $failed[] = $email;
+                $errors[] = $email . ': ' . $e->getMessage();
+            }
+            DB::table('email_logs')->insert([
+                'Module'     => 'INV',
+                'DocID'      => $getHeader->ID,
+                'DocCode'    => $getHeader->Code ?? null,
+                'Recipient'  => $email,
+                'Subject'    => $subject,
+                'Status'     => $status,
+                'Error'      => $error,
+                'SentBy'     => $username,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+        return [$sent, $failed, $errors];
+    }
+
+    // Bangun payload email Invoice (dipakai bersama submit & assignmentAdd)
+    private function buildInvMailData($getHeader){
+        $items = DB::select("
+            SELECT
+                PII.Ordinal, PII.Product, PII.ProductChinese, PII.Qty, PII.QtyPO,
+                PII.Price, PII.Discount, PII.Total, PII.Note, PII.LinkID, PII.LinkOrd,
+                UC.SW CurrencySW, UU.SW UnitSW,
+                POI.LinkID IDQuot, POI.LinkOrd OrdQuot
+            FROM purchaseinvoiceitem PII
+            LEFT JOIN purchaseorderitem POI ON PII.LinkID = POI.IDM AND PII.LinkOrd = POI.Ordinal
+            JOIN unit UC ON PII.Currency = UC.ID
+            JOIN unit UU ON PII.Unit     = UU.ID
+            WHERE PII.IDM = ?
+            ORDER BY PII.Ordinal
+        ", [$getHeader->ID]);
+
+        foreach ($items as $key => $value) {
+            $items[$key]->ImageSupplier = null;
+            if ($value->IDQuot && $value->OrdQuot) {
+                $gambarSupp = DB::selectOne("
+                    SELECT SOD.Photo PhotoSupplier
+                    FROM quotationitem QI
+                        LEFT JOIN requestquotationitem RFQI ON QI.LinkID = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
+                        LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
+                        LEFT JOIN supplierofferitem SOI ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
+                        LEFT JOIN purchaseinquiryitem PII ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+                    WHERE QI.IDM = ? AND QI.Ordinal = ?
+                ", [$value->IDQuot, $value->OrdQuot]);
+                if ($gambarSupp) $items[$key]->ImageSupplier = $gambarSupp->PhotoSupplier;
+            }
+        }
+
+        $charges = DB::select("
+            SELECT Ordinal, Description, Amount, Note
+            FROM purchaseinvoicecharge
+            WHERE IDM = ?
+            ORDER BY Ordinal
+        ", [$getHeader->ID]);
+
+        $data = [
+            'code_inv'        => $getHeader->SW,
+            'inv_date'        => $getHeader->TransDate,
+            'due_date'        => $getHeader->DueDate,
+            'supplier'        => $getHeader->Supplier,
+            'currency'        => $getHeader->Currency,
+            'exchange_rate'   => $getHeader->ExchangeRate,
+            'payment_terms'   => $getHeader->PaymentTerm,
+            'sub_total'       => $getHeader->SubTotal,
+            'discount'        => $getHeader->DiscountAmount,
+            'discount_global' => $getHeader->DiscountGlobal ?? 0,
+            'charges_total'   => $getHeader->ChargesTotal,
+            'grand_total'     => $getHeader->GrandTotal,
+            'status'          => 'Sent',
+            'entry_by'        => $getHeader->UserName,
+            'entry_date'      => \Carbon\Carbon::parse($getHeader->EntryDate ?? now())->format('d M Y'),
+            'remarks'         => $getHeader->Remarks ?? null,
+            '_attach_files'   => [],
+            'items'           => collect($items)->map(fn ($i) => [
+                'product'         => $i->Product,
+                'product_chinese' => $i->ProductChinese,
+                'qty'             => $i->Qty,
+                'qty_po'          => $i->QtyPO,
+                'uom'             => $i->UnitSW,
+                'currency'        => $i->CurrencySW,
+                'price'           => $i->Price,
+                'discount'        => $i->Discount,
+                'total_price'     => $i->Total,
+                'note'            => $i->Note,
+                'link_id'         => $i->LinkID,
+                'link_ord'        => $i->LinkOrd,
+                'ImageSupplier'   => $i->ImageSupplier,
+            ])->toArray(),
+            'charges'         => collect($charges)->map(fn ($c) => [
+                'description' => $c->Description,
+                'amount'      => $c->Amount,
+                'note'        => $c->Note,
+            ])->toArray(),
+        ];
+
+        $subject = 'Invoice ' . $getHeader->SW . ' — '
+            . $getHeader->Supplier . ' — '
+            . \Carbon\Carbon::parse($getHeader->TransDate)->format('d M Y');
+        return [$data, $subject];
     }
 }

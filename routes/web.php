@@ -24,6 +24,8 @@ use App\Http\Controllers\Admin\Setting\UsersController;
 
 use App\Http\Controllers\Api\TimelineController;
 
+use App\Http\Controllers\NotificationController;
+
 
 //!!  ------------------------ Tanpa middleware ------------------------ !!
 // login
@@ -54,7 +56,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/', 'DashboardController@index')->name('dashboard.index');
 
     Route::get('gantipswd', [SettingController::class, 'gantipswd'])->name('setting.gantipswd');
-    Route::put('/gantipswd/{id?}', [SettingController::class, 'gantipswdspn'])->name('user.gantipswdspn');    
+    Route::put('/gantipswd/{id?}', [SettingController::class, 'gantipswdspn'])->name('user.gantipswdspn');
+
+    // ================== Notifications ==================
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/{id}/toggle', [NotificationController::class, 'toggleRead'])->name('notifications.toggle');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
 });
 
 // BUYING
@@ -111,6 +119,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/Buying/Quotation/save', [QuotationController::class, 'store']);
     Route::post('/Buying/Quotation/update', [QuotationController::class, 'update']);
     Route::post('/Buying/Quotation/submit', [QuotationController::class, 'submit']);
+    Route::get('/Buying/Quotation/activity', [QuotationController::class, 'activity']);
+    Route::post('/Buying/Quotation/assignment-add', [QuotationController::class, 'assignmentAdd']);
 
 
     // ================== PurchaseOrder  ==================
@@ -121,6 +131,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseOrder/print', [PurchaseOrderController::class, 'print']);
     Route::post('/Buying/PurchaseOrder/save', [PurchaseOrderController::class, 'store']);
     Route::post('/Buying/PurchaseOrder/submit', [PurchaseOrderController::class, 'submit']);
+    Route::get('/Buying/PurchaseOrder/activity', [PurchaseOrderController::class, 'activity']);
+    Route::post('/Buying/PurchaseOrder/assignment-add', [PurchaseOrderController::class, 'assignmentAdd']);
 
 
     // ================== Purchase Invoice  ==================
@@ -131,6 +143,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseInvoice/print', [PurchaseInvoiceController::class, 'print']);
     Route::post('/Buying/PurchaseInvoice/save', [PurchaseInvoiceController::class, 'store']);
     Route::post('/Buying/PurchaseInvoice/submit', [PurchaseInvoiceController::class, 'submit']);
+    Route::get('/Buying/PurchaseInvoice/activity', [PurchaseInvoiceController::class, 'activity']);
+    Route::post('/Buying/PurchaseInvoice/assignment-add', [PurchaseInvoiceController::class, 'assignmentAdd']);
 
 
     // ================== Delivery Note  ==================

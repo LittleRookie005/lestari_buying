@@ -761,9 +761,11 @@
                 <?php if(!$poVO): ?><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><?php endif; ?>
                 <th class="td-r"><?php echo e(__('labels.amount')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
-                <?php $poList = $poVO ? $recentPOReceived : $recentPO; ?>
+                
+                <?php $poList = $recentPO; ?>
                 <?php $__empty_1 = true; $__currentLoopData = $poList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $po): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="<?php echo e($poVO ? 'row-click' : 'row-click'); ?>" onclick="<?php echo e($poVO ? 'openPOModal('.$po->ID.')' : "window.location='/Buying/PurchaseOrder?open=".$po->ID."'"); ?>">
+                <tr class="<?php echo e($poVO ? 'row-click' : 'row-click'); ?>" onclick="window.location='/Buying/PurchaseOrder?open=<?php echo e($po->ID); ?>'">
+                
                     <td><span class="code-chip chip-purple"><?php echo e($po->SW ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <?php if(!$poVO): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td><?php endif; ?>

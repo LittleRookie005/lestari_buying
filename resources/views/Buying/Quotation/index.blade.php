@@ -154,18 +154,17 @@
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
                                     <td><div class="so-remarks-text" title="{{ $item->Remarks }}">{{ $item->Remarks ?: '-' }}</div></td>
                                     <td style="text-align:center;">
-                                        @if($sts === 'submitted')<span class="badge-sent">{{ __('labels.badge_submitted') }}</span>
-                                        @elseif($sts === 'draft')<span class="badge-draft">{{ __('labels.badge_draft') }}</span>
-                                        @elseif($sts === 'new')<span class="badge-null">{{ __('labels.badge_not_created') }}</span>
-                                        @elseif($sts === 'closed')<span class="badge-sent">{{ __('labels.badge_closed') }}</span>
-                                        @elseif($sts === 'on rfq')<span class="badge-sent">{{ __('labels.on_rfq') }}</span>
-                                        @else<span class="badge-draft">{{ $item->Status }}</span>
-                                        @endif
-                                        {{-- @if($sts === 'submitted')<span class="badge-sent">Submitted</span>
-                                        @elseif($sts === 'draft')<span class="badge-draft">Draft</span>
-                                        @elseif($sts === 'new')<span class="badge-null">Not Created</span>
-                                        @else<span class="badge-sent">{{ $item->Status }}</span>
-                                        @endif --}}
+                                        @php
+                                            // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                            // Teks status di-resolve via StatusTracker::statusLabel() agar konsisten
+                                            // di semua bahasa (mis. Fully Ordered / Partial Order / Closed, dll).
+                                            $isNew   = ($sts === '' || $sts === 'null' || $sts === 'new');
+                                            $stClass = $sts === 'draft' ? 'badge-draft' : ($isNew ? 'badge-null' : 'badge-sent');
+                                            $stText  = $isNew
+                                                ? __('labels.badge_not_created')
+                                                : \App\Helpers\StatusTracker::statusLabel($item->Status);
+                                        @endphp
+                                        <span class="{{ $stClass }}">{{ $stText }}</span>
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">

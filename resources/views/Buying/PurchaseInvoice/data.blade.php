@@ -121,15 +121,20 @@
                         </td>
 
                         <td style="text-align:center;" data-label="{{ __('labels.status') }}">
-                            @if(strtolower($q->StatusPI ?? '') === 'sent')
-                                <span class="badge-pi badge-pi-sent" title="{{ __('labels.badge_sent') }}">
-                                    <i class="fa-solid fa-paper-plane fa-2xs"></i> {{ __('labels.badge_sent') }}
-                                </span>
-                            @else
-                                <span class="badge-pi badge-pi-draft" title="{{ __('labels.badge_draft') }}">
-                                    <i class="fa-regular fa-file fa-2xs"></i> {{ __('labels.badge_draft') }}
-                                </span>
-                            @endif
+                            @php
+                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                // Teks status di-resolve via StatusTracker::statusLabel() agar status apa pun
+                                // (Fully Delivered/Partial Delivery/Closed/dll) ikut terjemah.
+                                $piSts   = strtolower($q->StatusPI ?? '');
+                                $piIsNew = ($piSts === '' || $piSts === 'draft');
+                                if ($piSts === 'sent')      { $piClass = 'badge-pi-sent';  $piIcon = 'fa-solid fa-paper-plane'; }
+                                elseif ($piIsNew)           { $piClass = 'badge-pi-draft'; $piIcon = 'fa-regular fa-file'; }
+                                else                        { $piClass = 'badge-pi-sent';  $piIcon = 'fa-solid fa-circle-check'; }
+                                $piText = $piIsNew ? __('labels.badge_draft') : \App\Helpers\StatusTracker::statusLabel($q->StatusPI);
+                            @endphp
+                            <span class="badge-pi {{ $piClass }}" title="{{ $piText }}">
+                                <i class="{{ $piIcon }} fa-2xs"></i> {{ $piText }}
+                            </span>
                         </td>
 
                         {{-- <td style="text-align:center;" data-label="Payment">

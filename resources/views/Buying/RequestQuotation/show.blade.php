@@ -130,15 +130,17 @@
             </button>
         @endif
 
-        {{-- ── Assign To (gaya ERPNext) — HANYA saat sudah Submitted (Active 'P'); Draft belum boleh assign/kirim email ── --}}
-        @if($mode === 'submitted')
-            <div class="assign-bar" id="assignSection">
-                <i class="fa-solid fa-user-group assign-inline-icon" title="{{ __('labels.assigned_to') }}"></i>
-                <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
-                <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="{{ __('labels.assign_a_user') }}">
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-            </div>
+        @if (!($viewOnly ?? false))
+            {{-- ── Assign To (gaya ERPNext) — HANYA saat sudah Submitted (Active 'P'); Draft belum boleh assign/kirim email ── --}}
+            @if($mode === 'submitted')
+                <div class="assign-bar" id="assignSection">
+                    <i class="fa-solid fa-user-group assign-inline-icon" title="{{ __('labels.assigned_to') }}"></i>
+                    <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
+                    <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="{{ __('labels.assign_a_user') }}">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            @endif
         @endif
 
         @if(!($viewOnly ?? false))

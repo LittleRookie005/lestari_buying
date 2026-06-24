@@ -204,7 +204,7 @@
         </div>
         <div class="po-fld">
             <label>{{ __('labels.status') }}</label>
-            <input readonly value="{{ $Header->Status ?? 'New' }}">
+            <input readonly value="{{ $Header->Status ? \App\Helpers\StatusTracker::statusLabel($Header->Status) : __('labels.badge_new') }}">
         </div>
         <div class="po-fld">
             <label>{{ __('labels.entry_by') }}</label>

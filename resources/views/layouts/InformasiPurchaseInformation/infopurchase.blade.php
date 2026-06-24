@@ -805,9 +805,11 @@
                 @if(!$poVO)<th class="hide-mobile">{{ __('labels.supplier') }}</th>@endif
                 <th class="td-r">{{ __('labels.amount') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
-                @php $poList = $poVO ? $recentPOReceived : $recentPO; @endphp
+                {{-- @php $poList = $poVO ? $recentPOReceived : $recentPO; @endphp --}}
+                @php $poList = $recentPO; @endphp
                 @forelse($poList as $po)
-                <tr class="{{ $poVO ? 'row-click' : 'row-click' }}" onclick="{{ $poVO ? 'openPOModal('.$po->ID.')' : "window.location='/Buying/PurchaseOrder?open=".$po->ID."'" }}">
+                <tr class="{{ $poVO ? 'row-click' : 'row-click' }}" onclick="window.location='/Buying/PurchaseOrder?open={{ $po->ID }}'">
+                {{-- <tr class="{{ $poVO ? 'row-click' : 'row-click' }}" onclick="{{ $poVO ? 'openPOModal('.$po->ID.')' : "window.location='/Buying/PurchaseOrder?open=".$po->ID."'" }}"> --}}
                     <td><span class="code-chip chip-purple">{{ $po->SW ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
                     @if(!$poVO)<td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>@endif

@@ -209,7 +209,7 @@
         </div>
         <div class="po-fld">
             <label><?php echo e(__('labels.status')); ?></label>
-            <input readonly value="<?php echo e($Header->Status ?? 'New'); ?>">
+            <input readonly value="<?php echo e($Header->Status ? \App\Helpers\StatusTracker::statusLabel($Header->Status) : __('labels.badge_new')); ?>">
         </div>
         <div class="po-fld">
             <label><?php echo e(__('labels.entry_by')); ?></label>

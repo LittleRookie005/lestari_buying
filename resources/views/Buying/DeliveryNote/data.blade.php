@@ -150,20 +150,21 @@
                         </td>
 
                         <td style="text-align:center;" data-label="Status">
-                            @php $sts = strtolower($q->StatusSJ ?? 'draft'); @endphp
-                            @if($sts === 'received')
-                                <span class="badge-pi badge-pi-received" title="已收货">
-                                    <i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.received') }}
-                                </span>
-                            @elseif($sts === 'submitted')
-                                <span class="badge-pi badge-pi-submitted" title="已提交">
-                                    <i class="fa-solid fa-truck fa-2xs"></i> {{ __('labels.badge_submitted') }}
-                                </span>
-                            @else
-                                <span class="badge-pi badge-pi-draft" title="草稿">
-                                    <i class="fa-regular fa-file fa-2xs"></i> {{ __('labels.badge_draft') }}
-                                </span>
-                            @endif
+                            @php
+                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                // Teks status di-resolve via StatusTracker::statusLabel() agar status apa pun
+                                // (Received/Submitted/Transit/Closed/dll) ikut terjemah.
+                                $sts   = strtolower($q->StatusSJ ?? 'draft');
+                                $isNew = ($sts === '' || $sts === 'draft');
+                                if ($sts === 'received')      { $dnClass = 'badge-pi-received';  $dnIcon = 'fa-solid fa-circle-check'; }
+                                elseif ($sts === 'submitted') { $dnClass = 'badge-pi-submitted'; $dnIcon = 'fa-solid fa-truck'; }
+                                elseif ($isNew)               { $dnClass = 'badge-pi-draft';     $dnIcon = 'fa-regular fa-file'; }
+                                else                          { $dnClass = 'badge-pi-submitted'; $dnIcon = 'fa-solid fa-circle-info'; }
+                                $dnText = $isNew ? __('labels.badge_draft') : \App\Helpers\StatusTracker::statusLabel($q->StatusSJ);
+                            @endphp
+                            <span class="badge-pi {{ $dnClass }}" title="{{ $dnText }}">
+                                <i class="{{ $dnIcon }} fa-2xs"></i> {{ $dnText }}
+                            </span>
                             {{-- @if($sts === 'received')
                                 <span class="badge-pi badge-pi-received" title="已收货">
                                     <i class="fa-solid fa-circle-check fa-2xs"></i> Received

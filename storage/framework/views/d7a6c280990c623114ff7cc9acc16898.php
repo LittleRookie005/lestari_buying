@@ -187,8 +187,7 @@
 
     
     <div class="surat-title">
-        <h1>Purchase Order</h1>
-        <div class="title-cn">采购订单</div>
+        <h1><?php echo e(__('labels.purchase_order')); ?></h1>
     </div>
 
     
@@ -196,48 +195,48 @@
     <div class="meta-grid">
         
         <div class="meta-row">
-            <div class="meta-label">No. PO · 订单号</div>
+            <div class="meta-label"><?php echo e(__('labels.code_po')); ?></div>
             <div class="meta-value"><strong><?php echo e($Header->code_po ?? '-'); ?></strong></div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Supplier · 供应商</div>
+            <div class="meta-label"><?php echo e(__('labels.supplier')); ?></div>
             <div class="meta-value"><?php echo e($Header->Supplier ?? '-'); ?></div>
         </div>
 
         
         <div class="meta-row">
-            <div class="meta-label">Tanggal PO · 日期</div>
+            <div class="meta-label"><?php echo e(__('labels.po_date')); ?></div>
             <div class="meta-value"><?php echo e(isset($Header->TransDate) ? \Carbon\Carbon::parse($Header->TransDate)->format('d M Y') : '-'); ?></div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Currency · 货币</div>
+            <div class="meta-label"><?php echo e(__('labels.currency')); ?></div>
             <div class="meta-value"><?php echo e($Header->Currency ?? '-'); ?></div>
         </div>
 
         
         <div class="meta-row">
-            <div class="meta-label">Delivery Date · 交货</div>
+            <div class="meta-label"><?php echo e(__('labels.delivery_date')); ?></div>
             <div class="meta-value"><?php echo e(isset($Header->DeliveryDate) ? \Carbon\Carbon::parse($Header->DeliveryDate)->format('d M Y') : '-'); ?></div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Kurs · 汇率</div>
+            <div class="meta-label"><?php echo e(__('labels.exchange_rate')); ?></div>
             <div class="meta-value"><?php echo e($Header->ExchangeRate ?? '-'); ?></div>
         </div>
 
         
         <div class="meta-row">
-            <div class="meta-label">Payment · 付款</div>
+            <div class="meta-label"><?php echo e(__('labels.payment_terms')); ?></div>
             <div class="meta-value"><?php echo e($Header->PaymentTerm ?? '-'); ?></div>
         </div>
         <div class="meta-row">
-            <div class="meta-label">Entry By · 制单人</div>
+            <div class="meta-label"><?php echo e(__('labels.entry_by')); ?></div>
             <div class="meta-value"><?php echo e($Header->UserName ?? '-'); ?></div>
         </div>
 
         
         <?php if(!empty($Header->Remarks)): ?>
         <div class="meta-row full">
-            <div class="meta-label">Remarks · 备注</div>
+            <div class="meta-label"><?php echo e(__('labels.remarks')); ?></div>
             <div class="meta-value"><?php echo e($Header->Remarks); ?></div>
         </div>
         <?php endif; ?>
@@ -247,21 +246,20 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo PI<span class="cn">请购图片</span></th>
-                <th class="photo-cell">Photo Sup.<span class="cn">供应商图片</span></th>
-                <th>Product<span class="cn">英文名称</span></th>
-                <th>Chinese<span class="cn">中文名称</span></th>
-                <th style="width:6%">Qty<span class="cn">数量</span></th>
-                <th style="width:4%">UOM<span class="cn">单位</span></th>
-                <th style="width:6%">Cur.<span class="cn">货币</span></th>
-                <th style="width:7%">Price<span class="cn">单价</span></th>
-                <th style="width:8%">Total<span class="cn">小计</span></th>
+                <th style="width:3%"><?php echo e(__('labels.no')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_pi')); ?></th>
+                <th class="photo-cell"><?php echo e(__('labels.photo_supplier')); ?></th>
+                <th><?php echo e(__('labels.product_name')); ?></th>
+                <th><?php echo e(__('labels.product_chinese_name')); ?></th>
+                <th style="width:6%"><?php echo e(__('labels.qty')); ?></th>
+                <th style="width:4%"><?php echo e(__('labels.uom')); ?></th>
+                <th style="width:6%"><?php echo e(__('labels.cur')); ?></th>
+                <th style="width:7%"><?php echo e(__('labels.price')); ?></th>
+                <th style="width:8%"><?php echo e(__('labels.total')); ?></th>
                 <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
-                    <th>Supplier<span class="cn">供应商</span></th>
+                    <th><?php echo e(__('labels.supplier')); ?></th>
                 <?php endif; ?>
-                
-                <th>Note<span class="cn">备注</span></th>
+                <th><?php echo e(__('labels.note')); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -284,7 +282,7 @@
                     <?php if(!empty($item->PhotoPI)): ?>
                         <img src="<?php echo e(asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI)); ?>" onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
                     <?php else: ?>
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box"><?php echo e(__('labels.no_photo')); ?></div>
                     <?php endif; ?>
                 </td>
 
@@ -296,7 +294,7 @@
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </div>
                     <?php else: ?>
-                        <div class="no-photo-box">No<br>Photo</div>
+                        <div class="no-photo-box"><?php echo e(__('labels.no_photo')); ?></div>
                     <?php endif; ?>
                 </td>
 
@@ -317,7 +315,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="9" style="text-align:right;color:#333;font-size:7pt;">Grand Total · 合计</td>
+                <td colspan="9" style="text-align:right;color:#333;font-size:7pt;"><?php echo e(__('labels.grand_total')); ?></td>
                 <td colspan="4" style="color:#111;font-size:7pt;">
                     <?php $__currentLoopData = $grandTotal; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cur => $amt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <div><?php echo e($cur); ?> <?php echo e(number_format($amt, 2)); ?></div>
@@ -330,15 +328,13 @@
     
     <div class="signature-section">
         <div class="signature-block">
-            <div class="signature-role">Approved By</div>
-            <div class="signature-role-cn">批准人</div>
+            <div class="signature-role"><?php echo e(__('labels.approved_by')); ?></div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
         </div>
 
         <div class="signature-block">
-            <div class="signature-role">Prepared By</div>
-            <div class="signature-role-cn">制单人</div>
+            <div class="signature-role"><?php echo e(__('labels.prepared_by')); ?></div>
             <div class="signature-space"></div>
             <div class="signature-line"></div>
         </div>

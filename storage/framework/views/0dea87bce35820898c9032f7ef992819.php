@@ -185,15 +185,17 @@
             </button>
         <?php endif; ?>
 
-        
-        <?php if($mode === 'submitted'): ?>
-            <div class="assign-bar" id="assignSection">
-                <i class="fa-solid fa-user-group assign-inline-icon" title="<?php echo e(__('labels.assigned_to')); ?>"></i>
-                <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
-                <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="<?php echo e(__('labels.assign_a_user')); ?>">
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-            </div>
+        <?php if(!($viewOnly ?? false)): ?>
+            
+            <?php if($mode === 'submitted'): ?>
+                <div class="assign-bar" id="assignSection">
+                    <i class="fa-solid fa-user-group assign-inline-icon" title="<?php echo e(__('labels.assigned_to')); ?>"></i>
+                    <div class="assign-avatars" id="assignAvatars" onclick="openAssignModal()"></div>
+                    <button type="button" class="assign-add-btn" id="assignAddBtn" onclick="openAssignModal()" title="<?php echo e(__('labels.assign_a_user')); ?>">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
 
         <?php if(!($viewOnly ?? false)): ?>

@@ -93,6 +93,9 @@ class StatusTracker
         if ($module === 'SJ') {
             self::recalcDelivery($id);
         }
+
+        // ── Notifikasi realtime handoff Buyer <-> Supplier ──
+        \App\Helpers\Notifier::onSubmit($module, $id);
     }
 
     public static function onConfirmSJ($sjId, $result = 'Received')
@@ -118,6 +121,9 @@ class StatusTracker
                 self::cascadeAncestorsFromPO($poId, 'SJ');
             }
         }
+
+        // ── Notifikasi: barang diterima Buyer → beri tahu Supplier ──
+        \App\Helpers\Notifier::onConfirmSJ($sjId);
     }
 
     /**

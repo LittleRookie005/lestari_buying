@@ -126,7 +126,7 @@
                 <!-- GeneralAffair -->
                 <li class="menu-item">
                     <a href="javascript:void(0)" class="menu-link menu-toggle">
-                        <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                        <i class="menu-icon tf-icons ti ti-building"></i>
                         <div><?php echo e(__('labels.general_affair')); ?></div>
                     </a>
 

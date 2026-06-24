@@ -442,48 +442,16 @@ class PurchaseOrderController extends Controller
                 );
             }
 
-            $Header = FacadesDB::selectOne("
-                SELECT
-                    PO.ID idPO, PO.TransDate, PO.DeliveryDate, PO.SW,
-                    PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status,
-                    PO.UserName, PO.EntryDate
-                FROM purchaseorder PO
-                JOIN paymenttermm PT ON PO.PaymentTerm = PT.ID
-                WHERE PO.ID = ?
-            ", [$idPO]);
-
-            $items = FacadesDB::select("
-                SELECT
-                    POI.Ordinal,
-                    POI.Product,
-                    POI.ProductChinese,
-                    POI.Qty,
-                    POI.Price,
-                    POI.Total,
-                    POI.Supplier,
-                    POI.Note,
-                    UC.SW       CurrencySW,
-                    UU.SW       UnitSW,
-                    PII.Photo   PhotoPI,
-                    SOD.Photo   PhotoSupplier
-                FROM purchaseorderitem POI
-                JOIN unit UC ON POI.Currency = UC.ID
-                JOIN unit UU ON POI.Unit     = UU.ID
-                LEFT JOIN quotationitem QI            ON POI.LinkID = QI.IDM AND POI.LinkOrd = QI.Ordinal
-                LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
-                LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
-                LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
-                LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
-                WHERE POI.IDM = ?
-                ORDER BY POI.Ordinal
-            ", [$idPO]);
-
             DB::table('purchaseorder')->where('ID', $idPO)
                 ->update(['Status' => 'Sent', 'Active' => 'P']);
 
             StatusTracker::onSubmit('PO', $idPO);
 
             DB::commit();
+
+            // ── Kirim email + catat log + assignment (logika SAMA dengan assignmentAdd) ──
+            $username = session('UserEntry');
+            $now      = date('Y-m-d H:i:s');
 
             $msg = __('messages.po_processed');
             if (!empty(trim($emailRaw))) {
@@ -493,44 +461,23 @@ class PurchaseOrderController extends Controller
                 ));
 
                 if (!empty($emailList)) {
-                    $data = [
-                        'code_po'       => $Header->SW,
-                        'po_date'       => $Header->TransDate,
-                        'delivery_date' => $Header->DeliveryDate,
-                        'supplier'      => $Header->Supplier,
-                        'payment_terms' => $Header->PaymentTerm,
-                        'status'        => 'Sent',
-                        'entry_by'      => $Header->UserName,
-                        'entry_date'    => \Carbon\Carbon::parse($Header->EntryDate ?? now())->format('d M Y'),
-                        'remarks'       => $Header->Remarks ?? null,
-                        '_attach_files' => [],
-                        'items'         => collect($items)->map(fn ($i) => [
-                            'product'         => $i->Product,
-                            'product_chinese' => $i->ProductChinese,
-                            'qty'             => $i->Qty,
-                            'uom'             => $i->UnitSW,
-                            'currency'        => $i->CurrencySW,
-                            'price'           => $i->Price,
-                            'total_price'     => $i->Total,
-                            'supplier'        => $i->Supplier,
-                            'note'            => $i->Note,
-                            'photo_pi'        => $i->PhotoPI,
-                            'photo_supplier'  => $i->PhotoSupplier,
-                        ])->toArray(),
-                    ];
+                    $hdr = $this->getPoHeader($idPO);
+                    [$sentOk, $failed] = $this->sendPoEmailsAndLog($hdr, $emailList, $username, $now);
+                    if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+                    if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
 
-                    $subject = 'PO - ' . $Header->SW . ' - '
-                        . \Carbon\Carbon::parse($Header->TransDate)->format('d M Y');
-
-                    try {
-                        foreach ($emailList as $email) {
-                            Mail::to($email)->send(
-                                new GeneralMail($data, $subject, 'Buying.PurchaseOrder.mail')
-                            );
-                        }
-                        $msg .= __('messages.email_sent_to_label') . implode(', ', $emailList) . '.';
-                    } catch (\Exception $e) {
-                        $msg .= __('messages.failed_send_email_msg') . $e->getMessage();
+                    foreach ($emailList as $email) {
+                        FacadesDB::table('document_assignments')->updateOrInsert(
+                            ['Module' => 'PO', 'DocID' => $idPO, 'AssignedEmail' => $email],
+                            [
+                                'DocCode'     => $hdr->Code ?? null,
+                                'AssignedBy'  => $username,
+                                'Description' => null,
+                                'Status'      => 'Open',
+                                'ClosedAt'    => null,
+                                'created_at'  => $now,
+                            ]
+                        );
                     }
                 } else {
                     $msg .= __('messages.skip_email_msg');
@@ -594,5 +541,225 @@ class PurchaseOrderController extends Controller
         ", [$id_po]);
 
         return view('Buying.PurchaseOrder.print', compact('Header', 'items'));
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  ASSIGN TO / EMAIL ACTIVITY  (konsep sama dengan Request Quotation)
+    // ══════════════════════════════════════════════════════════
+
+    public function activity(Request $request){
+        $key = $request->id_po ?? $request->id;
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+        $docId = $this->resolveDocId($key);
+        if (!$docId) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$docId]);
+        $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$docId]);
+
+        return response()->json($this->SetReturn(true, 'OK', ['emails' => $emails, 'assignments' => $assignments], null), 200);
+    }
+
+    // Tambah assignee (email) + selalu kirim email. Anti-dobel: email yang sudah Open dilewati.
+    public function assignmentAdd(Request $request){
+        $key      = $request->id_po ?? $request->id;
+        $emailRaw = $request->emails ?? $request->email_tujuan ?? '';
+
+        if (!$key) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        $getHeader = $this->getPoHeader($key);
+        if (!$getHeader) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
+
+        // Hanya boleh assign/kirim email kalau dokumen SUDAH disubmit (Active 'P'). Draft belum boleh.
+        if (($getHeader->Status ?? '') !== 'Sent' && ($getHeader->Active ?? '') !== 'P') {
+            return response()->json($this->SetReturn(false, __('messages.document_not_submitted'), null, null), 422);
+        }
+
+        $emailList = array_values(array_unique(array_filter(
+            array_map('trim', explode(',', $emailRaw)),
+            fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+        )));
+        if (empty($emailList)) {
+            return response()->json($this->SetReturn(false, __('messages.email_cannot_be_null'), null, null), 422);
+        }
+
+        // Buang email yang SUDAH di-assign (Open) supaya tidak dobel & tidak kirim ulang.
+        $existingOpen = FacadesDB::select("SELECT LOWER(AssignedEmail) AS e FROM document_assignments WHERE Module='PO' AND DocID=? AND Status='Open'", [$getHeader->ID]);
+        $existingSet  = array_map(fn($r) => $r->e, $existingOpen);
+        $skipped   = [];
+        $newEmails = [];
+        foreach ($emailList as $email) {
+            if (in_array(strtolower($email), $existingSet, true)) {
+                $skipped[] = $email;
+            } else {
+                $newEmails[] = $email;
+            }
+        }
+
+        if (empty($newEmails)) {
+            $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            return response()->json($this->SetReturn(false, __('messages.email_already_assigned') . ' (' . implode(', ', $skipped) . ')', [
+                'assignments' => $assignments, 'emails' => $emails, 'skipped' => $skipped,
+            ], null), 409);
+        }
+
+        $username = session('UserEntry');
+        $now      = date('Y-m-d H:i:s');
+
+        FacadesDB::beginTransaction();
+        try {
+            foreach ($newEmails as $email) {
+                FacadesDB::table('document_assignments')->updateOrInsert(
+                    ['Module' => 'PO', 'DocID' => $getHeader->ID, 'AssignedEmail' => $email],
+                    [
+                        'DocCode'     => $getHeader->Code ?? null,
+                        'AssignedBy'  => $username,
+                        'Description' => null,
+                        'Status'      => 'Open',
+                        'ClosedAt'    => null,
+                        'created_at'  => $now,
+                    ]
+                );
+            }
+
+            [$sentOk, $failed, $errors] = $this->sendPoEmailsAndLog($getHeader, $newEmails, $username, $now);
+
+            FacadesDB::commit();
+
+            $assignments = FacadesDB::select("SELECT ID, AssignedEmail, AssignedBy, Description, Status, created_at, ClosedAt FROM document_assignments WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+            $emails = FacadesDB::select("SELECT Recipient, Subject, Status, Error, SentBy, created_at FROM email_logs WHERE Module='PO' AND DocID=? ORDER BY ID DESC", [$getHeader->ID]);
+
+            $msg = __('messages.assigned_success');
+            if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
+            if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
+            if (!empty($skipped)) $msg .= ' ' . __('messages.already_assigned_skipped') . ': ' . implode(', ', $skipped) . '.';
+
+            return response()->json($this->SetReturn(true, $msg, [
+                'assignments' => $assignments,
+                'emails'      => $emails,
+                'sent'        => $sentOk,
+                'failed'      => $failed,
+                'errors'      => $errors,
+                'skipped'     => $skipped,
+                'email_sent'  => !empty($sentOk),
+            ], null), 200);
+        } catch (\Exception $e) {
+            FacadesDB::rollBack();
+            return response()->json($this->SetReturn(false, $e->getMessage(), null, [["error" => $e->getMessage()]]), 500);
+        }
+    }
+
+    // Resolusi ID/SW -> ID numerik purchaseorder
+    private function resolveDocId($key){
+        if (is_numeric($key)) {
+            $h2 = FacadesDB::selectOne("SELECT ID FROM purchaseorder WHERE ID = ? LIMIT 1", [$key]);
+            if ($h2) return $h2->ID;
+        }
+        $hdr = FacadesDB::selectOne("SELECT ID FROM purchaseorder WHERE SW = ? LIMIT 1", [$key]);
+        if ($hdr) return $hdr->ID;
+        return null;
+    }
+
+    // Header PO (untuk email) berdasarkan ID atau SW
+    private function getPoHeader($key){
+        $h = FacadesDB::select("
+            SELECT PO.ID, PO.SW, PO.TransDate, PO.DeliveryDate, PO.Supplier,
+                   PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status, PO.Active,
+                   PO.UserName, PO.EntryDate, PO.SW AS Code
+            FROM purchaseorder PO
+            LEFT JOIN paymenttermm PT ON PO.PaymentTerm = PT.ID
+            WHERE PO.ID = ? OR PO.SW = ?
+            LIMIT 1
+        ", [is_numeric($key) ? (int)$key : 0, $key]);
+        return $h ? $h[0] : null;
+    }
+
+    // Kirim email PO + catat ke email_logs (dipakai submit & assignmentAdd)
+    private function sendPoEmailsAndLog($getHeader, array $emailList, $username, $now){
+        [$mailData, $subject] = $this->buildPoMailData($getHeader);
+        $sent = []; $failed = []; $errors = [];
+        foreach ($emailList as $email) {
+            $status = 'Sent'; $error = null;
+            try {
+                Mail::to($email)->send(new GeneralMail($mailData, $subject, 'Buying.PurchaseOrder.mail'));
+                $sent[] = $email;
+            } catch (\Exception $e) {
+                $status = 'Failed'; $error = $e->getMessage();
+                $failed[] = $email;
+                $errors[] = $email . ': ' . $e->getMessage();
+            }
+            FacadesDB::table('email_logs')->insert([
+                'Module'     => 'PO',
+                'DocID'      => $getHeader->ID,
+                'DocCode'    => $getHeader->Code ?? null,
+                'Recipient'  => $email,
+                'Subject'    => $subject,
+                'Status'     => $status,
+                'Error'      => $error,
+                'SentBy'     => $username,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+        return [$sent, $failed, $errors];
+    }
+
+    // Bangun payload email PO (dipakai bersama submit & assignmentAdd)
+    private function buildPoMailData($getHeader){
+        $items = FacadesDB::select("
+            SELECT
+                POI.Ordinal, POI.Product, POI.ProductChinese, POI.Qty, POI.Price, POI.Total,
+                POI.Supplier, POI.Note,
+                UC.SW CurrencySW, UU.SW UnitSW,
+                PII.Photo PhotoPI, SOD.Photo PhotoSupplier
+            FROM purchaseorderitem POI
+            JOIN unit UC ON POI.Currency = UC.ID
+            JOIN unit UU ON POI.Unit     = UU.ID
+            LEFT JOIN quotationitem QI            ON POI.LinkID = QI.IDM AND POI.LinkOrd = QI.Ordinal
+            LEFT JOIN requestquotationitem RFQI   ON QI.LinkID  = RFQI.IDM AND QI.LinkOrd = RFQI.Ordinal
+            LEFT JOIN supplierofferitemdetail SOD ON RFQI.LinkID = SOD.LinkID AND RFQI.LinkOrd = SOD.LinkOrd AND RFQI.LinkDetail = SOD.Ordinal
+            LEFT JOIN supplierofferitem SOI       ON SOD.LinkID = SOI.IDM AND SOD.LinkOrd = SOI.Ordinal
+            LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
+            WHERE POI.IDM = ?
+            ORDER BY POI.Ordinal
+        ", [$getHeader->ID]);
+
+        $data = [
+            'code_po'       => $getHeader->SW,
+            'po_date'       => $getHeader->TransDate,
+            'delivery_date' => $getHeader->DeliveryDate,
+            'supplier'      => $getHeader->Supplier,
+            'payment_terms' => $getHeader->PaymentTerm,
+            'status'        => 'Sent',
+            'entry_by'      => $getHeader->UserName,
+            'entry_date'    => \Carbon\Carbon::parse($getHeader->EntryDate ?? now())->format('d M Y'),
+            'remarks'       => $getHeader->Remarks ?? null,
+            '_attach_files' => [],
+            'items'         => collect($items)->map(fn ($i) => [
+                'product'         => $i->Product,
+                'product_chinese' => $i->ProductChinese,
+                'qty'             => $i->Qty,
+                'uom'             => $i->UnitSW,
+                'currency'        => $i->CurrencySW,
+                'price'           => $i->Price,
+                'total_price'     => $i->Total,
+                'supplier'        => $i->Supplier,
+                'note'            => $i->Note,
+                'photo_pi'        => $i->PhotoPI,
+                'photo_supplier'  => $i->PhotoSupplier,
+            ])->toArray(),
+        ];
+
+        $subject = 'PO - ' . $getHeader->SW . ' - '
+            . \Carbon\Carbon::parse($getHeader->TransDate)->format('d M Y');
+        return [$data, $subject];
     }
 }

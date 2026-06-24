@@ -232,62 +232,62 @@
         .form-fields-wrap { padding: 1rem .875rem; }
     }
 
-/* ── Assign To (gaya ERPNext) — sama persis Purchase Inquiry ── */
-.assign-bar { display: flex; align-items: center; gap: .4rem; padding: 0 .25rem; }
-.assign-inline-icon { color: #9ca3af; font-size: .85rem; }
-.assign-avatars { display: inline-flex; align-items: center; cursor: pointer; }
-.assign-avatars:empty::after { content: attr(data-empty); font-size: .78rem; color: #9ca3af; font-style: italic; }
-.assign-avatar {
-    width: 30px; height: 30px; border-radius: 50%; margin-left: -8px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: .7rem; font-weight: 700; color: #fff; text-transform: uppercase;
-    border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
-}
-.assign-avatar:first-child { margin-left: 0; }
-.assign-add-btn {
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 1.5px dashed #e5e7eb; background: #fff; color: #9ca3af;
-    display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: .75rem; transition: all .15s;
-}
-.assign-add-btn:hover { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
+    /* ── Assign To (gaya ERPNext) — sama persis Purchase Inquiry ── */
+    .assign-bar { display: flex; align-items: center; gap: .4rem; padding: 0 .25rem; }
+    .assign-inline-icon { color: #9ca3af; font-size: .85rem; }
+    .assign-avatars { display: inline-flex; align-items: center; cursor: pointer; }
+    .assign-avatars:empty::after { content: attr(data-empty); font-size: .78rem; color: #9ca3af; font-style: italic; }
+    .assign-avatar {
+        width: 30px; height: 30px; border-radius: 50%; margin-left: -8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .7rem; font-weight: 700; color: #fff; text-transform: uppercase;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+    }
+    .assign-avatar:first-child { margin-left: 0; }
+    .assign-add-btn {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1.5px dashed #e5e7eb; background: #fff; color: #9ca3af;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: .75rem; transition: all .15s;
+    }
+    .assign-add-btn:hover { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
 
-.assign-modal-overlay {
-    position: fixed; inset: 0; z-index: 20000;
-    background: rgba(17,24,39,.55); display: flex; align-items: center; justify-content: center; padding: 1rem;
-}
-/* Pastikan SweetAlert tampil DI DEPAN modal assignment */
-.swal2-container { z-index: 30000 !important; }
-.assign-modal { background: #fff; width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; animation: assignPop .15s ease; }
-@keyframes assignPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.assign-modal-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.1rem; border-bottom: 1px solid #e5e7eb; font-size: .95rem; font-weight: 700; color: #111827; }
-.assign-modal-close { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 1rem; }
-.assign-modal-close:hover { color: #111827; }
-.assign-modal-body { padding: 1.1rem; }
-.assign-modal-label { font-size: .72rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; display: block; }
-.assign-input-row { display: flex; gap: .5rem; }
-.assign-input { flex: 1; padding: .5rem .75rem; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: .85rem; color: #111827; }
-.assign-input:focus { outline: none; border-color: #6366f1; }
-.assign-input-add { padding: .5rem 1rem; border: none; border-radius: 8px; background: #6366f1; color: #fff; font-weight: 600; font-size: .82rem; cursor: pointer; }
-.assign-input-add:hover { background: #4f46e5; }
-.assign-input-add:disabled { opacity: .6; cursor: progress; }
-.assign-modal-note { display: flex; align-items: center; gap: .4rem; font-size: .73rem; color: #9ca3af; margin: .55rem 0 .25rem; }
-.assign-modal-note i { color: #6366f1; }
-.assign-list { margin-top: .5rem; max-height: 260px; overflow-y: auto; }
-.assign-row { display: flex; align-items: center; gap: .6rem; padding: .5rem .25rem; border-top: 1px solid #e5e7eb; }
-.assign-row:first-child { border-top: none; }
-.assign-row .assign-avatar { margin-left: 0; width: 32px; height: 32px; }
-.assign-row-info { flex: 1; min-width: 0; }
-.assign-row-email { font-size: .82rem; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.assign-row-meta { font-size: .68rem; color: #9ca3af; }
-.assign-row-remove { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: .9rem; padding: .2rem .35rem; border-radius: 6px; }
-.assign-row-remove:hover { color: #ef4444; background: #fee2e2; }
-.assign-row.is-closed .assign-row-email { text-decoration: line-through; color: #9ca3af; }
-.assign-empty { text-align: center; color: #9ca3af; font-size: .8rem; padding: 1rem 0; font-style: italic; }
-.assign-mail-badge { font-size: .85rem; margin-right: .2rem; }
-.assign-mail-badge.sent   { color: #10b981; }
-.assign-mail-badge.failed { color: #ef4444; }
-.assign-mail-badge.none   { color: #9ca3af; }
+    .assign-modal-overlay {
+        position: fixed; inset: 0; z-index: 20000;
+        background: rgba(17,24,39,.55); display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    /* Pastikan SweetAlert tampil DI DEPAN modal assignment */
+    .swal2-container { z-index: 30000 !important; }
+    .assign-modal { background: #fff; width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; animation: assignPop .15s ease; }
+    @keyframes assignPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .assign-modal-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.1rem; border-bottom: 1px solid #e5e7eb; font-size: .95rem; font-weight: 700; color: #111827; }
+    .assign-modal-close { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 1rem; }
+    .assign-modal-close:hover { color: #111827; }
+    .assign-modal-body { padding: 1.1rem; }
+    .assign-modal-label { font-size: .72rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; display: block; }
+    .assign-input-row { display: flex; gap: .5rem; }
+    .assign-input { flex: 1; padding: .5rem .75rem; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: .85rem; color: #111827; }
+    .assign-input:focus { outline: none; border-color: #6366f1; }
+    .assign-input-add { padding: .5rem 1rem; border: none; border-radius: 8px; background: #6366f1; color: #fff; font-weight: 600; font-size: .82rem; cursor: pointer; }
+    .assign-input-add:hover { background: #4f46e5; }
+    .assign-input-add:disabled { opacity: .6; cursor: progress; }
+    .assign-modal-note { display: flex; align-items: center; gap: .4rem; font-size: .73rem; color: #9ca3af; margin: .55rem 0 .25rem; }
+    .assign-modal-note i { color: #6366f1; }
+    .assign-list { margin-top: .5rem; max-height: 260px; overflow-y: auto; }
+    .assign-row { display: flex; align-items: center; gap: .6rem; padding: .5rem .25rem; border-top: 1px solid #e5e7eb; }
+    .assign-row:first-child { border-top: none; }
+    .assign-row .assign-avatar { margin-left: 0; width: 32px; height: 32px; }
+    .assign-row-info { flex: 1; min-width: 0; }
+    .assign-row-email { font-size: .82rem; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .assign-row-meta { font-size: .68rem; color: #9ca3af; }
+    .assign-row-remove { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: .9rem; padding: .2rem .35rem; border-radius: 6px; }
+    .assign-row-remove:hover { color: #ef4444; background: #fee2e2; }
+    .assign-row.is-closed .assign-row-email { text-decoration: line-through; color: #9ca3af; }
+    .assign-empty { text-align: center; color: #9ca3af; font-size: .8rem; padding: 1rem 0; font-style: italic; }
+    .assign-mail-badge { font-size: .85rem; margin-right: .2rem; }
+    .assign-mail-badge.sent   { color: #10b981; }
+    .assign-mail-badge.failed { color: #ef4444; }
+    .assign-mail-badge.none   { color: #9ca3af; }
 </style>
 <?php $__env->stopSection(); ?>
 

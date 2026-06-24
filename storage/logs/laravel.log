@@ -41466,3 +41466,4 @@
 #64 /var/www/lestari_buying/public/index.php(51): Illuminate\\Foundation\\Http\\Kernel->handle()
 #65 {main}
 "} 
+[2026-06-24 11:03:17] local.WARNING: Notifier.onSubmit failed {"module":"SO","id":6,"err":"SQLSTATE[42S22]: Column not found: 1054 Unknown column 'Supplier' in 'field list' (Connection: mysql, SQL: SELECT RefNo, Supplier FROM supplieroffer WHERE ID = 6)"} 

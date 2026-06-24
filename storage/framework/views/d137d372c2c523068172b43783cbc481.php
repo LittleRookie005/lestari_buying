@@ -111,17 +111,21 @@
                         </td>
 
                         <td style="text-align:center;" data-label="<?php echo e(__('labels.status')); ?>">
-                            <?php if(strtolower($q->StatusPI ?? '') === 'sent'): ?>
-                                <span class="badge-pi badge-pi-sent" title="<?php echo e(__('labels.badge_sent')); ?>">
-                                    <i class="fa-solid fa-paper-plane fa-2xs"></i> <?php echo e(__('labels.badge_sent')); ?>
+                            <?php
+                                // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                // Teks status di-resolve via StatusTracker::statusLabel() agar status apa pun
+                                // (Fully Delivered/Partial Delivery/Closed/dll) ikut terjemah.
+                                $piSts   = strtolower($q->StatusPI ?? '');
+                                $piIsNew = ($piSts === '' || $piSts === 'draft');
+                                if ($piSts === 'sent')      { $piClass = 'badge-pi-sent';  $piIcon = 'fa-solid fa-paper-plane'; }
+                                elseif ($piIsNew)           { $piClass = 'badge-pi-draft'; $piIcon = 'fa-regular fa-file'; }
+                                else                        { $piClass = 'badge-pi-sent';  $piIcon = 'fa-solid fa-circle-check'; }
+                                $piText = $piIsNew ? __('labels.badge_draft') : \App\Helpers\StatusTracker::statusLabel($q->StatusPI);
+                            ?>
+                            <span class="badge-pi <?php echo e($piClass); ?>" title="<?php echo e($piText); ?>">
+                                <i class="<?php echo e($piIcon); ?> fa-2xs"></i> <?php echo e($piText); ?>
 
-                                </span>
-                            <?php else: ?>
-                                <span class="badge-pi badge-pi-draft" title="<?php echo e(__('labels.badge_draft')); ?>">
-                                    <i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.badge_draft')); ?>
-
-                                </span>
-                            <?php endif; ?>
+                            </span>
                         </td>
 
                         

@@ -141,14 +141,17 @@
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
-                                        <?php if($sts === 'submitted'): ?><span class="badge-sent"><?php echo e(__('labels.badge_submitted')); ?></span>
-                                        <?php elseif($sts === 'draft'): ?><span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
-                                        <?php elseif($sts === 'new'): ?><span class="badge-null"><?php echo e(__('labels.badge_not_created')); ?></span>
-                                        <?php elseif($sts === 'closed'): ?><span class="badge-sent"><?php echo e(__('labels.badge_closed')); ?></span>
-                                        <?php elseif($sts === 'on rfq'): ?><span class="badge-sent"><?php echo e(__('labels.on_rfq')); ?></span>
-                                        <?php else: ?><span class="badge-draft"><?php echo e($item->Status); ?></span>
-                                        <?php endif; ?>
-                                        
+                                        <?php
+                                            // Mapping status -> tampilan lintas bahasa (value DB tidak diubah).
+                                            // Teks status di-resolve via StatusTracker::statusLabel() agar konsisten
+                                            // di semua bahasa (mis. Fully Ordered / Partial Order / Closed, dll).
+                                            $isNew   = ($sts === '' || $sts === 'null' || $sts === 'new');
+                                            $stClass = $sts === 'draft' ? 'badge-draft' : ($isNew ? 'badge-null' : 'badge-sent');
+                                            $stText  = $isNew
+                                                ? __('labels.badge_not_created')
+                                                : \App\Helpers\StatusTracker::statusLabel($item->Status);
+                                        ?>
+                                        <span class="<?php echo e($stClass); ?>"><?php echo e($stText); ?></span>
                                     </td>
                                     <td style="text-align:center;">
                                         <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
