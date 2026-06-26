@@ -370,6 +370,13 @@
         list.innerHTML = items.map(function (n) {
             var readCls = n.is_read ? ' marked-as-read' : '';
             var url = n.url ? esc(n.url) : '';
+
+            if (n.module == "SJ") {
+                url = "/scan";
+            }else{
+                url = url;
+            }
+
             // Seluruh <li> bisa diklik untuk membuka (data-url). Kolom titik (kanan)
             // di-handle terpisah untuk toggle read/unread.
             return '' +

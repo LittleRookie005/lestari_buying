@@ -80,16 +80,15 @@ class NotificationController extends Controller
     }
 
     // ── Query dasar: notifikasi yang ditujukan untuk role user ini ──
+    // Setiap penerima (termasuk superuser) punya barisnya sendiri, jadi
+    // status baca berdiri sendiri-sendiri. Superuser kini hanya melihat
+    // baris ber-RecipientLevel 'superuser' (salinan khususnya), bukan
+    // baris milik admin pembelian / supplier.
     private function baseQuery()
     {
         $level = strtolower(session('LevelUser') ?? '');
-        $q = DB::table('notifications');
-
-        // Superuser melihat semua; selain itu hanya yang sesuai role-nya.
-        if ($level !== 'superuser') {
-            $q->whereRaw('LOWER(RecipientLevel) = ?', [$level]);
-        }
-        return $q;
+        return DB::table('notifications')
+            ->whereRaw('LOWER(RecipientLevel) = ?', [$level]);
     }
 
     // ── Siapkan satu notifikasi untuk ditampilkan (lintas bahasa) ──

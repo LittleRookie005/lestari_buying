@@ -47,20 +47,7 @@ class Notifier
             $doc = self::resolveDoc($module, $id);
             if (!$doc) return;
 
-            DB::table('notifications')->insert([
-                'RecipientLevel'    => $recipient,
-                'RecipientSupplier' => $recipient === 'supplier' ? ($doc['supplier'] ?? null) : null,
-                'Module'            => $module,
-                'Event'             => 'submitted',
-                'DocID'             => $id,
-                'DocCode'           => $doc['code'] ?? null,
-                'OpenKey'           => $doc['open'] ?? null,
-                'Url'               => $doc['url'] ?? null,
-                'ActorName'         => session('UserEntry') ?? session('fullname') ?? null,
-                'IsRead'            => 0,
-                'created_at'        => date('Y-m-d H:i:s'),
-                'ReadAt'            => null,
-            ]);
+            self::dispatch($recipient, $module, 'submitted', $id, $doc);
         } catch (\Throwable $e) {
             // jangan pernah ganggu flow utama
             \Log::warning('Notifier.onSubmit failed', ['module' => $module, 'id' => $id, 'err' => $e->getMessage()]);
@@ -77,23 +64,50 @@ class Notifier
             $doc = self::resolveDoc('SJ', $sjId);
             if (!$doc) return;
 
-            DB::table('notifications')->insert([
-                'RecipientLevel'    => 'supplier',
-                'RecipientSupplier' => $doc['supplier'] ?? null,
-                'Module'            => 'SJ',
-                'Event'             => 'received',
-                'DocID'             => $sjId,
-                'DocCode'           => $doc['code'] ?? null,
-                'OpenKey'           => $doc['open'] ?? null,
-                'Url'               => $doc['url'] ?? null,
-                'ActorName'         => session('UserEntry') ?? session('fullname') ?? null,
-                'IsRead'            => 0,
-                'created_at'        => date('Y-m-d H:i:s'),
-                'ReadAt'            => null,
-            ]);
+            self::dispatch('supplier', 'SJ', 'received', $sjId, $doc);
         } catch (\Throwable $e) {
             \Log::warning('Notifier.onConfirmSJ failed', ['id' => $sjId, 'err' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Insert satu baris notifikasi PER penerima, supaya status baca (IsRead)
+     * tiap penerima berdiri sendiri. Selalu kirim juga salinan ke 'superuser'
+     * agar superuser punya baris sendiri — kalau superuser tandai dibaca,
+     * penerima asli TIDAK ikut terbaca.
+     */
+    private static function dispatch(string $recipient, string $module, string $event, $id, array $doc): void
+    {
+        $base = [
+            'Module'     => $module,
+            'Event'      => $event,
+            'DocID'      => $id,
+            'DocCode'    => $doc['code'] ?? null,
+            'OpenKey'    => $doc['open'] ?? null,
+            'Url'        => $doc['url'] ?? null,
+            'ActorName'  => session('UserEntry') ?? session('fullname') ?? null,
+            'IsRead'     => 0,
+            'created_at' => date('Y-m-d H:i:s'),
+            'ReadAt'     => null,
+        ];
+
+        $rows = [];
+
+        // Baris untuk penerima asli (admin pembelian / supplier).
+        $rows[] = $base + [
+            'RecipientLevel'    => $recipient,
+            'RecipientSupplier' => $recipient === 'supplier' ? ($doc['supplier'] ?? null) : null,
+        ];
+
+        // Baris terpisah untuk superuser (status baca independen).
+        if ($recipient !== 'superuser') {
+            $rows[] = $base + [
+                'RecipientLevel'    => 'superuser',
+                'RecipientSupplier' => null,
+            ];
+        }
+
+        DB::table('notifications')->insert($rows);
     }
 
     /**

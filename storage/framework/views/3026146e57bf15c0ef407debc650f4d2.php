@@ -177,14 +177,43 @@
     .chip-teal { background: #ccfbf1; color: #0f766e; }
     .amount-val { font-family: 'Courier New', monospace; font-weight: 700; color: var(--bd-purple); font-size: .82rem; }
     .badge-sm { font-size: .62rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
-    .badge-draft    { background: #fff0e0; color: #854f0b; }
-    .badge-sent     { background: #dbeafe; color: #1e40af; }
-    .badge-submitted { background: #dbeafe; color: #1e40af; }
-    .badge-received { background: #d1fae5; color: #065f46; }
-    .badge-approved { background: #d1fae5; color: #065f46; }
-    .badge-active   { background: #fef3c7; color: #92400e; }
-    .badge-viewonly { background: #f3f4f6; color: #6b7280; font-size: .55rem; }
-    .sup-text { font-weight: 600; color: var(--bd-text); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* ── Status badges ── (kelas dibuat dari status: badge-<status> tanpa spasi) */
+    /* Neutral / draft */
+    .badge-draft       { background: #fff0e0; color: #854f0b; }
+    .badge-standby     { background: #f3f4f6; color: #6b7280; }
+    .badge-closed      { background: #e5e7eb; color: #374151; }
+    .badge-notcreated  { background: #f3f4f6; color: #9ca3af; }
+    .badge-viewonly    { background: #f3f4f6; color: #6b7280; font-size: .55rem; }
+    /* Blue — in progress / sent */
+    .badge-sent        { background: #dbeafe; color: #1e40af; }
+    .badge-submitted   { background: #dbeafe; color: #1e40af; }
+    .badge-new         { background: #dbeafe; color: #1e40af; }
+    .badge-offered     { background: #dbeafe; color: #1e40af; }
+    .badge-onrfq       { background: #dbeafe; color: #1e40af; }
+    .badge-transit     { background: #dbeafe; color: #1e40af; }
+    .badge-intransit   { background: #dbeafe; color: #1e40af; }
+    /* Green — done / positive */
+    .badge-received       { background: #d1fae5; color: #065f46; }
+    .badge-approved       { background: #d1fae5; color: #065f46; }
+    .badge-confirmed      { background: #d1fae5; color: #065f46; }
+    .badge-completed      { background: #d1fae5; color: #065f46; }
+    .badge-replied        { background: #d1fae5; color: #065f46; }
+    .badge-fullyordered   { background: #d1fae5; color: #065f46; }
+    .badge-fullyinvoiced  { background: #d1fae5; color: #065f46; }
+    .badge-fullydelivered { background: #d1fae5; color: #065f46; }
+    .badge-paid           { background: #d1fae5; color: #065f46; }
+    /* Amber — partial / waiting */
+    .badge-active          { background: #fef3c7; color: #92400e; }
+    .badge-pending         { background: #fef3c7; color: #92400e; }
+    .badge-onprocess       { background: #fef3c7; color: #92400e; }
+    .badge-partial         { background: #fef3c7; color: #92400e; }
+    .badge-partialorder    { background: #fef3c7; color: #92400e; }
+    .badge-partialinvoice  { background: #fef3c7; color: #92400e; }
+    .badge-partialdelivery { background: #fef3c7; color: #92400e; }
+    /* Red — negative */
+    .badge-rejected    { background: #fee2e2; color: #991b1b; }
+    .badge-unpaid      { background: #fee2e2; color: #991b1b; }
+    .sup-text { font-weight: 600; color: var(--bd-text); max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .date-text { font-size: .76rem; color: #777; }
 
     .dash-grid-main { display: grid; grid-template-columns: 1fr; gap: .875rem; }
