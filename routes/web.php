@@ -12,6 +12,7 @@ use App\Http\Controllers\Buying\SupplierOfferController;
 use App\Http\Controllers\Buying\RequestQuotationController;
 use App\Http\Controllers\Buying\QuotationController;
 use App\Http\Controllers\Buying\PurchaseOrderController;
+use App\Http\Controllers\Buying\AccountingAllocationController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
 use App\Http\Controllers\Buying\DeliveryNoteController;
 use App\Http\Controllers\Buying\RPIFinalController;
@@ -122,6 +123,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/Quotation/activity', [QuotationController::class, 'activity']);
     Route::post('/Buying/Quotation/assignment-add', [QuotationController::class, 'assignmentAdd']);
 
+
+    // ================== Alokasi Akunting (Internal/Eksternal) ==================
+    Route::get('/Buying/AccountingAllocation', [AccountingAllocationController::class, 'index']);
+    Route::get('/Buying/AccountingAllocation/show', [AccountingAllocationController::class, 'show']);
+    Route::post('/Buying/AccountingAllocation/save', [AccountingAllocationController::class, 'store']);
+    Route::post('/Buying/AccountingAllocation/submit', [AccountingAllocationController::class, 'submit']);
 
     // ================== PurchaseOrder  ==================
     Route::get('/Buying/PurchaseOrder', [PurchaseOrderController::class, 'index']);

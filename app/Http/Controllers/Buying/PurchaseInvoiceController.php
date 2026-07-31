@@ -33,6 +33,7 @@ class PurchaseInvoiceController extends Controller{
                 DATE_FORMAT(PI.DueDate, '%d %M %Y')             DueDate,
                 COUNT(PII.Ordinal)                              TotalItem,
                 IFNULL(PI.GrandTotal, 0)                        GrandTotal,
+                IFNULL(PI.Type, '')                             Type,
                 PI.Status                                       StatusPI,
                 UC.SW Currency
             FROM
@@ -73,6 +74,7 @@ class PurchaseInvoiceController extends Controller{
             'DiscountGlobal'=> 0,
             'ChargesTotal'  => 0,
             'GrandTotal'    => 0,
+            'Type'          => '',
             'UserName'      => session('UserEntry'),
         ];
 
@@ -115,6 +117,7 @@ class PurchaseInvoiceController extends Controller{
                 IFNULL(PI.DiscountGlobal, 0)                DiscountGlobal,
                 IFNULL(PI.ChargesTotal, 0)                  ChargesTotal,
                 IFNULL(PI.GrandTotal, 0)                    GrandTotal,
+                IFNULL(PI.Type, '')                         Type,
                 PI.Status,
                 PI.UserName,
                 DATE_FORMAT(PI.EntryDate, '%d %M %Y')       EntryDate,
@@ -269,6 +272,7 @@ class PurchaseInvoiceController extends Controller{
                 POI.Ordinal                                         OrdQuot,
                 PO.SW                                               CodePO,
                 PO.SW                                               RefNo,
+                PO.Type                                             Type,
                 POI.Product,
                 POI.ProductChinese,
                 POI.Qty                                             QtyPO,
@@ -408,11 +412,18 @@ class PurchaseInvoiceController extends Controller{
             // }          
             
             $qtyPOMap = [];
+            $typeSet  = [];   // Type PO (Y/N) dari item-item — untuk cegah campur & turunkan Type INV
 
             foreach ($payload['items'] as $item) {
                 $linkId  = (int) $item['link_id'];
                 $linkOrd = (int) $item['link_ord'];
                 if (!$linkId) continue;
+
+                // Type INV diturunkan dari PO sumber (link_id = purchaseorder.ID)
+                $poType = DB::table('purchaseorder')->where('ID', $linkId)->value('Type');
+                if ($poType !== null && $poType !== '') {
+                    $typeSet[$poType] = true;
+                }
 
                 $qtyPO = (float) DB::table('purchaseorderitem')
                     ->where('IDM', $linkId)
@@ -445,6 +456,16 @@ class PurchaseInvoiceController extends Controller{
                     ), 422);
                 }
             }
+
+            // ── Cegah campur Internal & Eksternal dalam 1 INV ──
+            if (count($typeSet) > 1) {
+                DB::rollBack();
+                return response()->json(
+                    $this->SetReturn(false, __('messages.inv_cannot_mix_type'), null, null), 422
+                );
+            }
+            // Type INV diturunkan dari PO (Y=Internal / N=Eksternal); null jika PO lama tanpa Type.
+            $invType = count($typeSet) === 1 ? array_key_first($typeSet) : null;
 
             // Hitung SubTotal, DiscountAmount, ChargesTotal, GrandTotal
             $subTotal       = 0;
@@ -491,6 +512,7 @@ class PurchaseInvoiceController extends Controller{
                     'Supplier'       => $payload['supplier'],
                     'PaymentTerm'    => $payload['payment_terms'],
                     'Remarks'        => $payload['remarks'],
+                    'Type'           => $invType,
                     'SubTotal'       => $subTotal,
                     'DiscountAmount' => $discountAmount,
                     'DiscountGlobal' => $discountGlobal,
@@ -524,6 +546,7 @@ class PurchaseInvoiceController extends Controller{
                     'ExchangeRate'   => $payload['exchangerate'] ?: null,
                     'Supplier'       => $payload['supplier'],
                     'PaymentTerm'    => $payload['payment_terms'],
+                    'Type'           => $invType,
                     'SWOrdinal'      => $SWOrdinal,
                     'SubTotal'       => $subTotal,
                     'DiscountAmount' => $discountAmount,

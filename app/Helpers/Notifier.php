@@ -31,6 +31,14 @@ class Notifier
         'INV' => 'supplier',
     ];
 
+    // Level akunting yang menerima notifikasi approval PO (Waiting Approval).
+    private static array $accountingLevels = [
+        'admin akunting 1',
+        'admin akunting 2',
+        'admin akunting 3',
+        'manager akunting',
+    ];
+
     /**
      * Panggil setelah sebuah dokumen di-SUBMIT.
      */
@@ -55,6 +63,23 @@ class Notifier
     }
 
     /**
+     * Panggil saat Buyer mengirim PO ke Akunting (Draft -> Waiting Approval).
+     * Memberi tahu SEMUA level akunting agar bisa review / revisi.
+     * Superuser TIDAK diberi tahu (lihat catatan di dispatch()).
+     */
+    public static function onSendToAccounting($poId): void
+    {
+        try {
+            $doc = self::resolveDoc('PO', $poId);
+            if (!$doc) return;
+
+            self::dispatchToAccounting('PO', 'approval', $poId, $doc);
+        } catch (\Throwable $e) {
+            \Log::warning('Notifier.onSendToAccounting failed', ['id' => $poId, 'err' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Panggil saat Buyer mengonfirmasi penerimaan Surat Jalan (Received).
      * Memberi tahu supplier bahwa barang sudah diterima.
      */
@@ -72,13 +97,69 @@ class Notifier
 
     /**
      * Insert satu baris notifikasi PER penerima, supaya status baca (IsRead)
-     * tiap penerima berdiri sendiri. Selalu kirim juga salinan ke 'superuser'
-     * agar superuser punya baris sendiri — kalau superuser tandai dibaca,
-     * penerima asli TIDAK ikut terbaca.
+     * tiap penerima berdiri sendiri.
+     *
+     * CATATAN: Superuser sengaja TIDAK lagi diberi salinan notifikasi. Blok
+     * pembuatan baris 'superuser' di-comment (bukan dihapus) — jika suatu saat
+     * superuser perlu ikut menerima notifikasi, tinggal uncomment blok tersebut.
      */
     private static function dispatch(string $recipient, string $module, string $event, $id, array $doc): void
     {
-        $base = [
+        $base = self::buildBase($module, $event, $id, $doc);
+
+        $rows = [];
+
+        // Baris untuk penerima asli (admin pembelian / supplier).
+        $rows[] = $base + [
+            'RecipientLevel'    => $recipient,
+            'RecipientSupplier' => $recipient === 'supplier' ? ($doc['supplier'] ?? null) : null,
+        ];
+
+        // ── Salinan untuk superuser (di-nonaktifkan) ──────────────────────
+        // Baris terpisah untuk superuser (status baca independen).
+        // Uncomment blok ini bila superuser perlu ikut menerima notifikasi.
+        // if ($recipient !== 'superuser') {
+        //     $rows[] = $base + [
+        //         'RecipientLevel'    => 'superuser',
+        //         'RecipientSupplier' => null,
+        //     ];
+        // }
+
+        DB::table('notifications')->insert($rows);
+    }
+
+    /**
+     * Insert notifikasi approval PO untuk SEMUA level akunting (satu baris
+     * per level, status baca independen). Superuser tidak diikutkan.
+     */
+    private static function dispatchToAccounting(string $module, string $event, $id, array $doc): void
+    {
+        $base = self::buildBase($module, $event, $id, $doc);
+
+        $rows = [];
+        foreach (self::$accountingLevels as $level) {
+            $rows[] = $base + [
+                'RecipientLevel'    => $level,
+                'RecipientSupplier' => null,
+            ];
+        }
+
+        // ── Salinan untuk superuser (di-nonaktifkan) ──────────────────────
+        // Uncomment blok ini bila superuser perlu ikut menerima notifikasi.
+        // $rows[] = $base + [
+        //     'RecipientLevel'    => 'superuser',
+        //     'RecipientSupplier' => null,
+        // ];
+
+        if (!empty($rows)) {
+            DB::table('notifications')->insert($rows);
+        }
+    }
+
+    /** Field dasar sebuah baris notifikasi (dipakai bersama semua dispatcher). */
+    private static function buildBase(string $module, string $event, $id, array $doc): array
+    {
+        return [
             'Module'     => $module,
             'Event'      => $event,
             'DocID'      => $id,
@@ -90,24 +171,6 @@ class Notifier
             'created_at' => date('Y-m-d H:i:s'),
             'ReadAt'     => null,
         ];
-
-        $rows = [];
-
-        // Baris untuk penerima asli (admin pembelian / supplier).
-        $rows[] = $base + [
-            'RecipientLevel'    => $recipient,
-            'RecipientSupplier' => $recipient === 'supplier' ? ($doc['supplier'] ?? null) : null,
-        ];
-
-        // Baris terpisah untuk superuser (status baca independen).
-        if ($recipient !== 'superuser') {
-            $rows[] = $base + [
-                'RecipientLevel'    => 'superuser',
-                'RecipientSupplier' => null,
-            ];
-        }
-
-        DB::table('notifications')->insert($rows);
     }
 
     /**

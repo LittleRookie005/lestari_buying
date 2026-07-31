@@ -637,6 +637,7 @@ class StatusTracker
             'confirmed'        => 'confirmed',
             'replied'          => 'replied',
             'pending'          => 'pending',
+            'waiting approval' => 'waiting_approval',
             'approved'         => 'approved',
             'completed'        => 'completed',
             'on process'       => 'on_process',

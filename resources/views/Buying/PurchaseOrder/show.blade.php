@@ -12,6 +12,9 @@
     .btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(115,103,240,.35); }
     .btn-vx-getitems { background:#7367f0;color:#fff; }
     .btn-vx-getitems:hover { background:#5e50ee; }
+    .approve-bar { display:inline-flex;align-items:center;gap:.5rem; }
+    .badge-waiting { display:inline-flex;align-items:center;gap:.375rem;background:#fff4e5;color:#e08600;border:1px solid #ffd8a8;border-radius:6px;padding:.35rem .75rem;font-size:.8125rem;font-weight:600; }
+    .badge-approved { display:inline-flex;align-items:center;gap:.375rem;background:#e6f7ee;color:#1f9254;border:1px solid #b7e4c7;border-radius:6px;padding:.35rem .75rem;font-size:.8125rem;font-weight:600; }
     .po-doc { background:#fff;border-bottom:1px solid #dbdade;padding:.875rem 1.25rem; }
     .po-field-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:.625rem; }
     .po-field-grid-4 { display:grid;grid-template-columns:repeat(4,1fr);gap:.625rem; }
@@ -151,8 +154,9 @@
         </a>
         @endif
 
-        @if (!($viewOnly ?? false))
-            {{-- ── Assign To (gaya ERPNext) — HANYA saat sudah Sent (Active 'P'); Draft belum boleh assign/kirim email ── --}}
+        {{-- ── Aksi BUYER (bukan approver akunting) ── --}}
+        @if (!($viewOnly ?? false) && !($isApprover ?? false))
+            {{-- Assign To (gaya ERPNext) — HANYA saat sudah Sent (Active 'P') --}}
             @if($mode === 'sent')
                 <div class="assign-bar" id="assignSection">
                     <i class="fa-solid fa-user-group assign-inline-icon" title="{{ __('labels.assigned_to') }}"></i>
@@ -162,38 +166,41 @@
                     </button>
                 </div>
             @endif
-        @endif
 
-        @if(!($viewOnly ?? false))
-        @if($mode === 'create')
-            <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
+            @if($mode === 'create')
+                <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
+                    <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.save_draft') }}
+                </button>
+            @endif
+
+            {{-- Draft & Waiting Approval masih boleh diedit buyer --}}
+            @if($mode === 'view' || $mode === 'waiting')
+                <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
+                    <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
+                </button>
+            @endif
+
+            <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
+                <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
             </button>
-        @endif
-
-        @if($mode === 'view')
-            <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> {{ __('labels.edit') }}
+            <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
             </button>
-        @endif
-
-        <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> {{ __('labels.cancel') }}
-        </button>
-        <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> {{ __('labels.update') }}
-        </button>
         @endif
     </div>
 
     <div>
-        @if($mode === 'view' && !($viewOnly ?? false))
+        {{-- Buyer: Submit ke supplier langsung dari Draft (tanpa approval) --}}
+        @if($mode === 'view' && !($viewOnly ?? false) && !($isApprover ?? false))
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
                 <span class="d-none d-sm-inline">{{ __('messages.confirm_submit_send') }}</span>
                 <span class="d-sm-none">{{ __('labels.submit') }}</span>
             </button>
-        @elseif($mode === 'sent')
+        @endif
+
+        {{-- Badge status --}}
+        @if($mode === 'sent')
             <span class="badge-sent">
                 <i class="fa-solid fa-circle-check fa-xs"></i> {{ __('labels.po_sent') }}
             </span>
@@ -230,6 +237,18 @@
             <label>{{ __('labels.entry_by') }}</label>
             <input readonly value="{{ $Header->UserName ?? session('UserEntry') }}">
         </div>
+        @if(!empty($Header->Type))
+        <div class="po-fld">
+            <label>{{ __('labels.approval_type') }}</label>
+            <input readonly value="{{ $Header->Type === 'Y' ? __('labels.internal') : __('labels.external') }}">
+        </div>
+        @if(!empty($Header->ApprovedBy))
+        <div class="po-fld">
+            <label>{{ __('labels.approved_by') }}</label>
+            <input readonly value="{{ $Header->ApprovedBy }}">
+        </div>
+        @endif
+        @endif
     </div>
 
     <div class="po-field-grid-4" style="margin-top:.625rem">
@@ -275,7 +294,17 @@
     </div>
 </div>
 
-{{-- ── Items Table ── --}}
+{{-- ── Items Tables (Internal & Eksternal) ── --}}
+<style>
+    .po-type-section { margin-top:.25rem; }
+    .po-type-head { display:inline-flex;align-items:center;gap:.4rem;margin:.5rem 1.25rem 0;padding:.3rem .75rem;border-radius:6px 6px 0 0;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px; }
+    .po-type-int { background:#eaf0ff;color:#2c4bd6;border:1px solid #c7d6f8;border-bottom:none; }
+    .po-type-ext { background:#fff4e5;color:#c76e00;border:1px solid #ffd8a8;border-bottom:none; }
+    .po-type-count { background:rgba(0,0,0,.08);border-radius:20px;padding:0 8px;font-size:.7rem; }
+    .po-type-section .po-tbl-outer { margin-top:0;border-top-left-radius:0; }
+    @media (max-width:640px){ .po-type-head { margin-left:.875rem;margin-right:.875rem; } }
+</style>
+@php $poType = $Header->Type ?? ''; @endphp
 <div class="po-section-title">
     <span>{{ __('labels.items') }} · <span id="itemCountLabel">{{ $countItems }}</span> {{ __('labels.rows') }}</span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
@@ -283,150 +312,54 @@
         <i class="fa-solid fa-list-check fa-sm"></i> {{ __('labels.get_items_from_quotation') }}
     </button>
 </div>
-<div class="po-tbl-outer">
-    <div class="po-tbl-scroll">
-        <table class="po-tbl">
-            <thead>
-                <tr>
-                    <th style="width:36px">{{ __('labels.no') }}</th>
-                    <th style="width:88px">{{ __('labels.ref_quo') }}</th>
-                    <th style="width:54px">{{ __('labels.photo_pi') }}</th>
-                    <th style="width:64px">{{ __('labels.photo_supplier') }}</th>
-                    <th class="th-l" style="min-width:120px">{{ __('labels.product') }}</th>
-                    <th class="th-l" style="min-width:110px">{{ __('labels.chinese') }}</th>
-                    <th style="min-width:65px">{{ __('labels.qty') }}</th>
-                    <th style="min-width:65px">{{ __('labels.uom') }}</th>
-                    <th style="min-width:72px">{{ __('labels.currency') }}</th>
-                    <th style="min-width:85px">{{ __('labels.price') }}</th>
-                    <th style="min-width:85px">{{ __('labels.total') }}</th>
-                    @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                        <th class="th-l" style="min-width:220px">{{ __('labels.supplier') }}</th>
-                    @endif
-                    <th class="th-l" style="min-width:100px">{{ __('labels.note') }}</th>
-                    <th style="width:44px"></th>
-                </tr>
-            </thead>
-            <tbody id="poItemsBody">
-                @foreach($items as $item)
-                @php
-                    $chinesePhotos = json_decode($item->PhotoSupplier ?? '[]', true);
-                    if (!is_array($chinesePhotos)) $chinesePhotos = $item->PhotoSupplier ? [$item->PhotoSupplier] : [];
-                @endphp
-                <tr data-ordinal="{{ $loop->iteration }}"
-                    data-link-id="{{ $item->LinkID }}"
-                    data-link-ord="{{ $item->LinkOrd }}">
 
-                    <td><span class="item-no-badge">{{ $loop->iteration }}</span></td>
-                    <td><span class="quo-tag">QUO #{{ $item->LinkID }}-{{ $item->LinkOrd }}</span></td>
-
-                    <td>
-                        @if($item->PhotoPI)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                        @else
-                            <div class="no-photo">{{ __('labels.no_photo') }}</div>
-                        @endif
-                    </td>
-                    <td>
-                        @forelse($chinesePhotos as $photo)
-                            <img class="photo-thumb"
-                                 src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                        @empty
-                            <div class="no-photo">{{ __('labels.no_photo') }}</div>
-                        @endforelse
-                    </td>
-
-                    <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
-                    <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
-                    <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
-                               value="{{ $item->Qty }}" oninput="recalcTotal(this)"
-                               readonly>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-uom" disabled>
-                            @foreach($listuom as $uom)
-                            <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-currency" disabled>
-                            @foreach($listcurrency as $cur)
-                            <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
-                               value="{{ $item->Price }}" oninput="recalcTotal(this)"
-                               readonly>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
-                               readonly value="{{ number_format($item->Total, 2, '.', '') }}">
-                    </td>
-                    @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
-                        <td class="td-l">
-                            <input class="tbl-inp item-supplier" value="{{ $item->Supplier }}" readonly>
-                        </td>
-                    @endif
-                    {{-- <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
-                               value="{{ $item->Qty }}" oninput="recalcTotal(this)"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-uom" {{ $mode === 'sent' ? 'disabled' : '' }}>
-                            @foreach($listuom as $uom)
-                            <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-currency" {{ $mode === 'sent' ? 'disabled' : '' }}>
-                            @foreach($listcurrency as $cur)
-                            <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
-                               value="{{ $item->Price }}" oninput="recalcTotal(this)"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
-                               readonly value="{{ number_format($item->Total, 2, '.', '') }}">
-                    </td>
-                    <td class="td-l">
-                        <input class="tbl-inp item-supplier" value="{{ $item->Supplier }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }}>
-                    </td> --}}
-                    <td class="td-l">
-                        <input class="tbl-inp item-note" value="{{ $item->Note ?? '' }}"
-                               {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="{{ __('labels.ph_optional') }}">
-                    </td>
-                    <td>
-                        @if($mode !== 'sent')
-                        <button type="button" class="btn-del-row" onclick="removeItemRow(this)">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
+@foreach (['Y' => __('labels.internal'), 'N' => __('labels.external')] as $tk => $tlabel)
+@php
+    $rowsForType = ($poType === $tk) ? $items : [];
+    $hasRows     = count($rowsForType) > 0;
+@endphp
+<div class="po-type-section" id="poSection{{ $tk }}" data-type="{{ $tk }}" style="{{ $hasRows ? '' : 'display:none;' }}">
+    <div class="po-type-head po-type-{{ $tk === 'Y' ? 'int' : 'ext' }}">
+        <i class="fa-solid {{ $tk === 'Y' ? 'fa-building' : 'fa-truck' }} fa-xs"></i> {{ $tlabel }}
+        <span class="po-type-count" id="poCount{{ $tk }}">{{ count($rowsForType) }}</span>
     </div>
-    <div class="po-empty-items" id="poEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
-        <i class="fa-solid fa-box-open"></i>
-        {{ __('messages.no_items_found') }} <strong>{{ __('labels.click_get_items_to_add') }}</strong>
+    <div class="po-tbl-outer">
+        <div class="po-tbl-scroll">
+            <table class="po-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:36px">{{ __('labels.no') }}</th>
+                        <th style="width:88px">{{ __('labels.ref_quo') }}</th>
+                        <th style="width:54px">{{ __('labels.photo_pi') }}</th>
+                        <th style="width:64px">{{ __('labels.photo_supplier') }}</th>
+                        <th class="th-l" style="min-width:120px">{{ __('labels.product') }}</th>
+                        <th class="th-l" style="min-width:110px">{{ __('labels.chinese') }}</th>
+                        <th style="min-width:65px">{{ __('labels.qty') }}</th>
+                        <th style="min-width:65px">{{ __('labels.uom') }}</th>
+                        <th style="min-width:72px">{{ __('labels.currency') }}</th>
+                        <th style="min-width:85px">{{ __('labels.price') }}</th>
+                        <th style="min-width:85px">{{ __('labels.total') }}</th>
+                        @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
+                            <th class="th-l" style="min-width:220px">{{ __('labels.supplier') }}</th>
+                        @endif
+                        <th class="th-l" style="min-width:100px">{{ __('labels.note') }}</th>
+                        <th style="width:44px"></th>
+                    </tr>
+                </thead>
+                <tbody id="poItemsBody{{ $tk }}">
+                    @foreach($rowsForType as $item)
+                        @include('Buying.PurchaseOrder._item_row', ['item' => $item, 'i' => $loop->iteration, 'poType' => $tk])
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
+</div>
+@endforeach
+
+<div class="po-empty-items" id="poEmptyItems" style="{{ $countItems > 0 ? 'display:none;' : '' }}">
+    <i class="fa-solid fa-box-open"></i>
+    {{ __('messages.no_items_found') }} <strong>{{ __('labels.click_get_items_to_add') }}</strong>
 </div>
 
 {{-- ── Action Bar ── --}}
@@ -584,6 +517,7 @@
     // form di-load via AJAX, dan const/let akan error "already declared".
     var ID_PO     = {{ $Header->idPO ?? 'null' }};
     var INIT_MODE = '{{ $mode }}';
+    var PO_TYPE   = '{{ $Header->Type ?? '' }}';   // 'Y'/'N' untuk PO existing (bertipe tunggal)
     var currentMode = INIT_MODE;
 
     // master data untuk render baris item baru
@@ -609,16 +543,26 @@
 
     // ── Renumber baris + update counter ───────────────────────────
     function renumberRows() {
-        const rows = document.querySelectorAll('#poItemsBody tr');
-        rows.forEach((tr, i) => {
-            tr.dataset.ordinal = i + 1;
-            const badge = tr.querySelector('.item-no-badge');
-            if (badge) badge.textContent = i + 1;
+        let total = 0;
+        ['Y','N'].forEach(tk => {
+            const body = document.getElementById('poItemsBody' + tk);
+            if (!body) return;
+            const rows = body.querySelectorAll('tr');
+            rows.forEach((tr, i) => {
+                tr.dataset.ordinal = i + 1;
+                const badge = tr.querySelector('.item-no-badge');
+                if (badge) badge.textContent = i + 1;
+            });
+            const cnt = rows.length;
+            total += cnt;
+            const countEl = document.getElementById('poCount' + tk);
+            if (countEl) countEl.textContent = cnt;
+            const section = document.getElementById('poSection' + tk);
+            if (section) section.style.display = cnt > 0 ? '' : 'none';
         });
-        const cnt = rows.length;
-        document.getElementById('itemCountLabel').textContent  = cnt;
-        document.getElementById('itemCountFooter').textContent = cnt;
-        document.getElementById('poEmptyItems').style.display  = cnt > 0 ? 'none' : '';
+        document.getElementById('itemCountLabel').textContent  = total;
+        document.getElementById('itemCountFooter').textContent = total;
+        document.getElementById('poEmptyItems').style.display  = total > 0 ? 'none' : '';
     }
 
     // ── Hapus baris item ──────────────────────────────────────────
@@ -635,7 +579,7 @@
     }
     function existingLinkKeys() {
         const keys = new Set();
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             keys.add(linkKey(tr.dataset.linkId, tr.dataset.linkOrd));
         });
         return keys;
@@ -673,15 +617,16 @@
     }
 
     // ── Tambah baris item ke tabel PO ─────────────────────────────
-    function appendItemRow(it) {
-        const disabled = 'disabled';
-        const ro       = 'readonly';
-        // const disabled = currentMode === 'sent' ? 'disabled' : '';
-        // const ro       = currentMode === 'sent' ? 'readonly' : '';
-        const total    = (parseFloat(it.Qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
+    // type: 'Y' (Internal) / 'N' (Eksternal); qty: porsi sisa tipe tsb.
+    function appendItemRow(it, type, qty) {
+        const disabled = 'disabled';                                       // uom & currency: ikut quotation
+        const ro       = 'readonly';                                       // price & supplier: kunci
+        const roQty    = 'readonly';                                       // qty: TIDAK boleh diubah (ikut pecahan alokasi)
+        const total    = (parseFloat(qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot;
         tr.dataset.linkOrd = it.OrdQuot;
+        tr.dataset.type    = type;
         let supplierRow = '';
 
         if (["Superuser", "Supplier"].includes(window.userLevel)) {
@@ -698,7 +643,7 @@
             <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
             <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
             <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-                       value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
+                       value="${qty}" oninput="recalcTotal(this)" ${roQty}></td>
             <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
             <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
             <td><input type="number" style="text-align:right" class="tbl-inp item-price"
@@ -711,28 +656,8 @@
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
                     <i class="fa-solid fa-trash"></i></button></td>
         `;
-        // tr.innerHTML = `
-        //     <td><span class="item-no-badge">0</span></td>
-        //     <td><span class="quo-tag">QUO #${it.IDQuot}-${it.OrdQuot}</span></td>
-        //     <td>${photoCellPI(it.PhotoPI)}</td>
-        //     <td>${photoCellSupplier(it.PhotoSupplier)}</td>
-        //     <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
-        //     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-        //     <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-        //                value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
-        //     <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
-        //     <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-price"
-        //                value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
-        //                readonly value="${total}"></td>
-        //     <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
-        //     <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
-        //                placeholder="Optional..."></td>
-        //     <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
-        //             <i class="fa-solid fa-trash"></i></button></td>
-        // `;
-        document.getElementById('poItemsBody').appendChild(tr);
+        const body = document.getElementById('poItemsBody' + type);
+        if (body) body.appendChild(tr);
     }
 
     function escAttr(s) {
@@ -807,6 +732,15 @@
                 `;
             }
 
+            // Rincian alokasi Internal/Eksternal (sisa yang bisa ditarik).
+            const qi = parseFloat(it.QtyInternal || 0);
+            const qe = parseFloat(it.QtyExternal || 0);
+            let splitHtml = '<div style="font-size:.62rem;margin-top:2px;white-space:nowrap;">';
+            if (qi > 0) splitHtml += `<span style="color:#2c4bd6;">{{ __('labels.internal') }}: ${qi}</span>`;
+            if (qi > 0 && qe > 0) splitHtml += ' · ';
+            if (qe > 0) splitHtml += `<span style="color:#c76e00;">{{ __('labels.external') }}: ${qe}</span>`;
+            splitHtml += '</div>';
+
             tr.innerHTML = `
                 <td style="text-align:center;">
                     <input type="checkbox" class="gi-chk gi-row-chk"
@@ -816,7 +750,7 @@
                     <span style="font-size:.66rem;color:#a8aaae;">{{ __('labels.item') }} ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
-                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
+                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}${splitHtml}</td>
                 <td>${escAttr(it.UnitSW)}</td>
                 <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
                 ${supplierRowModal}
@@ -850,7 +784,13 @@
         picked.forEach(key => {
             if (already.has(key)) return;
             const it = giItems.find(x => linkKey(x.IDQuot, x.OrdQuot) === key);
-            if (it) { appendItemRow(it); added++; }
+            if (!it) return;
+            // Pecah jadi baris Internal &/atau Eksternal sesuai sisa alokasi.
+            // Saat mengedit PO existing (bertipe tunggal), hanya tarik tipe yang sama.
+            const qi = parseFloat(it.QtyInternal || 0);
+            const qe = parseFloat(it.QtyExternal || 0);
+            if ((!ID_PO || PO_TYPE === 'Y') && qi > 0) { appendItemRow(it, 'Y', qi); added++; }
+            if ((!ID_PO || PO_TYPE === 'N') && qe > 0) { appendItemRow(it, 'N', qe); added++; }
         });
         renumberRows();
 
@@ -881,9 +821,10 @@
     // ── Kumpulkan items dari DOM ──────────────────────────────────
     function collectItems() {
         const rows = [];
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             rows.push({
                 ordinal         : parseInt(tr.dataset.ordinal),
+                type            : tr.dataset.type ?? 'Y',
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
                 qty             : parseFloat(tr.querySelector('.item-qty')?.value    ?? 0),
@@ -902,7 +843,7 @@
     // ── Currency header -> sinkron ke semua baris ─────────────────
     $('#currency').on('change', function () {
         const currency = $(this).find('option:selected').text();
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             const sel = tr.querySelector('.item-currency');
             if (sel) $(sel).val(currency);
         });
@@ -932,10 +873,10 @@
                 if (el.tagName === 'SELECT') el.disabled = disabled;
                 else el.readOnly = disabled;
             });
-        document.querySelectorAll('.item-qty,.item-price,.item-supplier,.item-note')
+        // Hanya note yang editable. Qty terkunci (ikut pecahan alokasi Internal/Eksternal);
+        // price, uom, currency, supplier juga terkunci (ikut quotation).
+        document.querySelectorAll('.item-note')
             .forEach(el => { el.disabled = disabled; el.readOnly = disabled; });
-        document.querySelectorAll('.item-uom,.item-currency')
-            .forEach(el => el.disabled = disabled);
         document.querySelectorAll('.btn-del-row')
             .forEach(el => el.style.display = disabled ? 'none' : '');
     }
@@ -945,6 +886,7 @@
         currentMode = 'edit';
         setFormDisabled(false);
         document.getElementById('btnEdit')?.classList.add('d-none');
+        document.getElementById('btnSendAcc')?.classList.add('d-none');
         document.getElementById('btnSubmit')?.classList.add('d-none');
         document.getElementById('btnCancelEdit')?.classList.remove('d-none');
         document.getElementById('btnUpdate')?.classList.remove('d-none');
@@ -960,7 +902,7 @@
     }
 
     // initial disable + sembunyikan tombol Get Items kalau bukan create/edit
-    if (currentMode === 'view' || currentMode === 'sent') {
+    if (['view','sent'].includes(currentMode)) {
         setFormDisabled(true);
         document.getElementById('btnGetItems')?.classList.add('d-none');
     }
@@ -1053,7 +995,15 @@
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:lang.success, text: res.message })
-                        .then(() => { klikProses(res.data.idPO); });
+                        .then(() => {
+                            // Fan-out: bila terbentuk >1 PO (Internal & Eksternal), muat ulang
+                            // daftar agar keduanya terlihat. Selain itu buka PO-nya.
+                            if (res.data.idPOs && res.data.idPOs.length > 1) {
+                                location.reload();
+                            } else {
+                                klikProses(res.data.idPO);
+                            }
+                        });
                 } else {
                     Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }

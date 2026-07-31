@@ -94,6 +94,11 @@
 
                         <td style="text-align:center;" data-label="{{ __('labels.invoice') }}">
                             <span class="pi-chip">{{ $q->CodePI ?? '-' }}</span>
+                            @if(!empty($q->Type))
+                                <span class="badge {{ $q->Type === 'Y' ? 'bg-label-success' : 'bg-label-primary' }}" style="font-size:.62rem;">
+                                    {{ $q->Type === 'Y' ? __('labels.internal') : __('labels.external') }}
+                                </span>
+                            @endif
                         </td>
 
                         <td class="td-date" data-label="{{ __('labels.date') }}">

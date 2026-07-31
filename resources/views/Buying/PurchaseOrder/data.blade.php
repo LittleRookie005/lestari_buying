@@ -96,10 +96,13 @@
                    oninput="filterTable()">
         </div>
         <div class="po-toolbar-right">
+            {{-- Approver akunting hanya boleh approve, tidak boleh Add PO --}}
+            @if(!($isApprover ?? false))
             <button class="btn-po btn-po-primary" id="btnAddPO" onclick="klikAddPO()">
                 <i class="fa-solid fa-plus fa-sm"></i>
                 {{ __('labels.add_purchase_order') }}
             </button>
+            @endif
         </div>
     </div>
 
@@ -135,7 +138,7 @@
 
                         <td style="color:var(--po-muted);font-size:.78rem;">{{ $loop->iteration }}</td>
                         <td style="text-align:center;">
-                            <span class="po-chip">{{ $q->CodePO }}</span>
+                            <span class="po-chip">{{ $q->CodePO ?: __('labels.badge_draft') }}</span>
                         </td>
                         <td style="font-size:.78rem;">{{ $q->TransDate }}</td>
                         <td>

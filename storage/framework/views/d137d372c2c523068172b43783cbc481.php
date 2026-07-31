@@ -81,6 +81,12 @@
 
                         <td style="text-align:center;" data-label="<?php echo e(__('labels.invoice')); ?>">
                             <span class="pi-chip"><?php echo e($q->CodePI ?? '-'); ?></span>
+                            <?php if(!empty($q->Type)): ?>
+                                <span class="badge <?php echo e($q->Type === 'Y' ? 'bg-label-success' : 'bg-label-primary'); ?>" style="font-size:.62rem;">
+                                    <?php echo e($q->Type === 'Y' ? __('labels.internal') : __('labels.external')); ?>
+
+                                </span>
+                            <?php endif; ?>
                         </td>
 
                         <td class="td-date" data-label="<?php echo e(__('labels.date')); ?>">

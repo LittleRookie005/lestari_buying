@@ -12,6 +12,9 @@
     .btn-vx-submit:hover { background:#5e50ee;box-shadow:0 4px 12px rgba(115,103,240,.35); }
     .btn-vx-getitems { background:#7367f0;color:#fff; }
     .btn-vx-getitems:hover { background:#5e50ee; }
+    .approve-bar { display:inline-flex;align-items:center;gap:.5rem; }
+    .badge-waiting { display:inline-flex;align-items:center;gap:.375rem;background:#fff4e5;color:#e08600;border:1px solid #ffd8a8;border-radius:6px;padding:.35rem .75rem;font-size:.8125rem;font-weight:600; }
+    .badge-approved { display:inline-flex;align-items:center;gap:.375rem;background:#e6f7ee;color:#1f9254;border:1px solid #b7e4c7;border-radius:6px;padding:.35rem .75rem;font-size:.8125rem;font-weight:600; }
     .po-doc { background:#fff;border-bottom:1px solid #dbdade;padding:.875rem 1.25rem; }
     .po-field-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:.625rem; }
     .po-field-grid-4 { display:grid;grid-template-columns:repeat(4,1fr);gap:.625rem; }
@@ -151,7 +154,8 @@
         </a>
         <?php endif; ?>
 
-        <?php if(!($viewOnly ?? false)): ?>
+        
+        <?php if(!($viewOnly ?? false) && !($isApprover ?? false)): ?>
             
             <?php if($mode === 'sent'): ?>
                 <div class="assign-bar" id="assignSection">
@@ -162,42 +166,45 @@
                     </button>
                 </div>
             <?php endif; ?>
-        <?php endif; ?>
 
-        <?php if(!($viewOnly ?? false)): ?>
-        <?php if($mode === 'create'): ?>
-            <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
-                <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save_draft')); ?>
+            <?php if($mode === 'create'): ?>
+                <button class="btn-vx btn-vx-save" id="btnSave" onclick="openConfirmModal('save')">
+                    <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.save_draft')); ?>
+
+                </button>
+            <?php endif; ?>
+
+            
+            <?php if($mode === 'view' || $mode === 'waiting'): ?>
+                <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
+                    <i class="fa-solid fa-pen fa-sm"></i> <?php echo e(__('labels.edit')); ?>
+
+                </button>
+            <?php endif; ?>
+
+            <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
+                <i class="fa-solid fa-xmark fa-sm"></i> <?php echo e(__('labels.cancel')); ?>
 
             </button>
-        <?php endif; ?>
-
-        <?php if($mode === 'view'): ?>
-            <button class="btn-vx-out" id="btnEdit" onclick="enterEditMode()">
-                <i class="fa-solid fa-pen fa-sm"></i> <?php echo e(__('labels.edit')); ?>
+            <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
+                <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
 
             </button>
-        <?php endif; ?>
-
-        <button class="btn-vx-out d-none" id="btnCancelEdit" onclick="cancelEditMode()">
-            <i class="fa-solid fa-xmark fa-sm"></i> <?php echo e(__('labels.cancel')); ?>
-
-        </button>
-        <button class="btn-vx btn-vx-update d-none" id="btnUpdate" onclick="openConfirmModal('update')">
-            <i class="fa-solid fa-floppy-disk fa-sm"></i> <?php echo e(__('labels.update')); ?>
-
-        </button>
         <?php endif; ?>
     </div>
 
     <div>
-        <?php if($mode === 'view' && !($viewOnly ?? false)): ?>
+        
+        <?php if($mode === 'view' && !($viewOnly ?? false) && !($isApprover ?? false)): ?>
             <button class="btn-vx btn-vx-submit" id="btnSubmit" onclick="openConfirmModal('submit')">
                 <i class="fa-solid fa-paper-plane fa-sm"></i>
                 <span class="d-none d-sm-inline"><?php echo e(__('messages.confirm_submit_send')); ?></span>
                 <span class="d-sm-none"><?php echo e(__('labels.submit')); ?></span>
             </button>
-        <?php elseif($mode === 'sent'): ?>
+        <?php endif; ?>
+
+        
+        <?php if($mode === 'sent'): ?>
             <span class="badge-sent">
                 <i class="fa-solid fa-circle-check fa-xs"></i> <?php echo e(__('labels.po_sent')); ?>
 
@@ -235,6 +242,18 @@
             <label><?php echo e(__('labels.entry_by')); ?></label>
             <input readonly value="<?php echo e($Header->UserName ?? session('UserEntry')); ?>">
         </div>
+        <?php if(!empty($Header->Type)): ?>
+        <div class="po-fld">
+            <label><?php echo e(__('labels.approval_type')); ?></label>
+            <input readonly value="<?php echo e($Header->Type === 'Y' ? __('labels.internal') : __('labels.external')); ?>">
+        </div>
+        <?php if(!empty($Header->ApprovedBy)): ?>
+        <div class="po-fld">
+            <label><?php echo e(__('labels.approved_by')); ?></label>
+            <input readonly value="<?php echo e($Header->ApprovedBy); ?>">
+        </div>
+        <?php endif; ?>
+        <?php endif; ?>
     </div>
 
     <div class="po-field-grid-4" style="margin-top:.625rem">
@@ -284,6 +303,16 @@
 </div>
 
 
+<style>
+    .po-type-section { margin-top:.25rem; }
+    .po-type-head { display:inline-flex;align-items:center;gap:.4rem;margin:.5rem 1.25rem 0;padding:.3rem .75rem;border-radius:6px 6px 0 0;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px; }
+    .po-type-int { background:#eaf0ff;color:#2c4bd6;border:1px solid #c7d6f8;border-bottom:none; }
+    .po-type-ext { background:#fff4e5;color:#c76e00;border:1px solid #ffd8a8;border-bottom:none; }
+    .po-type-count { background:rgba(0,0,0,.08);border-radius:20px;padding:0 8px;font-size:.7rem; }
+    .po-type-section .po-tbl-outer { margin-top:0;border-top-left-radius:0; }
+    @media (max-width:640px){ .po-type-head { margin-left:.875rem;margin-right:.875rem; } }
+</style>
+<?php $poType = $Header->Type ?? ''; ?>
 <div class="po-section-title">
     <span><?php echo e(__('labels.items')); ?> · <span id="itemCountLabel"><?php echo e($countItems); ?></span> <?php echo e(__('labels.rows')); ?></span>
     <button class="btn-vx btn-vx-getitems" id="btnGetItems" type="button"
@@ -292,119 +321,55 @@
 
     </button>
 </div>
-<div class="po-tbl-outer">
-    <div class="po-tbl-scroll">
-        <table class="po-tbl">
-            <thead>
-                <tr>
-                    <th style="width:36px"><?php echo e(__('labels.no')); ?></th>
-                    <th style="width:88px"><?php echo e(__('labels.ref_quo')); ?></th>
-                    <th style="width:54px"><?php echo e(__('labels.photo_pi')); ?></th>
-                    <th style="width:64px"><?php echo e(__('labels.photo_supplier')); ?></th>
-                    <th class="th-l" style="min-width:120px"><?php echo e(__('labels.product')); ?></th>
-                    <th class="th-l" style="min-width:110px"><?php echo e(__('labels.chinese')); ?></th>
-                    <th style="min-width:65px"><?php echo e(__('labels.qty')); ?></th>
-                    <th style="min-width:65px"><?php echo e(__('labels.uom')); ?></th>
-                    <th style="min-width:72px"><?php echo e(__('labels.currency')); ?></th>
-                    <th style="min-width:85px"><?php echo e(__('labels.price')); ?></th>
-                    <th style="min-width:85px"><?php echo e(__('labels.total')); ?></th>
-                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
-                        <th class="th-l" style="min-width:220px"><?php echo e(__('labels.supplier')); ?></th>
-                    <?php endif; ?>
-                    <th class="th-l" style="min-width:100px"><?php echo e(__('labels.note')); ?></th>
-                    <th style="width:44px"></th>
-                </tr>
-            </thead>
-            <tbody id="poItemsBody">
-                <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <?php
-                    $chinesePhotos = json_decode($item->PhotoSupplier ?? '[]', true);
-                    if (!is_array($chinesePhotos)) $chinesePhotos = $item->PhotoSupplier ? [$item->PhotoSupplier] : [];
-                ?>
-                <tr data-ordinal="<?php echo e($loop->iteration); ?>"
-                    data-link-id="<?php echo e($item->LinkID); ?>"
-                    data-link-ord="<?php echo e($item->LinkOrd); ?>">
 
-                    <td><span class="item-no-badge"><?php echo e($loop->iteration); ?></span></td>
-                    <td><span class="quo-tag">QUO #<?php echo e($item->LinkID); ?>-<?php echo e($item->LinkOrd); ?></span></td>
+<?php $__currentLoopData = ['Y' => __('labels.internal'), 'N' => __('labels.external')]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tk => $tlabel): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+<?php
+    $rowsForType = ($poType === $tk) ? $items : [];
+    $hasRows     = count($rowsForType) > 0;
+?>
+<div class="po-type-section" id="poSection<?php echo e($tk); ?>" data-type="<?php echo e($tk); ?>" style="<?php echo e($hasRows ? '' : 'display:none;'); ?>">
+    <div class="po-type-head po-type-<?php echo e($tk === 'Y' ? 'int' : 'ext'); ?>">
+        <i class="fa-solid <?php echo e($tk === 'Y' ? 'fa-building' : 'fa-truck'); ?> fa-xs"></i> <?php echo e($tlabel); ?>
 
-                    <td>
-                        <?php if($item->PhotoPI): ?>
-                            <img class="photo-thumb"
-                                 src="<?php echo e(asset('upload/PurchaseInquiry/Photo/' . $item->PhotoPI)); ?>"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
-                        <?php else: ?>
-                            <div class="no-photo"><?php echo e(__('labels.no_photo')); ?></div>
-                        <?php endif; ?>
-                    </td>
-                    <td>
-                        <?php $__empty_1 = true; $__currentLoopData = $chinesePhotos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $photo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                            <img class="photo-thumb"
-                                 src="<?php echo e(asset('upload/SupplierOffer/Photo/' . $photo)); ?>"
-                                 onclick="openLb(this.src)"
-                                 onerror="this.src='<?php echo e(asset('assets/images/no-photos.jpg')); ?>'">
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                            <div class="no-photo"><?php echo e(__('labels.no_photo')); ?></div>
-                        <?php endif; ?>
-                    </td>
-
-                    <td class="td-l"><input class="tbl-inp item-product" readonly value="<?php echo e($item->Product); ?>"></td>
-                    <td class="td-l"><input class="tbl-inp item-chinese" readonly value="<?php echo e($item->ProductChinese); ?>"></td>
-                    <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
-                               value="<?php echo e($item->Qty); ?>" oninput="recalcTotal(this)"
-                               readonly>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-uom" disabled>
-                            <?php $__currentLoopData = $listuom; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $uom): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <option value="<?php echo e($uom->SW); ?>" <?php echo e($uom->SW === $item->UnitSW ? 'selected' : ''); ?>><?php echo e($uom->SW); ?></option>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </select>
-                    </td>
-                    <td>
-                        <select class="tbl-sel item-currency" disabled>
-                            <?php $__currentLoopData = $listcurrency; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cur): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <option value="<?php echo e($cur->SW); ?>" <?php echo e($cur->SW === $item->CurrencySW ? 'selected' : ''); ?>><?php echo e($cur->SW); ?></option>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
-                               value="<?php echo e($item->Price); ?>" oninput="recalcTotal(this)"
-                               readonly>
-                    </td>
-                    <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
-                               readonly value="<?php echo e(number_format($item->Total, 2, '.', '')); ?>">
-                    </td>
-                    <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
-                        <td class="td-l">
-                            <input class="tbl-inp item-supplier" value="<?php echo e($item->Supplier); ?>" readonly>
-                        </td>
-                    <?php endif; ?>
-                    
-                    <td class="td-l">
-                        <input class="tbl-inp item-note" value="<?php echo e($item->Note ?? ''); ?>"
-                               <?php echo e($mode === 'sent' ? 'readonly' : ''); ?> placeholder="<?php echo e(__('labels.ph_optional')); ?>">
-                    </td>
-                    <td>
-                        <?php if($mode !== 'sent'): ?>
-                        <button type="button" class="btn-del-row" onclick="removeItemRow(this)">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-            </tbody>
-        </table>
+        <span class="po-type-count" id="poCount<?php echo e($tk); ?>"><?php echo e(count($rowsForType)); ?></span>
     </div>
-    <div class="po-empty-items" id="poEmptyItems" style="<?php echo e($countItems > 0 ? 'display:none;' : ''); ?>">
-        <i class="fa-solid fa-box-open"></i>
-        <?php echo e(__('messages.no_items_found')); ?> <strong><?php echo e(__('labels.click_get_items_to_add')); ?></strong>
+    <div class="po-tbl-outer">
+        <div class="po-tbl-scroll">
+            <table class="po-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:36px"><?php echo e(__('labels.no')); ?></th>
+                        <th style="width:88px"><?php echo e(__('labels.ref_quo')); ?></th>
+                        <th style="width:54px"><?php echo e(__('labels.photo_pi')); ?></th>
+                        <th style="width:64px"><?php echo e(__('labels.photo_supplier')); ?></th>
+                        <th class="th-l" style="min-width:120px"><?php echo e(__('labels.product')); ?></th>
+                        <th class="th-l" style="min-width:110px"><?php echo e(__('labels.chinese')); ?></th>
+                        <th style="min-width:65px"><?php echo e(__('labels.qty')); ?></th>
+                        <th style="min-width:65px"><?php echo e(__('labels.uom')); ?></th>
+                        <th style="min-width:72px"><?php echo e(__('labels.currency')); ?></th>
+                        <th style="min-width:85px"><?php echo e(__('labels.price')); ?></th>
+                        <th style="min-width:85px"><?php echo e(__('labels.total')); ?></th>
+                        <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                            <th class="th-l" style="min-width:220px"><?php echo e(__('labels.supplier')); ?></th>
+                        <?php endif; ?>
+                        <th class="th-l" style="min-width:100px"><?php echo e(__('labels.note')); ?></th>
+                        <th style="width:44px"></th>
+                    </tr>
+                </thead>
+                <tbody id="poItemsBody<?php echo e($tk); ?>">
+                    <?php $__currentLoopData = $rowsForType; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <?php echo $__env->make('Buying.PurchaseOrder._item_row', ['item' => $item, 'i' => $loop->iteration, 'poType' => $tk], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </tbody>
+            </table>
+        </div>
     </div>
+</div>
+<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+<div class="po-empty-items" id="poEmptyItems" style="<?php echo e($countItems > 0 ? 'display:none;' : ''); ?>">
+    <i class="fa-solid fa-box-open"></i>
+    <?php echo e(__('messages.no_items_found')); ?> <strong><?php echo e(__('labels.click_get_items_to_add')); ?></strong>
 </div>
 
 
@@ -571,6 +536,7 @@
     // form di-load via AJAX, dan const/let akan error "already declared".
     var ID_PO     = <?php echo e($Header->idPO ?? 'null'); ?>;
     var INIT_MODE = '<?php echo e($mode); ?>';
+    var PO_TYPE   = '<?php echo e($Header->Type ?? ''); ?>';   // 'Y'/'N' untuk PO existing (bertipe tunggal)
     var currentMode = INIT_MODE;
 
     // master data untuk render baris item baru
@@ -596,16 +562,26 @@
 
     // ── Renumber baris + update counter ───────────────────────────
     function renumberRows() {
-        const rows = document.querySelectorAll('#poItemsBody tr');
-        rows.forEach((tr, i) => {
-            tr.dataset.ordinal = i + 1;
-            const badge = tr.querySelector('.item-no-badge');
-            if (badge) badge.textContent = i + 1;
+        let total = 0;
+        ['Y','N'].forEach(tk => {
+            const body = document.getElementById('poItemsBody' + tk);
+            if (!body) return;
+            const rows = body.querySelectorAll('tr');
+            rows.forEach((tr, i) => {
+                tr.dataset.ordinal = i + 1;
+                const badge = tr.querySelector('.item-no-badge');
+                if (badge) badge.textContent = i + 1;
+            });
+            const cnt = rows.length;
+            total += cnt;
+            const countEl = document.getElementById('poCount' + tk);
+            if (countEl) countEl.textContent = cnt;
+            const section = document.getElementById('poSection' + tk);
+            if (section) section.style.display = cnt > 0 ? '' : 'none';
         });
-        const cnt = rows.length;
-        document.getElementById('itemCountLabel').textContent  = cnt;
-        document.getElementById('itemCountFooter').textContent = cnt;
-        document.getElementById('poEmptyItems').style.display  = cnt > 0 ? 'none' : '';
+        document.getElementById('itemCountLabel').textContent  = total;
+        document.getElementById('itemCountFooter').textContent = total;
+        document.getElementById('poEmptyItems').style.display  = total > 0 ? 'none' : '';
     }
 
     // ── Hapus baris item ──────────────────────────────────────────
@@ -622,7 +598,7 @@
     }
     function existingLinkKeys() {
         const keys = new Set();
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             keys.add(linkKey(tr.dataset.linkId, tr.dataset.linkOrd));
         });
         return keys;
@@ -660,15 +636,16 @@
     }
 
     // ── Tambah baris item ke tabel PO ─────────────────────────────
-    function appendItemRow(it) {
-        const disabled = 'disabled';
-        const ro       = 'readonly';
-        // const disabled = currentMode === 'sent' ? 'disabled' : '';
-        // const ro       = currentMode === 'sent' ? 'readonly' : '';
-        const total    = (parseFloat(it.Qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
+    // type: 'Y' (Internal) / 'N' (Eksternal); qty: porsi sisa tipe tsb.
+    function appendItemRow(it, type, qty) {
+        const disabled = 'disabled';                                       // uom & currency: ikut quotation
+        const ro       = 'readonly';                                       // price & supplier: kunci
+        const roQty    = 'readonly';                                       // qty: TIDAK boleh diubah (ikut pecahan alokasi)
+        const total    = (parseFloat(qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot;
         tr.dataset.linkOrd = it.OrdQuot;
+        tr.dataset.type    = type;
         let supplierRow = '';
 
         if (["Superuser", "Supplier"].includes(window.userLevel)) {
@@ -685,7 +662,7 @@
             <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
             <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
             <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-                       value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
+                       value="${qty}" oninput="recalcTotal(this)" ${roQty}></td>
             <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
             <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
             <td><input type="number" style="text-align:right" class="tbl-inp item-price"
@@ -698,28 +675,8 @@
             <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
                     <i class="fa-solid fa-trash"></i></button></td>
         `;
-        // tr.innerHTML = `
-        //     <td><span class="item-no-badge">0</span></td>
-        //     <td><span class="quo-tag">QUO #${it.IDQuot}-${it.OrdQuot}</span></td>
-        //     <td>${photoCellPI(it.PhotoPI)}</td>
-        //     <td>${photoCellSupplier(it.PhotoSupplier)}</td>
-        //     <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
-        //     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-        //     <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
-        //                value="${it.Qty}" oninput="recalcTotal(this)" ${ro}></td>
-        //     <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
-        //     <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-price"
-        //                value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
-        //                readonly value="${total}"></td>
-        //     <td class="td-l"><input class="tbl-inp item-supplier" value="${escAttr(it.Supplier)}" ${ro}></td>
-        //     <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
-        //                placeholder="Optional..."></td>
-        //     <td><button type="button" class="btn-del-row" onclick="removeItemRow(this)">
-        //             <i class="fa-solid fa-trash"></i></button></td>
-        // `;
-        document.getElementById('poItemsBody').appendChild(tr);
+        const body = document.getElementById('poItemsBody' + type);
+        if (body) body.appendChild(tr);
     }
 
     function escAttr(s) {
@@ -794,6 +751,15 @@
                 `;
             }
 
+            // Rincian alokasi Internal/Eksternal (sisa yang bisa ditarik).
+            const qi = parseFloat(it.QtyInternal || 0);
+            const qe = parseFloat(it.QtyExternal || 0);
+            let splitHtml = '<div style="font-size:.62rem;margin-top:2px;white-space:nowrap;">';
+            if (qi > 0) splitHtml += `<span style="color:#2c4bd6;"><?php echo e(__('labels.internal')); ?>: ${qi}</span>`;
+            if (qi > 0 && qe > 0) splitHtml += ' · ';
+            if (qe > 0) splitHtml += `<span style="color:#c76e00;"><?php echo e(__('labels.external')); ?>: ${qe}</span>`;
+            splitHtml += '</div>';
+
             tr.innerHTML = `
                 <td style="text-align:center;">
                     <input type="checkbox" class="gi-chk gi-row-chk"
@@ -803,7 +769,7 @@
                     <span style="font-size:.66rem;color:#a8aaae;"><?php echo e(__('labels.item')); ?> ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
-                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
+                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}${splitHtml}</td>
                 <td>${escAttr(it.UnitSW)}</td>
                 <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
                 ${supplierRowModal}
@@ -837,7 +803,13 @@
         picked.forEach(key => {
             if (already.has(key)) return;
             const it = giItems.find(x => linkKey(x.IDQuot, x.OrdQuot) === key);
-            if (it) { appendItemRow(it); added++; }
+            if (!it) return;
+            // Pecah jadi baris Internal &/atau Eksternal sesuai sisa alokasi.
+            // Saat mengedit PO existing (bertipe tunggal), hanya tarik tipe yang sama.
+            const qi = parseFloat(it.QtyInternal || 0);
+            const qe = parseFloat(it.QtyExternal || 0);
+            if ((!ID_PO || PO_TYPE === 'Y') && qi > 0) { appendItemRow(it, 'Y', qi); added++; }
+            if ((!ID_PO || PO_TYPE === 'N') && qe > 0) { appendItemRow(it, 'N', qe); added++; }
         });
         renumberRows();
 
@@ -868,9 +840,10 @@
     // ── Kumpulkan items dari DOM ──────────────────────────────────
     function collectItems() {
         const rows = [];
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             rows.push({
                 ordinal         : parseInt(tr.dataset.ordinal),
+                type            : tr.dataset.type ?? 'Y',
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
                 qty             : parseFloat(tr.querySelector('.item-qty')?.value    ?? 0),
@@ -889,7 +862,7 @@
     // ── Currency header -> sinkron ke semua baris ─────────────────
     $('#currency').on('change', function () {
         const currency = $(this).find('option:selected').text();
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        document.querySelectorAll('#poItemsBodyY tr, #poItemsBodyN tr').forEach(tr => {
             const sel = tr.querySelector('.item-currency');
             if (sel) $(sel).val(currency);
         });
@@ -919,10 +892,10 @@
                 if (el.tagName === 'SELECT') el.disabled = disabled;
                 else el.readOnly = disabled;
             });
-        document.querySelectorAll('.item-qty,.item-price,.item-supplier,.item-note')
+        // Hanya note yang editable. Qty terkunci (ikut pecahan alokasi Internal/Eksternal);
+        // price, uom, currency, supplier juga terkunci (ikut quotation).
+        document.querySelectorAll('.item-note')
             .forEach(el => { el.disabled = disabled; el.readOnly = disabled; });
-        document.querySelectorAll('.item-uom,.item-currency')
-            .forEach(el => el.disabled = disabled);
         document.querySelectorAll('.btn-del-row')
             .forEach(el => el.style.display = disabled ? 'none' : '');
     }
@@ -932,6 +905,7 @@
         currentMode = 'edit';
         setFormDisabled(false);
         document.getElementById('btnEdit')?.classList.add('d-none');
+        document.getElementById('btnSendAcc')?.classList.add('d-none');
         document.getElementById('btnSubmit')?.classList.add('d-none');
         document.getElementById('btnCancelEdit')?.classList.remove('d-none');
         document.getElementById('btnUpdate')?.classList.remove('d-none');
@@ -947,7 +921,7 @@
     }
 
     // initial disable + sembunyikan tombol Get Items kalau bukan create/edit
-    if (currentMode === 'view' || currentMode === 'sent') {
+    if (['view','sent'].includes(currentMode)) {
         setFormDisabled(true);
         document.getElementById('btnGetItems')?.classList.add('d-none');
     }
@@ -1042,7 +1016,15 @@
                 bootstrap.Modal.getInstance(document.getElementById('poModal'))?.hide();
                 if (res.success) {
                     Swal.fire({ icon:'success', title:lang.success, text: res.message })
-                        .then(() => { klikProses(res.data.idPO); });
+                        .then(() => {
+                            // Fan-out: bila terbentuk >1 PO (Internal & Eksternal), muat ulang
+                            // daftar agar keduanya terlihat. Selain itu buka PO-nya.
+                            if (res.data.idPOs && res.data.idPOs.length > 1) {
+                                location.reload();
+                            } else {
+                                klikProses(res.data.idPO);
+                            }
+                        });
                 } else {
                     Swal.fire({ icon:'error', title:lang.failed, text: res.message });
                 }

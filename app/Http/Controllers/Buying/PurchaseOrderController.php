@@ -18,8 +18,9 @@ class PurchaseOrderController extends Controller
 
     // ── Index: daftar PO yang sudah dibuat ─────────────────────
     public function index(){
-        $level    = strtolower(session('LevelUser') ?? '');
-        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'PO');
+        $level      = strtolower(session('LevelUser') ?? '');
+        $viewOnly   = \App\Helpers\ModuleAccess::isViewOnly($level, 'PO');
+        $isApprover = \App\Helpers\ModuleAccess::isApprover($level, 'PO');
         if ($viewOnly && !request()->has('open')) {
             return redirect('/');
         }
@@ -44,11 +45,15 @@ class PurchaseOrderController extends Controller
                 PO.ID DESC
         ");
 
-        return view('Buying.PurchaseOrder.index', compact('dataPO', 'viewOnly'));
+        return view('Buying.PurchaseOrder.index', compact('dataPO', 'viewOnly', 'isApprover'));
     }
 
     // ── Form create PO kosong ──────────────────────────────────
     public function create(){
+        // Approver akunting hanya boleh approve, tidak boleh membuat PO.
+        if (\App\Helpers\ModuleAccess::isApprover(strtolower(session('LevelUser') ?? ''), 'PO')) {
+            return response()->json($this->SetReturn(false, __('messages.no_permission'), null, null), 403);
+        }
         $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency    = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = FacadesDB::select("SELECT ID, DescriptionEN FROM paymenttermm");
@@ -64,6 +69,8 @@ class PurchaseOrderController extends Controller
             'PaymentTerm'  => '',
             'Remarks'      => '',
             'StatusPO'     => null,
+            'Type'         => '',
+            'ApprovedBy'   => '',
             'UserName'     => session('UserEntry'),
         ];
 
@@ -71,10 +78,12 @@ class PurchaseOrderController extends Controller
         $countItems = 0;
         $mode       = 'create';
 
-        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
-        $returnHTML = view('Buying.PurchaseOrder.show', compact(
+        $viewOnly    = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
+        $isApprover  = \App\Helpers\ModuleAccess::isApprover(strtolower(session('LevelUser') ?? ''), 'PO');
+        $canApprove  = \App\Helpers\ModuleAccess::canApprove(strtolower(session('LevelUser') ?? ''), 'PO');
+        $returnHTML  = view('Buying.PurchaseOrder.show', compact(
             'Header', 'items', 'listuom', 'listcurrency',
-            'countItems', 'mode', 'listpaymentterm', 'viewOnly'
+            'countItems', 'mode', 'listpaymentterm', 'viewOnly', 'isApprover', 'canApprove'
         ))->render();
 
         return response()->json(
@@ -102,6 +111,8 @@ class PurchaseOrderController extends Controller
                 IFNULL(PO.ExchangeRate, '')                             ExchangeRate,
                 IFNULL(PO.Remarks, '')                                  Remarks,
                 PO.Status                                               StatusPO,
+                IFNULL(PO.Type, '')                                     Type,
+                IFNULL(PO.ApprovedBy, '')                               ApprovedBy,
                 PO.UserName,
                 DATE_FORMAT(PO.EntryDate, '%d %M %Y')                   EntryDate
             FROM purchaseorder PO
@@ -118,11 +129,12 @@ class PurchaseOrderController extends Controller
         //     default => 'view',
         // };
 
+        // Alur PO tanpa approval: create -> Draft (view) -> Sent.
         $mode = match (true) {
-            empty($Header->StatusPO) => 'create',
+            empty($Header->StatusPO)      => 'create',
             $Header->StatusPO === 'Draft' => 'view',
-            default => 'sent',
-        };        
+            default                       => 'sent',
+        };
 
         $items = FacadesDB::select("
             SELECT
@@ -159,10 +171,12 @@ class PurchaseOrderController extends Controller
 
         $countItems = count($items);
 
-        $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
-        $returnHTML = view('Buying.PurchaseOrder.show', compact(
+        $viewOnly    = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PO');
+        $isApprover  = \App\Helpers\ModuleAccess::isApprover(strtolower(session('LevelUser') ?? ''), 'PO');
+        $canApprove  = \App\Helpers\ModuleAccess::canApprove(strtolower(session('LevelUser') ?? ''), 'PO');
+        $returnHTML  = view('Buying.PurchaseOrder.show', compact(
             'Header', 'items', 'listuom', 'listcurrency',
-            'countItems', 'mode', 'listpaymentterm', 'viewOnly'
+            'countItems', 'mode', 'listpaymentterm', 'viewOnly', 'isApprover', 'canApprove'
         ))->render();
 
         return response()->json(
@@ -178,6 +192,9 @@ class PurchaseOrderController extends Controller
         // bila barisnya dihapus dari layar. Saat create -> 0 (tidak ada).
         $currentPO = (int) ($request->get('current_po') ?: 0);
  
+        // Sumber Get Items = hasil ALOKASI AKUNTING (quotationallocation) yang sudah
+        // Submitted. Tiap item quotation membawa porsi Internal (Y) & Eksternal (N).
+        // Sisa per tipe = alokasi tipe itu - qty yang sudah dipesan PO lain tipe sama.
         $rows = FacadesDB::select("
             SELECT
                 QI.IDM                                          IDQuot,
@@ -186,9 +203,7 @@ class PurchaseOrderController extends Controller
                 CONCAT('QUO/', PI.SWYear, '/', LPAD(PI.SWMonth,2,'0'), '/', LPAD(PI.SWOrdinal,3,'0')) CodeQuo,
                 QI.Product,
                 QI.ProductChinese,
-                QI.Qty,
                 QI.Price,
-                (QI.Qty * QI.Price)                             Total,
                 QI.Supplier,
                 QI.Note,
                 QI.LinkID,
@@ -199,19 +214,20 @@ class PurchaseOrderController extends Controller
                 UC.SW                                           CurrencySW,
                 PII.Photo                                       PhotoPI,
                 SOD.Photo                                       PhotoSupplier,
-                /*
-                 * Jumlah PO LAIN (selain PO yang sedang diedit) yang memakai
-                 * quotation item ini. >0 = sudah dipakai PO lain -> jangan tampil.
-                 */
-                (
-                    SELECT COUNT(*)
-                    FROM purchaseorderitem POX
-                    JOIN purchaseorder POH ON POX.IDM = POH.ID
-                    WHERE POX.LinkID  = QI.IDM
-                      AND POX.LinkOrd = QI.Ordinal
-                      AND POH.ID <> ?
-                      AND (POH.Active IS NULL OR POH.Active <> 'X')
-                )                                               UsedByOther
+                /* Alokasi akunting (Submitted) per tipe */
+                IFNULL((SELECT A.Qty FROM quotationallocation A
+                        WHERE A.QuotID=QI.IDM AND A.QuotOrd=QI.Ordinal AND A.Type='Y' AND A.Status='Submitted'),0) AllocInternal,
+                IFNULL((SELECT A.Qty FROM quotationallocation A
+                        WHERE A.QuotID=QI.IDM AND A.QuotOrd=QI.Ordinal AND A.Type='N' AND A.Status='Submitted'),0) AllocExternal,
+                /* Sudah dipesan PO LAIN (selain PO yang sedang diedit) per tipe */
+                (SELECT IFNULL(SUM(POX.Qty),0) FROM purchaseorderitem POX
+                    JOIN purchaseorder POH ON POX.IDM=POH.ID
+                    WHERE POX.LinkID=QI.IDM AND POX.LinkOrd=QI.Ordinal AND POH.Type='Y'
+                      AND POH.ID<>? AND (POH.Active IS NULL OR POH.Active<>'X')) OrderedInternal,
+                (SELECT IFNULL(SUM(POX.Qty),0) FROM purchaseorderitem POX
+                    JOIN purchaseorder POH ON POX.IDM=POH.ID
+                    WHERE POX.LinkID=QI.IDM AND POX.LinkOrd=QI.Ordinal AND POH.Type='N'
+                      AND POH.ID<>? AND (POH.Active IS NULL OR POH.Active<>'X')) OrderedExternal
             FROM
                 quotationitem QI
                 JOIN quotation Q                      ON QI.IDM = Q.ID
@@ -224,10 +240,12 @@ class PurchaseOrderController extends Controller
                 LEFT JOIN purchaseinquiryitem PII     ON SOI.LinkID = PII.IDM AND SOI.LinkOrd = PII.Ordinal
             WHERE
                 Q.Active = 'P'
+                AND EXISTS (SELECT 1 FROM quotationallocation A
+                            WHERE A.QuotID=QI.IDM AND A.QuotOrd=QI.Ordinal AND A.Status='Submitted')
             ORDER BY
                 QI.IDM DESC, QI.Ordinal
-        ", [$currentPO]);
- 
+        ", [$currentPO, $currentPO]);
+
         // Mode debug: kembalikan semua baris apa adanya untuk diperiksa
         if ($debug) {
             return response()->json($this->SetReturn(true, 'DEBUG', [
@@ -236,15 +254,19 @@ class PurchaseOrderController extends Controller
                 'rows'       => $rows,
             ], null));
         }
- 
-        // Tampilkan item yang belum dipakai PO lain (UsedByOther = 0).
-        // Item milik PO yang sedang diedit ikut terkirim; frontend yang
-        // menyembunyikannya bila barisnya masih ada di tabel.
+
+        // Sisa per tipe = alokasi - dipesan PO lain. Tampilkan item selama masih ada
+        // sisa di salah satu tipe. QtyInternal/QtyExternal = sisa yang boleh ditarik.
         $result = [];
         foreach ($rows as $r) {
-            if ((int) $r->UsedByOther > 0) {
+            $remInt = (float) $r->AllocInternal - (float) $r->OrderedInternal;
+            $remExt = (float) $r->AllocExternal - (float) $r->OrderedExternal;
+            if ($remInt <= 0 && $remExt <= 0) {
                 continue;
             }
+            $r->QtyInternal = max(0, $remInt);
+            $r->QtyExternal = max(0, $remExt);
+            $r->Qty         = $r->QtyInternal + $r->QtyExternal;  // total sisa (info)
             if ($q !== '') {
                 $hay = strtolower($r->Product . ' ' . $r->ProductChinese . ' ' .
                                   $r->Supplier . ' ' . $r->CodeQuo . ' ' . $r->RefNo);
@@ -254,12 +276,17 @@ class PurchaseOrderController extends Controller
             }
             $result[] = $r;
         }
- 
+
         return response()->json($this->SetReturn(true, __('messages.success'), ['items' => $result], null));
     }
 
     // ── Save: simpan / update draft ────────────────────────────
     public function store(Request $request){
+        // Approver akunting hanya boleh approve, tidak boleh membuat/mengubah PO.
+        if (\App\Helpers\ModuleAccess::isApprover(strtolower(session('LevelUser') ?? ''), 'PO')) {
+            return response()->json($this->SetReturn(false, __('messages.no_permission'), null, null), 403);
+        }
+
         $payload = $request->json()->all();
         $idPO    = $payload['id_po'] ?? null;
 
@@ -292,127 +319,133 @@ class PurchaseOrderController extends Controller
             );
         }
 
+        // Kelompokkan item per Type (Y=Internal, N=Eksternal). Default Y bila tak ada.
+        $groups = ['Y' => [], 'N' => []];
+        foreach ($payload['items'] as $item) {
+            $t = ($item['type'] ?? 'Y');
+            if (!in_array($t, ['Y', 'N'], true)) $t = 'Y';
+            $groups[$t][] = $item;
+        }
+
         DB::beginTransaction();
         try {
-            // Validasi: item tidak boleh sudah dipakai PO lain
-            foreach ($payload['items'] as $item) {
-                $linkId  = (int) $item['link_id'];
-                $linkOrd = (int) $item['link_ord'];
-                if (!$linkId) {
-                    continue;
+            // Validasi partial PER TIPE: total qty payload per (tipe,item quotation)
+            // tidak boleh melebihi SISA = alokasi tipe itu - dipesan PO lain tipe sama.
+            foreach ($groups as $type => $gitems) {
+                if (empty($gitems)) continue;
+
+                $qtyByLine = [];   // key "linkId-linkOrd" => qty total
+                foreach ($gitems as $item) {
+                    $linkId  = (int) $item['link_id'];
+                    $linkOrd = (int) $item['link_ord'];
+                    if (!$linkId) continue;
+                    $key = $linkId . '-' . $linkOrd;
+                    if (!isset($qtyByLine[$key])) {
+                        $qtyByLine[$key] = ['product' => $item['product'], 'qty' => 0.0, 'linkId' => $linkId, 'linkOrd' => $linkOrd];
+                    }
+                    $qtyByLine[$key]['qty'] += (float) $item['qty'];
                 }
 
-                $used = DB::table('purchaseorderitem')
-                    ->where('LinkID', $linkId)
-                    ->where('LinkOrd', $linkOrd)
-                    ->when($idPO, fn ($qb) => $qb->where('IDM', '<>', $idPO))
-                    ->exists();
-                if ($used) {
-                    DB::rollBack();
-                    return response()->json($this->SetReturn(
-                        false,
-                        __('messages.item_used_other_po', ['item' => $item['product']]),
-                        null, null
-                    ), 422);
+                foreach ($qtyByLine as $line) {
+                    $allocQty = (float) DB::table('quotationallocation')
+                        ->where('QuotID', $line['linkId'])
+                        ->where('QuotOrd', $line['linkOrd'])
+                        ->where('Type', $type)
+                        ->where('Status', 'Submitted')
+                        ->value('Qty');
+
+                    $orderedOther = (float) DB::table('purchaseorderitem as POX')
+                        ->join('purchaseorder as POH', 'POX.IDM', '=', 'POH.ID')
+                        ->where('POX.LinkID', $line['linkId'])
+                        ->where('POX.LinkOrd', $line['linkOrd'])
+                        ->where('POH.Type', $type)
+                        ->when($idPO, fn ($qb) => $qb->where('POH.ID', '<>', $idPO))
+                        ->where(fn ($qb) => $qb->whereNull('POH.Active')->orWhere('POH.Active', '<>', 'X'))
+                        ->sum('POX.Qty');
+
+                    $remaining = $allocQty - $orderedOther;
+                    if ($line['qty'] > $remaining + 0.00001) {
+                        DB::rollBack();
+                        return response()->json($this->SetReturn(
+                            false,
+                            __('messages.item_qty_exceeds_remaining', [
+                                'item'      => $line['product'],
+                                'remaining' => rtrim(rtrim(number_format($remaining, 2, '.', ''), '0'), '.'),
+                            ]),
+                            null, null
+                        ), 422);
+                    }
                 }
             }
 
+            $header = [
+                'TransDate'    => $payload['trans_date'],
+                'DeliveryDate' => $payload['delivery_date'],
+                'Currency'     => $payload['currency'],
+                'ExchangeRate' => $payload['exchangerate'] ?: null,
+                'Supplier'     => $payload['supplier'],
+                'PaymentTerm'  => $payload['payment_terms'],
+                'Remarks'      => $payload['remarks'],
+            ];
+
+            $createdIds = [];
+
             if ($idPO) {
+                // ── UPDATE: PO existing bertipe tunggal. Tulis ulang itemnya. ──
                 $existing = DB::table('purchaseorder')->where('ID', $idPO)->first();
                 if (!$existing) {
                     DB::rollBack();
-                    return response()->json(
-                        $this->SetReturn(false, __('messages.po_not_found'), null, null), 404
-                    );
+                    return response()->json($this->SetReturn(false, __('messages.po_not_found'), null, null), 404);
                 }
-                if ($existing->Status === 'Sent') {
+                // Hanya Draft yang boleh diubah (Sent terkunci).
+                if ($existing->Status !== 'Draft') {
                     DB::rollBack();
-                    return response()->json(
-                        $this->SetReturn(false, __('messages.po_sent_cannot_modify'), null, null), 422
-                    );
+                    return response()->json($this->SetReturn(false, __('messages.po_sent_cannot_modify'), null, null), 422);
                 }
-                DB::table('purchaseorder')->where('ID', $idPO)->update([
-                    'TransDate'    => $payload['trans_date'],
-                    'DeliveryDate' => $payload['delivery_date'],
-                    'Currency'     => $payload['currency'],
-                    'ExchangeRate' => $payload['exchangerate'] ?: null,
-                    'Supplier'     => $payload['supplier'],
-                    'PaymentTerm'  => $payload['payment_terms'],
-                    'Remarks'      => $payload['remarks'],
-                ]);
+                DB::table('purchaseorder')->where('ID', $idPO)->update($header);
                 DB::table('purchaseorderitem')->where('IDM', $idPO)->delete();
+
+                // PO existing bertipe tunggal: hanya item bertipe sama yang ditulis
+                // (pengaman bila ada baris tipe lain ikut terkirim).
+                $poType = $existing->Type ?: 'Y';
+                $sameType = array_values(array_filter($payload['items'],
+                    fn ($it) => ($it['type'] ?? 'Y') === $poType));
+                $this->insertPoItems($idPO, $sameType);
+                StatusTracker::onSave('PO', $idPO);
+                $createdIds[] = $idPO;
+                $msg = __('messages.po_updated');
             } else {
-                $GenerateSW = DB::selectOne("
-                    SELECT
-                        CASE WHEN MAX(SWOrdinal) IS NULL THEN 1 ELSE MAX(SWOrdinal) + 1 END AS SWOrdinal
-                    FROM purchaseorder
-                    WHERE MONTH(TransDate) = MONTH(CURDATE())
-                      AND YEAR(TransDate)  = YEAR(CURDATE())
-                ");
-                $SWOrdinal = $GenerateSW->SWOrdinal;
-                $SW = 'POIP-' . date('Y') . '/' . str_pad(date('m'), 2, '0', STR_PAD_LEFT)
-                    . '/' . str_pad($SWOrdinal, 3, '0', STR_PAD_LEFT);
-                
+                // ── CREATE: fan-out 1–2 PO per tipe yang qty-nya ada. ──
+                foreach (['Y', 'N'] as $type) {
+                    if (empty($groups[$type])) continue;
 
-                $idPO = DB::table('purchaseorder')->insertGetId([
-                    'UserName'     => session('UserEntry'),
-                    'Remarks'      => $payload['remarks'],
-                    'SW'           => $SW,
-                    'TransDate'    => $payload['trans_date'],
-                    'DeliveryDate' => $payload['delivery_date'],
-                    'Currency'     => $payload['currency'],
-                    'ExchangeRate' => $payload['exchangerate'] ?: null,
-                    'Supplier'     => $payload['supplier'],
-                    'PaymentTerm'  => $payload['payment_terms'],
-                    'SWOrdinal'    => $SWOrdinal,
-                    'Active'       => 'A',
-                    'Status'       => 'Draft',
-                ]);
-                $existing = null;
+                    [$SW, $SWOrdinal] = $this->genPoNumber($type, $payload['trans_date']);
+                    $newId = DB::table('purchaseorder')->insertGetId(array_merge($header, [
+                        'UserName'  => session('UserEntry'),
+                        'SW'        => $SW,
+                        'SWOrdinal' => $SWOrdinal,
+                        'Type'      => $type,
+                        'Active'    => 'A',
+                        'Status'    => 'Draft',
+                    ]));
+
+                    $this->insertPoItems($newId, $groups[$type]);
+                    StatusTracker::onSave('PO', $newId);
+                    $createdIds[] = $newId;
+                }
+
+                if (empty($createdIds)) {
+                    DB::rollBack();
+                    return response()->json($this->SetReturn(false, __('messages.at_least_one_item'), null, null), 422);
+                }
+                $msg = __('messages.po_draft_saved');
             }
-
-            // Insert items
-            foreach (array_values($payload['items']) as $i => $item) {
-                $idUnit     = DB::table('unit')->where('SW', $item['uom'])->value('ID');
-                $idCurrency = DB::table('unit')->where('SW', $item['currency'])->value('ID');
-                $qty        = (float) $item['qty'];
-                $price      = (float) $item['price'];
-
-                DB::table('purchaseorderitem')->insert([
-                    'IDM'            => $idPO,
-                    'Ordinal'        => $i + 1,
-                    'Product'        => $item['product'],
-                    'ProductChinese' => $item['product_chinese'],
-                    'Qty'            => $qty,
-                    'Unit'           => $idUnit,
-                    'Price'          => $price,
-                    'Currency'       => $idCurrency,
-                    'Total'          => $qty * $price,
-                    'Supplier'       => $item['supplier'],
-                    'Note'           => $item['note'] ?? null,
-                    'LinkID'         => $item['link_id'],
-                    'LinkOrd'        => $item['link_ord'],
-                ]);
-            }
-
-            
-            // Tandai quotation sumber sebagai sudah jadi PO (status)
-            $quoIds = collect($payload['items'])
-                ->pluck('link_id')->filter()->unique()->values()->all();
-            if (!empty($quoIds)) {
-                $refNos = DB::table('quotation')->whereIn('ID', $quoIds)
-                    ->pluck('RefNo')->filter()->unique()->all();
-                // if (!empty($refNos)) {
-                //     DB::table('purchaseinquiry')->whereIn('SW', $refNos)
-                //         ->update(['Status' => 'PO Created']);
-                // }
-            }
-
-            StatusTracker::onSave('PO', $idPO);
 
             DB::commit();
-            $msg = $existing ? __('messages.po_updated') : __('messages.po_draft_saved');
-            return response()->json($this->SetReturn(true, $msg, ['idPO' => $idPO], null));
+            return response()->json($this->SetReturn(true, $msg, [
+                'idPO'  => $createdIds[0],
+                'idPOs' => $createdIds,
+            ], null));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -420,6 +453,50 @@ class PurchaseOrderController extends Controller
                 $this->SetReturn(false, $e->getMessage(), null, $e->getMessage()), 500
             );
         }
+    }
+
+    // Insert baris item PO (dipakai create fan-out & update).
+    private function insertPoItems($idPO, array $items){
+        foreach (array_values($items) as $i => $item) {
+            $idUnit     = DB::table('unit')->where('SW', $item['uom'])->value('ID');
+            $idCurrency = DB::table('unit')->where('SW', $item['currency'])->value('ID');
+            $qty        = (float) $item['qty'];
+            $price      = (float) $item['price'];
+
+            DB::table('purchaseorderitem')->insert([
+                'IDM'            => $idPO,
+                'Ordinal'        => $i + 1,
+                'Product'        => $item['product'],
+                'ProductChinese' => $item['product_chinese'],
+                'Qty'            => $qty,
+                'Unit'           => $idUnit,
+                'Price'          => $price,
+                'Currency'       => $idCurrency,
+                'Total'          => $qty * $price,
+                'Supplier'       => $item['supplier'],
+                'Note'           => $item['note'] ?? null,
+                'LinkID'         => $item['link_id'],
+                'LinkOrd'        => $item['link_ord'],
+            ]);
+        }
+    }
+
+    // Generate kode PO (SW) + SWOrdinal per Type, per bulan (berbasis TransDate).
+    //   Y (Internal) -> POBP, N (Eksternal) -> POIP.
+    private function genPoNumber($type, $transDate){
+        $prefix = $type === 'Y' ? 'POBP' : 'POIP';
+        $gen = DB::selectOne("
+            SELECT CASE WHEN MAX(SWOrdinal) IS NULL THEN 1 ELSE MAX(SWOrdinal) + 1 END AS SWOrdinal
+            FROM purchaseorder
+            WHERE Type = ?
+              AND MONTH(TransDate) = MONTH(?)
+              AND YEAR(TransDate)  = YEAR(?)
+        ", [$type, $transDate, $transDate]);
+        $SWOrdinal = $gen->SWOrdinal;
+        $SW = $prefix . '-' . date('Y', strtotime($transDate))
+            . '/' . str_pad(date('m', strtotime($transDate)), 2, '0', STR_PAD_LEFT)
+            . '/' . str_pad($SWOrdinal, 3, '0', STR_PAD_LEFT);
+        return [$SW, $SWOrdinal];
     }
 
     // ── Submit: ubah status + kirim email ──────────────────────
@@ -439,6 +516,13 @@ class PurchaseOrderController extends Controller
             if ($po->Status === 'Sent') {
                 return response()->json(
                     $this->SetReturn(false, __('messages.po_already_sent'), null, null), 422
+                );
+            }
+            // Alokasi Internal/Eksternal sudah ditentukan akunting di level Quotation,
+            // jadi PO Draft bisa langsung dikirim ke supplier (tanpa approval PO).
+            if ($po->Status !== 'Draft') {
+                return response()->json(
+                    $this->SetReturn(false, __('messages.po_cannot_send'), null, null), 422
                 );
             }
 
@@ -495,8 +579,7 @@ class PurchaseOrderController extends Controller
     }
 
     // ── Print ──────────────────────────────────────────────────
-    public function print(Request $request)
-    {
+    public function print(Request $request){
         $id_po = $request->id_po;
 
         $Header = FacadesDB::selectOne("

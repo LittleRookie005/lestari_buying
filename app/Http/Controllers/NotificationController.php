@@ -96,10 +96,15 @@ class NotificationController extends Controller
     {
         $module = strtoupper($n->Module);
         $event  = $n->Event ?: 'submitted';
-        $key    = $event === 'received' ? 'SJ_received' : $module;
+        $key    = match (true) {
+            $event === 'received'                      => 'SJ_received',
+            $module === 'PO' && $event === 'approval'  => 'PO_approval',
+            default                                    => $module,
+        };
 
         $meta = self::$meta[$module] ?? ['icon' => 'ti ti-bell', 'color' => 'secondary'];
         if ($event === 'received') $meta = ['icon' => 'ti ti-package-import', 'color' => 'success'];
+        if ($module === 'PO' && $event === 'approval') $meta = ['icon' => 'ti ti-checkup-list', 'color' => 'warning'];
 
         $title   = Lang::has("notif.title.$key") ? __("notif.title.$key") : ($n->DocCode ?? $module);
         $message = Lang::has("notif.message.$key")

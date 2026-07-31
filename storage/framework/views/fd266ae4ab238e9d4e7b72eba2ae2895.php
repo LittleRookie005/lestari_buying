@@ -47,6 +47,9 @@
     .po-action-bar { margin:.5rem 1.25rem 1.25rem;padding:.75rem 1.25rem;background:#fff;border:1px solid #dbdade;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
     .badge-draft { background:#fff0e0;color:#854F0B;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
     .badge-sent  { background:#d4f4e2;color:#1a6b3c;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600; }
+    .gi-type { display:inline-block;padding:1px 7px;border-radius:10px;font-size:.62rem;font-weight:700;vertical-align:middle; }
+    .gi-type-int { background:#e6f7ee;color:#1f9254; }
+    .gi-type-ext { background:#eef2ff;color:#4f46e5; }
     .po-empty-items { text-align:center;padding:2.25rem 1rem;color:#a8aaae;font-size:.82rem; }
     .po-empty-items i { font-size:2rem;display:block;margin-bottom:.5rem; }
 
@@ -259,6 +262,12 @@
             <label><?php echo e(__('labels.entry_by')); ?></label>
             <input readonly value="<?php echo e($Header->UserName ?? session('UserEntry')); ?>">
         </div>
+        <?php if(!empty($Header->Type)): ?>
+        <div class="po-fld">
+            <label><?php echo e(__('labels.approval_type')); ?></label>
+            <input readonly value="<?php echo e($Header->Type === 'Y' ? __('labels.internal') : __('labels.external')); ?>">
+        </div>
+        <?php endif; ?>
     </div>
 
     <div class="po-field-grid-4" style="margin-top:.625rem">
@@ -817,6 +826,22 @@
         return keys;
     }
 
+    // Tipe (Y/N) yang sudah "terkunci" dari item yang sudah ada di invoice.
+    // null = belum ada item bertipe -> masih bebas pilih Internal atau Eksternal.
+    function establishedInvType() {
+        let t = null;
+        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+            if (t === null && (tr.dataset.type === 'Y' || tr.dataset.type === 'N')) t = tr.dataset.type;
+        });
+        // Fallback: invoice yang sedang diedit (baris lama dari server tanpa dataset.type)
+        // pakai Type yang sudah tersimpan di header.
+        if (t === null) {
+            const stored = <?php echo json_encode($Header->Type ?? '', 15, 512) ?>;
+            if (stored === 'Y' || stored === 'N') t = stored;
+        }
+        return t;
+    }
+
     function optionsHtml(list, selected) {
         return list.map(v =>
             `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}</option>`
@@ -841,6 +866,7 @@
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot ?? it.LinkID ?? '';
         tr.dataset.linkOrd = it.OrdQuot ?? it.LinkOrd ?? '';
+        tr.dataset.type    = it.Type ?? '';   // Y=Internal / N=Eksternal (untuk cegah campur)
         // tr.innerHTML = `
         //     <td><span class="item-no-badge">0</span></td>
         //     <td><span class="quo-tag"><?php echo e(__('labels.po')); ?> #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
@@ -976,13 +1002,22 @@
 
         filtered.forEach(it => {
             const key = linkKey(it.IDQuot, it.OrdQuot);
+            const typeBadge = it.Type === 'Y'
+                ? '<span class="gi-type gi-type-int"><?php echo e(__('labels.internal')); ?></span>'
+                : it.Type === 'N'
+                    ? '<span class="gi-type gi-type-ext"><?php echo e(__('labels.external')); ?></span>'
+                    : '';
             const tr = document.createElement('tr');
+            tr.dataset.giType = it.Type ?? '';
             tr.innerHTML = `
                 <td style="text-align:center;">
                     <input type="checkbox" class="gi-chk gi-row-chk"
                         value="${key}" onchange="updateGiCount()">
                 </td>
-                <td><span class="quo-tag">${it.CodePO ?? ('<?php echo e(__('labels.po')); ?> #' + it.IDQuot)}</span><br>
+                <td>
+                    <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">
+                        <span class="quo-tag">${it.CodePO ?? ('<?php echo e(__('labels.po')); ?> #' + it.IDQuot)}</span>${typeBadge}
+                    </span><br>
                     <span style="font-size:.66rem;color:#a8aaae;"><?php echo e(__('labels.item')); ?> ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
@@ -999,6 +1034,13 @@
                 <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
                 <td>${escAttr(it.Supplier)}</td>
             `;
+            // Klik di mana saja pada baris = toggle checkbox (tanpa harus centang kotaknya)
+            tr.style.cursor = 'pointer';
+            tr.addEventListener('click', function(e) {
+                if (e.target.type === 'checkbox') return; // biarkan default kalau klik kotaknya langsung
+                const chk = this.querySelector('.gi-row-chk');
+                if (chk) { chk.checked = !chk.checked; updateGiCount(); }
+            });
             body.appendChild(tr);
         });
         document.getElementById('giCheckAll').checked = false;
@@ -1006,11 +1048,51 @@
     }
 
     function giToggleAll(master) {
-        document.querySelectorAll('.gi-row-chk').forEach(cb => { cb.checked = master.checked; });
+        if (master.checked) {
+            // Saat "pilih semua", batasi hanya satu tipe (yang sudah terkunci, atau tipe
+            // baris pertama yang tersedia) agar tidak mencampur Internal & Eksternal.
+            let active = establishedInvType();
+            const rows = [...document.querySelectorAll('#giBody tr')];
+            if (!active) {
+                for (const tr of rows) {
+                    if (tr.dataset.giType === 'Y' || tr.dataset.giType === 'N') { active = tr.dataset.giType; break; }
+                }
+            }
+            rows.forEach(tr => {
+                const cb = tr.querySelector('.gi-row-chk');
+                if (!cb) return;
+                const t = tr.dataset.giType;
+                cb.checked = !active || !(t === 'Y' || t === 'N') || t === active;
+            });
+        } else {
+            document.querySelectorAll('.gi-row-chk').forEach(cb => { cb.checked = false; });
+        }
         updateGiCount();
     }
 
+    // Kunci tipe: kalau invoice/pilihan sudah punya tipe (Y/N), baris tipe lain di-disable.
+    function applyTypeLock() {
+        let active = establishedInvType();
+        if (!active) {
+            document.querySelectorAll('.gi-row-chk:checked').forEach(cb => {
+                if (active) return;
+                const tr = cb.closest('tr');
+                if (tr && (tr.dataset.giType === 'Y' || tr.dataset.giType === 'N')) active = tr.dataset.giType;
+            });
+        }
+        document.querySelectorAll('#giBody tr').forEach(tr => {
+            const cb = tr.querySelector('.gi-row-chk');
+            if (!cb) return;
+            const t = tr.dataset.giType;
+            const block = active && (t === 'Y' || t === 'N') && t !== active;
+            cb.disabled = block;
+            tr.style.opacity = block ? '0.45' : '';
+            tr.style.pointerEvents = block ? 'none' : '';
+        });
+    }
+
     function updateGiCount() {
+        applyTypeLock();
         const n = document.querySelectorAll('.gi-row-chk:checked').length;
         document.getElementById('giSelCount').textContent = n;
     }
@@ -1021,6 +1103,20 @@
             Swal.fire({ icon:'info', title:'<?php echo e(__('messages.no_items')); ?>', text:'<?php echo e(__('messages.select_at_least_1_item')); ?>' });
             return;
         }
+
+        // ── Cegah campur Internal & Eksternal dalam 1 invoice ──
+        const typeSet = new Set();
+        const est = establishedInvType();
+        if (est) typeSet.add(est);
+        picked.forEach(key => {
+            const it = giItems.find(x => linkKey(x.IDQuot, x.OrdQuot) === key);
+            if (it && (it.Type === 'Y' || it.Type === 'N')) typeSet.add(it.Type);
+        });
+        if (typeSet.size > 1) {
+            Swal.fire({ icon:'warning', title:<?php echo json_encode(__('messages.title_warning'), 15, 512) ?>, text:<?php echo json_encode(__('messages.inv_cannot_mix_type'), 15, 512) ?> });
+            return;
+        }
+
         const already = existingLinkKeys();
         let added = 0;
         picked.forEach(key => {

@@ -225,7 +225,13 @@ return [
     'fully_ordered'     => '已完成采购订单',
     'partial_order'     => '部分采购订单',
     'approved'          => '已批准',
-    'fully_invoiced'    => '已完成发票',                                                                                                                            
+    'waiting_approval'  => '等待审批',
+    'send_to_accounting'=> '提交会计',
+    'approve'           => '批准',
+    'approval_type'     => '类型',
+    'internal'          => '内部',
+    'external'          => '外部',
+    'fully_invoiced'    => '已完成发票',                                                                                                                         
     'partial_invoice'   => '部分发票',                                                                          
     'completed'         => '完全的',
     'fully_delivered'   => '全部交付',
@@ -518,4 +524,12 @@ return [
     'email_failed_label'        => '邮件发送失败',
     'email_not_sent_label'      => '未发送邮件',
     'email_auto_sent_note'      => '系统会自动向每个新添加的分配人发送邮件。',
+
+    // ── 会计分配（内部/外部拆分）──
+    'accounting_allocation'     => '会计分配',
+    'alloc_not_yet'             => '未分配',
+    'take_remaining'            => '将剩余数量填入此类型',
+    'rest'                      => '剩余',
+    'full'                      => '已满',
+    'alloc_hint'                => '输入内部或外部数量 — 另一项会自动填充，使总数始终等于报价数量。所有行都必须"已满"才能提交。',
 ];

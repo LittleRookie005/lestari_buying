@@ -69,7 +69,20 @@
                                 <div><?php echo e(__('labels.purchase_order')); ?></div>
                             </a>
                         </li>
-                    <?php else: ?>                
+                    <?php elseif(in_array(session('LevelUser'), ['Manager Akunting','Admin Akunting 1','Admin Akunting 2','Admin Akunting 3'])): ?>
+                        <li class="menu-item">
+                            <a href="/Buying/AccountingAllocation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-arrows-split-2"></i>
+                                <div><?php echo e(__('labels.accounting_allocation')); ?></div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/PurchaseOrder" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                                <div><?php echo e(__('labels.purchase_order')); ?></div>
+                            </a>
+                        </li>
+                    <?php else: ?>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-message-question"></i>
@@ -99,13 +112,19 @@
                                 <i class="menu-icon tf-icons ti ti-file-invoice"></i>
                                 <div><?php echo e(__('labels.quotation')); ?></div>
                             </a>
-                        </li>    
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/AccountingAllocation" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-arrows-split-2"></i>
+                                <div><?php echo e(__('labels.accounting_allocation')); ?></div>
+                            </a>
+                        </li>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseOrder" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
                                 <div><?php echo e(__('labels.purchase_order')); ?></div>
                             </a>
-                        </li>    
+                        </li>
                         <li class="menu-item">
                             <a href="/Buying/DeliveryNote" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-truck-delivery"></i>

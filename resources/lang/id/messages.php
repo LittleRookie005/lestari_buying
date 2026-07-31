@@ -70,6 +70,8 @@ return [
     'po_updated'            => 'PO berhasil diperbarui.',
     'po_draft_saved'        => 'Draf PO berhasil disimpan.',
     'item_used_other_po'    => 'Item ":item" sudah dipakai di PO lain.',
+    'item_qty_exceeds_remaining' => 'Qty item ":item" melebihi sisa qty quotation (sisa: :remaining).',
+    'inv_cannot_mix_type'   => 'Satu invoice tidak boleh mencampur item PO Internal dan Eksternal. Pisahkan dulu.',
 
     // ─── Invoice ─────────────────────────────────────────────
     'invoice_not_found'     => 'Faktur tidak ditemukan.',
@@ -194,6 +196,16 @@ return [
     'sj_must_be_received'         => 'SJ harus berstatus Diterima. Status saat ini:',
     'po_already_sent'             => 'PO sudah dikirim.',
     'po_sent_cannot_modify'       => 'PO sudah dikirim dan tidak dapat diubah.',
+    'po_approved_cannot_modify'   => 'PO sudah disetujui dan tidak dapat diubah lagi.',
+    'po_not_approved_yet'         => 'PO harus disetujui Akunting terlebih dahulu sebelum bisa dikirim.',
+    'po_sent_to_accounting'       => 'PO telah dikirim ke Akunting untuk persetujuan.',
+    'po_cannot_send_to_accounting'=> 'Hanya PO berstatus Draft yang bisa dikirim ke Akunting.',
+    'po_not_waiting_approval'     => 'PO tidak dalam status menunggu persetujuan.',
+    'po_approved'                 => 'PO telah disetujui.',
+    'approval_type_required'      => 'Silakan pilih Internal / Eksternal terlebih dahulu.',
+    'no_permission'               => 'Anda tidak memiliki akses untuk aksi ini.',
+    'confirm_send_to_accounting'  => 'PO ini akan dikirim ke Akunting untuk disetujui.',
+    'confirm_approve_po'          => 'PO ini akan disetujui.',
     'asset_already_disposed'      => 'Aset sudah dilepas.',
     'all_items_generated'         => 'Semua item sudah digenerate sebagai aset.',
     'confirm_submit_send_email'   => 'Kirim & Kirim Email',
@@ -211,4 +223,17 @@ return [
     'title_warning'             => 'Peringatan',
     'email_already_assigned'    => 'Email ini sudah ditugaskan.',
     'already_assigned_skipped'  => 'Sudah ditugaskan (dilewati)',
+
+    // ── Alokasi Akunting ──
+    'no_data'                       => 'Tidak ada data.',
+    'select_record_to_start'        => 'Pilih salah satu data dari daftar untuk memulai.',
+    'confirm_submit_allocation'     => 'Submit alokasi ini? Setelah disubmit akan terkunci dan siap ditarik ke Purchase Order.',
+    'allocation_saved'              => 'Draft alokasi tersimpan.',
+    'allocation_submitted'          => 'Alokasi berhasil disubmit dan dikunci.',
+    'allocation_already_submitted'  => 'Alokasi ini sudah disubmit dan tidak bisa diubah lagi.',
+    'allocation_negative'           => 'Qty alokasi tidak boleh negatif.',
+    'allocation_exceeds'            => 'Alokasi item :item melebihi qty quotation (maks :max).',
+    'allocation_not_full'           => 'Item :item belum teralokasi penuh (harus total :max).',
+    'allocation_empty'             => 'Tidak ada alokasi untuk disubmit.',
+    'po_cannot_send'                => 'Hanya PO Draft yang bisa dikirim ke supplier.',
 ];

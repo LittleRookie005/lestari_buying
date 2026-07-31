@@ -96,11 +96,14 @@
                    oninput="filterTable()">
         </div>
         <div class="po-toolbar-right">
+            
+            <?php if(!($isApprover ?? false)): ?>
             <button class="btn-po btn-po-primary" id="btnAddPO" onclick="klikAddPO()">
                 <i class="fa-solid fa-plus fa-sm"></i>
                 <?php echo e(__('labels.add_purchase_order')); ?>
 
             </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -136,7 +139,7 @@
 
                         <td style="color:var(--po-muted);font-size:.78rem;"><?php echo e($loop->iteration); ?></td>
                         <td style="text-align:center;">
-                            <span class="po-chip"><?php echo e($q->CodePO); ?></span>
+                            <span class="po-chip"><?php echo e($q->CodePO ?: __('labels.badge_draft')); ?></span>
                         </td>
                         <td style="font-size:.78rem;"><?php echo e($q->TransDate); ?></td>
                         <td>

@@ -70,6 +70,8 @@ return [
     'po_updated'            => 'PO updated successfully.',
     'po_draft_saved'        => 'PO draft saved successfully.',
     'item_used_other_po'    => 'Item ":item" is already used in another PO.',
+    'item_qty_exceeds_remaining' => 'Qty for item ":item" exceeds the remaining quotation qty (remaining: :remaining).',
+    'inv_cannot_mix_type'   => 'One invoice cannot mix Internal and External PO items. Please separate them.',
 
     // ─── Invoice ─────────────────────────────────────────────
     'invoice_not_found'     => 'Invoice not found.',
@@ -194,6 +196,16 @@ return [
     'sj_must_be_received'         => 'SJ must have status Received. Current status:',
     'po_already_sent'             => 'PO has already been sent.',
     'po_sent_cannot_modify'       => 'PO has already been sent and cannot be modified.',
+    'po_approved_cannot_modify'   => 'PO has been approved and can no longer be modified.',
+    'po_not_approved_yet'         => 'PO must be approved by Accounting before it can be sent.',
+    'po_sent_to_accounting'       => 'PO has been sent to Accounting for approval.',
+    'po_cannot_send_to_accounting'=> 'Only Draft PO can be sent to Accounting.',
+    'po_not_waiting_approval'     => 'PO is not awaiting approval.',
+    'po_approved'                 => 'PO has been approved.',
+    'approval_type_required'      => 'Please select Internal / External first.',
+    'no_permission'               => 'You do not have permission for this action.',
+    'confirm_send_to_accounting'  => 'This PO will be sent to Accounting for approval.',
+    'confirm_approve_po'          => 'This PO will be approved.',
     'asset_already_disposed'      => 'Asset has already been disposed.',
     'all_items_generated'         => 'All items have already been generated as assets.',
     'confirm_submit_send_email'   => 'Submit & Send Email',
@@ -211,4 +223,17 @@ return [
     'title_warning'             => 'Warning',
     'email_already_assigned'    => 'This email is already assigned.',
     'already_assigned_skipped'  => 'Already assigned (skipped)',
+
+    // ── Accounting Allocation ──
+    'no_data'                       => 'No data available.',
+    'select_record_to_start'        => 'Select a record from the list to get started.',
+    'confirm_submit_allocation'     => 'Submit this allocation? Once submitted it is locked and becomes available for Purchase Order.',
+    'allocation_saved'              => 'Allocation draft saved.',
+    'allocation_submitted'          => 'Allocation submitted and locked.',
+    'allocation_already_submitted'  => 'This allocation has been submitted and can no longer be changed.',
+    'allocation_negative'           => 'Allocation quantity cannot be negative.',
+    'allocation_exceeds'            => 'Allocation for item :item exceeds the quotation qty (max :max).',
+    'allocation_not_full'           => 'Item :item is not fully allocated (must total :max).',
+    'allocation_empty'             => 'No allocation to submit.',
+    'po_cannot_send'                => 'Only a Draft PO can be sent to the supplier.',
 ];

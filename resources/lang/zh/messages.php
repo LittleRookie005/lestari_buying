@@ -70,6 +70,8 @@ return [
     'po_updated'            => '采购订单更新成功。',
     'po_draft_saved'        => '采购订单草稿保存成功。',
     'item_used_other_po'    => '项目“:item”已在其他采购订单中使用。',
+    'item_qty_exceeds_remaining' => '项目“:item”的数量超过报价单剩余数量（剩余：:remaining）。',
+    'inv_cannot_mix_type'   => '同一张发票不能混合内部和外部采购订单项目，请分开。',
 
     // ─── Invoice ─────────────────────────────────────────────
     'invoice_not_found'     => '发票未找到。',
@@ -194,6 +196,16 @@ return [
     'sj_must_be_received'         => '送货单状态必须为 Received。当前状态：',
     'po_already_sent'             => '采购订单已发送。',
     'po_sent_cannot_modify'       => '采购订单已发送，无法修改。',
+    'po_approved_cannot_modify'   => '采购订单已批准，无法再修改。',
+    'po_not_approved_yet'         => '采购订单需先经会计批准才能发送。',
+    'po_sent_to_accounting'       => '采购订单已提交会计审批。',
+    'po_cannot_send_to_accounting'=> '只有草稿状态的采购订单才能提交会计。',
+    'po_not_waiting_approval'     => '采购订单未处于待审批状态。',
+    'po_approved'                 => '采购订单已批准。',
+    'approval_type_required'      => '请先选择 内部 / 外部。',
+    'no_permission'               => '您没有执行此操作的权限。',
+    'confirm_send_to_accounting'  => '此采购订单将提交会计审批。',
+    'confirm_approve_po'          => '此采购订单将被批准。',
     'asset_already_disposed'      => '资产已处置。',
     'all_items_generated'         => '所有项目均已生成为资产。',
     'confirm_submit_send_email'   => '提交并发送邮件',
@@ -211,4 +223,17 @@ return [
     'title_warning'             => '警告',
     'email_already_assigned'    => '该邮箱已被分配。',
     'already_assigned_skipped'  => '已分配（已跳过）',
+
+    // ── 会计分配 ──
+    'no_data'                       => '暂无数据。',
+    'select_record_to_start'        => '请从列表中选择一条记录开始。',
+    'confirm_submit_allocation'     => '提交此分配？提交后将锁定并可用于采购订单。',
+    'allocation_saved'              => '分配草稿已保存。',
+    'allocation_submitted'          => '分配已提交并锁定。',
+    'allocation_already_submitted'  => '此分配已提交，无法再修改。',
+    'allocation_negative'           => '分配数量不能为负。',
+    'allocation_exceeds'            => '项目 :item 的分配超过报价数量（最大 :max）。',
+    'allocation_not_full'           => '项目 :item 未完全分配（必须合计 :max）。',
+    'allocation_empty'             => '没有可提交的分配。',
+    'po_cannot_send'                => '只有草稿状态的采购订单才能发送给供应商。',
 ];
