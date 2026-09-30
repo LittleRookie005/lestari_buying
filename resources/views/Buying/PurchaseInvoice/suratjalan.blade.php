@@ -560,11 +560,11 @@
                     @endif
                 </td>
                 <td class="c" style="font-size:9px;">{{ $item->UnitSW ?? '' }}</td>
-                <td class="c qty-col qty-ordered">{{ number_format($item->QtyOrdered ?? $item->QtyPO ?? 0, 0) }}</td>
-                <td class="c qty-col qty-shipped">{{ number_format($item->QtyShipped ?? $item->Qty ?? 0, 0) }}</td>
+                <td class="c qty-col qty-ordered">{{ \App\Helpers\NumberParser::fmt($item->QtyOrdered ?? $item->QtyPO ?? 0) }}</td>
+                <td class="c qty-col qty-shipped">{{ \App\Helpers\NumberParser::fmt($item->QtyShipped ?? $item->Qty ?? 0) }}</td>
                 <td class="c qty-col qty-received">
                     @if(($item->QtyReceived ?? 0) > 0)
-                        {{ number_format($item->QtyReceived, 0) }}
+                        {{ \App\Helpers\NumberParser::fmt($item->QtyReceived) }}
                     @else
                         <span style="color:#cbd5e1;">______</span>
                     @endif
@@ -584,15 +584,15 @@
         </div>
         <div class="sum-cell">
             <div class="s-label">Qty Ordered 订购总量</div>
-            <div class="s-val" style="color:#64748b;">{{ number_format($totalOrdered, 0) }}</div>
+            <div class="s-val" style="color:#64748b;">{{ \App\Helpers\NumberParser::fmt($totalOrdered) }}</div>
         </div>
         <div class="sum-cell primary">
             <div class="s-label">Qty Shipped 发货总量</div>
-            <div class="s-val">{{ number_format($totalShipped, 0) }}</div>
+            <div class="s-val">{{ \App\Helpers\NumberParser::fmt($totalShipped) }}</div>
         </div>
         <div class="sum-cell">
             <div class="s-label">Qty Received 收货总量</div>
-            <div class="s-val">{{ $totalReceived > 0 ? number_format($totalReceived, 0) : '—' }}</div>
+            <div class="s-val">{{ $totalReceived > 0 ? \App\Helpers\NumberParser::fmt($totalReceived) : '—' }}</div>
         </div>
     </div>
 

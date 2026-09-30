@@ -122,7 +122,7 @@
                         </td>
 
                         <td style="text-align:right;" data-label="{{ __('labels.total') }}">
-                            <span class="total-val">{{ number_format($q->GrandTotal ?? 0, 2, '.', ',') }}</span>
+                            <span class="total-val">{{ \App\Helpers\NumberParser::fmt($q->GrandTotal ?? 0) }}</span>
                         </td>
 
                         <td style="text-align:center;" data-label="{{ __('labels.status') }}">

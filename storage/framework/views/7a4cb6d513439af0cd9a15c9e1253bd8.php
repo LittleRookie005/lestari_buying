@@ -77,6 +77,16 @@
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button { display: none; }
 
+    /* ── Request Teknisi (checkbox di doc-info) ── */
+    .po-reqtech { display:flex;align-items:center;gap:.55rem;margin-top:.625rem;padding:.5rem .75rem;border:1px dashed #dbdade;border-radius:8px;background:#fbfaff;flex-wrap:wrap; }
+    .po-reqtech input[type=checkbox] { width:16px;height:16px;accent-color:#7367f0;cursor:pointer;flex-shrink:0; }
+    .po-reqtech label { font-size:.8rem;font-weight:700;color:#2c2738;cursor:pointer;margin:0; }
+    .po-reqtech .rt-hint { font-size:.72rem;color:#a8aaae; }
+    .po-reqtech input[type=checkbox]:disabled { cursor:not-allowed; }
+    .rt-badge { display:inline-flex;align-items:center;gap:.35rem;background:#fff4e5;color:#c76e00;border:1px solid #ffd8a8;border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:700; }
+    .rt-link { font-size:.75rem;font-weight:600;color:#7367f0;text-decoration:none; }
+    .rt-link:hover { text-decoration:underline; }
+
     /* ── Assign To (gaya ERPNext) — tanpa remove/reopen & tanpa assign-by ── */
     .assign-bar { display: flex; align-items: center; gap: .4rem; padding: 0 .25rem; }
     .assign-inline-icon { color: #9ca3af; font-size: .85rem; }
@@ -139,7 +149,7 @@
 ?>
 
 
-<div class="po-ph">
+<div class="po-ph js-sticky-toolbar">
     <div class="po-ph-left">
         <button class="btn-vx-out" onclick="<?php echo e(($viewOnly ?? false) ? "window.location='/'" : 'klikBack()'); ?>">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -299,6 +309,37 @@
 
                       placeholder="<?php echo e(__('labels.ph_optional')); ?>"><?php echo e($Header->Remarks); ?></textarea>
         </div>
+    </div>
+
+    
+    <?php $trqDoc = $Header->TechnicianRequest ?? null; ?>
+    <div class="po-reqtech">
+        <input type="checkbox" id="reqTechnician"
+               <?php echo e(($Header->ReqTechnician ?? '') === 'Y' ? 'checked' : ''); ?>
+
+               <?php echo e($mode !== 'create' && $mode !== 'edit' ? 'disabled' : ''); ?>>
+        <label for="reqTechnician">
+            <i class="fa-solid fa-user-gear fa-sm" style="color:#7367f0;"></i>
+            <?php echo e(__('labels.request_technician')); ?>
+
+        </label>
+        <span class="rt-hint"><?php echo e(__('labels.request_technician_hint')); ?></span>
+
+        <?php if(($Header->ReqTechnician ?? '') === 'Y'): ?>
+            <?php if($trqDoc): ?>
+                <a class="rt-link" href="/Buying/TechnicianRequest?open=<?php echo e($trqDoc->ID); ?>">
+                    <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i>
+                    <?php echo e($trqDoc->SW); ?>
+
+                    (<?php echo e($trqDoc->Status === 'Submitted' ? __('labels.badge_submitted') : __('labels.badge_draft')); ?>)
+                </a>
+            <?php elseif($mode === 'sent'): ?>
+                <span class="rt-badge">
+                    <i class="fa-solid fa-hourglass-half fa-xs"></i> <?php echo e(__('labels.po_awaiting_technician')); ?>
+
+                </span>
+            <?php endif; ?>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -554,10 +595,10 @@
     // ── Hitung ulang total ────────────────────────────────────────
     function recalcTotal(el) {
         const tr    = el.closest('tr');
-        const qty   = parseFloat(tr.querySelector('.item-qty')?.value   || 0);
-        const price = parseFloat(tr.querySelector('.item-price')?.value || 0);
+        const qty   = NumFmt.parse(tr.querySelector('.item-qty')?.value   || 0);
+        const price = NumFmt.parse(tr.querySelector('.item-price')?.value || 0);
         const tot   = tr.querySelector('.item-total');
-        if (tot) tot.value = (qty * price).toFixed(2);
+        if (tot) { tot.value = NumFmt.format(qty * price); tot.dataset.numfmt = '1'; }
     }
 
     // ── Renumber baris + update counter ───────────────────────────
@@ -641,7 +682,7 @@
         const disabled = 'disabled';                                       // uom & currency: ikut quotation
         const ro       = 'readonly';                                       // price & supplier: kunci
         const roQty    = 'readonly';                                       // qty: TIDAK boleh diubah (ikut pecahan alokasi)
-        const total    = (parseFloat(qty || 0) * parseFloat(it.Price || 0)).toFixed(2);
+        const total    = (NumFmt.parse(qty || 0) * NumFmt.parse(it.Price || 0)).toFixed(2);
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot;
         tr.dataset.linkOrd = it.OrdQuot;
@@ -661,13 +702,13 @@
             <td>${photoCellSupplier(it.PhotoSupplier)}</td>
             <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
             <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-            <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
+            <td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                        value="${qty}" oninput="recalcTotal(this)" ${roQty}></td>
             <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW)}</select></td>
             <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW)}</select></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp item-price"
+            <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                        value="${it.Price}" oninput="recalcTotal(this)" ${ro}></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+            <td><input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
                        readonly value="${total}"></td>
             ${supplierRow}
             <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
@@ -769,9 +810,9 @@
                     <span style="font-size:.66rem;color:#a8aaae;"><?php echo e(__('labels.item')); ?> ${it.OrdQuot}</span></td>
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
-                <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}${splitHtml}</td>
+                <td style="text-align:right;">${NumFmt.format(it.Qty)}${splitHtml}</td>
                 <td>${escAttr(it.UnitSW)}</td>
-                <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td style="text-align:right;">${NumFmt.format(it.Price)}</td>
                 ${supplierRowModal}
             `;
             body.appendChild(tr);
@@ -846,10 +887,10 @@
                 type            : tr.dataset.type ?? 'Y',
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
-                qty             : parseFloat(tr.querySelector('.item-qty')?.value    ?? 0),
+                qty             : NumFmt.parse(tr.querySelector('.item-qty')?.value    ?? 0),
                 uom             : tr.querySelector('.item-uom')?.value       ?? '',
                 currency        : tr.querySelector('.item-currency')?.value  ?? '',
-                price           : parseFloat(tr.querySelector('.item-price')?.value  ?? 0),
+                price           : NumFmt.parse(tr.querySelector('.item-price')?.value  ?? 0),
                 supplier        : tr.querySelector('.item-supplier')?.value  ?? '',
                 note            : tr.querySelector('.item-note')?.value      ?? '',
                 link_id         : parseInt(tr.dataset.linkId  ?? 0),
@@ -879,6 +920,7 @@
             exchangerate  : document.getElementById('exchangerate')?.value ?? '',
             payment_terms : document.getElementById('paymentTerms')?.value ?? '',
             remarks       : document.getElementById('remarksInput')?.value ?? '',
+            req_technician: document.getElementById('reqTechnician')?.checked ? 1 : 0,
             items         : collectItems(),
         };
     }
@@ -892,6 +934,8 @@
                 if (el.tagName === 'SELECT') el.disabled = disabled;
                 else el.readOnly = disabled;
             });
+        const rt = document.getElementById('reqTechnician');
+        if (rt) rt.disabled = disabled;
         // Hanya note yang editable. Qty terkunci (ikut pecahan alokasi Internal/Eksternal);
         // price, uom, currency, supplier juga terkunci (ikut quotation).
         document.querySelectorAll('.item-note')
@@ -970,9 +1014,9 @@
                     <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
                 ${supplierRowModalConfrim}
                 <td>${item.currency}</td>
-                <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})} ${item.uom}</td>
-                <td class="text-end">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end fw-bold" style="color:#7367f0">${parseFloat(total).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end">${NumFmt.format(item.qty)} ${item.uom}</td>
+                <td class="text-end">${NumFmt.format(item.price)}</td>
+                <td class="text-end fw-bold" style="color:#7367f0">${NumFmt.format(total)}</td>
             </tr>`;
         });
 

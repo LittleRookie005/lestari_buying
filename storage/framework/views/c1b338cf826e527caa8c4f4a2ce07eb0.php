@@ -1,7 +1,7 @@
 
 
 
-<div class="po-ph">
+<div class="po-ph js-sticky-toolbar">
     <div class="po-ph-left">
         <button class="btn-vx-out" id="btnBatal" onclick="klikBatal()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>

@@ -347,7 +347,7 @@
 
                         {{-- Qty --}}
                         @if($di === 0)
-                        <td rowspan="{{ $detailCount }}">{{ $item->Qty ?? '-' }}</td>
+                        <td rowspan="{{ $detailCount }}">{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                         @endif
 
                         {{-- UOM --}}
@@ -359,7 +359,7 @@
                         <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
 
                         {{-- Price --}}
-                        <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
+                        <td><span class="price-val">{{ isset($detail->Price) ? \App\Helpers\NumberParser::fmt($detail->Price) : '-' }}</span></td>
 
                         {{-- Supplier --}}
                         <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
@@ -384,7 +384,7 @@
                     <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
                     <td class="td-left">{{ $item->Product ?? '-' }}</td>
                     <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
-                    <td>{{ $item->Qty ?? '-' }}</td>
+                    <td>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                     <td>{{ $item->UOM ?? '-' }}</td>
                     <td>-</td>
                     <td>-</td>

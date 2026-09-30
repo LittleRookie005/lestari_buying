@@ -68,7 +68,7 @@
 <div class="po-wrap">
 
 {{-- ── Page Header ── --}}
-<div class="po-ph">
+<div class="po-ph js-sticky-toolbar">
     <div class="po-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -270,7 +270,7 @@
                     <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
                     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
                     <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
+                        <input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                                value="{{ $item->Qty }}"
                                oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
@@ -294,13 +294,13 @@
                         </select>
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
+                        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                                value="{{ $item->Price }}"
                                oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+                        <input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
                                readonly value="{{ number_format($item->Total, 2, '.', '') }}">
                     </td>
                     {{-- <td>
@@ -392,10 +392,10 @@ let currentMode = INIT_MODE;
 // ── Hitung ulang total saat qty/price berubah ─────────────────
 function recalcTotal(el) {
     const tr    = el.closest('tr');
-    const qty   = parseFloat(tr.querySelector('.item-qty')?.value   || 0);
-    const price = parseFloat(tr.querySelector('.item-price')?.value || 0);
+    const qty   = NumFmt.parse(tr.querySelector('.item-qty')?.value   ||  0);
+    const price = NumFmt.parse(tr.querySelector('.item-price')?.value ||  0);
     const tot   = tr.querySelector('.item-total');
-    if (tot) tot.value = (qty * price).toFixed(2);
+    if (tot) { tot.value = NumFmt.format(qty * price); tot.dataset.numfmt = '1'; }
 }
 
 // ── Kumpulkan items dari DOM ──────────────────────────────────
@@ -406,10 +406,10 @@ function collectItems() {
             ordinal          : parseInt(tr.dataset.ordinal),
             product          : tr.querySelector('.item-product')?.value  ?? '',
             product_chinese  : tr.querySelector('.item-chinese')?.value  ?? '',
-            qty              : parseFloat(tr.querySelector('.item-qty')?.value    ?? 0),
+            qty              : NumFmt.parse(tr.querySelector('.item-qty')?.value    ??  0),
             uom              : tr.querySelector('.item-uom')?.value       ?? '',
             currency         : tr.querySelector('.item-currency')?.value  ?? '',
-            price            : parseFloat(tr.querySelector('.item-price')?.value  ?? 0),
+            price            : NumFmt.parse(tr.querySelector('.item-price')?.value  ??  0),
             // delivery_date    : tr.querySelector('.item-delivery')?.value  ?? '',
             supplier         : tr.querySelector('.item-supplier')?.value  ?? '',
             note             : tr.querySelector('.item-note')?.value      ?? '',
@@ -508,9 +508,9 @@ function openConfirmModal(mode) {
                 <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
             <td>${item.supplier}</td>
             <td>${item.currency}</td>
-            <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})} ${item.uom}</td>
-            <td class="text-end">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-            <td class="text-end fw-bold" style="color:#7367f0">${parseFloat(total).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+            <td class="text-end">${NumFmt.format(item.qty)} ${item.uom}</td>
+            <td class="text-end">${NumFmt.format(item.price)}</td>
+            <td class="text-end fw-bold" style="color:#7367f0">${NumFmt.format(total)}</td>
         </tr>`;
     });
 

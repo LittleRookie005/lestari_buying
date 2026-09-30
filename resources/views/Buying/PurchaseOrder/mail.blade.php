@@ -252,7 +252,7 @@
         <tr>
             <td class="det-td">
                 <span class="det-lbl">Qty</span>
-                <span class="det-val">{{ number_format((float)($item['qty']??0),2) }} <span style="color:#9ca3af;font-size:10px;">{{ $item['uom']??'' }}</span></span>
+                <span class="det-val">{{ \App\Helpers\NumberParser::fmt($item['qty'] ?? 0) }} <span style="color:#9ca3af;font-size:10px;">{{ $item['uom']??'' }}</span></span>
             </td>
             <td class="det-td">
                 <span class="det-lbl">Currency</span>
@@ -260,11 +260,11 @@
             </td>
             <td class="det-td">
                 <span class="det-lbl">Price 单价</span>
-                <span class="det-val price">{{ number_format((float)($item['price']??0),2) }}</span>
+                <span class="det-val price">{{ \App\Helpers\NumberParser::fmt($item['price'] ?? 0) }}</span>
             </td>
             <td class="det-td" style="padding-right:0;">
                 <span class="det-lbl">Total 小计</span>
-                <span class="det-val total">{{ number_format($total,2) }}</span>
+                <span class="det-val total">{{ \App\Helpers\NumberParser::fmt($total) }}</span>
             </td>
         </tr>
         <tr>
@@ -300,7 +300,7 @@
         <tr>
             <td style="font-size:11px;color:#6d28d9;vertical-align:middle;">{{ $cur }}</td>
             <td style="text-align:right;font-size:18px;font-weight:700;color:#5b21b6;vertical-align:middle;">
-                {{ number_format($amt, 2) }}
+                {{ \App\Helpers\NumberParser::fmt($amt) }}
             </td>
         </tr>
     </table>

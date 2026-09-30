@@ -121,7 +121,7 @@
 <div class="quo-wrap">
 
 {{-- ── Page Header ── --}}
-<div class="quo-ph">
+<div class="quo-ph js-sticky-toolbar">
     <div class="quo-ph-left">
         <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -287,7 +287,7 @@
 
                     <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
                     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
-                    <td><input type="number" style="text-align:center" class="tbl-inp item-qty" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" readonly></td>
+                    <td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num" data-ord="{{ $loop->iteration }}" value="{{ $item->Qty }}" readonly></td>
                     <td><select class="tbl-sel item-uom" data-ord="{{ $loop->iteration }}" disabled>
                         @foreach($listuom as $uom)
                         <option value="{{ $uom->SW }}" {{ $uom->SW === $item->UnitSW ? 'selected' : '' }}>{{ $uom->SW }}</option>
@@ -298,7 +298,7 @@
                         <option value="{{ $cur->SW }}" {{ $cur->SW === $item->CurrencySW ? 'selected' : '' }}>{{ $cur->SW }}</option>
                         @endforeach
                     </select></td>
-                    <td><input type="number" style="text-align:right" class="tbl-inp item-price" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" readonly></td>
+                    <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num" data-ord="{{ $loop->iteration }}" value="{{ $item->Price }}" readonly></td>
                     <td class="td-l"><input class="tbl-inp item-supplier" data-ord="{{ $loop->iteration }}" value="{{ $item->Supplier }}" readonly></td>
                     <td class="td-l"><input class="tbl-inp item-note" data-ord="{{ $loop->iteration }}" value="{{ $item->Note ?? '' }}" placeholder="{{ __('labels.ph_optional') }}"></td>
                 </tr>
@@ -417,10 +417,10 @@ function collectItems() {
             ordinal         : parseInt(tr.dataset.ordinal),
             product         : (tr.querySelector('.item-product') || {}).value || '',
             product_chinese : (tr.querySelector('.item-chinese') || {}).value || '',
-            qty             : parseFloat((tr.querySelector('.item-qty') || {}).value || 0),
+            qty             : NumFmt.parse((tr.querySelector('.item-qty') || {}).value || 0),
             uom             : (tr.querySelector('.item-uom') || {}).value || '',
             currency        : (tr.querySelector('.item-currency') || {}).value || '',
-            price           : parseFloat((tr.querySelector('.item-price') || {}).value || 0),
+            price           : NumFmt.parse((tr.querySelector('.item-price') || {}).value || 0),
             supplier        : (tr.querySelector('.item-supplier') || {}).value || '',
             note            : (tr.querySelector('.item-note') || {}).value || '',
             link_id         : parseInt(tr.dataset.linkId || 0),
@@ -474,7 +474,7 @@ function enterEditMode() {
 
 function cancelEditMode() {
     // Reload data dari server untuk buang perubahan
-    if (ID_PI) { klikProses(ID_PI); return; }
+    if (ID_RFQ) { klikProses(ID_RFQ); return; }
     currentMode = 'view';
     setFormDisabled(true);
     setNoteEditable(false);
@@ -512,7 +512,7 @@ function openConfirmModal(mode) {
     var tbody = document.getElementById('quoModalBody');
     tbody.innerHTML = '';
     collectItems().forEach(function(item, i) {
-        tbody.innerHTML += '<tr><td>' + (i+1) + '</td><td><div style="font-weight:500;">' + item.product + '</div><div style="font-size:.75rem;color:#aaa;">' + item.product_chinese + '</div></td><td>' + item.supplier + '</td><td>' + item.currency + '</td><td class="text-end">' + parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2}) + '<br>' + item.uom + '</td><td class="text-end fw-bold">' + parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2}) + '</td></tr>';
+        tbody.innerHTML += '<tr><td>' + (i+1) + '</td><td><div style="font-weight:500;">' + item.product + '</div><div style="font-size:.75rem;color:#aaa;">' + item.product_chinese + '</div></td><td>' + item.supplier + '</td><td>' + item.currency + '</td><td class="text-end">' + NumFmt.format(item.qty) + '<br>' + item.uom + '</td><td class="text-end fw-bold">' + NumFmt.format(item.price) + '</td></tr>';
     });
 
     var emailSec = document.getElementById('emailSection');
@@ -539,7 +539,7 @@ function doSave() {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
             Swal.fire({ icon:res.success?'success':'error', title:res.success?lang.success:lang.failed, text:res.message })
-                .then(function(){ if (res.success) klikProses(ID_PI); });
+                .then(function(){ if (res.success) klikProses(ID_RFQ); });
         },
         error:function(xhr) {
             hideBlockUI();
@@ -561,7 +561,7 @@ function doSubmit() {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('quoModal'))?.hide();
             Swal.fire({ icon:res.success?'success':'error', title:res.success?lang.quotation_sent:lang.failed, text:res.message })
-                .then(function(){ if (res.success) klikProses(ID_PI); });
+                .then(function(){ if (res.success) klikProses(ID_RFQ); });
         },
         error:function(xhr) {
             hideBlockUI();

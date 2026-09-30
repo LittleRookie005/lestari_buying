@@ -433,6 +433,7 @@ class PurchaseOrderController extends Controller{
             SELECT
                 PO.ID idPO, PO.TransDate, PO.DeliveryDate, PO.SW code_po, UC.SW Currency, PO.ExchangeRate,
                 PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status, PO.UserName,
+                IFNULL(PO.Type, '') Type,
                 CONCAT('PI/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodePI,
                 CONCAT('QUO/',PI.SWYear,'/',LPAD(PI.SWMonth,2,'0'),'/',LPAD(PI.SWOrdinal,3,'0')) CodeQuo
             FROM purchaseorder PO
@@ -473,6 +474,9 @@ class PurchaseOrderController extends Controller{
                 POI.Ordinal
         ", [$id_po]);
 
-        return view('Buying.PurchaseOrder.print', compact('Header', 'items'));
+        // PO Internal dicetak tanpa kop surat perusahaan (langsung ke judul).
+        $isInternal = \App\Helpers\DocType::isInternal($Header->Type ?? null);
+
+        return view('Buying.PurchaseOrder.print', compact('Header', 'items', 'isInternal'));
     }
 }

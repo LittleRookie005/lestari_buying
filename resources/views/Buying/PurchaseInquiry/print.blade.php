@@ -1,3 +1,8 @@
+@php
+    // ── Pilihan orientasi: portrait (default) atau landscape ──
+    $orientation = request('orientation', 'portrait');
+    $isLandscape = $orientation === 'landscape';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,8 +12,9 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* Ukuran halaman ikut orientasi yang dipilih */
         @page {
-            size: A4 portrait;
+            size: A4 {{ $isLandscape ? 'landscape' : 'portrait' }};
             margin: 8mm 10mm;
         }
 
@@ -20,19 +26,35 @@
             line-height: 1.4;
         }
 
+        /* ══ TOGGLE ORIENTASI (tidak ikut tercetak) ══ */
+        .orientation-toggle {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 12px; font-size: 9pt; color: #555;
+        }
+        .orientation-toggle .ot-label { font-weight: 600; }
+        .orientation-toggle a {
+            text-decoration: none; padding: 4px 14px;
+            border: 1px solid #ccc; border-radius: 5px;
+            color: #333; background: #f7f7f7; transition: .15s;
+        }
+        .orientation-toggle a:hover { background: #eee; }
+        .orientation-toggle a.active {
+            background: #222; color: #fff; border-color: #222;
+        }
+
         /* ══ KOP SURAT ══ */
         .kop-surat {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding-bottom: 8px;
+            padding-bottom: 6px;
             border-bottom: 3px double #222;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
-        .kop-logo { width: 55px; height: 55px; flex-shrink: 0; }
+        .kop-logo { width: 48px; height: 48px; flex-shrink: 0; }
         .kop-logo img { width: 100%; height: 100%; object-fit: contain; }
         .kop-logo-placeholder {
-            width: 55px; height: 55px;
+            width: 48px; height: 48px;
             border: 1.5px solid #999;
             border-radius: 4px;
             display: flex; align-items: center; justify-content: center;
@@ -47,7 +69,7 @@
         .kop-address { font-size: 6.5pt; color: #666; margin-top: 3px; line-height: 1.3; }
 
         /* ══ JUDUL SURAT ══ */
-        .surat-title { text-align: center; margin-bottom: 10px; }
+        .surat-title { text-align: center; margin-bottom: 8px; }
         .surat-title h1 {
             font-size: 11pt; font-weight: 700; color: #111;
             text-transform: uppercase; letter-spacing: 2px;
@@ -56,7 +78,7 @@
         .surat-title .title-cn { font-size: 8pt; color: #777; margin-top: 2px; }
 
         /* ══ META SURAT ══ */
-        .surat-meta { margin-bottom: 10px; font-size: 8pt; }
+        .surat-meta { margin-bottom: 8px; font-size: 8pt; }
         .surat-meta table { border-collapse: collapse; }
         .surat-meta td { padding: 1.5px 0; vertical-align: top; }
         .surat-meta .meta-label { font-weight: 600; color: #333; width: 130px; font-size: 7.5pt; }
@@ -72,8 +94,10 @@
         /* ══ TABLE ══ */
         /* border-collapse: separate => tiap sel gambar border sendiri; sel rowspan jadi kotak utuh
            tanpa garis grid menembus di tengah (fix artefak collapse+rowspan di html2canvas/PDF). */
-        .items-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 6.5pt; margin-bottom: 10px;
-            border-top: 1px solid #ddd; border-left: 1px solid #ddd; }
+        .items-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 6.5pt; margin-bottom: 8px;
+            border-top: 1px solid #ddd; border-left: 1px solid #ddd;
+            table-layout: fixed; }                          /* lebar kolom tetap → sama persis di semua halaman */
+        .items-table thead { display: table-header-group; } /* header berulang otomatis tiap halaman */
         .items-table th, .items-table td { border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; }
         /* .items-table thead tr { background: #222; color: #fff; } */
         .items-table thead th {
@@ -87,6 +111,8 @@
         }
         /* Satu produk = satu <tbody>; rowspan untuk kolom info produk. Grup tak dipotong antar-halaman. */
         .items-table tbody.po-group { page-break-inside: avoid; break-inside: avoid; }
+        /* Paksa pindah halaman SEBELUM item ke-4 → halaman 1 berisi tepat 3 item (hanya mode landscape >3 item) */
+        .items-table tbody.break-before { page-break-before: always; break-before: page; }
         .items-table tbody tr.group-start td { border-top: 1.5px solid #888; }
         .items-table tbody td {
             padding: 3px 3px; text-align: center; vertical-align: middle;
@@ -95,8 +121,18 @@
         .items-table tbody td.td-left { text-align: left; }
         .items-table tbody td.td-no { font-weight: 700; color: #111; font-size: 7.5pt; }
 
+        /* Lebar kolom tetap (dipakai <colgroup>) — identik di semua halaman */
+        .col-no   { width: 3%;  }
+        .col-photo{ width: 14%; }
+        .col-name { width: 13%; }
+        .col-qty  { width: 4%;  }
+        .col-uom  { width: 4%;  }
+        .col-curr { width: 5%;  }
+        .col-price{ width: 6%;  }
+        .col-supplier { width: 11%; }
+        .col-note { width: 15%; }
+
         /* Photo */
-        .photo-cell { width: 48px; min-width: 48px; }
         .photo-cell img {
             width: 40px; height: 40px; object-fit: cover;
             border-radius: 2px; border: 1px solid #ccc;
@@ -122,21 +158,49 @@
         }
         .price-val { font-weight: 700; color: #111; font-size: 6.5pt; }
 
+        /* ══════════════════════════════════════════════════════════
+           MODE LANDSCAPE
+           - items-table-ls      : dokumen ≤3 item → semua + ttd di 1 halaman.
+                                   Gambar 105px (dibatasi karena harus muat bareng kop + ttd).
+           - items-table-ls-big  : dokumen >3 item → halaman 1 dipaksa tepat 3 item,
+                                   halaman selanjutnya mengalir se-cukupnya kertas.
+                                   Karena hal.1 tak perlu ttd & hal.2+ tak ada kop,
+                                   gambar bisa jauh lebih besar (130px).
+           ══════════════════════════════════════════════════════════ */
+        .items-table-ls { font-size: 8pt; }
+        .items-table-ls thead th { font-size: 8pt; padding: 6px 4px; }
+        .items-table-ls tbody td { font-size: 8pt; padding: 5px 4px; }
+        .items-table-ls tbody td.td-no { font-size: 10pt; }
+        .items-table-ls .badge-currency { font-size: 7.5pt; padding: 1px 6px; }
+        .items-table-ls .price-val { font-size: 8pt; }
+        .items-table-ls .chinese-photos { gap: 3px; }
+
+        /* ── Gambar landscape STANDAR (≤3 item) : 105px ── */
+        .items-table-ls .photo-cell img { width: 105px; height: 105px; }
+        .items-table-ls .no-photo-box   { width: 105px; height: 105px; font-size: 8pt; }
+        .items-table-ls .chinese-photos img { width: 54px; height: 54px; }
+
+        /* ── Gambar landscape BESAR (>3 item) : 130px — override rule di atas ── */
+        .items-table-ls-big .photo-cell img { width: 130px; height: 130px; }
+        .items-table-ls-big .no-photo-box   { width: 130px; height: 130px; font-size: 8pt; }
+        .items-table-ls-big .chinese-photos img { width: 64px; height: 64px; }
+
         /* ══ TANDA TANGAN ══ */
         .signature-section {
-            margin-top: 18px; display: flex;
+            margin-top: 8px; display: flex;
             justify-content: space-between; align-items: flex-start;
+            /* section TIDAK di-avoid → mengalir menempel di bawah item terakhir */
         }
-        .signature-block { text-align: center; min-width: 140px; }
+        .signature-block { text-align: center; min-width: 140px; page-break-inside: avoid; break-inside: avoid; }
         .signature-role { font-size: 7.5pt; font-weight: 600; color: #333; margin-bottom: 1px; }
         .signature-role-cn { font-size: 6pt; color: #999; }
-        .signature-space { height: 50px; }
+        .signature-space { height: 34px; }
         .signature-line { border-bottom: 1px solid #333; margin-bottom: 3px; }
         .signature-name { font-size: 7pt; color: #555; font-style: italic; }
 
         /* ══ FOOTER ══ */
         .doc-footer {
-            margin-top: 12px; border-top: 1px solid #ddd; padding-top: 5px;
+            margin-top: 6px; border-top: 1px solid #ddd; padding-top: 4px;
             display: flex; justify-content: space-between; align-items: center;
         }
         .footer-note { font-size: 6pt; color: #999; font-style: italic; }
@@ -145,25 +209,20 @@
         @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .page-break { page-break-before: always; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body>
 @include('components._print_actions')
+
+@include('components._print_orientation')
+
 <div class="paper">
 
-    <div class="kop-surat">
-        {{-- <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div> --}}
-        <div class="kop-logo"><img src="{!! asset('assets/images/favicon.png') !!}" alt="Logo"></div>
-        <div class="kop-text">
-            <div class="kop-company">PT. Lestari Mulia Sentosa</div>
-            {{-- <div class="kop-company-cn">乐达利有限公司</div> --}}
-            {{-- <div class="kop-address">
-                Jl. Contoh Alamat No. 123, Kawasan Industri, Kota, Provinsi, Indonesia<br>
-                Telp: (021) 1234-5678 · Fax: (021) 1234-5679 · Email: purchasing@lestarimulia.co.id
-            </div> --}}
-        </div>
-    </div>
+    {{-- KOP SURAT sengaja TIDAK dicetak: dokumen rantai PI → sebelum PO dipakai internal
+         purchasing, jadi langsung ke judul. Kop hanya muncul di PO Eksternal dan turunannya
+         (lihat App\Helpers\DocType). --}}
 
     <div class="surat-title">
         <h1>Request Purchase Information</h1>
@@ -202,98 +261,119 @@
         </table>
     </div>
 
-    <table class="items-table">
+    {{-- ════════ TABEL ITEM ════════
+         >3 item (landscape): halaman 1 dipaksa 3 item, gambar besar (130px),
+         halaman berikutnya mengalir se-cukupnya kertas. Header berulang tiap halaman. --}}
+    @php
+        $isSuper   = session('LevelUser') == "Superuser";
+        $totalItem = count($items);
+        $manyItems = $isLandscape && $totalItem > 3;   // aktifkan mode "hal.1 = 3 item + gambar besar"
+        $no = 0;
+    @endphp
+    <table class="items-table {{ $isLandscape ? 'items-table-ls' : '' }} {{ $manyItems ? 'items-table-ls-big' : '' }}">
+        <colgroup>
+            <col class="col-no">
+            <col class="col-photo">
+            <col class="col-photo">
+            <col class="col-name">
+            <col class="col-name">
+            <col class="col-qty">
+            <col class="col-uom">
+            <col class="col-curr">
+            <col class="col-price">
+            @if($isSuper)<col class="col-supplier">@endif
+            <col class="col-note">
+        </colgroup>
         <thead>
             <tr>
-                <th style="width:3%">No.</th>
-                <th class="photo-cell">Photo RPI<span class="th-cn">请购图片</span></th>
-                <th class="photo-cell">Photo Supplier<span class="th-cn">供应商图片</span></th>
+                <th>No.</th>
+                <th>Photo RPI<span class="th-cn">请购图片</span></th>
+                <th>Photo Supplier<span class="th-cn">供应商图片</span></th>
                 <th>Product Name<span class="th-cn">英文名称</span></th>
                 <th>Chinese Name<span class="th-cn">中文名称</span></th>
-                <th style="width:4%">Qty<span class="th-cn">数量</span></th>
-                <th style="width:4%">UOM<span class="th-cn">单位</span></th>
-                <th style="width:5%">Curr<span class="th-cn">货币</span></th>
-                <th style="width:8%">Price<span class="th-cn">单价</span></th>
-                @if (session('LevelUser') == "Superuser")
-                    <th>Supplier<span class="th-cn">供应商</span></th>
-                @endif
+                <th>Qty<span class="th-cn">数量</span></th>
+                <th>UOM<span class="th-cn">单位</span></th>
+                <th>Curr<span class="th-cn">货币</span></th>
+                <th>Price<span class="th-cn">单价</span></th>
+                @if($isSuper)<th>Supplier<span class="th-cn">供应商</span></th>@endif
                 <th>Note<span class="th-cn">说明</span></th>
             </tr>
         </thead>
-            @php $no = 0; @endphp
-            @foreach ($items as $item)
-                @php
-                    $details     = $item->Detail ?? [];
-                    $detailCount = count($details);
-                    $span        = $detailCount > 0 ? $detailCount : 1;
-                    $no++;
-                @endphp
-                {{-- Satu produk = satu <tbody>: kolom info produk pakai rowspan, grup tidak dipotong antar-halaman --}}
-                <tbody class="po-group">
-                @if($detailCount > 0)
-                    @foreach ($details as $di => $detail)
-                    <tr class="{{ $di === 0 ? 'group-start' : '' }}">
-                        @if($di === 0)
-                        <td class="td-no" rowspan="{{ $span }}">{{ $no }}</td>
-                        <td class="photo-cell" rowspan="{{ $span }}">
-                            @if($item->Photo)
-                                <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                            @else
-                                <div class="no-photo-box">No<br>Photo</div>
-                            @endif
-                        </td>
+        @foreach ($items as $item)
+            @php
+                $details     = $item->Detail ?? [];
+                $detailCount = count($details);
+                $span        = $detailCount > 0 ? $detailCount : 1;
+                $no++;
+                // Item ke-4 memicu pindah halaman → halaman 1 berisi tepat 3 item
+                $breakClass  = ($manyItems && $no === 4) ? 'break-before' : '';
+            @endphp
+            {{-- Satu produk = satu <tbody>: kolom info produk pakai rowspan, grup tidak dipotong antar-halaman --}}
+            <tbody class="po-group {{ $breakClass }}">
+            @if($detailCount > 0)
+                @foreach ($details as $di => $detail)
+                <tr class="{{ $di === 0 ? 'group-start' : '' }}">
+                    @if($di === 0)
+                    <td class="td-no" rowspan="{{ $span }}">{{ $no }}</td>
+                    <td class="photo-cell" rowspan="{{ $span }}">
+                        @if($item->Photo)
+                            <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                        @else
+                            <div class="no-photo-box">No<br>Photo</div>
                         @endif
-                        <td class="photo-cell">
-                            @php
-                                $chinesePhotos = json_decode($detail->PhotoChinese ?? '[]', true);
-                                if (!is_array($chinesePhotos)) { $chinesePhotos = $detail->PhotoChinese ? [$detail->PhotoChinese] : []; }
-                            @endphp
-                            @if(count($chinesePhotos) > 0)
-                                <div class="chinese-photos">
-                                    @foreach($chinesePhotos as $photo)
-                                        <img src="{{ asset('/upload/SupplierOffer/Photo/' . $photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                                    @endforeach
-                                </div>
-                            @else
-                                <div class="no-photo-box">No<br>Photo</div>
-                            @endif
-                        </td>
-                        @if($di === 0)
-                        <td class="td-left" rowspan="{{ $span }}">{{ $item->Product ?? '-' }}</td>
-                        <td class="td-left" rowspan="{{ $span }}">{{ $item->ProdChinese ?? '-' }}</td>
-                        <td rowspan="{{ $span }}">{{ $item->Qty ?? '-' }}</td>
-                        <td rowspan="{{ $span }}">{{ $item->UOM ?? '-' }}</td>
+                    </td>
+                    @endif
+                    <td class="photo-cell">
+                        @php
+                            $chinesePhotos = json_decode($detail->PhotoChinese ?? '[]', true);
+                            if (!is_array($chinesePhotos)) { $chinesePhotos = $detail->PhotoChinese ? [$detail->PhotoChinese] : []; }
+                        @endphp
+                        @if(count($chinesePhotos) > 0)
+                            <div class="chinese-photos">
+                                @foreach($chinesePhotos as $photo)
+                                    <img src="{{ asset('/upload/SupplierOffer/Photo/' . $photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="no-photo-box">No<br>Photo</div>
                         @endif
-                        <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
-                        <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
-                        @if (session('LevelUser') == "Superuser")
-                            <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
+                    </td>
+                    @if($di === 0)
+                    <td class="td-left" rowspan="{{ $span }}">{{ $item->Product ?? '-' }}</td>
+                    <td class="td-left" rowspan="{{ $span }}">{{ $item->ProdChinese ?? '-' }}</td>
+                    <td rowspan="{{ $span }}">{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
+                    <td rowspan="{{ $span }}">{{ $item->UOM ?? '-' }}</td>
+                    @endif
+                    <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
+                    <td><span class="price-val">{{ isset($detail->Price) ? \App\Helpers\NumberParser::fmt($detail->Price) : '-' }}</span></td>
+                    @if($isSuper)
+                        <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
+                    @endif
+                    <td class="td-left">{{ $detail->Note ?? '-' }}</td>
+                </tr>
+                @endforeach
+            @else
+                <tr class="group-start">
+                    <td class="td-no">{{ $no }}</td>
+                    <td class="photo-cell">
+                        @if($item->Photo)
+                            <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
+                        @else
+                            <div class="no-photo-box">No<br>Photo</div>
                         @endif
-                        <td class="td-left">{{ $detail->Note ?? '-' }}</td>
-                    </tr>
-                    @endforeach
-                @else
-                    <tr class="group-start">
-                        <td class="td-no">{{ $no }}</td>
-                        <td class="photo-cell">
-                            @if($item->Photo)
-                                <img src="{{ asset('/upload/PurchaseInquiry/Photo/' . $item->Photo) }}" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">
-                            @else
-                                <div class="no-photo-box">No<br>Photo</div>
-                            @endif
-                        </td>
-                        <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
-                        <td class="td-left">{{ $item->Product ?? '-' }}</td>
-                        <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
-                        <td>{{ $item->Qty ?? '-' }}</td>
-                        <td>{{ $item->UOM ?? '-' }}</td>
-                        <td>-</td><td>-</td>
-                        @if (session('LevelUser') == "Superuser")<td>-</td>@endif
-                        <td>-</td>
-                    </tr>
-                @endif
-                </tbody>
-            @endforeach
+                    </td>
+                    <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
+                    <td class="td-left">{{ $item->Product ?? '-' }}</td>
+                    <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
+                    <td>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
+                    <td>{{ $item->UOM ?? '-' }}</td>
+                    <td>-</td><td>-</td>
+                    @if($isSuper)<td>-</td>@endif
+                    <td>{{ $item->NotePI }}</td>
+                </tr>
+            @endif
+            </tbody>
+        @endforeach
     </table>
 
     <div class="signature-section">

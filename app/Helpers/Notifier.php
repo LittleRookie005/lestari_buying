@@ -29,6 +29,7 @@ class Notifier
         'QTN' => 'supplier',
         'SJ'  => 'supplier',
         'INV' => 'supplier',
+        'TRQ' => 'supplier',   // Request Teknisi diisi supplier -> submit memberi tahu buyer
     ];
 
     // Level akunting yang menerima notifikasi approval PO (Waiting Approval).
@@ -76,6 +77,26 @@ class Notifier
             self::dispatchToAccounting('PO', 'approval', $poId, $doc);
         } catch (\Throwable $e) {
             \Log::warning('Notifier.onSendToAccounting failed', ['id' => $poId, 'err' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Panggil saat PO yang mencentang "Request Teknisi" dikirim ke supplier.
+     * Memberi tahu supplier bahwa selain barang, buyer juga meminta teknisi —
+     * supplier lalu mengisi dokumen Request Teknisi dari PO tersebut.
+     */
+    public static function onTechnicianRequested($poId): void
+    {
+        try {
+            $doc = self::resolveDoc('PO', $poId);
+            if (!$doc) return;
+
+            // Arahkan langsung ke form pembuatan Request Teknisi dari PO ini.
+            $doc['url'] = '/Buying/TechnicianRequest?po=' . $poId;
+
+            self::dispatch('supplier', 'PO', 'technician', $poId, $doc);
+        } catch (\Throwable $e) {
+            \Log::warning('Notifier.onTechnicianRequested failed', ['id' => $poId, 'err' => $e->getMessage()]);
         }
     }
 
@@ -186,29 +207,31 @@ class Notifier
                 return ['code' => $r->SW, 'open' => $r->SW, 'supplier' => $r->Supplier ?? null,
                         'url' => '/Buying/PurchaseInquiry?open=' . urlencode($r->SW)];
 
+            // Partial offer: 1 PI bisa punya banyak SO/PIF/RFQ/QTN, jadi deep-link
+            // memakai ?open_id=<ID dokumen pembuka form> bukan RefNo.
             case 'SO':
-                $r = DB::selectOne("SELECT RefNo, Supplier FROM supplieroffer WHERE ID = ?", [$id]);
+                $r = DB::selectOne("SELECT RefNo, Seq, Supplier FROM supplieroffer WHERE ID = ?", [$id]);
                 if (!$r) return null;
-                return ['code' => $r->RefNo, 'open' => $r->RefNo, 'supplier' => $r->Supplier ?? null,
-                        'url' => '/Buying/SupplierOffer?open=' . urlencode($r->RefNo)];
+                return ['code' => $r->RefNo . ' - ' . $r->Seq, 'open' => (string) $id, 'supplier' => $r->Supplier ?? null,
+                        'url' => '/Buying/SupplierOffer?open_id=' . $id];
 
             case 'PIF':
-                $r = DB::selectOne("SELECT RefNo, Supplier FROM rpifinal WHERE ID = ?", [$id]);
+                $r = DB::selectOne("SELECT R.RefNo, R.LinkSO, R.Supplier, S.Seq FROM rpifinal R LEFT JOIN supplieroffer S ON S.ID = R.LinkSO WHERE R.ID = ?", [$id]);
                 if (!$r) return null;
-                return ['code' => $r->RefNo, 'open' => $r->RefNo, 'supplier' => $r->Supplier ?? null,
-                        'url' => '/Buying/RPIFinal?open=' . urlencode($r->RefNo)];
+                return ['code' => $r->RefNo . ' - F' . ($r->Seq ?? 1), 'open' => (string) $r->LinkSO, 'supplier' => $r->Supplier ?? null,
+                        'url' => '/Buying/RPIFinal?open_id=' . $r->LinkSO];
 
             case 'RFQ':
-                $r = DB::selectOne("SELECT RefNo FROM requestquotation WHERE ID = ?", [$id]);
+                $r = DB::selectOne("SELECT RefNo, LinkPIF FROM requestquotation WHERE ID = ?", [$id]);
                 if (!$r) return null;
-                return ['code' => $r->RefNo, 'open' => $r->RefNo, 'supplier' => null,
-                        'url' => '/Buying/RequestQuotation?open=' . urlencode($r->RefNo)];
+                return ['code' => $r->RefNo, 'open' => (string) $r->LinkPIF, 'supplier' => null,
+                        'url' => '/Buying/RequestQuotation?open_id=' . $r->LinkPIF];
 
             case 'QTN':
-                $r = DB::selectOne("SELECT RefNo FROM quotation WHERE ID = ?", [$id]);
+                $r = DB::selectOne("SELECT RefNo, LinkID FROM quotation WHERE ID = ?", [$id]);
                 if (!$r) return null;
-                return ['code' => $r->RefNo, 'open' => $r->RefNo, 'supplier' => null,
-                        'url' => '/Buying/Quotation?open=' . urlencode($r->RefNo)];
+                return ['code' => $r->RefNo, 'open' => (string) $r->LinkID, 'supplier' => null,
+                        'url' => '/Buying/Quotation?open_id=' . $r->LinkID];
 
             case 'PO':
                 $r = DB::selectOne("SELECT SW, Supplier FROM purchaseorder WHERE ID = ?", [$id]);
@@ -227,6 +250,12 @@ class Notifier
                 if (!$r) return null;
                 return ['code' => $r->SW, 'open' => (string) $id, 'supplier' => $r->Supplier ?? null,
                         'url' => '/Buying/DeliveryNote?open=' . $id];
+
+            case 'TRQ':
+                $r = DB::selectOne("SELECT SW, Supplier FROM technicianrequest WHERE ID = ?", [$id]);
+                if (!$r) return null;
+                return ['code' => $r->SW, 'open' => (string) $id, 'supplier' => $r->Supplier ?? null,
+                        'url' => '/Buying/TechnicianRequest?open=' . $id];
         }
         return null;
     }

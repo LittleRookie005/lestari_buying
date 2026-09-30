@@ -224,7 +224,7 @@
                                 <?php $sts = strtolower($item->Status ?? 'new'); ?>
                                 <tr data-sw="<?php echo e($item->SW); ?>"
                                     data-status="<?php echo e($sts === '' || $sts === 'null' ? 'new' : $sts); ?>"
-                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->SW); ?>')">
+                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->idSO); ?>')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
@@ -241,7 +241,7 @@
                                         
                                     </td>
                                     <td style="text-align:center;">
-                                        <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
+                                        <button class="btn-proses" onclick="klikProses('<?php echo e($item->idSO); ?>')">
                                             
                                             <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
 
@@ -351,7 +351,8 @@ function klikBack() {
     showIndex();
 }
 
-function klikProses(id_purchaseinquiry) {
+// Partial offer: 1 RPI Final per Supplier Offer → dibuka berdasarkan ID SO
+function klikProses(id_supplier_offer) {
     showForm();
 
     ['btnSimpan','btnUbah','btnPosting','btnCetak'].forEach(id => {
@@ -361,7 +362,7 @@ function klikProses(id_purchaseinquiry) {
     $.ajax({
         type: 'GET',
         url: "/Buying/RPIFinal/show",
-        data: { id_purchaseinquiry },
+        data: { id_supplier_offer },
         dataType: 'JSON',
         beforeSend: () => showBlockUI(),
         complete: () => hideBlockUI(),
@@ -406,8 +407,9 @@ function klikProses(id_purchaseinquiry) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    var openSW = new URLSearchParams(window.location.search).get('open');
-    if (openSW) klikProses(openSW);
+    // ?open_id=<SO ID> atau ?open=<PI SW> (legacy) — server sudah me-resolve ke ID SO
+    var openId = <?php echo json_encode($openId ?? null, 15, 512) ?>;
+    if (openId) klikProses(openId);
 });
 
 </script>

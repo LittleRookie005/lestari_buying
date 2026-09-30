@@ -147,7 +147,7 @@
                                 @php $sts = strtolower($item->Status ?? 'new'); @endphp
                                 <tr data-sw="{{ $item->SW }}"
                                     data-status="{{ $sts === '' || $sts === 'null' ? 'new' : $sts }}"
-                                    data-search="{{ strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->SW }}')">
+                                    data-search="{{ strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->idRFQ }}')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->DateQuo ? date('d M Y', strtotime($item->DateQuo)) : '-' }}</span></td>
@@ -167,7 +167,7 @@
                                         <span class="{{ $stClass }}">{{ $stText }}</span>
                                     </td>
                                     <td style="text-align:center;">
-                                        <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">
+                                        <button class="btn-proses" onclick="klikProses('{{ $item->idRFQ }}')">
                                             <i class="fa-solid fa-arrow-right fa-xs"></i> {{ __('labels.detail') }}
                                         </button>
                                     </td>
@@ -238,12 +238,13 @@ function klikBack() {
     showIndex();
 }
 
-function klikProses(id_purchaseinquiry) {
+// Partial offer: 1 Quotation per RFQ → dibuka berdasarkan ID RFQ
+function klikProses(id_rfq) {
     showForm();
     $.ajax({
         type: 'GET',
         url: "/Buying/Quotation/show",
-        data: { id_purchaseinquiry },
+        data: { id_rfq },
         dataType: 'JSON',
         beforeSend: () => showBlockUI(),
         complete: () => hideBlockUI(),
@@ -257,8 +258,9 @@ function klikProses(id_purchaseinquiry) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const openSW = new URLSearchParams(window.location.search).get('open');
-    if (openSW) klikProses(openSW);
+    // ?open_id=<RFQ ID> atau ?open=<PI SW> (legacy) — server sudah me-resolve
+    const openId = @json($openId ?? null);
+    if (openId) klikProses(openId);
 });
 </script>
 @endsection

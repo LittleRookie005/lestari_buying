@@ -379,7 +379,7 @@
         <tr>
             <td>
                 <div class="lbl">Currency 货币 / Rate 汇率</div>
-                <div class="val">{{ $Header->Currency }} @ {{ number_format($Header->ExchangeRate, 2) }}</div>
+                <div class="val">{{ $Header->Currency }} @ {{ \App\Helpers\NumberParser::fmt($Header->ExchangeRate) }}</div>
             </td>
             <td>
                 <div class="lbl">Due Date 到期日</div>
@@ -439,8 +439,8 @@
                     @endif
                 </td>
                 <td class="c">{{ $item->UnitSW }}</td>
-                <td class="qty-box">{{ number_format($qtyOrdered, 0) }}</td>
-                <td class="qty-box" style="font-weight:900;">{{ number_format($qtyShipped, 0) }}</td>
+                <td class="qty-box">{{ \App\Helpers\NumberParser::fmt($qtyOrdered) }}</td>
+                <td class="qty-box" style="font-weight:900;">{{ \App\Helpers\NumberParser::fmt($qtyShipped) }}</td>
                 <td class="qty-blank">........</td>
                 <td class="chk">☐</td>
                 <td class="l" style="font-size:9px;">{{ $item->Note ?? '' }}</td>
@@ -466,8 +466,8 @@
                 <td colspan="3" style="text-align:right;font-weight:700;font-size:9px;">
                     TOTAL ({{ count($items) }} item)
                 </td>
-                <td class="qty-box">{{ number_format($sumOrdered, 0) }}</td>
-                <td class="qty-box" style="font-weight:900;">{{ number_format($sumShipped, 0) }}</td>
+                <td class="qty-box">{{ \App\Helpers\NumberParser::fmt($sumOrdered) }}</td>
+                <td class="qty-box" style="font-weight:900;">{{ \App\Helpers\NumberParser::fmt($sumShipped) }}</td>
                 <td class="qty-blank">........</td>
                 <td colspan="2">&nbsp;</td>
             </tr>
@@ -491,7 +491,7 @@
             <tr>
                 <td class="c">{{ $ch->Ordinal }}</td>
                 <td class="l" style="font-weight:700;">{{ $ch->Description }}</td>
-                <td class="r" style="font-weight:700;">{{ number_format($ch->Amount, 2) }}</td>
+                <td class="r" style="font-weight:700;">{{ \App\Helpers\NumberParser::fmt($ch->Amount) }}</td>
                 <td class="l" style="font-size:9px;">{{ $ch->Note ?? '' }}</td>
             </tr>
             @endforeach
@@ -508,15 +508,15 @@
             </td>
             <td width="25%">
                 <div class="s-lbl">Qty Order 订购</div>
-                <div class="s-val">{{ number_format($sumOrdered, 0) }}</div>
+                <div class="s-val">{{ \App\Helpers\NumberParser::fmt($sumOrdered) }}</div>
             </td>
             <td width="25%">
                 <div class="s-lbl">Qty Kirim 发货</div>
-                <div class="s-val" style="font-size:16px;">{{ number_format($sumShipped, 0) }}</div>
+                <div class="s-val" style="font-size:16px;">{{ \App\Helpers\NumberParser::fmt($sumShipped) }}</div>
             </td>
             <td width="25%">
                 <div class="s-lbl">Grand Total 总计</div>
-                <div class="s-val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</div>
+                <div class="s-val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($Header->GrandTotal) }}</div>
             </td>
         </tr>
     </table>

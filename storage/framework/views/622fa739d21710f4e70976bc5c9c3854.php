@@ -112,7 +112,7 @@
 ?>
 
 
-<div class="rfq-ph">
+<div class="rfq-ph js-sticky-toolbar">
     <div class="rfq-ph-left">
         
         <button class="btn-vx-out" onclick="<?php echo e(($viewOnly ?? false) ? "window.location='/'" : 'klikBack()'); ?>">
@@ -282,10 +282,10 @@
                     </td>
                     <td class="td-l" style="font-weight:600;"><?php echo e($item->Product); ?></td>
                     <td class="td-l" style="color:#888;"><?php echo e($item->ProductChinese); ?></td>
-                    <td><?php echo e(number_format($item->Qty, 2)); ?></td>
+                    <td><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?></td>
                     <td><?php echo e($item->UnitSW); ?></td>
                     <td><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($item->CurrencySW); ?></span></td>
-                    <td><span class="price-val"><?php echo e(number_format($item->Price, 2)); ?></span></td>
+                    <td><span class="price-val"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price)); ?></span></td>
                     <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
                         <td class="td-l"><?php echo e($item->Supplier); ?></td>
                     <?php endif; ?>
@@ -314,12 +314,12 @@
                     <div style="font-size:.72rem;color:#999;"><?php echo e($item->ProductChinese); ?></div>
                 </div>
                 <div style="text-align:right;">
-                    <div class="price-val" style="font-size:.9rem;"><?php echo e(number_format($item->Price, 2)); ?></div>
+                    <div class="price-val" style="font-size:.9rem;"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price)); ?></div>
                     <span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($item->CurrencySW); ?></span>
                 </div>
             </div>
             <div class="rfq-card-body">
-                <div class="oc-field"><label><?php echo e(__('labels.qty')); ?></label><div class="oc-val"><?php echo e(number_format($item->Qty, 2)); ?> <?php echo e($item->UnitSW); ?></div></div>
+                <div class="oc-field"><label><?php echo e(__('labels.qty')); ?></label><div class="oc-val"><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?> <?php echo e($item->UnitSW); ?></div></div>
                 <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
                 <div class="oc-field">
                     <label><?php echo e(__('labels.supplier')); ?></label>
@@ -372,8 +372,8 @@
                                     <td><?php echo e($item->Supplier); ?></td>
                                 <?php endif; ?>
                                 <td><span class="badge-cur <?php echo e($kursCls); ?>"><?php echo e($item->CurrencySW); ?></span></td>
-                                <td style="text-align:right;"><?php echo e(number_format($item->Qty, 2)); ?> <?php echo e($item->UnitSW); ?></td>
-                                <td style="text-align:right;font-weight:700;"><?php echo e(number_format($item->Price, 2)); ?></td>
+                                <td style="text-align:right;"><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?> <?php echo e($item->UnitSW); ?></td>
+                                <td style="text-align:right;font-weight:700;"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price)); ?></td>
                             </tr>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </tbody>
@@ -431,8 +431,9 @@
 (function () {
 'use strict';
 
-var ID_RFQ = <?php echo e($Header->idRFQ ?? 'null'); ?>;
-var ID_PI  = '<?php echo e($Header->SW); ?>';
+var ID_RFQ  = <?php echo e($Header->idRFQ ?? 'null'); ?>;
+var ID_PI   = '<?php echo e($Header->SW); ?>';
+var ID_RPIF = <?php echo e($Header->idRPIF); ?>;   // partial offer: form dibuka per RPI Final
 var MODE   = '<?php echo e($mode); ?>';
 var savedRemarks = (document.getElementById('rfqRemarks')||{}).value||'';
 
@@ -465,6 +466,7 @@ function doSave() {
         contentType:'application/json',
         data:JSON.stringify({
             id_purchaseinquiry: ID_PI,
+            id_rpif: ID_RPIF,
             remarks: (document.getElementById('rfqRemarks')||{}).value||''
         }),
         headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
@@ -472,7 +474,7 @@ function doSave() {
         success:function(res){
             hideBlockUI();
             Swal.fire({icon:res.success?'success':'error', title:res.success?<?php echo json_encode(__('messages.title_saved'), 15, 512) ?>:<?php echo json_encode(__('messages.title_failed'), 15, 512) ?>, text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:<?php echo json_encode(__('messages.title_error'), 15, 512) ?>,text:xhr?.responseJSON?.message??<?php echo json_encode(__('messages.server_error'), 15, 512) ?>}); }
     });
@@ -485,6 +487,7 @@ function doUpdate() {
         contentType:'application/json',
         data:JSON.stringify({
             id_purchaseinquiry: ID_PI,
+            id_rpif: ID_RPIF,
             remarks: (document.getElementById('rfqRemarks')||{}).value||''
         }),
         headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
@@ -492,7 +495,7 @@ function doUpdate() {
         success:function(res){
             hideBlockUI();
             Swal.fire({icon:res.success?'success':'error', title:res.success?<?php echo json_encode(__('messages.title_updated'), 15, 512) ?>:<?php echo json_encode(__('messages.title_failed'), 15, 512) ?>, text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:<?php echo json_encode(__('messages.title_error'), 15, 512) ?>,text:xhr?.responseJSON?.message??<?php echo json_encode(__('messages.server_error'), 15, 512) ?>}); }
     });
@@ -516,7 +519,7 @@ function doSubmit() {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide();
             Swal.fire({icon:res.success?'success':'error', title:res.success?<?php echo json_encode(__('messages.title_rfq_sent'), 15, 512) ?>:<?php echo json_encode(__('messages.title_failed'), 15, 512) ?>, text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:<?php echo json_encode(__('messages.title_error'), 15, 512) ?>,text:xhr?.responseJSON?.message??<?php echo json_encode(__('messages.server_error'), 15, 512) ?>}); }
     });

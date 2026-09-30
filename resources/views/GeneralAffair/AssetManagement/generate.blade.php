@@ -51,7 +51,7 @@
 <div class="gen-wrap">
 
     {{-- ── Page Header ── --}}
-    <div class="gen-ph">
+    <div class="gen-ph js-sticky-toolbar">
         <div class="gen-ph-left">
             <button class="btn-vx-out" onclick="klikBack()">
                 <i class="fa-solid fa-arrow-left fa-sm"></i>

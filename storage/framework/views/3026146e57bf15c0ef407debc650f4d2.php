@@ -331,6 +331,21 @@
     <?php endif; ?>
 
     
+    <?php if(($pendingTechnicianPO ?? collect())->count() > 0): ?>
+    <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #f59e0b, #d97706);">
+        <div class="sj-confirm-banner-icon"><i class="fa-solid fa-user-gear"></i></div>
+        <div class="sj-confirm-banner-info">
+            <div class="sj-confirm-banner-title"><?php echo e(__('labels.po_awaiting_technician')); ?></div>
+        </div>
+        <div class="sj-confirm-banner-count"><?php echo e($pendingTechnicianPO->count()); ?></div>
+        <a href="/Buying/TechnicianRequest" class="btn-goto-scan" style="color:#b45309;">
+            <i class="fa-solid fa-user-plus"></i> <?php echo e(__('labels.technician_request')); ?>
+
+        </a>
+    </div>
+    <?php endif; ?>
+
+    
     <div class="pipeline-section">
         <div class="pipeline-section-title">
             <i class="fa-solid fa-diagram-project"></i>
@@ -565,11 +580,11 @@
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(\App\Helpers\NumberParser::fmt($finance->po_sent_total ?? 0)); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_received')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_received')); ?></div><div class="stat-val"><?php echo e(\App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0)); ?></div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
@@ -584,7 +599,7 @@
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(\App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0)); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
@@ -595,11 +610,11 @@
     <div class="stat-row">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(number_format($finance->po_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.po_sent_value')); ?></div><div class="stat-val"><?php echo e(\App\Helpers\NumberParser::fmt($finance->po_sent_total ?? 0)); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',')); ?></div></div>
+            <div class="stat-info"><div class="stat-label"><?php echo e(__('labels.invoice_sent')); ?></div><div class="stat-val"><?php echo e(\App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0)); ?></div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
@@ -635,7 +650,7 @@
             </tr></thead><tbody>
                 <?php if($level === 'supplier'): ?>
                     <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open=<?php echo e($so->RefNo); ?>'">
+                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open_id=<?php echo e($so->ID); ?>'">
                         <td><span class="code-chip chip-amber"><?php echo e($so->Code ?? '-'); ?></span></td>
                         <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
                         <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
@@ -674,7 +689,7 @@
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentSO; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $so): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open=<?php echo e($so->RefNo); ?>'">
+                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open_id=<?php echo e($so->ID); ?>'">
                     <td><span class="code-chip chip-orange"><?php echo e($so->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($so->Remarks ?? '-'); ?></span></td>
@@ -701,7 +716,7 @@
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentRPIF; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rpif): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open=<?php echo e($rpif->RefNo); ?>'">
+                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open_id=<?php echo e($rpif->LinkSO); ?>'">
                     <td><span class="code-chip chip-teal"><?php echo e($rpif->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($rpif->Remarks ?? '-'); ?></span></td>
@@ -728,7 +743,7 @@
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentRFQ; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rfq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open=<?php echo e($rfq->RefNo); ?>'">
+                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open_id=<?php echo e($rfq->LinkPIF); ?>'">
                     <td><span class="code-chip chip-blue"><?php echo e($rfq->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($rfq->Remarks ?? '-'); ?></span></td>
@@ -758,7 +773,7 @@
                 <th><?php echo e(__('labels.code')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.remarks')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th><th><?php echo e(__('labels.progress')); ?></th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 <?php $__empty_1 = true; $__currentLoopData = $recentQuo; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $q): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                <tr class="row-click" onclick="window.location='/Buying/Quotation?open=<?php echo e($q->RefNo); ?>'">
+                <tr class="row-click" onclick="window.location='/Buying/Quotation?open_id=<?php echo e($q->LinkID); ?>'">
                     <td><span class="code-chip chip-indigo"><?php echo e($q->Code ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($q->Remarks ?? '-'); ?></span></td>
@@ -798,7 +813,7 @@
                     <td><span class="code-chip chip-purple"><?php echo e($po->SW ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <?php if(!$poVO): ?><td class="hide-mobile"><span class="sup-text"><?php echo e($po->Supplier ?? '-'); ?></span></td><?php endif; ?>
-                    <td class="td-r"><span class="amount-val"><?php echo e(number_format($po->GrandTotal ?? 0, 2)); ?></span></td>
+                    <td class="td-r"><span class="amount-val"><?php echo e(\App\Helpers\NumberParser::fmt($po->GrandTotal ?? 0)); ?></span></td>
                     <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower(str_replace(' ', '', $po->Status ?? 'draft'))); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($po->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '<?php echo e($po->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
@@ -827,7 +842,7 @@
                     <td><span class="code-chip chip-pink"><?php echo e($inv->SW ?? '-'); ?></span></td>
                     <td><span class="date-text"><?php echo e($inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-'); ?></span></td>
                     <td class="hide-mobile"><span class="sup-text"><?php echo e($inv->Supplier ?? '-'); ?></span></td>
-                    <td class="td-r"><span class="amount-val"><?php echo e(number_format($inv->GrandTotal ?? 0, 2)); ?></span></td>
+                    <td class="td-r"><span class="amount-val"><?php echo e(\App\Helpers\NumberParser::fmt($inv->GrandTotal ?? 0)); ?></span></td>
                     <td class="td-c"><span class="badge-sm badge-<?php echo e(strtolower($inv->Status ?? 'draft')); ?>"><?php echo e(\App\Helpers\StatusTracker::statusLabel($inv->Status ?? 'Draft')); ?></span></td>
                     <td><?php echo $__env->make('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?></td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '<?php echo e($inv->ID); ?>')"><i class="fa-solid fa-route"></i></button></td>
@@ -867,6 +882,64 @@
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="<?php echo e($sjShowSup ? 7 : 6); ?>" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </div></div>
+
+        
+        <?php
+            $trqVO      = \App\Helpers\ModuleAccess::isViewOnly($level, 'TRQ');
+            $trqPending = $pendingTechnicianPO ?? collect();
+            $trqRows    = $recentTRQ ?? collect();
+        ?>
+        <?php if($trqRows->count() > 0 || $trqPending->count() > 0): ?>
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-user-gear" style="color:#d97706;"></i> <?php echo e(__('labels.technician_request')); ?>
+
+                    <?php if($trqVO): ?><span class="badge-sm badge-viewonly"><?php echo e(__('labels.view_only')); ?></span><?php endif; ?>
+                    <?php if($trqPending->count() > 0): ?>
+                        <span class="badge-sm" style="background:#f59e0b;color:#fff;"><?php echo e($trqPending->count()); ?> <?php echo e(__('labels.pending')); ?></span>
+                    <?php endif; ?>
+                </div>
+                <a href="/Buying/TechnicianRequest" class="view-all-link"><?php echo e(__('labels.view_all')); ?> <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th><?php echo e(__('labels.technician_request_code')); ?></th><th><?php echo e(__('labels.code_po')); ?></th><th><?php echo e(__('labels.date')); ?></th><th class="hide-mobile"><?php echo e(__('labels.supplier')); ?></th><th class="td-c"><?php echo e(__('labels.total_technician')); ?></th><th class="td-c"><?php echo e(__('labels.status')); ?></th>
+            </tr></thead><tbody>
+                
+                <?php $__currentLoopData = $trqPending; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ptp): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <tr class="row-click" onclick="window.location='/Buying/TechnicianRequest?po=<?php echo e($ptp->ID); ?>'">
+                    <td><span class="code-chip" style="background:#fff4e5;color:#c76e00;"><?php echo e(__('labels.badge_new')); ?></span></td>
+                    <td><span class="code-chip chip-blue"><?php echo e($ptp->SW ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($ptp->TransDate ? \Carbon\Carbon::parse($ptp->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($ptp->Supplier ?? '-'); ?></span></td>
+                    <td class="td-c">-</td>
+                    <td class="td-c"><span class="badge-sm badge-draft"><i class="fa-solid fa-hourglass-half fa-2xs"></i> <?php echo e(__('labels.pending')); ?></span></td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                
+                <?php $__empty_1 = true; $__currentLoopData = $trqRows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $trq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <tr class="row-click" onclick="window.location='/Buying/TechnicianRequest?open=<?php echo e($trq->ID); ?>'">
+                    <td><span class="code-chip chip-purple"><?php echo e($trq->SW ?? '-'); ?></span></td>
+                    <td><span class="code-chip chip-blue"><?php echo e($trq->CodePO ?? '-'); ?></span></td>
+                    <td><span class="date-text"><?php echo e($trq->TransDate ? \Carbon\Carbon::parse($trq->TransDate)->format('d M Y') : '-'); ?></span></td>
+                    <td class="hide-mobile"><span class="sup-text"><?php echo e($trq->Supplier ?? '-'); ?></span></td>
+                    <td class="td-c"><?php echo e($trq->TotalTech ?? 0); ?></td>
+                    <td class="td-c">
+                        <?php if(($trq->Status ?? '') === 'Submitted'): ?>
+                            <span class="badge-sm badge-submitted"><i class="fa-solid fa-circle-check fa-2xs"></i> <?php echo e(__('labels.badge_submitted')); ?></span>
+                        <?php else: ?>
+                            <span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> <?php echo e(__('labels.badge_draft')); ?></span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <?php if($trqPending->count() === 0): ?>
+                    <tr><td colspan="6" class="dash-empty"><?php echo e(__('labels.no_data')); ?></td></tr>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </tbody></table></div>
+        </div></div>
+        <?php endif; ?>
 
     </div>
 

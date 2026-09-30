@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\Mail;
 
 use App\Helpers\StatusTracker;
 
-class SupplierOfferController extends Controller
-{
+class SupplierOfferController extends Controller{
+    
     private function SetReturn($success, $message, $data, $error)
     {
         return [
@@ -32,13 +32,40 @@ class SupplierOfferController extends Controller
         ];
     }
 
+    // Kode PI: RPI dd/mm/yyyy/ordinal  (alias tabel purchaseinquiry = A)
+    private const PI_CODE = "CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0'))";
+
+    /**
+     * Item PI yang belum masuk Supplier Offer manapun (Draft ikut "memesan").
+     * Dipakai untuk form SO baru & untuk validasi store().
+     */
+    private function remainingItems($idPI){
+        return FacadesDB::select("
+            SELECT
+                A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
+                NULL AS ProdChinese,
+                A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
+                NULL AS idSupplierOffer,
+                NULL AS OrdSupOffer
+            FROM purchaseinquiryitem A
+            JOIN unit B ON A.Unit = B.ID
+            WHERE A.IDM = ?
+              AND NOT EXISTS (
+                    SELECT 1 FROM supplierofferitem C
+                    WHERE C.LinkID = A.IDM AND C.LinkOrd = A.Ordinal
+              )
+            ORDER BY A.Ordinal
+        ", [$idPI]);
+    }
+
     // ══════════════════════════════════════════════════════════
-    //  INDEX
+    //  INDEX — 1 baris per Supplier Offer + 1 baris "baru" per PI
+    //          yang masih punya item belum di-offer (partial offer)
     // ══════════════════════════════════════════════════════════
     public function index(){
         $level    = strtolower(session('LevelUser') ?? '');
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'SO');
-        if ($viewOnly && !request()->has('open')) {
+        if ($viewOnly && !request()->has('open') && !request()->has('open_id')) {
             return redirect('/');
         }
 
@@ -46,65 +73,138 @@ class SupplierOfferController extends Controller
         $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
-        $dataRFI = FacadesDB::select("
+        $piCode = self::PI_CODE;
+
+        // Supplier Offer yang sudah ada (Draft / Submitted / ...)
+        $existing = FacadesDB::select("
             SELECT
                 A.SW,
                 A.TransDate,
+                B.ID     AS idSO,
+                B.Seq,
                 B.Remarks,
                 B.Status,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code
-            FROM purchaseinquiry A
-            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
+                CONCAT({$piCode}, ' - ', B.Seq) Code,
+                (SELECT COUNT(*) FROM supplierofferitem C WHERE C.IDM = B.ID) AS ItemCount,
+                0 AS RemainingCount
+            FROM supplieroffer B
+            JOIN purchaseinquiry A ON A.SW = B.RefNo
             WHERE A.Active = 'P'
-            ORDER BY A.ID DESC
         ");
 
-        return view('Buying.SupplierOffer.index', compact('tanggal', 'listuom', 'listcurrency', 'dataRFI', 'viewOnly'));
+        // PI yang masih punya item belum di-offer → baris "Not Created" untuk SO berikutnya
+        $pending = FacadesDB::select("
+            SELECT * FROM (
+                SELECT
+                    A.SW,
+                    A.TransDate,
+                    NULL AS idSO,
+                    (SELECT IFNULL(MAX(Seq), 0) + 1 FROM supplieroffer S WHERE S.RefNo = A.SW) AS Seq,
+                    A.Remarks,
+                    NULL AS Status,
+                    {$piCode} Code,
+                    (SELECT COUNT(*) FROM purchaseinquiryitem I WHERE I.IDM = A.ID) AS ItemCount,
+                    (SELECT COUNT(*) FROM purchaseinquiryitem I
+                        WHERE I.IDM = A.ID
+                          AND NOT EXISTS (SELECT 1 FROM supplierofferitem C WHERE C.LinkID = I.IDM AND C.LinkOrd = I.Ordinal)
+                    ) AS RemainingCount
+                FROM purchaseinquiry A
+                WHERE A.Active = 'P'
+            ) T
+            WHERE T.RemainingCount > 0
+        ");
+
+        // Gabung & urutkan: PI terbaru dulu, di dalam PI: baris baru dulu lalu Seq menurun
+        $dataRFI = array_merge($pending, $existing);
+        usort($dataRFI, function ($x, $y) {
+            $c = strcmp((string)$y->SW, (string)$x->SW);
+            return $c !== 0 ? $c : (((int)$y->Seq) <=> ((int)$x->Seq));
+        });
+
+        // Deep-link: ?open_id=<SO ID> atau ?open=<PI SW> (legacy → SO terakhir PI itu / form baru)
+        $openId = request('open_id');
+        $openSW = request('open');
+        if (!$openId && $openSW) {
+            $openId = FacadesDB::table('supplieroffer')->where('RefNo', $openSW)->orderByDesc('ID')->value('ID');
+        }
+
+        return view('Buying.SupplierOffer.index', compact('tanggal', 'listuom', 'listcurrency', 'dataRFI', 'viewOnly', 'openId', 'openSW'));
     }
 
     // ══════════════════════════════════════════════════════════
     //  SHOW (AJAX → returns HTML + header)
+    //    ?id_supplier_offer=<ID>  → SO yang sudah ada
+    //    ?id_purchaseinquiry=<SW> → form SO baru: hanya item yang belum di-offer
     // ══════════════════════════════════════════════════════════
     public function show(Request $request){
+        $idSO               = $request->id_supplier_offer;
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
         $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
+        $piCode       = self::PI_CODE;
 
-        $getHeader = FacadesDB::select("
-            SELECT
-                A.SW,
-                A.TransDate AS PITransDate,
-                A.Remarks AS PIRemarks,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
-                A.ID AS idPI,
-                B.ID,
-                B.TransDate,
-                B.Remarks,
-                B.Status AS StatusOffer
-            FROM purchaseinquiry A
-            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
-            WHERE A.SW = ? AND A.Active = 'P'
-        ", [$id_purchaseinquiry]);
+        if ($idSO) {
+            $getHeader = FacadesDB::select("
+                SELECT
+                    A.SW,
+                    A.TransDate AS PITransDate,
+                    A.Remarks AS PIRemarks,
+                    CONCAT({$piCode}, ' - ', B.Seq) Code,
+                    A.ID AS idPI,
+                    B.ID,
+                    B.Seq,
+                    B.TransDate,
+                    B.Remarks,
+                    B.Status AS StatusOffer
+                FROM supplieroffer B
+                JOIN purchaseinquiry A ON A.SW = B.RefNo
+                WHERE B.ID = ?
+            ", [$idSO]);
+        } else {
+            $getHeader = FacadesDB::select("
+                SELECT
+                    A.SW,
+                    A.TransDate AS PITransDate,
+                    A.Remarks AS PIRemarks,
+                    {$piCode} Code,
+                    A.ID AS idPI,
+                    NULL AS ID,
+                    (SELECT IFNULL(MAX(Seq), 0) + 1 FROM supplieroffer S WHERE S.RefNo = A.SW) AS Seq,
+                    NULL AS TransDate,
+                    NULL AS Remarks,
+                    NULL AS StatusOffer
+                FROM purchaseinquiry A
+                WHERE A.SW = ? AND A.Active = 'P'
+            ", [$id_purchaseinquiry]);
+        }
 
         if (!$getHeader) {
-            // return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
 
-        $items = FacadesDB::select("
-            SELECT
-                A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
-                C.Product AS ProdChinese,
-                A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
-                C.IDM AS idSupplierOffer,
-                C.Ordinal AS OrdSupOffer
-            FROM purchaseinquiryitem A
-            LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
-            JOIN unit B ON A.Unit = B.ID
-            WHERE A.IDM = ?
-        ", [$Header->idPI]);
+        if ($Header->ID) {
+            // Item milik SO ini saja
+            $items = FacadesDB::select("
+                SELECT
+                    A.Photo, A.Qty, A.Unit, B.SW AS UOM, A.Product,
+                    C.Product AS ProdChinese,
+                    A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
+                    C.IDM AS idSupplierOffer,
+                    C.Ordinal AS OrdSupOffer
+                FROM supplierofferitem C
+                JOIN purchaseinquiryitem A ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
+                JOIN unit B ON A.Unit = B.ID
+                WHERE C.IDM = ?
+                ORDER BY C.Ordinal
+            ", [$Header->ID]);
+        } else {
+            $items = $this->remainingItems($Header->idPI);
+            if (empty($items)) {
+                return response()->json($this->SetReturn(false, __('messages.no_remaining_items'), null, null), 404);
+            }
+        }
 
         foreach ($items as $key => $value) {
             if ($value->idSupplierOffer) {
@@ -126,6 +226,9 @@ class SupplierOfferController extends Controller
                 $items[$key]->Detail = [];
             }
         }
+
+        // Info: masih ada berapa item PI yang belum di-offer (di luar SO ini)
+        $Header->Remaining = \App\Helpers\StatusTracker::countRemainingPIItems($Header->idPI);
 
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'SO');
         $returnHTML = view('Buying.SupplierOffer.show', compact(
@@ -174,17 +277,36 @@ class SupplierOfferController extends Controller
         if (!file_exists($pathData))  mkdir($pathData,  0755, true);
         $manager = new ImageManager(driver: new Driver());
 
+        if (empty($groupOrder)) {
+            return response()->json(['success' => false, 'message' => __('messages.select_at_least_one_item')], 422);
+        }
+
         FacadesDB::beginTransaction();
         try {
+            // Partial offer: pastikan item yang dipilih belum ada di SO lain (anti balapan)
+            foreach ($groupOrder as $linkid) {
+                [$lid, $lord] = array_pad(explode('-', $linkid), 2, 0);
+                $taken = FacadesDB::selectOne("SELECT 1 AS x FROM supplierofferitem WHERE LinkID = ? AND LinkOrd = ? LIMIT 1", [(int)$lid, (int)$lord]);
+                if ($taken) {
+                    FacadesDB::rollBack();
+                    return response()->json(['success' => false, 'message' => __('messages.item_already_offered')], 422);
+                }
+            }
+
+            $seq = (int) FacadesDB::table('supplieroffer')->where('RefNo', $id_purchaseinquiry)->max('Seq') + 1;
+
             $header = supplieroffer::create([
                 'UserName'  => $username,
                 'TransDate' => $tanggal,
                 'RefNo'     => $id_purchaseinquiry,
+                'Seq'       => $seq,
                 'Remarks'   => $catatan,
                 'Status'    => 'Draft',
                 'Active'    => 'A'
             ]);
             $headerId = $header->ID;
+            // Nama file harus unik per SO (1 PI bisa punya banyak SO)
+            $filePrefix = $id_purchaseinquiry . '_so' . $headerId;
 
             foreach ($groupOrder as $itemIdx => $linkid) {
                 $parts       = explode('-', $linkid);
@@ -196,7 +318,7 @@ class SupplierOfferController extends Controller
                     'IDM'     => $headerId,
                     'Ordinal' => $itemOrdinal,
                     'Product' => $prodchinesenames[$itemIdx] ?? null,
-                    'Qty'     => $qtys[$itemIdx] ?? null,
+                    'Qty'     => isset($qtys[$itemIdx]) ? \App\Helpers\NumberParser::toFloat($qtys[$itemIdx]) : null,
                     'Unit'    => $units[$itemIdx] ?? null,
                     'LinkID'  => $LinkID,
                     'LinkOrd' => $LinkOrd,
@@ -211,7 +333,7 @@ class SupplierOfferController extends Controller
                         if (!is_array($newFiles)) $newFiles = [$newFiles];
                         foreach ($newFiles as $fi => $f) {
                             if ($f && $f->isValid()) {
-                                $fname = $id_purchaseinquiry . '_cn_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.jpg';
+                                $fname = $filePrefix . '_cn_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.jpg';
                                 $manager->decodePath($f->getRealPath())
                                     ->scaleDown(width: 1280, height: 1280)
                                     ->save($pathPhoto . '/' . $fname, quality: 85);
@@ -227,7 +349,7 @@ class SupplierOfferController extends Controller
                     foreach ($detailFiles as $dfi => $df) {
                         if ($df && $df->isValid()) {
                             $ext   = $df->getClientOriginalExtension();
-                            $fname = $id_purchaseinquiry . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
+                            $fname = $filePrefix . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
                             $df->move($pathData, $fname);
                             $dataFiles[] = $fname;
                         }
@@ -238,7 +360,7 @@ class SupplierOfferController extends Controller
                         'Supplier' => $suppliers[$rowIdx] ?? null,
                         'Photo'    => !empty($photoFiles) ? json_encode($photoFiles) : null,
                         'Currency' => $currencies[$rowIdx] ?? null,
-                        'Price'    => $prices[$rowIdx] ?? null,
+                        'Price'    => isset($prices[$rowIdx]) && $prices[$rowIdx] !== '' ? \App\Helpers\NumberParser::toFloat($prices[$rowIdx]) : null,
                         'Note'     => $notes[$rowIdx] ?? null,
                         'Data'     => !empty($dataFiles) ? json_encode($dataFiles) : null,
                         'LinkID'   => $itemId,
@@ -253,7 +375,7 @@ class SupplierOfferController extends Controller
             StatusTracker::onSave('SO', $headerId);
 
             FacadesDB::commit();
-            return response()->json(['success' => true, 'message' => __('messages.success')], 200);
+            return response()->json(['success' => true, 'message' => __('messages.success'), 'id_supplier_offer' => $headerId], 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
@@ -268,6 +390,7 @@ class SupplierOfferController extends Controller
         $tanggal            = $request->tanggal;
         $catatan            = $request->catatan;
         $id_purchaseinquiry = $request->id_purchaseinquiry;
+        $idSO               = $request->id_supplier_offer;
 
         $linkids    = $request->linkid   ?? [];
         $currencies = $request->currency ?? [];
@@ -296,14 +419,31 @@ class SupplierOfferController extends Controller
         if (!file_exists($pathData))  mkdir($pathData,  0755, true);
         $manager = new ImageManager(driver: new Driver());
 
+        if (empty($groupOrder)) {
+            return response()->json(['success' => false, 'message' => __('messages.select_at_least_one_item')], 422);
+        }
+
         FacadesDB::beginTransaction();
         try {
-            $cekData = FacadesDB::selectOne("SELECT * FROM supplieroffer WHERE RefNo = ?", [$id_purchaseinquiry]);
+            $cekData = FacadesDB::selectOne("SELECT * FROM supplieroffer WHERE ID = ?", [$idSO]);
             if (!$cekData) {
-                // return response()->json(['success' => false, 'message' => 'Data not found'], 404);
                 return response()->json(['success' => false, 'message' => __('messages.data_not_found')], 404);
             }
-            $headerId = $cekData->ID;
+            if ($cekData->Status !== 'Draft') {
+                return response()->json(['success' => false, 'message' => __('messages.only_draft_editable')], 422);
+            }
+            $headerId   = $cekData->ID;
+            $filePrefix = $id_purchaseinquiry . '_so' . $headerId;
+
+            // Item yang dipilih tidak boleh milik SO lain (item yang di-uncheck kembali ke pool)
+            foreach ($groupOrder as $linkid) {
+                [$lid, $lord] = array_pad(explode('-', $linkid), 2, 0);
+                $taken = FacadesDB::selectOne("SELECT 1 AS x FROM supplierofferitem WHERE LinkID = ? AND LinkOrd = ? AND IDM <> ? LIMIT 1", [(int)$lid, (int)$lord, $headerId]);
+                if ($taken) {
+                    FacadesDB::rollBack();
+                    return response()->json(['success' => false, 'message' => __('messages.item_already_offered')], 422);
+                }
+            }
 
             supplieroffer::where('ID', $headerId)->update([
                 'TransDate' => $tanggal,
@@ -327,7 +467,7 @@ class SupplierOfferController extends Controller
                     'IDM'     => $headerId,
                     'Ordinal' => $itemOrdinal,
                     'Product' => $prodchinesenames[$itemIdx] ?? null,
-                    'Qty'     => $qtys[$itemIdx] ?? null,
+                    'Qty'     => isset($qtys[$itemIdx]) ? \App\Helpers\NumberParser::toFloat($qtys[$itemIdx]) : null,
                     'Unit'    => $units[$itemIdx] ?? null,
                     'LinkID'  => $LinkID,
                     'LinkOrd' => $LinkOrd,
@@ -359,7 +499,7 @@ class SupplierOfferController extends Controller
                         }
                         foreach ($newFiles as $fi => $f) {
                             if ($f && $f->isValid()) {
-                                $fname = $id_purchaseinquiry . '_cn_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.jpg';
+                                $fname = $filePrefix . '_cn_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($fi + 1) . '.jpg';
                                 $manager->decodePath($f->getRealPath())
                                     ->scaleDown(width: 1280, height: 1280)
                                     ->save($pathPhoto . '/' . $fname, quality: 85);
@@ -395,7 +535,7 @@ class SupplierOfferController extends Controller
                         foreach ($detailFiles as $dfi => $df) {
                             if ($df && $df->isValid()) {
                                 $ext   = $df->getClientOriginalExtension();
-                                $fname = $id_purchaseinquiry . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
+                                $fname = $filePrefix . '_data_' . $itemOrdinal . '_' . ($detailIdx + 1) . '_' . ($dfi + 1) . '.' . $ext;
                                 $df->move($pathData, $fname);
                                 $dataFiles[] = $fname;
                             }
@@ -413,7 +553,7 @@ class SupplierOfferController extends Controller
                         'Supplier' => $suppliers[$rowIdx] ?? null,
                         'Photo'    => !empty($photoFiles) ? json_encode($photoFiles) : null,
                         'Currency' => $currencies[$rowIdx] ?? null,
-                        'Price'    => $prices[$rowIdx] ?? null,
+                        'Price'    => isset($prices[$rowIdx]) && $prices[$rowIdx] !== '' ? \App\Helpers\NumberParser::toFloat($prices[$rowIdx]) : null,
                         'Note'     => $notes[$rowIdx] ?? null,
                         'Data'     => !empty($dataFiles) ? json_encode($dataFiles) : null,
                         'LinkID'   => $itemId,
@@ -423,7 +563,7 @@ class SupplierOfferController extends Controller
             }
 
             FacadesDB::commit();
-            return response()->json(['success' => true, 'message' => __('messages.update_success')], 200);
+            return response()->json(['success' => true, 'message' => __('messages.update_success'), 'id_supplier_offer' => $headerId], 200);
 
         } catch (Exception $e) {
             FacadesDB::rollBack();
@@ -435,29 +575,16 @@ class SupplierOfferController extends Controller
     //  SUBMIT (send email)
     // ══════════════════════════════════════════════════════════
     public function submit(Request $request){
-        $id_purchaseinquiry = $request->id_purchaseinquiry;
-        // $email_tujuan       = $request->email_tujuan;
-        $emailRaw       = $request->email_tujuan ?? '';
+        $idSO     = $request->id_supplier_offer;
+        $emailRaw = $request->email_tujuan ?? '';
 
-        $getHeader = FacadesDB::select("
-            SELECT
-                A.ID AS idSupplierOffer,
-                B.ID AS idPurchaseInquiry,
-                B.SW,
-                A.TransDate,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0')) Code,
-                A.Status,
-                A.Remarks
-            FROM supplieroffer A
-            JOIN purchaseinquiry B ON A.RefNo = B.SW
-            WHERE B.SW = ?
-        ", [$id_purchaseinquiry]);
-
+        $getHeader = $this->getSoHeader($idSO);
         if (!$getHeader) {
-            // return response()->json($this->SetReturn(false, "Data not Found", null, null), 404);
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
-        $getHeader = $getHeader[0];
+        if ($getHeader->Status !== 'Draft') {
+            return response()->json($this->SetReturn(false, __('messages.only_draft_editable'), null, null), 422);
+        }
 
         // Payload email dibangun via helper buildSoMailData() (dipakai bersama assignmentAdd).
 
@@ -520,6 +647,7 @@ class SupplierOfferController extends Controller
 
             return response()->json($this->SetReturn(true, $msg, [
                 'id_purchaseinquiry' => $getHeader->SW,
+                'id_supplier_offer'  => $getHeader->idSupplierOffer,
             ], null), 200);
 
         } catch (Exception $e) {
@@ -536,7 +664,8 @@ class SupplierOfferController extends Controller
     // ══════════════════════════════════════════════════════════
     public function print(Request $request)
     {
-        $id_purchaseinquiry = $request->id_purchaseinquiry;
+        $idSO   = $request->id_supplier_offer;
+        $piCode = self::PI_CODE;
 
         $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
@@ -544,15 +673,14 @@ class SupplierOfferController extends Controller
         $getHeader = FacadesDB::select("
             SELECT
                 A.SW, A.ID AS idPI,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
-                B.ID, B.TransDate, B.Remarks, B.Status AS StatusOffer
-            FROM purchaseinquiry A
-            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
-            WHERE A.SW = ?
-        ", [$id_purchaseinquiry]);
+                CONCAT({$piCode}, ' - ', B.Seq) Code,
+                B.ID, B.Seq, B.TransDate, B.Remarks, B.Status AS StatusOffer
+            FROM supplieroffer B
+            JOIN purchaseinquiry A ON A.SW = B.RefNo
+            WHERE B.ID = ?
+        ", [$idSO]);
 
         if (!$getHeader) {
-            // return response()->json($this->SetReturn(false, "Data Not Found", null, null), 404);
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
         $Header = $getHeader[0];
@@ -564,11 +692,12 @@ class SupplierOfferController extends Controller
                 A.IDM, A.Ordinal, A.Data, A.Note AS NotePI,
                 C.IDM AS idSupplierOffer,
                 C.Ordinal AS OrdSupOffer
-            FROM purchaseinquiryitem A
-            LEFT JOIN supplierofferitem C ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
+            FROM supplierofferitem C
+            JOIN purchaseinquiryitem A ON A.IDM = C.LinkID AND A.Ordinal = C.LinkOrd
             JOIN unit B ON A.Unit = B.ID
-            WHERE A.IDM = ?
-        ", [$Header->idPI]);
+            WHERE C.IDM = ?
+            ORDER BY C.Ordinal
+        ", [$Header->ID]);
 
         foreach ($items as $key => $value) {
             if ($value->idSupplierOffer) {
@@ -599,11 +728,11 @@ class SupplierOfferController extends Controller
 
     // Aktivitas dokumen: riwayat email terkirim + daftar assignment (email)
     public function activity(Request $request){
-        $key = $request->id_purchaseinquiry ?? $request->id;
+        $key = $request->id_supplier_offer ?? $request->id_purchaseinquiry ?? $request->id;
         if (!$key) {
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
         }
-        // Frontend mengirim RefNo (= PI SW); email_logs/document_assignments memakai DocID = ID numerik supplieroffer
+        // email_logs/document_assignments memakai DocID = ID numerik supplieroffer
         $docId = $this->resolveDocId($key);
         if (!$docId) {
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
@@ -615,15 +744,14 @@ class SupplierOfferController extends Controller
         return response()->json($this->SetReturn(true, 'OK', ['emails' => $emails, 'assignments' => $assignments], null), 200);
     }
 
-    // Resolusi RefNo (= PI SW) atau ID -> ID numerik supplieroffer
+    // Resolusi ID supplieroffer (utama) atau RefNo (= PI SW, legacy → SO terakhir)
     private function resolveDocId($key){
-        $hdr = FacadesDB::selectOne("SELECT ID FROM supplieroffer WHERE RefNo = ? LIMIT 1", [$key]);
-        if ($hdr) return $hdr->ID;
         if (is_numeric($key)) {
-            $hdr2 = FacadesDB::selectOne("SELECT ID FROM supplieroffer WHERE ID = ? LIMIT 1", [$key]);
-            if ($hdr2) return $hdr2->ID;
+            $hdr = FacadesDB::selectOne("SELECT ID FROM supplieroffer WHERE ID = ? LIMIT 1", [$key]);
+            if ($hdr) return $hdr->ID;
         }
-        return null;
+        $hdr2 = FacadesDB::selectOne("SELECT ID FROM supplieroffer WHERE RefNo = ? ORDER BY ID DESC LIMIT 1", [$key]);
+        return $hdr2 ? $hdr2->ID : null;
     }
 
     // Tutup / buka kembali sebuah assignment
@@ -644,7 +772,7 @@ class SupplierOfferController extends Controller
 
     // Tambah assignee (email) + selalu kirim email. Anti-dobel: email yang sudah Open dilewati.
     public function assignmentAdd(Request $request){
-        $key      = $request->id_purchaseinquiry ?? $request->id;
+        $key      = $request->id_supplier_offer ?? $request->id_purchaseinquiry ?? $request->id;
         $emailRaw = $request->emails ?? $request->email_tujuan ?? '';
         $note     = trim((string) $request->input('assign_note', ''));
 
@@ -733,21 +861,24 @@ class SupplierOfferController extends Controller
         }
     }
 
-    // Header SO (untuk membangun email) berdasarkan RefNo (= PI SW)
+    // Header SO (untuk membangun email) berdasarkan ID supplieroffer (atau RefNo legacy)
     private function getSoHeader($key){
+        $docId = $this->resolveDocId($key);
+        if (!$docId) return null;
         $h = FacadesDB::select("
             SELECT
                 A.ID AS idSupplierOffer,
                 B.ID AS idPurchaseInquiry,
                 B.SW,
+                A.Seq,
                 A.TransDate,
-                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0')) Code,
+                CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0'), ' - ', A.Seq) Code,
                 A.Status,
                 A.Remarks
             FROM supplieroffer A
             JOIN purchaseinquiry B ON A.RefNo = B.SW
-            WHERE B.SW = ?
-        ", [$key]);
+            WHERE A.ID = ?
+        ", [$docId]);
         return $h ? $h[0] : null;
     }
 

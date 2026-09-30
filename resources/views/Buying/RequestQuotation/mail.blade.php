@@ -118,9 +118,9 @@
                             <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#2c2738;">{{ $item['product_name'] }}</p>
                             <p style="margin:2px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#999;">{{ $item['prod_chinese'] }}</p>
                         </td>
-                        <td style="padding:10px;text-align:right;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#555;">{{ number_format($item['qty'], 2) }}</td>
+                        <td style="padding:10px;text-align:right;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#555;">{{ \App\Helpers\NumberParser::fmt($item['qty']) }}</td>
                         <td class="mobile-hide" style="padding:10px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#888;">{{ $item['unit_label'] }}</td>
-                        <td style="padding:10px;text-align:right;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#2c2738;">{{ number_format($item['price'], 2) }}</td>
+                        <td style="padding:10px;text-align:right;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#2c2738;">{{ \App\Helpers\NumberParser::fmt($item['price']) }}</td>
                         <td style="padding:10px;text-align:center;vertical-align:middle;">
                             <span style="display:inline-block;background-color:{{ $curBg }};color:{{ $curTxt }};border-radius:4px;padding:2px 7px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;">{{ $item['currency_label'] }}</span>
                         </td>

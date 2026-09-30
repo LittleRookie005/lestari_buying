@@ -22,12 +22,31 @@
                 
             </thead>
             <tbody>
+                <?php
+                    // Lebar kolom Product Name / Chinese Name / Note SERAGAM untuk semua baris,
+                    // mengikuti data terpanjang. mb_strwidth: huruf China dihitung lebar 2 kolom,
+                    // dipakai dengan satuan CSS "ch" supaya akurat untuk teks campuran.
+                    $maxProduct = 0; $maxProdChinese = 0; $maxNote = 0;
+                    foreach ($items as $it) {
+                        $maxProduct     = max($maxProduct,     mb_strwidth($it->Product ?? ''));
+                        $maxProdChinese = max($maxProdChinese, mb_strwidth($it->ProdChinese ?? ''));
+                        foreach ($it->Detail ?? [] as $d) {
+                            $maxNote = max($maxNote, mb_strwidth($d->Note ?? ''));
+                        }
+                    }
+                    $productSize     = max(18, $maxProduct + 3);
+                    $prodChineseSize = max(14, $maxProdChinese + 3);
+                    $noteSize        = max(14, $maxNote + 3);
+                    $productStyle    = "width:{$productSize}ch;min-width:{$productSize}ch;display:inline-block;";
+                    $chineseStyle    = "width:{$prodChineseSize}ch;min-width:{$prodChineseSize}ch;display:inline-block;";
+                    $noteStyle       = "width:{$noteSize}ch;min-width:{$noteSize}ch;display:inline-block;";
+                ?>
                 <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <?php 
+                    <?php
                         $details = $item->Detail ?? [];
-                        $detailCount = count($details) > 0 ? count($details) : 1; 
+                        $detailCount = count($details) > 0 ? count($details) : 1;
                     ?>
-                    
+
                     <?php if(count($details) > 0): ?>
                         <?php $__currentLoopData = $details; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $di => $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <tr class="baris" data-group="<?php echo e($item->IDM); ?>-<?php echo e($item->Ordinal); ?>">
@@ -35,6 +54,11 @@
                             <?php if($di === 0): ?>
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="no">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" name="no[]" disabled value="<?php echo e($loop->parent->iteration); ?>">
+                                <label class="offer-toggle d-none">
+                                    <input type="checkbox" class="offer-check" data-linkid="<?php echo e($item->IDM); ?>-<?php echo e($item->Ordinal); ?>" checked onchange="toggleOfferItem(this)">
+                                    <span class="offer-toggle-track"><span class="offer-toggle-thumb"></span></span>
+                                    <span class="offer-toggle-text" data-on="<?php echo e(__('labels.include')); ?>" data-off="<?php echo e(__('labels.skip')); ?>"></span>
+                                </label>
                             </td>
                             <td class="m-0 p-0 photo-cell text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="photo">
                                 <?php if($item->Photo): ?>
@@ -72,14 +96,27 @@
                             </td>
 
                             <?php if($di === 0): ?>
+                            
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="product-name">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="<?php echo e($item->Product); ?>" disabled>
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start product_name"
+                                    name="product_name[]"
+                                    value="<?php echo e($item->Product); ?>"
+                                    title="<?php echo e($item->Product); ?>"
+                                    style="<?php echo e($productStyle); ?>"
+                                    disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="product-chinese-name">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="<?php echo e($item->ProdChinese); ?>" disabled>
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                    name="prodchinesename[]"
+                                    value="<?php echo e($item->ProdChinese); ?>"
+                                    title="<?php echo e($item->ProdChinese); ?>"
+                                    style="<?php echo e($chineseStyle); ?>"
+                                    disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="qty">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="<?php echo e($item->Qty); ?>" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="<?php echo e($item->Qty); ?>" disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>" data-col="uom">
                                 <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -100,13 +137,19 @@
                                 </select>
                             </td>
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="<?php echo e($detail->Price); ?>" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="<?php echo e($detail->Price); ?>" disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="<?php echo e($detail->Supplier); ?>" disabled>
                             </td>
-                            <td class="m-0 p-0 align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($detail->Note); ?>">
+                            
+                            <td class="m-0 p-1 align-middle">
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start note"
+                                    name="note[]"
+                                    value="<?php echo e($detail->Note); ?>"
+                                    title="<?php echo e($detail->Note); ?>"
+                                    style="<?php echo e($noteStyle); ?>">
                             </td>
 
                             <?php if($di === 0): ?>
@@ -203,6 +246,11 @@
                     <tr class="baris" data-group="<?php echo e($item->IDM); ?>-<?php echo e($item->Ordinal); ?>">
                         <td class="m-0 p-0 text-center align-middle" data-col="no">
                             <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" name="no[]" disabled value="<?php echo e($loop->iteration); ?>">
+                            <label class="offer-toggle d-none">
+                                <input type="checkbox" class="offer-check" data-linkid="<?php echo e($item->IDM); ?>-<?php echo e($item->Ordinal); ?>" checked onchange="toggleOfferItem(this)">
+                                <span class="offer-toggle-track"><span class="offer-toggle-thumb"></span></span>
+                                <span class="offer-toggle-text" data-on="<?php echo e(__('labels.include')); ?>" data-off="<?php echo e(__('labels.skip')); ?>"></span>
+                            </label>
                         </td>
                         <td class="m-0 p-0 photo-cell text-center align-middle" data-col="photo">
                             <?php if($item->Photo): ?>
@@ -222,13 +270,24 @@
                             <input type="hidden" name="existing_photo_chinese[]" value=''>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="product-name">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="<?php echo e($item->Product); ?>" disabled>
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start product_name"
+                                name="product_name[]"
+                                value="<?php echo e($item->Product); ?>"
+                                title="<?php echo e($item->Product); ?>"
+                                style="<?php echo e($productStyle); ?>"
+                                disabled>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="product-chinese-name">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="<?php echo e($item->ProdChinese); ?>">
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                name="prodchinesename[]"
+                                value="<?php echo e($item->ProdChinese); ?>"
+                                title="<?php echo e($item->ProdChinese); ?>"
+                                style="<?php echo e($chineseStyle); ?>">
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="qty">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="<?php echo e($item->Qty); ?>" disabled>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="<?php echo e($item->Qty); ?>" disabled>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="uom">
                             <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -247,14 +306,19 @@
                             </select>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="">
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="">
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
                             <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="">
                         </td>
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start note"
+                                name="note[]"
+                                value=""
+                                style="<?php echo e($noteStyle); ?>">
                         </td>
+                        
                         <td class="m-0 p-0 align-middle data-cell" data-col="attachment">
                             <?php $files = json_decode($item->Data ?? '[]', true) ?? []; ?>
                             <div class="d-flex flex-wrap gap-1 p-1 justify-content-center">

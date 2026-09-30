@@ -22,6 +22,8 @@ return [
         'INV'         => 'Invoice submitted',
         'SJ'          => 'Delivery Note submitted',
         'SJ_received' => 'Goods received',
+        'PO_technician'=> 'Technician requested',
+        'TRQ'         => 'Technician data received',
     ],
 
     // ── Message per module / event (:code = document code) ──
@@ -36,5 +38,7 @@ return [
         'INV'         => 'Invoice :code has been submitted.',
         'SJ'          => 'Delivery Note :code has been submitted — please confirm receipt.',
         'SJ_received' => 'Delivery Note :code has been received by the buyer.',
+        'PO_technician'=> 'Purchase Order :code also requests a technician — please submit the technician data.',
+        'TRQ'         => 'Technician Request :code has been submitted by the supplier.',
     ],
 ];

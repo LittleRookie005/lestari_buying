@@ -49,7 +49,7 @@
 <div class="as-wrap">
 
     {{-- ── Page Header ── --}}
-    <div class="as-ph">
+    <div class="as-ph js-sticky-toolbar">
         <div class="as-ph-left">
             <button class="btn-vx-out" onclick="klikBack()">
                 <i class="fa-solid fa-arrow-left fa-sm"></i>

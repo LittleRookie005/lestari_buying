@@ -48,7 +48,7 @@
 
 <!-- Preheader (hidden text for inbox preview) -->
 <div style="display:none;font-size:1px;color:#f4f4f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-    Invoice {{ $data['code_inv'] ?? '' }} — {{ $data['supplier'] ?? '' }} — Total: {{ number_format($data['grand_total'] ?? 0, 2) }}
+    Invoice {{ $data['code_inv'] ?? '' }} — {{ $data['supplier'] ?? '' }} — Total: {{ \App\Helpers\NumberParser::fmt($data['grand_total'] ?? 0) }}
 </div>
 
 <!-- Full-width wrapper -->
@@ -175,26 +175,26 @@
                             @endif
                             {{-- Mobile: show qty/price inline --}}
                             <div style="display:none;font-size:9px;color:#64748b;margin-top:3px;" class="mob-show">
-                                {{ number_format($item['qty'] ?? 0) }} {{ $item['uom'] ?? '' }} × {{ $item['currency'] ?? '' }} {{ number_format($item['price'] ?? 0, 2) }}
+                                {{ \App\Helpers\NumberParser::fmt($item['qty'] ?? 0) }} {{ $item['uom'] ?? '' }} × {{ $item['currency'] ?? '' }} {{ \App\Helpers\NumberParser::fmt($item['price'] ?? 0) }}
                                 @if(($item['discount'] ?? 0) > 0)
-                                    <span style="color:#dc2626;">disc -{{ number_format($item['discount'], 2) }}</span>
+                                    <span style="color:#dc2626;">disc -{{ \App\Helpers\NumberParser::fmt($item['discount']) }}</span>
                                 @endif
                             </div>
                         </td>
                         <!-- Qty -->
                         <td class="item-td mob-hide" style="padding:8px 8px;vertical-align:top;text-align:center;border-bottom:1px solid #f1f5f9;font-size:10px;">
-                            {{ number_format($item['qty'] ?? 0) }} {{ $item['uom'] ?? '' }}
+                            {{ \App\Helpers\NumberParser::fmt($item['qty'] ?? 0) }} {{ $item['uom'] ?? '' }}
                         </td>
                         <!-- Price -->
                         <td class="item-td mob-hide" style="padding:8px 8px;vertical-align:top;text-align:right;border-bottom:1px solid #f1f5f9;font-size:10px;">
-                            {{ number_format($item['price'] ?? 0, 2) }}
+                            {{ \App\Helpers\NumberParser::fmt($item['price'] ?? 0) }}
                             @if(($item['discount'] ?? 0) > 0)
-                                <div style="font-size:8px;color:#dc2626;">disc -{{ number_format($item['discount'], 2) }}</div>
+                                <div style="font-size:8px;color:#dc2626;">disc -{{ \App\Helpers\NumberParser::fmt($item['discount']) }}</div>
                             @endif
                         </td>
                         <!-- Total -->
                         <td class="item-td" style="padding:8px 8px;vertical-align:top;text-align:right;border-bottom:1px solid #f1f5f9;font-size:11px;font-weight:700;color:#4338ca;">
-                            {{ number_format($item['total_price'] ?? 0, 2) }}
+                            {{ \App\Helpers\NumberParser::fmt($item['total_price'] ?? 0) }}
                         </td>
                     </tr>
                     @endforeach
@@ -227,7 +227,7 @@
                             @endif
                         </td>
                         <td style="padding:7px 8px;font-size:10px;font-weight:700;color:#ea580c;text-align:right;border-bottom:1px solid #fef3c7;">
-                            +{{ number_format($charge['amount'] ?? 0, 2) }}
+                            +{{ \App\Helpers\NumberParser::fmt($charge['amount'] ?? 0) }}
                         </td>
                     </tr>
                     @endforeach
@@ -248,7 +248,7 @@
                                 <tr>
                                     <td style="padding:7px 12px;font-size:10px;color:#64748b;border-bottom:1px solid #f1f5f9;">Subtotal 小计</td>
                                     <td style="padding:7px 12px;font-size:10px;font-weight:600;color:#1e293b;text-align:right;border-bottom:1px solid #f1f5f9;">
-                                        {{ number_format($data['sub_total'] ?? 0, 2) }}
+                                        {{ \App\Helpers\NumberParser::fmt($data['sub_total'] ?? 0) }}
                                     </td>
                                 </tr>
                                 <!-- Discount -->
@@ -256,7 +256,7 @@
                                 <tr>
                                     <td style="padding:7px 12px;font-size:10px;color:#64748b;border-bottom:1px solid #f1f5f9;">Discount 折扣</td>
                                     <td style="padding:7px 12px;font-size:10px;font-weight:600;color:#dc2626;text-align:right;border-bottom:1px solid #f1f5f9;">
-                                        -{{ number_format($data['discount'], 2) }}
+                                        -{{ \App\Helpers\NumberParser::fmt($data['discount']) }}
                                     </td>
                                 </tr>
                                 @endif
@@ -265,7 +265,7 @@
                                 <tr>
                                     <td style="padding:7px 12px;font-size:10px;color:#64748b;border-bottom:1px solid #f1f5f9;">Charges 附加费</td>
                                     <td style="padding:7px 12px;font-size:10px;font-weight:600;color:#ea580c;text-align:right;border-bottom:1px solid #f1f5f9;">
-                                        +{{ number_format($data['charges_total'], 2) }}
+                                        +{{ \App\Helpers\NumberParser::fmt($data['charges_total']) }}
                                     </td>
                                 </tr>
                                 @endif
@@ -273,7 +273,7 @@
                                 <tr>
                                     <td style="padding:10px 12px;font-size:10px;font-weight:700;color:#e0e7ff;background-color:#4338ca;">GRAND TOTAL 总计</td>
                                     <td style="padding:10px 12px;font-size:14px;font-weight:800;color:#ffffff;text-align:right;background-color:#4338ca;">
-                                        {{ number_format($data['grand_total'] ?? 0, 2) }}
+                                        {{ \App\Helpers\NumberParser::fmt($data['grand_total'] ?? 0) }}
                                     </td>
                                 </tr>
                             </table>

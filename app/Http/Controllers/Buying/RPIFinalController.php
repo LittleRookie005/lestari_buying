@@ -31,49 +31,57 @@ class RPIFinalController extends Controller{
     public function index(){
         $level    = strtolower(session('LevelUser') ?? '');
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'RPIF');
-        if ($viewOnly && !request()->has('open')) {
+        if ($viewOnly && !request()->has('open') && !request()->has('open_id')) {
             return redirect('/');
         }
 
         $today = date('Y-m-d');
 
+        // Partial offer: 1 baris per Supplier Offer yang sudah submit (tiap SO → RPI Final sendiri)
         $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $dataRFI = FacadesDB::select("
             SELECT
                 A.SW,
+                B.ID idSO,
+                B.Seq,
                 A.TransDate,
                 C.Remarks,
                 C.`Status`,
                 C.TransDate TransDateFinal,
                 CONCAT(
-                    'RPI ', 
-                    LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ), 
-                    '/', 
-                    LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ), 
-                    '/', 
-                    A.SWYear, '/', 
+                    'RPI ',
+                    LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ),
+                    '/',
+                    LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ),
+                    '/',
+                    A.SWYear, '/',
                     LPAD( A.SWOrdinal, 3, '0' ),
-                    CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE '' END 
+                    CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE ' - ' END, B.Seq
                     ) Code
             FROM
-                purchaseinquiry A
-                JOIN supplieroffer B ON A.SW = B.RefNo
-                LEFT JOIN rpifinal C ON A.Sw = C.RefNo 
+                supplieroffer B
+                JOIN purchaseinquiry A ON A.SW = B.RefNo
+                LEFT JOIN rpifinal C ON C.LinkSO = B.ID
             WHERE
-                A.Active = 'P' 
-                AND B.Active = 'P' 
+                A.Active = 'P'
+                AND B.Active = 'P'
             ORDER BY
             A.ID DESC,
-            C.ID DESC,
-            C.TransDate DESC,
-            B.TransDate DESC
-        ");   
+            B.Seq DESC,
+            C.ID DESC
+        ");
 
-        return view('Buying.RPIFinal.index',compact('today','listuom','dataRFI','viewOnly'));
+        // Deep-link: ?open_id=<SO ID> atau ?open=<PI SW> (legacy → SO terakhir yang submit)
+        $openId = request('open_id');
+        if (!$openId && request('open')) {
+            $openId = FacadesDB::table('supplieroffer')->where('RefNo', request('open'))->where('Active', 'P')->orderByDesc('ID')->value('ID');
+        }
+
+        return view('Buying.RPIFinal.index',compact('today','listuom','dataRFI','viewOnly','openId'));
     }
 
     public function show(Request $request){
-        $id_purchaseinquiry = $request->id_purchaseinquiry;
+        $idSO = $request->id_supplier_offer;
 
         $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
@@ -85,29 +93,29 @@ class RPIFinalController extends Controller{
             C.Remarks Remarks,
             C.`Status` Status,
             CONCAT(
-                'RPI ', 
-                LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ), 
-                '/', 
-                LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ), 
-                '/', 
-                A.SWYear, '/', 
+                'RPI ',
+                LPAD( DAY ( CASE WHEN C.ID IS NOT NULL THEN C.TransDate ELSE A.TransDate END ), 2, '0' ),
+                '/',
+                LPAD( CASE WHEN C.ID IS NOT NULL THEN MONTH ( C.TransDate ) ELSE A.SWMonth END, 2, '0' ),
+                '/',
+                A.SWYear, '/',
                 LPAD( A.SWOrdinal, 3, '0' ),
-                CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE '' END 
+                CASE WHEN C.ID IS NOT NULL THEN ' - F' ELSE ' - ' END, B.Seq
             ) Code,
             A.ID idPI,
             B.Status StatusOffer,
             B.ID idSO,
+            B.Seq,
             C.ID idRPIF
         FROM
-            purchaseinquiry A
-            JOIN supplieroffer B ON A.SW = B.RefNo
-            LEFT JOIN rpifinal C ON A.SW = C.RefNo
+            supplieroffer B
+            JOIN purchaseinquiry A ON A.SW = B.RefNo
+            LEFT JOIN rpifinal C ON C.LinkSO = B.ID
         WHERE
-            A.SW = ?
+            B.ID = ?
             AND A.Active = 'P'
             AND B.Active = 'P'
-        ",[$id_purchaseinquiry]);
-        // dd($getHeader);
+        ",[$idSO]);
 
         if (!$getHeader) {
             // $data = $this->SetReturn(false, "Data Not Found", null, null);
@@ -147,7 +155,9 @@ class RPIFinalController extends Controller{
             JOIN unit B ON A.Unit = B.ID
         WHERE
             A.IDM = ?
-        ",[$Header->idPI]);
+            AND C.IDM = ?
+        ORDER BY C.Ordinal
+        ",[$Header->idPI, $Header->idSO]);
         
         $countDetails = 0;
         foreach ($items as $key => $value) {
@@ -370,11 +380,18 @@ class RPIFinalController extends Controller{
     public function store(Request $request){
         $payload = $request->json()->all();
         $idPI    = $payload['id_purchaseinquiry'];
+        $idSO    = $payload['id_supplier_offer'] ?? null;
         $remarks = $payload['remarks'] ?? null;
+
+        $so = DB::table('supplieroffer')->where('ID', $idSO)->where('Active', 'P')->first();
+        if (!$so) {
+            return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
+        }
 
         DB::beginTransaction();
         try {
-            $existing = DB::table('rpifinal')->where('RefNo', $idPI)->first();
+            // 1 RPI Final per Supplier Offer (partial offer)
+            $existing = DB::table('rpifinal')->where('LinkSO', $idSO)->first();
 
             if ($existing) {
                 if ($existing->Status !== 'Submitted') {
@@ -389,7 +406,8 @@ class RPIFinalController extends Controller{
                 DB::table('rpifinalitem')->where('IDM', $idRPIF)->delete();
             } else {
                 $idRPIF = DB::table('rpifinal')->insertGetId([
-                    'RefNo'     => $idPI,
+                    'RefNo'     => $so->RefNo,
+                    'LinkSO'    => $idSO,
                     'UserName'  => session('UserEntry'),
                     'TransDate' => now()->toDateString(),
                     'Status'    => 'Draft',
@@ -466,26 +484,6 @@ class RPIFinalController extends Controller{
                 ORDER BY R.Ordinal
             ", [$idRPIF]);
 
-            // Get PI info for email header
-            $piInfo = FacadesDB::select("
-                SELECT
-                    CONCAT(
-                        'RPI ',
-                        DAY ( A.TransDate ),
-                        '/',
-                        LPAD( MONTH ( A.TransDate ), 2, '0' ),
-                        '/',
-                    LPAD( B.SWOrdinal, 3, '0' ), ' - F') AS Code,
-                    A.TransDate,
-                    A.Remarks 
-                FROM
-                    rpifinal A
-                    JOIN purchaseinquiry B ON A.RefNo = B.SW
-                WHERE
-                    RefNo = ?
-            ", [$rpif->RefNo]);
-            $pi = $piInfo[0] ?? null;
-
             // Update status
             DB::table('rpifinal')
                 ->where('ID', $idRPIF)
@@ -518,7 +516,7 @@ class RPIFinalController extends Controller{
                 ));
 
                 if (!empty($emailList)) {
-                    $hdr = $this->getRpifHeader($rpif->RefNo);
+                    $hdr = $this->getRpifHeader($idRPIF);
                     [$sentOk, $failed] = $this->sendRpifEmailsAndLog($hdr, $emailList, $username, $now);
                     if (!empty($sentOk)) $msg .= ' ' . __('messages.email_sent_to') . ': ' . implode(', ', $sentOk) . '.';
                     if (!empty($failed)) $msg .= ' ' . __('messages.failed_send_email_msg') . implode(', ', $failed) . '.';
@@ -541,7 +539,7 @@ class RPIFinalController extends Controller{
                 }
             }
 
-            return response()->json($this->SetReturn(true, $msg, null, null));
+            return response()->json($this->SetReturn(true, $msg, ['id_supplier_offer' => $rpif->LinkSO], null));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -565,10 +563,11 @@ class RPIFinalController extends Controller{
                     '/',
                     LPAD( MONTH ( A.TransDate ), 2, '0' ),
                     '/',
-                LPAD( B.SWOrdinal, 3, '0' ), ' - F') AS CODE
+                LPAD( B.SWOrdinal, 3, '0' ), ' - F', IFNULL(S.Seq, 1)) AS CODE
             FROM
                 rpifinal A
-                JOIN purchaseinquiry B ON A.RefNo = B.SW 
+                JOIN purchaseinquiry B ON A.RefNo = B.SW
+                LEFT JOIN supplieroffer S ON S.ID = A.LinkSO
             WHERE
                 A.ID = ?
         ", [$id_rpif]);
@@ -719,27 +718,28 @@ class RPIFinalController extends Controller{
         }
     }
 
-    // Resolusi RefNo (= PI SW) atau ID -> ID numerik rpifinal
+    // Resolusi ID rpifinal (utama) atau RefNo (= PI SW, legacy → RPI Final terakhir)
     private function resolveDocId($key){
-        $hdr = FacadesDB::selectOne("SELECT ID FROM rpifinal WHERE RefNo = ? LIMIT 1", [$key]);
-        if ($hdr) return $hdr->ID;
         if (is_numeric($key)) {
-            $h2 = FacadesDB::selectOne("SELECT ID FROM rpifinal WHERE ID = ? LIMIT 1", [$key]);
-            if ($h2) return $h2->ID;
+            $hdr = FacadesDB::selectOne("SELECT ID FROM rpifinal WHERE ID = ? LIMIT 1", [$key]);
+            if ($hdr) return $hdr->ID;
         }
-        return null;
+        $h2 = FacadesDB::selectOne("SELECT ID FROM rpifinal WHERE RefNo = ? ORDER BY ID DESC LIMIT 1", [$key]);
+        return $h2 ? $h2->ID : null;
     }
 
-    // Header RPI Final (untuk email) berdasarkan RefNo (= PI SW) atau ID
+    // Header RPI Final (untuk email) berdasarkan ID (atau RefNo legacy)
     private function getRpifHeader($key){
+        $docId = $this->resolveDocId($key);
+        if (!$docId) return null;
         $h = FacadesDB::select("
-            SELECT A.ID, A.RefNo, A.TransDate, A.Remarks, A.Status, A.Active,
-                   CONCAT('RPI ', DAY(A.TransDate), '/', LPAD(MONTH(A.TransDate), 2, '0'), '/', LPAD(B.SWOrdinal, 3, '0'), ' - F') AS Code
+            SELECT A.ID, A.RefNo, A.LinkSO, A.TransDate, A.Remarks, A.Status, A.Active,
+                   CONCAT('RPI ', DAY(A.TransDate), '/', LPAD(MONTH(A.TransDate), 2, '0'), '/', LPAD(B.SWOrdinal, 3, '0'), ' - F', IFNULL(S.Seq, 1)) AS Code
             FROM rpifinal A
             JOIN purchaseinquiry B ON A.RefNo = B.SW
-            WHERE A.RefNo = ? OR A.ID = ?
-            LIMIT 1
-        ", [$key, is_numeric($key) ? (int)$key : 0]);
+            LEFT JOIN supplieroffer S ON S.ID = A.LinkSO
+            WHERE A.ID = ?
+        ", [$docId]);
         return $h ? $h[0] : null;
     }
 

@@ -727,7 +727,7 @@ function renderResult(data) {
     const chipRow = document.getElementById('chipRow');
     chipRow.innerHTML  = '';
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} {{ __('labels.item') }}</span>`;
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} {{ __('labels.qty') }}</span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${NumFmt.format(data.total_qty)} {{ __('labels.qty') }}</span>`;
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-tag"></i>${data.status}</span>`;
 
     // Items table
@@ -742,7 +742,7 @@ function renderResult(data) {
                     ${item.product_chinese ? `<div class="item-cn">${item.product_chinese}</div>` : ''}
                 </td>
                 <td style="text-align:right;font-weight:700;font-family:'Courier New',monospace;">
-                    ${Number(item.qty).toLocaleString()}
+                    ${NumFmt.format(item.qty)}
                 </td>
                 <td style="text-align:center;color:var(--pi-muted);font-size:.72rem;">${item.uom}</td>
                 <td style="font-size:.72rem;color:var(--pi-muted);">${item.note || '-'}</td>

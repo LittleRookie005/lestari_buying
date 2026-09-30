@@ -30,6 +30,37 @@
 <script src="{{ asset('assets/vendor/libs/block-ui/block-ui.js ') }}"></script>
 
 <script>
+/* ── Sticky toolbar form (semua modul) — pasangan CSS `.js-sticky-toolbar` di layouts/app.blade.php.
+   Toolbar biasanya dimuat via AJAX ke #tampil, jadi tidak di-bind per elemen: offset ditaruh di
+   CSS variable --sticky-top, dan status "menempel" dicek untuk semua toolbar saat scroll. */
+(function () {
+    function fixedOffset() {
+        var off = 0;
+        ['#layout-navbar', '#layout-menu'].forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (!el) return;
+            var pos = getComputedStyle(el).position;
+            if (pos === 'fixed' || pos === 'sticky') off = Math.max(off, el.getBoundingClientRect().bottom);
+        });
+        return Math.max(0, Math.round(off));
+    }
+    function applyOffset() {
+        document.documentElement.style.setProperty('--sticky-top', fixedOffset() + 'px');
+    }
+    function onScroll() {
+        var top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 0;
+        document.querySelectorAll('.js-sticky-toolbar').forEach(function (bar) {
+            bar.classList.toggle('is-stuck', window.scrollY > 0 && bar.getBoundingClientRect().top <= top + 1);
+        });
+    }
+    applyOffset();
+    window.addEventListener('resize', applyOffset);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('DOMContentLoaded', applyOffset);
+})();
+</script>
+
+<script>
     var lang = {
         // ── Labels ───────────────────────────────────────────
         back:           "{{ __('labels.back') }}",
@@ -330,4 +361,256 @@ function showBlockUI() {
 function hideBlockUI() {
     $.unblockUI();
 }
+</script>
+
+<script>
+/* ── NumFmt: input angka dengan pemisah ribuan (semua modul) ─────────────────
+   Format tampilan standar internasional: 1,000,000.25 (koma = ribuan, titik = desimal).
+   Bulat tanpa desimal (60), ada desimal minimal 2 digit (60.50), maksimal 4 (0.125).
+   Pasangan PHP-nya: App\Helpers\NumberParser::fmt() untuk print/email.
+   Pakai: <input type="text" inputmode="decimal" class="js-num" ...>
+     - Saat mengetik otomatis diberi koma ribuan (event didelegasikan ke document,
+       jadi baris yang ditambah dinamis ikut terformat).
+     - NumFmt.apply(scope)   : format nilai mentah dari server ("1000.5") -> "1,000.50"
+     - NumFmt.unformat(scope): kembalikan ke angka polos ("1,000.50" -> "1000.5")
+                               panggil sebelum new FormData / serialize, lalu apply() lagi.
+     - NumFmt.parse(str)     : string tampilan/mentah -> Number
+     - NumFmt.format(num)    : Number -> string tampilan */
+window.NumFmt = (function () {
+    const TH = ',', DEC = '.', MAX_DEC = 4, MIN_DEC = 2;
+
+    function format(v) {
+        if (v === '' || v === null || v === undefined) return '';
+        const n = typeof v === 'number' ? v : parse(v);
+        if (isNaN(n)) return '';
+        let [i, d] = n.toFixed(MAX_DEC).split('.');
+        d = (d || '').replace(/0+$/, '');
+        if (d) d = d.padEnd(MIN_DEC, '0');          // 60.5 -> 60.50 ; 60 -> 60
+        const neg = i.startsWith('-');
+        if (neg) i = i.slice(1);
+        i = i.replace(/\B(?=(\d{3})+(?!\d))/g, TH);
+        return (neg ? '-' : '') + i + (d ? DEC + d : '');
+    }
+
+    // Menerima tampilan ("1,000.50"), mentah server ("1000.5"), dan sisa gaya lama ("1.000,50").
+    function parse(v) {
+        if (v === null || v === undefined) return 0;
+        if (typeof v === 'number') return v;
+        let s = String(v).replace(/\s/g, '');
+        if (!s) return 0;
+        const hasDot = s.includes('.'), hasComma = s.includes(',');
+        if (hasDot && hasComma) {
+            // pemisah yang muncul terakhir = desimal
+            s = s.lastIndexOf('.') > s.lastIndexOf(',')
+                ? s.replace(/,/g, '')                          // 1,000.50 -> 1000.50
+                : s.replace(/\./g, '').replace(',', '.');      // 1.000,50 -> 1000.50
+        } else if (hasComma) {
+            s = /^-?\d{1,3}(,\d{3})+$/.test(s)
+                ? s.replace(/,/g, '')                          // 1,000 / 1,000,000 -> ribuan
+                : s.replace(',', '.');                         // 1000,5 -> desimal (gaya lama)
+        }
+        const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+        return isNaN(n) ? 0 : n;
+    }
+
+    // Format sambil mengetik: sisakan digit & satu titik desimal, beri koma ribuan, jaga posisi kursor.
+    function formatTyping(el) {
+        const caret = el.selectionStart ?? el.value.length;
+        const digitsBefore = el.value.slice(0, caret).replace(/[^0-9.]/g, '').length;
+
+        let s = el.value.replace(/[^0-9.]/g, '');
+        const parts = s.split('.');
+        let i = parts[0].replace(/^0+(?=\d)/, '');
+        const d = parts.length > 1 ? parts.slice(1).join('').slice(0, MAX_DEC) : null;
+        i = i.replace(/\B(?=(\d{3})+(?!\d))/g, TH);
+        el.value = i + (d !== null ? DEC + d : '');
+
+        let pos = 0, count = 0;
+        while (pos < el.value.length && count < digitsBefore) {
+            if (/[0-9.]/.test(el.value[pos])) count++;
+            pos++;
+        }
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+    }
+
+    function apply(scope) {
+        $(scope || document).find('input.js-num').addBack('input.js-num').each(function () {
+            if (this.dataset.numfmt === '1') return;      // sudah terformat
+            this.value = format(this.value);              // parse() menangani mentah maupun berformat
+            this.dataset.numfmt = '1';
+        });
+    }
+
+    function unformat(scope) {
+        $(scope || document).find('input.js-num').addBack('input.js-num').each(function () {
+            if (this.value === '') { this.dataset.numfmt = '0'; return; }
+            this.value = String(parse(this.value));   // "1,000.50" -> "1000.5"
+            this.dataset.numfmt = '0';
+        });
+    }
+
+    $(document)
+        .on('input', 'input.js-num', function () { formatTyping(this); this.dataset.numfmt = '1'; })
+        .on('blur',  'input.js-num', function () {
+            if (this.value !== '') this.value = format(parse(this.value));
+            this.dataset.numfmt = '1';
+        });
+
+    // Auto-format input .js-num yang baru dimasukkan ke DOM (form dimuat via AJAX / baris ditambah),
+    // jadi modul tidak wajib memanggil NumFmt.apply() sendiri.
+    $(function () { apply(document); });
+    if (window.MutationObserver) {
+        new MutationObserver(function (muts) {
+            for (const m of muts) {
+                for (const n of m.addedNodes) {
+                    if (n.nodeType !== 1) continue;
+                    if (n.matches('input.js-num') || n.querySelector('input.js-num')) apply(n);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    return { format, parse, apply, unformat };
+})();
+</script>
+
+<script>
+/* ── AutoWidth: lebar input tabel ikut isian terpanjang, SERAGAM per kolom (semua modul) ──
+   Tujuan: field yang isinya panjang tidak terpotong, DAN semua baris pada kolom yang sama
+   dibuat selebar isian terpanjang di kolom itu (baris pendek ikut yang terpanjang).
+   Berlaku saat mengisi maupun saat menampilkan data yang sudah disimpan (input disabled
+   tetap ikut diukur), termasuk baris yang ditambah dinamis.
+
+   Lebar diukur dari teks NYATA lewat span pengukur (bukan dari jumlah karakter) — huruf China
+   lebarnya ~2x latin, jadi hitungan per karakter selalu salah untuk teks campuran.
+
+   Pakai: tidak perlu apa-apa. Kolom dikenali dari class input yang sudah dipakai modul
+   (lihat GROUPS). Kalau perlu memaksa hitung ulang: AutoWidth.apply(scope).
+   Menandai input dengan class .no-autowidth untuk mengecualikannya. */
+window.AutoWidth = (function () {
+    // Satu entri = satu kolom. Input dalam satu tabel + satu kolom = satu grup lebar seragam.
+    const GROUPS = {
+        product: { sel: 'input.product_name, input.item-product',                       min: 140 },
+        chinese: { sel: 'input.prodchinesename, input.product_chinese_name, input.item-chinese', min: 120 },
+        note:    { sel: 'input.note, input.item-note, input.ch-note, input.tech-note',  min: 120 },
+        qty:     { sel: 'input.qty, input.item-qty, input.qty-input',                   min: 80  },
+        price:   { sel: 'input.price, input.item-price, input.price-input',             min: 90  },
+    };
+    const ALL_SEL = Object.values(GROUPS).map(g => g.sel).join(', ');
+    const PAD     = 12;   // ruang untuk kursor supaya teks tidak menempel di tepi
+
+    let span = null;
+    function measurer() {
+        if (!document.body) return null;
+        if (!span || !span.isConnected) {
+            span = document.createElement('span');
+            span.style.cssText = 'visibility:hidden;position:absolute;left:-9999px;top:0;white-space:pre;';
+            document.body.appendChild(span);
+        }
+        return span;
+    }
+
+    function isCandidate(el) {
+        return el && el.matches && el.matches(ALL_SEL)
+            && el.type !== 'hidden' && !el.classList.contains('no-autowidth');
+    }
+
+    // Kolom dibatasi per tabel: dua tabel/form berbeda dihitung terpisah.
+    function containerOf(el) {
+        return el.closest('table') || el.closest('form') || document.body;
+    }
+
+    function groupOf(el) {
+        for (const key in GROUPS) if (el.matches(GROUPS[key].sel)) return key;
+        return null;
+    }
+
+    // Hitung ulang satu kolom (satu grup) di dalam satu container.
+    function syncGroup(container, key) {
+        const g   = GROUPS[key];
+        const els = Array.from(container.querySelectorAll(g.sel)).filter(isCandidate);
+        if (!els.length) return;
+
+        const m = measurer();
+        if (!m) return;
+
+        const cs  = getComputedStyle(els[0]);
+        const box = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+                  + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+
+        m.style.fontSize      = cs.fontSize;
+        m.style.fontFamily    = cs.fontFamily;
+        m.style.fontWeight    = cs.fontWeight;
+        m.style.letterSpacing = cs.letterSpacing;
+
+        let max = 0;
+        els.forEach(el => {
+            m.textContent = el.value || '';
+            max = Math.max(max, m.offsetWidth);
+        });
+
+        const w = Math.max(Math.ceil(max + box) + PAD, g.min) + 'px';
+        els.forEach(el => {
+            // 'important' wajib: banyak input memakai class .w-100 (Bootstrap = width:100%!important).
+            el.style.setProperty('width', w, 'important');
+            el.style.setProperty('min-width', w, 'important');
+            el.style.setProperty('display', 'inline-block');
+            if (el.value) el.title = el.value;      // isian panjang tetap bisa dilihat penuh
+        });
+    }
+
+    // Hitung ulang semua kolom yang ada di dalam scope.
+    function apply(scope) {
+        const root  = !scope ? document : (scope.jquery ? scope[0] : (typeof scope === 'string' ? document.querySelector(scope) : scope));
+        if (!root) return;
+
+        const els = Array.from(root.querySelectorAll ? root.querySelectorAll(ALL_SEL) : []).filter(isCandidate);
+        if (isCandidate(root)) els.push(root);
+
+        const done = new Set();
+        els.forEach(el => {
+            const key = groupOf(el);
+            if (!key) return;
+            const container = containerOf(el);
+            const tag = key + '|' + (container.dataset.awId || (container.dataset.awId = 'aw' + (++apply._seq)));
+            if (done.has(tag)) return;             // satu grup cukup dihitung sekali
+            done.add(tag);
+            syncGroup(container, key);
+        });
+    }
+    apply._seq = 0;
+
+    // Saat mengetik: cukup hitung ulang kolom milik input itu.
+    // 'blur' ikut dipantau karena NumFmt merapikan angka saat blur (60 -> 60.50), jadi lebarnya berubah.
+    $(document).on('input blur change', ALL_SEL, function () {
+        if (!isCandidate(this)) return;
+        const key = groupOf(this);
+        if (key) syncGroup(containerOf(this), key);
+    });
+
+    // Form dimuat via AJAX / baris ditambah dinamis: hitung otomatis, modul tidak perlu memanggil.
+    // rAF supaya menunggu NumFmt selesai memformat angka & selectpicker selesai render.
+    let pending = null;
+    function schedule() {
+        if (pending) cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(() => { pending = null; apply(document); });
+    }
+
+    $(function () { schedule(); });
+    if (window.MutationObserver) {
+        new MutationObserver(function (muts) {
+            for (const m of muts) {
+                for (const n of m.addedNodes) {
+                    if (n.nodeType !== 1) continue;
+                    if (isCandidate(n) || (n.querySelector && n.querySelector(ALL_SEL))) { schedule(); return; }
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    // Font web selesai dimuat -> hasil pengukuran berubah, hitung ulang.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => schedule());
+
+    return { apply, syncGroup, GROUPS };
+})();
 </script>

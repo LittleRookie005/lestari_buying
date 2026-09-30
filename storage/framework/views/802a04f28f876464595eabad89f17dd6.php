@@ -265,12 +265,12 @@
                 </td>
                 <td class="td-left"><?php echo e($item->Product ?? '-'); ?></td>
                 <td class="td-left"><?php echo e($item->ProductChinese ?? '-'); ?></td>
-                <td><?php echo e(number_format($item->Qty, 2)); ?></td>
+                <td><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?></td>
                 <td><?php echo e($item->Unit ?? '-'); ?></td>
                 <td><span class="badge-cur"><?php echo e($item->Currency ?? '-'); ?></span></td>
                 <td>
                     <?php if(!empty($item->Price)): ?>
-                        <span class="price-val"><?php echo e(number_format($item->Price, 2)); ?></span>
+                        <span class="price-val"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price)); ?></span>
                     <?php else: ?>
                         <span class="fill-line"></span>
                     <?php endif; ?>

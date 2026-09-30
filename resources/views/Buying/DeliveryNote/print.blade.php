@@ -307,13 +307,17 @@
 <body>
 
 @include('components._print_actions')
+@include('components._print_orientation')
 
 <div class="page">
 
     {{-- ── Document Header ── --}}
     <div class="doc-header">
         <div class="doc-header-left">
+            {{-- Surat jalan Internal dicetak tanpa nama perusahaan (QR tetap ditampilkan). --}}
+            @unless($isInternal ?? false)
             <div class="company-name">{{ config('app.company_name', 'PT. Cinyie Jewellry Equipment Indonesia') }}</div>
+            @endunless
             {{-- <div class="company-info">
                 {{ config('app.company_address', 'Jl. Company Address No. 123, City, Country') }}<br>
                 Tel: {{ config('app.company_phone', '+62-XXX-XXXX-XXXX') }}
@@ -409,7 +413,7 @@
                     @endif
                 </td>
                 <td class="td-r">
-                    <span class="qty-val">{{ number_format($item->Qty, 0, '.', ',') }}</span>
+                    <span class="qty-val">{{ \App\Helpers\NumberParser::fmt($item->Qty) }}</span>
                 </td>
                 <td class="td-c">{{ $item->UnitSW ?? '-' }}</td>
                 <td>{{ $item->Note ?? '-' }}</td>
@@ -422,7 +426,7 @@
                     {{ __('labels.total') }}
                 </td>
                 <td class="td-r" style="font-size:12px; color:#2c2738;">
-                    {{ number_format($totalQty, 0, '.', ',') }}
+                    {{ \App\Helpers\NumberParser::fmt($totalQty) }}
                 </td>
                 <td colspan="2">
                     <span style="font-size:9px;color:#888;">{{ count($items) }} {{ __('labels.items') }}</span>

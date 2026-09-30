@@ -340,6 +340,20 @@
     </div>
     @endif
 
+    {{-- PO yang minta teknisi & belum dikirim data teknisinya --}}
+    @if(($pendingTechnicianPO ?? collect())->count() > 0)
+    <div class="sj-confirm-banner" style="background:linear-gradient(135deg, #f59e0b, #d97706);">
+        <div class="sj-confirm-banner-icon"><i class="fa-solid fa-user-gear"></i></div>
+        <div class="sj-confirm-banner-info">
+            <div class="sj-confirm-banner-title">{{ __('labels.po_awaiting_technician') }}</div>
+        </div>
+        <div class="sj-confirm-banner-count">{{ $pendingTechnicianPO->count() }}</div>
+        <a href="/Buying/TechnicianRequest" class="btn-goto-scan" style="color:#b45309;">
+            <i class="fa-solid fa-user-plus"></i> {{ __('labels.technician_request') }}
+        </a>
+    </div>
+    @endif
+
     {{-- ══════════════════════════════════════════════════════════════════
          PIPELINE TRACKER
          Buyer:     PI → SO(view) → RFQ → Quo(view) → PO → Inv(view) → Confirm
@@ -593,11 +607,11 @@
     <div class="stat-row" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ \App\Helpers\NumberParser::fmt($finance->po_sent_total ?? 0) }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_received') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_received') }}</div><div class="stat-val">{{ \App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0) }}</div></div>
         </div>
         <div class="stat-card stat-clickable" onclick="window.location='/scan'">
             <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="fa-solid fa-qrcode"></i></div>
@@ -612,7 +626,7 @@
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ \App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0) }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
@@ -623,11 +637,11 @@
     <div class="stat-row">
         <div class="stat-card">
             <div class="stat-icon" style="background:var(--bd-purple-l);color:var(--bd-purple);"><i class="fa-solid fa-cart-shopping"></i></div>
-            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ number_format($finance->po_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.po_sent_value') }}</div><div class="stat-val">{{ \App\Helpers\NumberParser::fmt($finance->po_sent_total ?? 0) }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ number_format($invoiceFinance->inv_sent_total ?? 0, 0, '.', ',') }}</div></div>
+            <div class="stat-info"><div class="stat-label">{{ __('labels.invoice_sent') }}</div><div class="stat-val">{{ \App\Helpers\NumberParser::fmt($invoiceFinance->inv_sent_total ?? 0) }}</div></div>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-truck-ramp-box"></i></div>
@@ -674,7 +688,7 @@
             </tr></thead><tbody>
                 @if($level === 'supplier')
                     @forelse($recentSO as $so)
-                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open={{ $so->RefNo }}'">
+                    <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open_id={{ $so->ID }}'">
                         <td><span class="code-chip chip-amber">{{ $so->Code ?? '-' }}</span></td>
                         <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
                         <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
@@ -714,7 +728,7 @@
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentSO as $so)
-                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open={{ $so->RefNo }}'">
+                <tr class="row-click" onclick="window.location='/Buying/SupplierOffer?open_id={{ $so->ID }}'">
                     <td><span class="code-chip chip-orange">{{ $so->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $so->TransDate ? \Carbon\Carbon::parse($so->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $so->Remarks ?? '-' }}</span></td>
@@ -742,7 +756,7 @@
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentRPIF as $rpif)
-                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open={{ $rpif->RefNo }}'">
+                <tr class="row-click" onclick="window.location='/Buying/RPIFinal?open_id={{ $rpif->LinkSO }}'">
                     <td><span class="code-chip chip-teal">{{ $rpif->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $rpif->TransDate ? \Carbon\Carbon::parse($rpif->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $rpif->Remarks ?? '-' }}</span></td>
@@ -770,7 +784,7 @@
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentRFQ as $rfq)
-                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open={{ $rfq->RefNo }}'">
+                <tr class="row-click" onclick="window.location='/Buying/RequestQuotation?open_id={{ $rfq->LinkPIF }}'">
                     <td><span class="code-chip chip-blue">{{ $rfq->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $rfq->TransDate ? \Carbon\Carbon::parse($rfq->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $rfq->Remarks ?? '-' }}</span></td>
@@ -801,7 +815,7 @@
                 <th>{{ __('labels.code') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.remarks') }}</th><th class="td-c">{{ __('labels.status') }}</th><th>{{ __('labels.progress') }}</th><th class="td-c" style="width:40px"></th>
             </tr></thead><tbody>
                 @forelse($recentQuo as $q)
-                <tr class="row-click" onclick="window.location='/Buying/Quotation?open={{ $q->RefNo }}'">
+                <tr class="row-click" onclick="window.location='/Buying/Quotation?open_id={{ $q->LinkID }}'">
                     <td><span class="code-chip chip-indigo">{{ $q->Code ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $q->TransDate ? \Carbon\Carbon::parse($q->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $q->Remarks ?? '-' }}</span></td>
@@ -842,7 +856,7 @@
                     <td><span class="code-chip chip-purple">{{ $po->SW ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $po->TransDate ? \Carbon\Carbon::parse($po->TransDate)->format('d M Y') : '-' }}</span></td>
                     @if(!$poVO)<td class="hide-mobile"><span class="sup-text">{{ $po->Supplier ?? '-' }}</span></td>@endif
-                    <td class="td-r"><span class="amount-val">{{ number_format($po->GrandTotal ?? 0, 2) }}</span></td>
+                    <td class="td-r"><span class="amount-val">{{ \App\Helpers\NumberParser::fmt($po->GrandTotal ?? 0) }}</span></td>
                     <td class="td-c"><span class="badge-sm badge-{{ strtolower(str_replace(' ', '', $po->Status ?? 'draft')) }}">{{ \App\Helpers\StatusTracker::statusLabel($po->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $po->last_step ?? 'PO', 'module' => 'PO'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('PO', '{{ $po->ID }}')"><i class="fa-solid fa-route"></i></button></td>
@@ -872,7 +886,7 @@
                     <td><span class="code-chip chip-pink">{{ $inv->SW ?? '-' }}</span></td>
                     <td><span class="date-text">{{ $inv->TransDate ? \Carbon\Carbon::parse($inv->TransDate)->format('d M Y') : '-' }}</span></td>
                     <td class="hide-mobile"><span class="sup-text">{{ $inv->Supplier ?? '-' }}</span></td>
-                    <td class="td-r"><span class="amount-val">{{ number_format($inv->GrandTotal ?? 0, 2) }}</span></td>
+                    <td class="td-r"><span class="amount-val">{{ \App\Helpers\NumberParser::fmt($inv->GrandTotal ?? 0) }}</span></td>
                     <td class="td-c"><span class="badge-sm badge-{{ strtolower($inv->Status ?? 'draft') }}">{{ \App\Helpers\StatusTracker::statusLabel($inv->Status ?? 'Draft') }}</span></td>
                     <td>@include('components._progress_dots', ['lastStep' => $inv->last_step ?? 'INV', 'module' => 'INV'])</td>
                     <td class="td-c"><button class="btn-timeline" onclick="event.stopPropagation(); openTimeline('INV', '{{ $inv->ID }}')"><i class="fa-solid fa-route"></i></button></td>
@@ -914,6 +928,66 @@
                 @empty<tr><td colspan="{{ $sjShowSup ? 7 : 6 }}" class="dash-empty">{{ __('labels.no_data') }}</td></tr>@endforelse
             </tbody></table></div>
         </div></div>
+
+        {{-- ═══════════════════════════════════════
+             9. REQUEST TEKNISI — Supplier(full), Buyer & Superuser(pantau)
+             Tampil hanya bila ada dokumen / ada PO yang menunggu data teknisi.
+        ═══════════════════════════════════════ --}}
+        @php
+            $trqVO      = \App\Helpers\ModuleAccess::isViewOnly($level, 'TRQ');
+            $trqPending = $pendingTechnicianPO ?? collect();
+            $trqRows    = $recentTRQ ?? collect();
+        @endphp
+        @if($trqRows->count() > 0 || $trqPending->count() > 0)
+        <div class="dash-section"><div class="dash-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title"><i class="fa-solid fa-user-gear" style="color:#d97706;"></i> {{ __('labels.technician_request') }}
+                    @if($trqVO)<span class="badge-sm badge-viewonly">{{ __('labels.view_only') }}</span>@endif
+                    @if($trqPending->count() > 0)
+                        <span class="badge-sm" style="background:#f59e0b;color:#fff;">{{ $trqPending->count() }} {{ __('labels.pending') }}</span>
+                    @endif
+                </div>
+                <a href="/Buying/TechnicianRequest" class="view-all-link">{{ __('labels.view_all') }} <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+            </div>
+            <div class="tbl-scroll"><table class="dtbl"><thead><tr>
+                <th>{{ __('labels.technician_request_code') }}</th><th>{{ __('labels.code_po') }}</th><th>{{ __('labels.date') }}</th><th class="hide-mobile">{{ __('labels.supplier') }}</th><th class="td-c">{{ __('labels.total_technician') }}</th><th class="td-c">{{ __('labels.status') }}</th>
+            </tr></thead><tbody>
+                {{-- PO yang masih menunggu data teknisi --}}
+                @foreach($trqPending as $ptp)
+                <tr class="row-click" onclick="window.location='/Buying/TechnicianRequest?po={{ $ptp->ID }}'">
+                    <td><span class="code-chip" style="background:#fff4e5;color:#c76e00;">{{ __('labels.badge_new') }}</span></td>
+                    <td><span class="code-chip chip-blue">{{ $ptp->SW ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $ptp->TransDate ? \Carbon\Carbon::parse($ptp->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $ptp->Supplier ?? '-' }}</span></td>
+                    <td class="td-c">-</td>
+                    <td class="td-c"><span class="badge-sm badge-draft"><i class="fa-solid fa-hourglass-half fa-2xs"></i> {{ __('labels.pending') }}</span></td>
+                </tr>
+                @endforeach
+
+                {{-- Dokumen Request Teknisi yang sudah dibuat --}}
+                @forelse($trqRows as $trq)
+                <tr class="row-click" onclick="window.location='/Buying/TechnicianRequest?open={{ $trq->ID }}'">
+                    <td><span class="code-chip chip-purple">{{ $trq->SW ?? '-' }}</span></td>
+                    <td><span class="code-chip chip-blue">{{ $trq->CodePO ?? '-' }}</span></td>
+                    <td><span class="date-text">{{ $trq->TransDate ? \Carbon\Carbon::parse($trq->TransDate)->format('d M Y') : '-' }}</span></td>
+                    <td class="hide-mobile"><span class="sup-text">{{ $trq->Supplier ?? '-' }}</span></td>
+                    <td class="td-c">{{ $trq->TotalTech ?? 0 }}</td>
+                    <td class="td-c">
+                        @if(($trq->Status ?? '') === 'Submitted')
+                            <span class="badge-sm badge-submitted"><i class="fa-solid fa-circle-check fa-2xs"></i> {{ __('labels.badge_submitted') }}</span>
+                        @else
+                            <span class="badge-sm badge-draft"><i class="fa-regular fa-file fa-2xs"></i> {{ __('labels.badge_draft') }}</span>
+                        @endif
+                    </td>
+                </tr>
+                @empty
+                    @if($trqPending->count() === 0)
+                    <tr><td colspan="6" class="dash-empty">{{ __('labels.no_data') }}</td></tr>
+                    @endif
+                @endforelse
+            </tbody></table></div>
+        </div></div>
+        @endif
 
     </div>
 

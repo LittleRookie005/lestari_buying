@@ -585,7 +585,7 @@
                             <td><span class="badge-cur {{ $kursCls }}">{{ $detail->Kurs }}</span></td>
                             <td>
                                 <span class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">
-                                    {{ number_format($detail->Price, 2) }}
+                                    {{ \App\Helpers\NumberParser::fmt($detail->Price) }}
                                     @if($detail->IsCheapest)
                                         <span class="tag-cheap">Termurah</span>
                                     @endif
@@ -646,7 +646,7 @@
                         </div>
                         <div style="text-align:right;">
                             <div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">
-                                {{ number_format($detail->Price, 2) }}
+                                {{ \App\Helpers\NumberParser::fmt($detail->Price) }}
                             </div>
                             @if($detail->IsCheapest)
                                 <div><span class="tag-cheap">Termurah</span></div>

@@ -30,27 +30,28 @@ class QuotationController extends Controller{
     public function index(Request $request){
         $level    = strtolower(session('LevelUser') ?? '');
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'QTN');
-        if ($viewOnly && !$request->has('open')) {
+        if ($viewOnly && !$request->has('open') && !$request->has('open_id')) {
             return redirect('/');
         }
 
-        // Hanya tampilkan RFQ yang sudah Sent, LEFT JOIN quotation
+        // Hanya tampilkan RFQ yang sudah Sent, LEFT JOIN quotation (partial offer: 1 QTN per RFQ via LinkID)
         $dataRFI = DB::select("
             SELECT
                 A.SW,
+                C.ID idRFQ,
                 A.TransDate,
                 D.Remarks,
                 D.`Status`,
                 D.TransDate DateQuo,
-                CASE WHEN D.ID IS NOT NULL THEN 
+                CASE WHEN D.ID IS NOT NULL THEN
                     CONCAT('QUO ',LPAD(DAY(D.TransDate),2,'0'),'/',LPAD(D.SWMonth,2,'0'), '/',D.SWYear,'/',LPAD(D.SWOrdinal,3,'0'))
-                ELSE 
+                ELSE
                     CONCAT('RFQ ',LPAD(DAY(C.TransDate),2,'0'),'/' ,LPAD(C.SWMonth,2,'0'),'/',C.SWYear,'/',LPAD(C.SWOrdinal,3,'0'))
                 END AS Code
             FROM
-                purchaseinquiry A
-                JOIN requestquotation C ON A.SW = C.RefNo
-                LEFT JOIN quotation D ON C.RefNo = D.RefNo
+                requestquotation C
+                JOIN purchaseinquiry A ON A.SW = C.RefNo
+                LEFT JOIN quotation D ON D.LinkID = C.ID
             WHERE
                 A.Active = 'P'
                 AND C.Active = 'P'
@@ -59,11 +60,17 @@ class QuotationController extends Controller{
                 CASE WHEN D.ID IS NULL THEN 0 ELSE 1 END ASC, C.ID DESC, D.ID DESC, C.TransDate DESC
         ");
 
-        return view('Buying.Quotation.index', compact('dataRFI','viewOnly'));
+        // Deep-link: ?open_id=<RFQ ID> atau ?open=<PI SW> (legacy → RFQ terakhir)
+        $openId = $request->open_id;
+        if (!$openId && $request->open) {
+            $openId = DB::table('requestquotation')->where('RefNo', $request->open)->where('Active', 'P')->orderByDesc('ID')->value('ID');
+        }
+
+        return view('Buying.Quotation.index', compact('dataRFI','viewOnly','openId'));
     }
 
     public function show(Request $request){
-        $id_purchaseinquiry = $request->id_purchaseinquiry;
+        $idRFQ = $request->id_rfq;
 
         $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
@@ -83,7 +90,7 @@ class QuotationController extends Controller{
                     '/',
                     LPAD( MONTH ( RF.TransDate ), 2, '0' ),
                     '/',
-                LPAD( PI.SWOrdinal, 3, '0' ), ' - F') AS CodePI,
+                LPAD( PI.SWOrdinal, 3, '0' ), ' - F', IFNULL(S.Seq, 1)) AS CodePI,
                 CONCAT('RFQ ',LPAD(DAY(R.TransDate),2,'0'),'/' ,LPAD(R.SWMonth,2,'0'),'/',R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
                 CASE WHEN Q.ID IS NOT NULL THEN
                     CONCAT('QUO ',LPAD(DAY(Q.TransDate),2,'0'),'/',LPAD(Q.SWMonth,2,'0'), '/',Q.SWYear,'/',LPAD(Q.SWOrdinal,3,'0'))
@@ -94,11 +101,12 @@ class QuotationController extends Controller{
                 DATE_FORMAT(Q.EntryDate,'%d %M %Y') EntryDate
             FROM requestquotation R
             JOIN purchaseinquiry PI ON R.RefNo = PI.SW
-            JOIN rpifinal RF ON PI.SW = RF.RefNo
-            LEFT JOIN quotation Q ON R.RefNo = Q.RefNo
-            WHERE PI.SW = ?
+            LEFT JOIN rpifinal RF ON RF.ID = R.LinkPIF
+            LEFT JOIN supplieroffer S ON S.ID = RF.LinkSO
+            LEFT JOIN quotation Q ON Q.LinkID = R.ID
+            WHERE R.ID = ?
               AND R.Active = 'P'
-        ", [$id_purchaseinquiry]);
+        ", [$idRFQ]);
 
         if (!$getHeader) {
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
@@ -367,13 +375,14 @@ class QuotationController extends Controller{
                     '/',
                     LPAD( MONTH ( RPI.TransDate ), 2, '0' ),
                     '/',
-                LPAD( PI.SWOrdinal, 3, '0' ), ' - F') AS CodePI,
+                LPAD( PI.SWOrdinal, 3, '0' ), ' - F', IFNULL(S.Seq, 1)) AS CodePI,
                 CONCAT('RFQ ',LPAD(DAY(R.TransDate),2,'0'),'/' ,LPAD(R.SWMonth,2,'0'),'/',R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')) CodeRFQ,
                 CONCAT('QUO ',LPAD(DAY(Q.TransDate),2,'0'),'/',LPAD(Q.SWMonth,2,'0'), '/',Q.SWYear,'/',LPAD(Q.SWOrdinal,3,'0')) CodeQuo
             FROM quotation Q
             JOIN purchaseinquiry PI ON Q.RefNo = PI.SW
-            JOIN requestquotation R ON Q.RefNo = R.RefNo
-            JOIN rpifinal RPI ON R.RefNo = RPI.RefNo
+            JOIN requestquotation R ON R.ID = Q.LinkID
+            LEFT JOIN rpifinal RPI ON RPI.ID = R.LinkPIF
+            LEFT JOIN supplieroffer S ON S.ID = RPI.LinkSO
             WHERE Q.ID = ?
         ", [$id_quotation]);
 
@@ -525,7 +534,7 @@ class QuotationController extends Controller{
             $h2 = FacadesDB::selectOne("SELECT ID FROM quotation WHERE ID = ? LIMIT 1", [$key]);
             if ($h2) return $h2->ID;
         }
-        $hdr = FacadesDB::selectOne("SELECT ID FROM quotation WHERE RefNo = ? LIMIT 1", [$key]);
+        $hdr = FacadesDB::selectOne("SELECT ID FROM quotation WHERE RefNo = ? ORDER BY ID DESC LIMIT 1", [$key]);
         if ($hdr) return $hdr->ID;
         return null;
     }
@@ -537,8 +546,9 @@ class QuotationController extends Controller{
                    CONCAT('QUO ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) AS Code
             FROM quotation
             WHERE ID = ? OR RefNo = ?
+            ORDER BY (ID = ?) DESC, ID DESC
             LIMIT 1
-        ", [is_numeric($key) ? (int)$key : 0, $key]);
+        ", [is_numeric($key) ? (int)$key : 0, $key, is_numeric($key) ? (int)$key : 0]);
         return $h ? $h[0] : null;
     }
 

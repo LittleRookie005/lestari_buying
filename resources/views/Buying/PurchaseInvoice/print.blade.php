@@ -325,6 +325,7 @@
 <body>
 
 @include('components._print_actions')
+@include('components._print_orientation')
 
 <div class="page">
     <div class="accent-bar"></div>
@@ -358,7 +359,7 @@
         </div>
         <div class="info-block">
             <div class="info-label">{{ __('labels.currency') }}</div>
-            <div class="info-val">{{ $Header->Currency }} @ {{ number_format($Header->ExchangeRate, 2) }}</div>
+            <div class="info-val">{{ $Header->Currency }} @ {{ \App\Helpers\NumberParser::fmt($Header->ExchangeRate) }}</div>
         </div>
         <div class="info-block">
             <div class="info-label">{{ __('labels.due_date') }}</div>
@@ -423,11 +424,11 @@
                         <div style="font-size:8px;color:#94a3b8;margin-top:1px;">📝 {{ $item->Note }}</div>
                     @endif
                 </td>
-                <td class="c">{{ number_format($item->Qty, 0) }} {{ $item->UnitSW }}</td>
+                <td class="c">{{ \App\Helpers\NumberParser::fmt($item->Qty) }} {{ $item->UnitSW }}</td>
                 <td class="c">{{ $item->UnitSW }}</td>
-                <td class="r">{{ number_format($item->Price, 2) }}</td>
-                <td class="r" style="color:#dc2626;">{{ $item->Discount > 0 ? '-' . number_format($item->Discount, 2) : '-' }}</td>
-                <td class="r" style="font-weight:700;color:#4338ca;">{{ number_format($item->Total, 2) }}</td>
+                <td class="r">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</td>
+                <td class="r" style="color:#dc2626;">{{ $item->Discount > 0 ? '-' . \App\Helpers\NumberParser::fmt($item->Discount) : '-' }}</td>
+                <td class="r" style="font-weight:700;color:#4338ca;">{{ \App\Helpers\NumberParser::fmt($item->Total ?? 0) }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -451,7 +452,7 @@
                 <tr>
                     <td class="c"><span class="ch-ord">{{ $charge->Ordinal }}</span></td>
                     <td style="font-weight:600;">{{ $charge->Description }}</td>
-                    <td class="r" style="font-weight:600;color:#ea580c;">+{{ number_format($charge->Amount, 2) }}</td>
+                    <td class="r" style="font-weight:600;color:#ea580c;">+{{ \App\Helpers\NumberParser::fmt($charge->Amount) }}</td>
                     <td style="font-size:9px;color:#64748b;">{{ $charge->Note ?? '-' }}</td>
                 </tr>
                 @endforeach
@@ -465,23 +466,23 @@
         <div class="summary-box">
             <div class="sum-row">
                 <span class="lbl">Subtotal 小计</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->SubTotal, 2) }}</span>
+                <span class="val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($Header->SubTotal) }}</span>
             </div>
             @if($Header->DiscountAmount > 0)
             <div class="sum-row discount">
                 <span class="lbl">Discount 折扣</span>
-                <span class="val">- {{ number_format($Header->DiscountAmount, 2) }}</span>
+                <span class="val">- {{ \App\Helpers\NumberParser::fmt($Header->DiscountAmount) }}</span>
             </div>
             @endif
             @if($Header->ChargesTotal > 0)
             <div class="sum-row charges">
                 <span class="lbl">Charges 附加费</span>
-                <span class="val">+ {{ number_format($Header->ChargesTotal, 2) }}</span>
+                <span class="val">+ {{ \App\Helpers\NumberParser::fmt($Header->ChargesTotal) }}</span>
             </div>
             @endif
             <div class="sum-row grand">
                 <span class="lbl">GRAND TOTAL 总计</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</span>
+                <span class="val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($Header->GrandTotal) }}</span>
             </div>
         </div>
     </div> --}}
@@ -494,33 +495,33 @@
         <div class="summary-box">
             <div class="sum-row">
                 <span class="lbl">{{ __('labels.subtotal') }}</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->SubTotal, 2) }}</span>
+                <span class="val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($Header->SubTotal) }}</span>
             </div>
             @if($Header->DiscountAmount > 0)
             <div class="sum-row discount">
                 <span class="lbl">{{ __('labels.item_discount') }}</span>
-                <span class="val">- {{ number_format($Header->DiscountAmount, 2) }}</span>
+                <span class="val">- {{ \App\Helpers\NumberParser::fmt($Header->DiscountAmount) }}</span>
             </div>
             <div class="sum-row">
                 <span class="lbl">{{ __('labels.net_total') }}</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($netTotal, 2) }}</span>
+                <span class="val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($netTotal) }}</span>
             </div>
             @endif
             @if(($Header->DiscountGlobal ?? 0) > 0)
             <div class="sum-row discount">
                 <span class="lbl">{{ __('labels.addtl_discount') }}</span>
-                <span class="val">- {{ number_format($Header->DiscountGlobal, 2) }}</span>
+                <span class="val">- {{ \App\Helpers\NumberParser::fmt($Header->DiscountGlobal) }}</span>
             </div>
             @endif
             @if($Header->ChargesTotal > 0)
             <div class="sum-row charges">
                 <span class="lbl">{{ __('labels.charges') }}</span>
-                <span class="val">+ {{ number_format($Header->ChargesTotal, 2) }}</span>
+                <span class="val">+ {{ \App\Helpers\NumberParser::fmt($Header->ChargesTotal) }}</span>
             </div>
             @endif
             <div class="sum-row grand">
                 <span class="lbl">{{ __('labels.grand_total') }}</span>
-                <span class="val">{{ $Header->Currency }} {{ number_format($Header->GrandTotal, 2) }}</span>
+                <span class="val">{{ $Header->Currency }} {{ \App\Helpers\NumberParser::fmt($Header->GrandTotal) }}</span>
             </div>
         </div>
     </div>

@@ -28,6 +28,20 @@
                         $details = $item->Detail ?? [];
                         $detailCount = count($details) > 0 ? count($details) : 1; 
                     ?>
+
+                    <?php
+                        $maxProduct = 0;
+                        $maxProdChinese = 0;
+                        $maxNote = 0;
+                        foreach ($items as $it) {
+                            $maxProduct     = max($maxProduct, mb_strlen($it->Product ?? ''));
+                            $maxProdChinese = max($maxProdChinese, mb_strlen($it->ProdChinese ?? ''));
+                            $maxNote        = max($maxNote, mb_strlen($it->NotePI ?? ''));
+                        }
+                        $productSize     = max(18, $maxProduct + 2);
+                        $prodChineseSize = max(12, (int) ceil($maxProdChinese * 1.8) + 2);
+                        $noteSize        = max(12, (int) ceil($maxNote * 1.8) + 2);
+                    ?>                    
                     
                     <?php if(count($details) > 0): ?>
                         <?php $__currentLoopData = $details; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $di => $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -78,17 +92,33 @@
                             
                             <?php if($di === 0): ?>
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="<?php echo e($item->Product); ?>" readonly>
+                                
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start product_name"
+                                    name="product_name[]"
+                                    value="<?php echo e($item->Product); ?>"
+                                    title="<?php echo e($item->Product); ?>"
+                                    size="<?php echo e($productSize); ?>"
+                                    style="width:auto; display:inline-block;"
+                                    readonly>
                             </td>
 
                             
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="<?php echo e($item->ProdChinese); ?>" readonly>
+                                
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                    name="prodchinesename[]"
+                                    value="<?php echo e($item->ProdChinese); ?>"
+                                    title="<?php echo e($item->ProdChinese); ?>"
+                                    size="<?php echo e($prodChineseSize); ?>"
+                                    style="width:auto; display:inline-block;"
+                                    readonly>
                             </td>
 
                             
                             <td class="m-0 p-0 text-center align-middle" rowspan="<?php echo e($detailCount); ?>">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="<?php echo e($item->Qty); ?>" readonly>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="<?php echo e($item->Qty); ?>" readonly>
                             </td>
 
                             
@@ -113,7 +143,7 @@
 
                             
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="<?php echo e($detail->Price); ?>" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="<?php echo e($detail->Price); ?>" disabled>
                             </td>
 
                             <?php if(session('LevelUser') == "Superuser"): ?>
@@ -125,7 +155,14 @@
 
                             
                             <td class="m-0 p-0 align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($item->NotePI); ?>">
+                                
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start note"
+                                    name="note[]"
+                                    value="<?php echo e($item->NotePI); ?>"
+                                    title="<?php echo e($item->NotePI); ?>"
+                                    size="<?php echo e($noteSize); ?>"
+                                    style="width:auto; display:inline-block;">
                             </td>
 
                             
@@ -248,13 +285,29 @@
                             </div>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="<?php echo e($item->Product); ?>" readonly>
+                            
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start product_name"
+                                name="product_name[]"
+                                value="<?php echo e($item->Product); ?>"
+                                title="<?php echo e($item->Product); ?>"
+                                size="<?php echo e($productSize); ?>"
+                                style="width:auto; display:inline-block;"
+                                readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="<?php echo e($item->ProdChinese); ?>" readonly>
+                            
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                name="prodchinesename[]"
+                                value="<?php echo e($item->ProdChinese); ?>"
+                                title="<?php echo e($item->ProdChinese); ?>"
+                                size="<?php echo e($prodChineseSize); ?>"
+                                style="width:auto; display:inline-block;"
+                                readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="<?php echo e($item->Qty); ?>" readonly>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="<?php echo e($item->Qty); ?>" readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
                             <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -273,7 +326,7 @@
 
                         
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" disabled>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="" disabled>
                         </td>
                         
                         <?php if(session('LevelUser') == "Superuser"): ?>
@@ -285,7 +338,14 @@
 
                         
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="<?php echo e($item->NotePI); ?>">
+                            
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start note"
+                                name="note[]"
+                                value="<?php echo e($item->NotePI); ?>"
+                                title="<?php echo e($item->NotePI); ?>"
+                                size="<?php echo e($noteSize); ?>"
+                                style="width:auto; display:inline-block;">
                         </td>
 
                         

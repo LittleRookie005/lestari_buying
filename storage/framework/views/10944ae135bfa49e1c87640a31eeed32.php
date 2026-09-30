@@ -84,7 +84,8 @@
             filename:    pdfFileName(),
             image:       { type: 'jpeg', quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: fullWidth },
-            jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            // orientasi ikut pilihan Portrait/Landscape (components._print_orientation)
+            jsPDF:       { unit: 'mm', format: 'a4', orientation: window.PRINT_ORIENTATION || 'portrait' },
             // avoid 'tbody' => satu grup produk (termasuk sel rowspan) tidak dipotong di tengah saat ganti halaman
             pagebreak:   { mode: ['avoid-all', 'css', 'legacy'], avoid: ['tbody', 'tr', '.signature-section', '.no-break'] }
         };

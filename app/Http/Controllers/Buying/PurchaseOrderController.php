@@ -33,7 +33,8 @@ class PurchaseOrderController extends Controller
                 DATE_FORMAT(PO.TransDate, '%d %M %Y')           TransDate,
                 COUNT(POI.Ordinal)                              TotalItem,
                 IFNULL(SUM(POI.Total), 0)                       GrandTotal,
-                PO.Status                                       StatusPO
+                PO.Status                                       StatusPO,
+                IFNULL(PO.ReqTechnician, '')                    ReqTechnician
             FROM
                 purchaseorder PO
                 LEFT JOIN purchaseorderitem POI ON PO.ID = POI.IDM
@@ -70,6 +71,7 @@ class PurchaseOrderController extends Controller
             'Remarks'      => '',
             'StatusPO'     => null,
             'Type'         => '',
+            'ReqTechnician'=> '',
             'ApprovedBy'   => '',
             'UserName'     => session('UserEntry'),
         ];
@@ -112,6 +114,7 @@ class PurchaseOrderController extends Controller
                 IFNULL(PO.Remarks, '')                                  Remarks,
                 PO.Status                                               StatusPO,
                 IFNULL(PO.Type, '')                                     Type,
+                IFNULL(PO.ReqTechnician, '')                            ReqTechnician,
                 IFNULL(PO.ApprovedBy, '')                               ApprovedBy,
                 PO.UserName,
                 DATE_FORMAT(PO.EntryDate, '%d %M %Y')                   EntryDate
@@ -122,6 +125,13 @@ class PurchaseOrderController extends Controller
         if (!$Header) {
             return response()->json($this->SetReturn(false, __('messages.po_not_found'), null, null), 404);
         }
+
+        // Dokumen Request Teknisi yang sudah dibuat supplier untuk PO ini (bila ada),
+        // supaya buyer bisa langsung membukanya dari form PO.
+        $Header->TechnicianRequest = FacadesDB::selectOne("
+            SELECT ID, SW, Status FROM technicianrequest
+            WHERE LinkPO = ? AND Active <> 'C' LIMIT 1
+        ", [$id_po]);
 
         // $mode = match ($Header->StatusPO ?? null) {
         //     'Draft' => 'view',
@@ -193,7 +203,7 @@ class PurchaseOrderController extends Controller
         $currentPO = (int) ($request->get('current_po') ?: 0);
  
         // Sumber Get Items = hasil ALOKASI AKUNTING (quotationallocation) yang sudah
-        // Submitted. Tiap item quotation membawa porsi Internal (Y) & Eksternal (N).
+        // Submitted. Tiap item quotation membawa porsi Internal (NON PT) (Y) & Eksternal (N) (PT).
         // Sisa per tipe = alokasi tipe itu - qty yang sudah dipesan PO lain tipe sama.
         $rows = FacadesDB::select("
             SELECT
@@ -319,7 +329,7 @@ class PurchaseOrderController extends Controller
             );
         }
 
-        // Kelompokkan item per Type (Y=Internal, N=Eksternal). Default Y bila tak ada.
+        // Kelompokkan item per Type (Y=Internal (NON PT), N=Eksternal (PT)). Default Y bila tak ada.
         $groups = ['Y' => [], 'N' => []];
         foreach ($payload['items'] as $item) {
             $t = ($item['type'] ?? 'Y');
@@ -386,6 +396,9 @@ class PurchaseOrderController extends Controller
                 'Supplier'     => $payload['supplier'],
                 'PaymentTerm'  => $payload['payment_terms'],
                 'Remarks'      => $payload['remarks'],
+                // Centang "Request Teknisi": supplier diminta mengirim data teknisi
+                // setelah PO di-Submit (lihat TechnicianRequestController).
+                'ReqTechnician'=> !empty($payload['req_technician']) ? 'Y' : null,
             ];
 
             $createdIds = [];
@@ -482,9 +495,9 @@ class PurchaseOrderController extends Controller
     }
 
     // Generate kode PO (SW) + SWOrdinal per Type, per bulan (berbasis TransDate).
-    //   Y (Internal) -> POBP, N (Eksternal) -> POIP.
+    //   Y (Eksternal) -> POBP, N (NON PT) (Internal) -> POIP.
     private function genPoNumber($type, $transDate){
-        $prefix = $type === 'Y' ? 'POBP' : 'POIP';
+        $prefix = $type === 'Y' ? 'POIP' : 'POBP';
         $gen = DB::selectOne("
             SELECT CASE WHEN MAX(SWOrdinal) IS NULL THEN 1 ELSE MAX(SWOrdinal) + 1 END AS SWOrdinal
             FROM purchaseorder
@@ -530,6 +543,12 @@ class PurchaseOrderController extends Controller
                 ->update(['Status' => 'Sent', 'Active' => 'P']);
 
             StatusTracker::onSubmit('PO', $idPO);
+
+            // PO yang mencentang "Request Teknisi": beri notifikasi terpisah ke supplier
+            // agar mengisi dokumen Request Teknisi (nama teknisi, pengalaman, bahasa, dll).
+            if (($po->ReqTechnician ?? '') === 'Y') {
+                \App\Helpers\Notifier::onTechnicianRequested($idPO);
+            }
 
             DB::commit();
 
@@ -586,7 +605,8 @@ class PurchaseOrderController extends Controller
             SELECT
                 PO.ID idPO, PO.TransDate, PO.DeliveryDate, PO.SW code_po,
                 UC.SW Currency, PO.ExchangeRate,
-                PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status, PO.UserName
+                PO.Supplier, PT.DescriptionEN PaymentTerm, PO.Remarks, PO.Status, PO.UserName,
+                IFNULL(PO.Type, '') Type
             FROM purchaseorder PO
             LEFT JOIN paymenttermm PT ON PO.PaymentTerm = PT.ID
             LEFT JOIN unit UC ON PO.Currency = UC.ID
@@ -623,7 +643,10 @@ class PurchaseOrderController extends Controller
             ORDER BY POI.Ordinal
         ", [$id_po]);
 
-        return view('Buying.PurchaseOrder.print', compact('Header', 'items'));
+        // PO Internal dicetak tanpa kop surat perusahaan (langsung ke judul).
+        $isInternal = \App\Helpers\DocType::isInternal($Header->Type ?? null);
+
+        return view('Buying.PurchaseOrder.print', compact('Header', 'items', 'isInternal'));
     }
 
     // ══════════════════════════════════════════════════════════

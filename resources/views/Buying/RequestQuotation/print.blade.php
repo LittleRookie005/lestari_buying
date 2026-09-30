@@ -165,20 +165,12 @@
 </head>
 <body>
 @include('components._print_actions')
+@include('components._print_orientation')
 <div class="paper">
 
-    <div class="kop-surat">
-        {{-- <div class="kop-logo-placeholder">LOGO</div> --}}
-        <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div>
-        <div class="kop-text">
-            <div class="kop-company">PT. Lestari Mulia Sentosa</div>
-            <div class="kop-company-cn">乐达利有限公司</div>
-            {{-- <div class="kop-address">
-                Jl. Contoh Alamat No. 123, Kawasan Industri, Kota, Provinsi, Indonesia<br>
-                Telp: (021) 1234-5678 · Fax: (021) 1234-5679 · Email: purchasing@lestarimulia.co.id
-            </div> --}}
-        </div>
-    </div>
+    {{-- KOP SURAT sengaja TIDAK dicetak: dokumen rantai PI → sebelum PO dipakai internal
+         purchasing, jadi langsung ke judul. Kop hanya muncul di PO Eksternal dan turunannya
+         (lihat App\Helpers\DocType). --}}
 
     <div class="surat-title">
         <h1>{{ __('labels.request_quotation') }}</h1>
@@ -272,12 +264,12 @@
                 </td>
                 <td class="td-left">{{ $item->Product ?? '-' }}</td>
                 <td class="td-left">{{ $item->ProductChinese ?? '-' }}</td>
-                <td>{{ number_format($item->Qty, 2) }}</td>
+                <td>{{ \App\Helpers\NumberParser::fmt($item->Qty) }}</td>
                 <td>{{ $item->Unit ?? '-' }}</td>
                 <td><span class="badge-cur">{{ $item->Currency ?? '-' }}</span></td>
                 <td>
                     @if(!empty($item->Price))
-                        <span class="price-val">{{ number_format($item->Price, 2) }}</span>
+                        <span class="price-val">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</span>
                     @else
                         <span class="fill-line"></span>
                     @endif

@@ -122,7 +122,7 @@ class PurchaseInquiryController extends Controller{
 
             foreach ($request->no as $key => $value) {
                 $product_name = $request->product_name[$key];
-                $qty = $request->qty[$key];
+                $qty = \App\Helpers\NumberParser::toFloat($request->qty[$key]);
                 $unit = $request->unit[$key];
                 $ordinal = $key+1;
 
@@ -220,7 +220,7 @@ class PurchaseInquiryController extends Controller{
             $files = $request->file('gambar');
             foreach ($request->no as $key => $value) {
                 $product_name   = $request->product_name[$key];
-                $qty            = $request->qty[$key];
+                $qty            = \App\Helpers\NumberParser::toFloat($request->qty[$key]);
                 $unit           = $request->unit[$key];
                 $ordinal        = $key + 1;
                 $note           = ($request->note[$key] == "") ? null : $request->note[$key];
@@ -391,15 +391,17 @@ class PurchaseInquiryController extends Controller{
                     LPAD( MONTH ( C.TransDate ), 2, '0' ),
                     '/',
                     LPAD( A.SWOrdinal, 3, '0' ),
-                    ' - F' 
-                ) AS CODE 
+                    ' - F', IFNULL(B.Seq, 1)
+                ) AS CODE
             FROM
                 `purchaseinquiry` A
-                JOIN supplieroffer B ON A.SW = B.RefNo
-                JOIN rpifinal C ON B.RefNo = C.RefNo 
+                JOIN rpifinal C ON A.SW = C.RefNo
+                LEFT JOIN supplieroffer B ON B.ID = C.LinkSO
             WHERE
                 A.ID = ?
-        ",[$Header->ID]);  
+            ORDER BY C.ID DESC
+            LIMIT 1
+        ",[$Header->ID]);
 
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly(strtolower(session('LevelUser') ?? ''), 'PI');
         $returnHTML = view('Buying.PurchaseInquiry.show',compact('items','listuom','listcurrency','viewOnly'))->render();

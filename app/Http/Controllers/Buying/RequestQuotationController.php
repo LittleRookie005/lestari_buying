@@ -27,13 +27,13 @@ class RequestQuotationController extends Controller{
     public function index(){
         $level    = strtolower(session('LevelUser') ?? '');
         $viewOnly = \App\Helpers\ModuleAccess::isViewOnly($level, 'RFQ');
-        if ($viewOnly && !request()->has('open')) {
+        if ($viewOnly && !request()->has('open') && !request()->has('open_id')) {
             return redirect('/');
         }
 
         $tanggal = date('Y-m-d');
 
-        // Hanya tampilkan PI yang sudah punya RPI Final status 'Final'
+        // Partial offer: 1 baris per RPI Final yang sudah final (tiap RPI Final → RFQ sendiri)
         $dataRFQ = FacadesDB::select("
         SELECT
             A.SW,
@@ -44,30 +44,38 @@ class RequestQuotationController extends Controller{
             F.ID       AS idRPIF,
             R.ID       AS idRFQ,
 						F.TransDate AS DateRPIF,
-            CASE WHEN R.ID IS NOT NULL THEN 
+            CASE WHEN R.ID IS NOT NULL THEN
 						CONCAT(
                 'RFQ ', DAY(R.TransDate), '/',LPAD(R.SWMonth,2,'0') ,'/',
                 R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')
-            ) ELSE 
+            ) ELSE
             CONCAT(
                 'RPI ', DAY(F.TransDate), '/',LPAD(MONTH(F.TransDate),2,'0'),'/',
-                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F'
+                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F', IFNULL(S.Seq, 1)
             ) END AS Code
         FROM
-            purchaseinquiry A
-            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
-            LEFT JOIN requestquotation R ON A.SW = R.RefNo
+            rpifinal F
+            JOIN purchaseinquiry A ON A.SW = F.RefNo
+            LEFT JOIN supplieroffer S ON S.ID = F.LinkSO
+            LEFT JOIN requestquotation R ON R.LinkPIF = F.ID
         WHERE
             A.Active = 'P'
+            AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
         ORDER BY
             CASE WHEN R.ID IS NULL THEN 0 ELSE 1 END ASC,F.ID DESC, R.ID DESC, R.TransDate DESC, F.TransDate DESC
         ");
 
-        return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ','viewOnly'));
+        // Deep-link: ?open_id=<RPI Final ID> atau ?open=<PI SW> (legacy → RPI Final terakhir)
+        $openId = request('open_id');
+        if (!$openId && request('open')) {
+            $openId = FacadesDB::table('rpifinal')->where('RefNo', request('open'))->where('Active', 'P')->orderByDesc('ID')->value('ID');
+        }
+
+        return view('Buying.RequestQuotation.index', compact('tanggal','dataRFQ','viewOnly','openId'));
     }
 
     public function show(Request $request){
-        $id_purchaseinquiry = $request->id_purchaseinquiry;
+        $idRPIF = $request->id_rpif;
 
         $getHeader = FacadesDB::select("
         SELECT
@@ -75,26 +83,28 @@ class RequestQuotationController extends Controller{
             DATE_FORMAT(IFNULL(R.TransDate, CURDATE()), '%d %M %Y') TransDate,
             R.Remarks,
             R.`Status`,
-            CASE WHEN R.ID IS NOT NULL THEN 
+            CASE WHEN R.ID IS NOT NULL THEN
 						CONCAT(
                 'RFQ ', DAY(R.TransDate), '/',LPAD(R.SWMonth,2,'0') ,'/',
                 R.SWYear,'/',LPAD(R.SWOrdinal,3,'0')
-            ) ELSE 
+            ) ELSE
             CONCAT(
                 'RPI ', DAY(F.TransDate), '/',LPAD(MONTH(F.TransDate),2,'0'),'/',
-                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F'
+                A.SWYear,'/',LPAD(A.SWOrdinal,3,'0'),' - F', IFNULL(S.Seq, 1)
             ) END AS Code,
             A.ID   idPI,
             F.ID   idRPIF,
             R.ID   idRFQ
         FROM
-            purchaseinquiry A
-            JOIN rpifinal F ON A.SW = F.RefNo AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
-            LEFT JOIN requestquotation R ON A.SW = R.RefNo
+            rpifinal F
+            JOIN purchaseinquiry A ON A.SW = F.RefNo
+            LEFT JOIN supplieroffer S ON S.ID = F.LinkSO
+            LEFT JOIN requestquotation R ON R.LinkPIF = F.ID
         WHERE
-            A.SW = ?
+            F.ID = ?
             AND A.Active = 'P'
-        ",[$id_purchaseinquiry]);
+            AND F.Status NOT IN ('Draft','Rejected') AND F.Active = 'P'
+        ",[$idRPIF]);
 
         if (!$getHeader) {
             return response()->json($this->SetReturn(false, __('messages.data_not_found'), null, null), 404);
@@ -162,7 +172,7 @@ class RequestQuotationController extends Controller{
     // ── Simpan Draft: copy items dari rpifinalitem ────────────────
     public function store(Request $request){
         $payload = $request->json()->all();
-        $idPI    = $payload['id_purchaseinquiry'];
+        $idRPIF  = $payload['id_rpif'] ?? null;
         $remarks = $payload['remarks'] ?? null;
         $tanggal = now()->toDateString();
 
@@ -195,17 +205,18 @@ class RequestQuotationController extends Controller{
 
         DB::beginTransaction();
         try {
-            // Cari rpifinal yang sudah Final
+            // Cari rpifinal yang sudah Final (partial offer: 1 RFQ per RPI Final)
             $rpif = DB::table('rpifinal')
-                ->where('RefNo', $idPI)
+                ->where('ID', $idRPIF)
                 ->whereIn('Status', ['Submitted','Closed'])
                 ->first();
 
             if (!$rpif) {
                 return response()->json($this->SetReturn(false, __('messages.rpi_final_not_finalized'), null, null), 404);
             }
+            $idPI = $rpif->RefNo;
 
-            $existing = DB::table('requestquotation')->where('RefNo', $idPI)->first();
+            $existing = DB::table('requestquotation')->where('LinkPIF', $rpif->ID)->first();
 
             if ($existing) {
                 if ($existing->Status !== 'Submitted') {
@@ -222,6 +233,7 @@ class RequestQuotationController extends Controller{
             } else {
                 $idRFQ = DB::table('requestquotation')->insertGetId([
                     'RefNo'     => $idPI,
+                    'LinkPIF'   => $rpif->ID,
                     'UserName'  => session('UserEntry'),
                     'TransDate' => now()->toDateString(),
                     'Status'    => 'Draft',
@@ -384,12 +396,13 @@ class RequestQuotationController extends Controller{
                     '/',
                     LPAD( MONTH ( B.TransDate ), 2, '0' ),
                     '/',
-                LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS CodeRPI,
+                LPAD( C.SWOrdinal, 3, '0' ), ' - F', IFNULL(S.Seq, 1)) AS CodeRPI,
                 CONCAT('RFQ ',LPAD(DAY(A.TransDate),2,'0'),'/' ,LPAD(A.SWMonth,2,'0'),'/',A.SWYear,'/',LPAD(A.SWOrdinal,3,'0')) AS CodeRFQ
             FROM
                 requestquotation A
-                JOIN rpifinal B ON A.RefNo = B.RefNo
+                JOIN rpifinal B ON B.ID = A.LinkPIF
                 JOIN purchaseinquiry C ON B.RefNo = C.SW
+                LEFT JOIN supplieroffer S ON S.ID = B.LinkSO
             WHERE
                 A.ID = ?
         ", [$id_rfq]);
@@ -543,26 +556,26 @@ class RequestQuotationController extends Controller{
         }
     }
 
-    // Resolusi RefNo (= PI SW) atau ID -> ID numerik requestquotation
+    // Resolusi ID requestquotation (utama) atau RefNo (= PI SW, legacy → RFQ terakhir)
     private function resolveDocId($key){
-        $hdr = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE RefNo = ? LIMIT 1", [$key]);
-        if ($hdr) return $hdr->ID;
         if (is_numeric($key)) {
-            $h2 = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE ID = ? LIMIT 1", [$key]);
-            if ($h2) return $h2->ID;
+            $hdr = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE ID = ? LIMIT 1", [$key]);
+            if ($hdr) return $hdr->ID;
         }
-        return null;
+        $h2 = FacadesDB::selectOne("SELECT ID FROM requestquotation WHERE RefNo = ? ORDER BY ID DESC LIMIT 1", [$key]);
+        return $h2 ? $h2->ID : null;
     }
 
-    // Header RFQ (untuk email) berdasarkan RefNo (= PI SW) atau ID
+    // Header RFQ (untuk email) berdasarkan ID (atau RefNo legacy)
     private function getRfqHeader($key){
+        $docId = $this->resolveDocId($key);
+        if (!$docId) return null;
         $h = FacadesDB::select("
-            SELECT ID, RefNo, TransDate, Remarks, Status, Active,
+            SELECT ID, RefNo, LinkPIF, TransDate, Remarks, Status, Active,
                    CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) AS Code
             FROM requestquotation
-            WHERE RefNo = ? OR ID = ?
-            LIMIT 1
-        ", [$key, is_numeric($key) ? (int)$key : 0]);
+            WHERE ID = ?
+        ", [$docId]);
         return $h ? $h[0] : null;
     }
 

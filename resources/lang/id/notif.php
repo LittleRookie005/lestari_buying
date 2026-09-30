@@ -22,6 +22,8 @@ return [
         'INV'         => 'Invoice dikirim',
         'SJ'          => 'Surat Jalan dikirim',
         'SJ_received' => 'Barang diterima',
+        'PO_technician'=> 'Permintaan teknisi',
+        'TRQ'         => 'Data teknisi diterima',
     ],
 
     // ── Pesan per modul / event (:code = kode dokumen) ──
@@ -36,5 +38,7 @@ return [
         'INV'         => 'Invoice :code telah dikirim.',
         'SJ'          => 'Surat Jalan :code telah dikirim — silakan konfirmasi penerimaan.',
         'SJ_received' => 'Surat Jalan :code telah diterima oleh pembeli.',
+        'PO_technician'=> 'Purchase Order :code juga meminta teknisi — silakan kirim data teknisinya.',
+        'TRQ'         => 'Request Teknisi :code telah dikirim oleh supplier.',
     ],
 ];

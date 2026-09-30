@@ -148,20 +148,12 @@
 </head>
 <body>
 @include('components._print_actions')
+@include('components._print_orientation')
 <div class="paper">
 
-    <div class="kop-surat">
-        {{-- <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div> --}}
-        <div class="kop-logo"><img src="{!! asset('assets/images/favicon_supplier.png') !!}" alt="Logo"></div>
-        <div class="kop-text">
-            <div class="kop-company">PT. Cinyie Jewellry Equipment Indonesia</div>
-            {{-- <div class="kop-company-cn">金益珠宝设备印度尼西亚有限公司</div> --}}
-            {{-- <div class="kop-address">
-                Jl. Contoh Alamat No. 123, Kawasan Industri, Kota, Provinsi, Indonesia<br>
-                Telp: (021) 1234-5678 · Fax: (021) 1234-5679 · Email: purchasing@cinyie.co.id
-            </div> --}}
-        </div>
-    </div>
+    {{-- KOP SURAT sengaja TIDAK dicetak: dokumen rantai PI → sebelum PO dipakai internal
+         purchasing, jadi langsung ke judul. Kop hanya muncul di PO Eksternal dan turunannya
+         (lihat App\Helpers\DocType). --}}
 
     <div class="surat-title">
         <h1>{{ __('labels.purchase_information') }}</h1>
@@ -275,11 +267,11 @@
                         @if($di === 0)
                         <td class="td-left" rowspan="{{ $span }}">{{ $item->Product ?? '-' }}</td>
                         <td class="td-left" rowspan="{{ $span }}">{{ $item->ProdChinese ?? '-' }}</td>
-                        <td rowspan="{{ $span }}">{{ $item->Qty ?? '-' }}</td>
+                        <td rowspan="{{ $span }}">{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                         <td rowspan="{{ $span }}">{{ $item->UOM ?? '-' }}</td>
                         @endif
                         <td><span class="badge-currency">{{ $detail->Kurs ?? '-' }}</span></td>
-                        <td><span class="price-val">{{ isset($detail->Price) ? number_format($detail->Price, 2) : '-' }}</span></td>
+                        <td><span class="price-val">{{ \App\Helpers\NumberParser::fmt($detail->Price ?? null) }}</span></td>
                         <td class="td-left">{{ $detail->Supplier ?? '-' }}</td>
                         <td class="td-left">{{ $detail->Note ?? '-' }}</td>
                     </tr>
@@ -297,7 +289,7 @@
                         <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
                         <td class="td-left">{{ $item->Product ?? '-' }}</td>
                         <td class="td-left">{{ $item->ProdChinese ?? '-' }}</td>
-                        <td>{{ $item->Qty ?? '-' }}</td>
+                        <td>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                         <td>{{ $item->UOM ?? '-' }}</td>
                         <td>-</td><td>-</td><td>-</td><td>-</td>
                     </tr>

@@ -36,7 +36,8 @@
             }
 
             .doc-title {
-                text-align: right;
+                /* rata kiri: tanpa blok nama perusahaan, judul mengisi lebar header sendirian */
+                text-align: left;
             }
 
             .doc-title h2 {
@@ -135,10 +136,8 @@
         <div class="container">
             <!-- HEADER -->
             <div class="header">
-                <div>
-                    <div class="company">PT. Lestari Mulia Sentosa</div>
-                    <small>Purchasing Department</small>
-                </div>
+                {{-- Nama perusahaan sengaja TIDAK dicetak: dokumen rantai PI → sebelum PO
+                     dipakai internal purchasing. Kop hanya di PO Eksternal (App\Helpers\DocType). --}}
                 <div class="doc-title">
                     <h2>Purchase Information</h2>
                     <small>RFI ID: {{ $Header->Code }}</small>

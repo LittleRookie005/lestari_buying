@@ -128,17 +128,12 @@
 </head>
 <body>
 @include('components._print_actions')
+@include('components._print_orientation')
 <div class="paper">
 
-    {{-- ── LETTERHEAD ── --}}
-    <div class="letterhead">
-        {{-- <div class="lh-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div> --}}
-        <div class="lh-logo"><img src="{!! asset('assets/images/favicon_supplier.png') !!}" alt="Logo"></div>
-        <div class="lh-info">
-            <div class="lh-company">PT. Cinyie Jewellry Equipment Indonesia</div>
-            {{-- <div class="lh-company-cn">乐达利有限公司</div> --}}
-        </div>
-    </div>
+    {{-- ── LETTERHEAD sengaja TIDAK dicetak: dokumen rantai PI → sebelum PO dipakai internal
+         purchasing, jadi langsung ke judul. Kop hanya muncul di PO Eksternal dan turunannya
+         (lihat App\Helpers\DocType). ── --}}
 
     {{-- ── TITLE ── --}}
     <div class="doc-title">
@@ -263,10 +258,10 @@
                 </td>
                 <td class="td-l" style="font-weight:600;">{{ $item->Product ?? '-' }}</td>
                 <td class="td-l" style="color:#666;">{{ $item->ProductChinese ?? '-' }}</td>
-                <td>{{ number_format($item->Qty, 2) }}</td>
+                <td>{{ \App\Helpers\NumberParser::fmt($item->Qty) }}</td>
                 <td>{{ $item->UnitSW ?? '-' }}</td>
                 <td><span class="cur-badge">{{ $item->CurrencySW ?? '-' }}</span></td>
-                <td class="td-r"><span class="price">{{ number_format($item->Price, 2) }}</span></td>
+                <td class="td-r"><span class="price">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</span></td>
                 <td class="td-l" style="font-size:6pt;color:#555;">{{ $item->Supplier ?? '-' }}</td>
                 <td class="td-l" style="font-size:6pt;color:#888;">{{ $item->Note ?? '-' }}</td>
             </tr>

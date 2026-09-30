@@ -174,9 +174,11 @@
 </head>
 <body>
 <?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+<?php echo $__env->make('components._print_orientation', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 <div class="paper">
 
     
+    <?php if (! ($isInternal ?? false)): ?>
     <div class="kop-surat">
         <div class="kop-logo"><img src="<?php echo asset('assets/images/' . session('Logo')); ?>" alt="Logo"></div>
         <div class="kop-text">
@@ -184,6 +186,7 @@
             <div class="kop-company-cn">乐达利有限公司</div>
         </div>
     </div>
+    <?php endif; ?>
 
     
     <div class="surat-title">
@@ -300,11 +303,11 @@
 
                 <td class="tdl"><?php echo e($item->Product ?? '-'); ?></td>
                 <td class="tdl"><?php echo e($item->ProductChinese ?? '-'); ?></td>
-                <td><?php echo e($item->Qty ?? '-'); ?></td>
+                <td><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty ?? null)); ?></td>
                 <td><?php echo e($item->UnitSW ?? '-'); ?></td>
                 <td><span class="bc"><?php echo e(strtoupper($item->CurrencySW ?? '-')); ?></span></td>
-                <td><span class="price-val"><?php echo e(number_format($item->Price ?? 0, 2)); ?></span></td>
-                <td><span class="total-val"><?php echo e(number_format($total, 2)); ?></span></td>
+                <td><span class="price-val"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price ?? 0)); ?></span></td>
+                <td><span class="total-val"><?php echo e(\App\Helpers\NumberParser::fmt($total)); ?></span></td>
                 <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
                     <td class="tdl" style="font-size:5.5pt;"><?php echo e($item->Supplier ?? '-'); ?></td>
                 <?php endif; ?>
@@ -318,7 +321,7 @@
                 <td colspan="9" style="text-align:right;color:#333;font-size:7pt;"><?php echo e(__('labels.grand_total')); ?></td>
                 <td colspan="4" style="color:#111;font-size:7pt;">
                     <?php $__currentLoopData = $grandTotal; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cur => $amt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <div><?php echo e($cur); ?> <?php echo e(number_format($amt, 2)); ?></div>
+                        <div><?php echo e($cur); ?> <?php echo e(\App\Helpers\NumberParser::fmt($amt)); ?></div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </td>
             </tr>

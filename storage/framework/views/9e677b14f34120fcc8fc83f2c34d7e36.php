@@ -1,3 +1,8 @@
+<?php
+    // ── Pilihan orientasi: portrait (default) atau landscape ──
+    $orientation = request('orientation', 'portrait');
+    $isLandscape = $orientation === 'landscape';
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -7,8 +12,15 @@
     <title>RPI Final - <?php echo e($Header->RefNo ?? ''); ?></title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        @page { size: A4 portrait; margin: 8mm 10mm; }
+        @page { size: A4 <?php echo e($isLandscape ? 'landscape' : 'portrait'); ?>; margin: 8mm 10mm; }
         body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 8pt; color: #222; background: #fff; line-height: 1.4; }
+
+        /* ══ TOGGLE ORIENTASI (tidak ikut tercetak) ══ */
+        .orientation-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 9pt; color: #555; }
+        .orientation-toggle .ot-label { font-weight: 600; }
+        .orientation-toggle a { text-decoration: none; padding: 4px 14px; border: 1px solid #ccc; border-radius: 5px; color: #333; background: #f7f7f7; transition: .15s; }
+        .orientation-toggle a:hover { background: #eee; }
+        .orientation-toggle a.active { background: #222; color: #fff; border-color: #222; }
 
         .letterhead { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #222; margin-bottom: 12px; }
         .lh-logo { width: 58px; height: 58px; flex-shrink: 0; }
@@ -33,18 +45,27 @@
         .badge-final { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
         .badge-draft { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 
+        /* Header tabel berulang tiap halaman + baris tak terpotong antar-halaman */
         .items-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-bottom: 14px; }
+        .items-table thead { display: table-header-group; }
         .items-table thead th { padding: 5px 4px; text-align: center; font-weight: 700; font-size: 6.5pt; border: 1px solid #bbb; white-space: nowrap; vertical-align: middle; }
         .items-table thead th .th-sub { display: block; font-size: 5.5pt; font-weight: 400; color: rgba(255,255,255,0.5); margin-top: 1px; }
         .items-table thead th.th-l { text-align: left; }
-        .items-table tbody tr { border-bottom: 1px solid #ddd; }
+        .items-table tbody tr { border-bottom: 1px solid #ddd; page-break-inside: avoid; break-inside: avoid; }
         .items-table tbody tr:nth-child(even) { background: #fafafa; }
-        .items-table tbody td { padding: 4px 4px; text-align: center; vertical-align: middle; border: 1px solid #ddd; color: #333; font-size: 6.5pt; }
+        /* Paksa pindah halaman SEBELUM item ke-4 → halaman 1 berisi tepat 3 item (mode landscape >3 item) */
+        .items-table tbody tr.break-before { page-break-before: always; break-before: page; }
+        .items-table tbody td { padding: 4px 4px; text-align: center; vertical-align: middle; border: 1px solid #ddd; color: #333; font-size: 6.5pt; word-break: break-word; }
         .items-table tbody td.td-l { text-align: left; }
         .items-table tbody td.td-r { text-align: right; }
 
+        /* Lebar kolom tetap (dipakai <colgroup>) — identik di semua halaman saat landscape */
+        .col-no{ width:3%; } .col-photo{ width:14%; } .col-name{ width:13%; }
+        .col-qty{ width:4%; } .col-uom{ width:4%; } .col-curr{ width:5%; }
+        .col-price{ width:6%; } .col-supplier{ width:11%; } .col-note{ width:15%; }
+
         .item-no { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; background: #444; color: #fff; border-radius: 50%; font-size: 6.5pt; font-weight: 700; }
-        .photo-cell { width: 46px; min-width: 46px; }
+        .photo-cell { text-align: center; }
         .photo-cell img { width: 38px; height: 38px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; display: block; margin: 0 auto; }
         .no-photo-box { width: 38px; height: 38px; background: #f5f5f5; border-radius: 3px; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 5pt; color: #bbb; text-align: center; line-height: 1.2; }
         .multi-photo { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
@@ -52,8 +73,42 @@
         .cur-badge { display: inline-block; border-radius: 2px; padding: 1px 5px; font-size: 6pt; font-weight: 700; background: #f0f0f0; color: #333; border: 1px solid #ccc; }
         .price { font-weight: 700; color: #111; }
 
+        /* ══════════════════════════════════════════════════════════
+           MODE LANDSCAPE
+           - .ls          : dokumen ≤3 item → semua + ttd di 1 halaman. Gambar 105px.
+           - .ls-big      : dokumen >3 item → halaman 1 dipaksa tepat 3 item, sisanya
+                            mengalir se-cukupnya kertas. Gambar 130px (lebih besar,
+                            karena hal.1 tak perlu ttd & hal.2+ tak ada kop).
+           ══════════════════════════════════════════════════════════ */
+        body.ls .items-table { table-layout: fixed; }         /* kolom konsisten antar-halaman */
+        /* Rapatkan elemen di landscape agar item + ttd + footer muat */
+        body.ls .letterhead { padding-bottom: 6px; margin-bottom: 8px; }
+        body.ls .lh-logo { width: 48px; height: 48px; }
+        body.ls .doc-title { margin-bottom: 8px; }
+        body.ls .doc-meta { margin-bottom: 8px; }
+        body.ls .items-table { margin-bottom: 8px; }
+        body.ls .sig-section { margin-top: 8px; }
+        body.ls .sig-space { height: 34px; }
+        body.ls .doc-footer { margin-top: 6px; }
+
+        .items-table-ls thead th { font-size: 8pt; padding: 6px 4px; }
+        .items-table-ls tbody td { font-size: 8pt; padding: 5px 4px; }
+        .items-table-ls .item-no { width: 22px; height: 22px; font-size: 8.5pt; }
+        .items-table-ls .cur-badge { font-size: 7.5pt; padding: 1px 6px; }
+        .items-table-ls .price { font-size: 8pt; }
+
+        /* ── Gambar landscape STANDAR (≤3 item) : 105px ── */
+        .items-table-ls .photo-cell img { width: 105px; height: 105px; }
+        .items-table-ls .no-photo-box   { width: 105px; height: 105px; font-size: 8pt; }
+        .items-table-ls .multi-photo img { width: 54px; height: 54px; }
+
+        /* ── Gambar landscape BESAR (>3 item) : 130px — override rule di atas ── */
+        .items-table-ls-big .photo-cell img { width: 130px; height: 130px; }
+        .items-table-ls-big .no-photo-box   { width: 130px; height: 130px; }
+        .items-table-ls-big .multi-photo img { width: 64px; height: 64px; }
+
         .sig-section { margin-top: 20px; display: flex; justify-content: space-between; align-items: flex-start; }
-        .sig-block { text-align: center; min-width: 140px; }
+        .sig-block { text-align: center; min-width: 140px; page-break-inside: avoid; break-inside: avoid; }
         .sig-role { font-size: 7.5pt; font-weight: 700; color: #333; }
         .sig-role-sub { font-size: 6pt; color: #aaa; margin-top: 1px; }
         .sig-space { height: 55px; }
@@ -64,12 +119,22 @@
         .footer-left { font-size: 6pt; color: #bbb; font-style: italic; }
         .footer-right { font-size: 6pt; color: #bbb; text-align: right; }
 
-        @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-        @media screen { body { background: #e8e8e8; padding: 24px; } .paper { background: #fff; max-width: 210mm; margin: 0 auto; padding: 10mm 12mm; box-shadow: 0 6px 32px rgba(0,0,0,.15); border-radius: 4px; } }
+        @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .no-print { display: none !important; } }
+        @media screen { body { background: #e8e8e8; padding: 24px; } .paper { background: #fff; max-width: <?php echo e($isLandscape ? '297mm' : '210mm'); ?>; margin: 0 auto; padding: 10mm 12mm; box-shadow: 0 6px 32px rgba(0,0,0,.15); border-radius: 4px; } }
     </style>
 </head>
-<body>
+<body class="<?php echo e($isLandscape ? 'ls' : ''); ?>">
 <?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+
+
+<div class="orientation-toggle no-print">
+    <span class="ot-label">Layout · 版式:</span>
+    <a href="<?php echo e(request()->fullUrlWithQuery(['orientation' => 'portrait'])); ?>"
+       class="<?php echo e(!$isLandscape ? 'active' : ''); ?>">Portrait · 竖版</a>
+    <a href="<?php echo e(request()->fullUrlWithQuery(['orientation' => 'landscape'])); ?>"
+       class="<?php echo e($isLandscape ? 'active' : ''); ?>">Landscape · 横版</a>
+</div>
+
 <div class="paper">
 
     <div class="letterhead">
@@ -97,22 +162,40 @@
         
     </div>
 
-    <table class="items-table">
+    <?php
+        $isPriv    = in_array(session('LevelUser'), ['Superuser', 'Supplier']);
+        $totalItem = count($items);
+        $manyItems = $isLandscape && $totalItem > 3;   // aktifkan mode "hal.1 = 3 item + gambar besar"
+    ?>
+    <table class="items-table <?php echo e($isLandscape ? 'items-table-ls' : ''); ?> <?php echo e($manyItems ? 'items-table-ls-big' : ''); ?>">
+        <colgroup>
+            <col class="col-no">
+            <col class="col-photo">
+            <col class="col-photo">
+            <col class="col-name">
+            <col class="col-name">
+            <col class="col-qty">
+            <col class="col-uom">
+            <col class="col-curr">
+            <col class="col-price">
+            <?php if($isPriv): ?><col class="col-supplier"><?php endif; ?>
+            <col class="col-note">
+        </colgroup>
         <thead>
             <tr>
-                <th style="width:3%"><?php echo e(__('labels.no')); ?></th>
+                <th><?php echo e(__('labels.no')); ?></th>
                 <th class="photo-cell"><?php echo e(__('labels.photo_rpi')); ?></th>
                 <th class="photo-cell"><?php echo e(__('labels.photo_supplier')); ?></th>
-                <th class="th-l" style="min-width:80px;"><?php echo e(__('labels.product')); ?></th>
-                <th class="th-l" style="min-width:70px;"><?php echo e(__('labels.product_chinese_name')); ?></th>
-                <th style="width:5%"><?php echo e(__('labels.qty')); ?></th>
-                <th style="width:4%"><?php echo e(__('labels.uom')); ?></th>
-                <th style="width:5%"><?php echo e(__('labels.cur')); ?></th>
-                <th style="width:8%"><?php echo e(__('labels.uom')); ?></th>
-                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
-                    <th class="th-l" style="min-width:60px;"><?php echo e(__('labels.supplier')); ?></th>
+                <th class="th-l"><?php echo e(__('labels.product')); ?></th>
+                <th class="th-l"><?php echo e(__('labels.product_chinese_name')); ?></th>
+                <th><?php echo e(__('labels.qty')); ?></th>
+                <th><?php echo e(__('labels.uom')); ?></th>
+                <th><?php echo e(__('labels.cur')); ?></th>
+                <th><?php echo e(__('labels.price')); ?></th>
+                <?php if($isPriv): ?>
+                    <th class="th-l"><?php echo e(__('labels.supplier')); ?></th>
                 <?php endif; ?>
-                <th class="th-l" style="min-width:50px;"><?php echo e(__('labels.note')); ?></th>
+                <th class="th-l"><?php echo e(__('labels.note')); ?></th>
             </tr>
             
         </thead>
@@ -121,8 +204,10 @@
             <?php
                 $chinesePhotos = json_decode($item->PhotoChinese ?? '[]', true);
                 if (!is_array($chinesePhotos)) $chinesePhotos = $item->PhotoChinese ? [$item->PhotoChinese] : [];
+                // Item ke-4 memicu pindah halaman → halaman 1 berisi tepat 3 item
+                $breakClass = ($manyItems && $loop->iteration === 4) ? 'break-before' : '';
             ?>
-            <tr>
+            <tr class="<?php echo e($breakClass); ?>">
                 <td><span class="item-no"><?php echo e($item->Ordinal); ?></span></td>
                 <td class="photo-cell">
                     <?php if(!empty($item->PhotoPI)): ?>
@@ -144,13 +229,13 @@
                 </td>
                 <td class="td-l" style="font-weight:600;"><?php echo e($item->Product ?? '-'); ?></td>
                 <td class="td-l" style="color:#666;"><?php echo e($item->ProductChinese ?? '-'); ?></td>
-                <td><?php echo e(number_format($item->Qty, 2)); ?></td>
+                <td><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?></td>
                 <td><?php echo e($item->Unit ?? '-'); ?></td>
                 <td><span class="cur-badge"><?php echo e($item->Currency ?? '-'); ?></span></td>
-                <td class="td-r"><span class="price"><?php echo e(number_format($item->Price, 2)); ?></span></td>
-                <?php if(in_array(session('LevelUser'), ['Superuser', 'Supplier'])): ?>
+                <td class="td-r"><span class="price"><?php echo e(\App\Helpers\NumberParser::fmt($item->Price)); ?></span></td>
+                <?php if($isPriv): ?>
                     <td class="td-l" style="font-size:6pt;color:#555;"><?php echo e($item->Supplier ?? '-'); ?></td>
-                <?php endif; ?>                    
+                <?php endif; ?>
                 <td class="td-l" style="font-size:6pt;color:#888;"><?php echo e($item->Note ?? '-'); ?></td>
             </tr>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

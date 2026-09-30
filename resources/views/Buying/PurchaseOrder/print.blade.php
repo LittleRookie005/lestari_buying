@@ -174,9 +174,12 @@
 </head>
 <body>
 @include('components._print_actions')
+@include('components._print_orientation')
 <div class="paper">
 
-    {{-- ══ KOP SURAT ══ --}}
+    {{-- ══ KOP SURAT ══
+         PO Internal (Type='Y') dicetak TANPA kop perusahaan — langsung ke judul. --}}
+    @unless($isInternal ?? false)
     <div class="kop-surat">
         <div class="kop-logo"><img src="{!! asset('assets/images/' . session('Logo')) !!}" alt="Logo"></div>
         <div class="kop-text">
@@ -184,6 +187,7 @@
             <div class="kop-company-cn">乐达利有限公司</div>
         </div>
     </div>
+    @endunless
 
     {{-- ══ JUDUL SURAT ══ --}}
     <div class="surat-title">
@@ -300,11 +304,11 @@
 
                 <td class="tdl">{{ $item->Product ?? '-' }}</td>
                 <td class="tdl">{{ $item->ProductChinese ?? '-' }}</td>
-                <td>{{ $item->Qty ?? '-' }}</td>
+                <td>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                 <td>{{ $item->UnitSW ?? '-' }}</td>
                 <td><span class="bc">{{ strtoupper($item->CurrencySW ?? '-') }}</span></td>
-                <td><span class="price-val">{{ number_format($item->Price ?? 0, 2) }}</span></td>
-                <td><span class="total-val">{{ number_format($total, 2) }}</span></td>
+                <td><span class="price-val">{{ \App\Helpers\NumberParser::fmt($item->Price ?? 0) }}</span></td>
+                <td><span class="total-val">{{ \App\Helpers\NumberParser::fmt($total) }}</span></td>
                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
                     <td class="tdl" style="font-size:5.5pt;">{{ $item->Supplier ?? '-' }}</td>
                 @endif
@@ -320,7 +324,7 @@
                 <td colspan="9" style="text-align:right;color:#333;font-size:7pt;">{{ __('labels.grand_total') }}</td>
                 <td colspan="4" style="color:#111;font-size:7pt;">
                     @foreach($grandTotal as $cur => $amt)
-                        <div>{{ $cur }} {{ number_format($amt, 2) }}</div>
+                        <div>{{ $cur }} {{ \App\Helpers\NumberParser::fmt($amt) }}</div>
                     @endforeach
                 </td>
             </tr>

@@ -12,13 +12,18 @@
     </noscript>
     <![endif]-->
     <style>
-        /* Fallback for clients that support <style> */
+        /* Kartu mobile disembunyikan secara default (tampilan desktop) */
+        .mb-only { display:none; font-size:0; max-height:0; overflow:hidden; }
+
         @media only screen and (max-width: 600px) {
             .email-container { width: 100% !important; }
             .mobile-pad { padding: 12px 14px !important; }
             .mobile-text { font-size: 13px !important; }
             .mobile-hide { display: none !important; }
-            .item-img { width: 50px !important; height: 50px !important; }
+
+            /* Tukar tampilan: sembunyikan tabel desktop, tampilkan kartu mobile */
+            .dt-only { display:none !important; max-height:0 !important; overflow:hidden !important; mso-hide:all; }
+            .mb-only { display:block !important; font-size:14px !important; max-height:none !important; overflow:visible !important; }
         }
     </style>
 </head>
@@ -152,10 +157,12 @@
                     }
                 @endphp
 
-                {{-- ── ITEMS TABLE ── --}}
+                {{-- ── ITEMS ── --}}
                 <tr>
                     <td style="padding:0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+
+                        {{-- ══════════ DESKTOP: TABEL (≥601px) ══════════ --}}
+                        <table class="dt-only" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
                                style="border-collapse:collapse; font-size:12px;">
 
                             {{-- Table Header --}}
@@ -200,7 +207,7 @@
                                 </td>
                                 <td style="padding:6px; text-align:center; border:1px solid #e8eaf0; vertical-align:middle;">
                                     @if($itemSrcs[$i])
-                                        <img class="item-img" src="{{ $itemSrcs[$i] }}" alt="{{ $item->Product }}"
+                                        <img src="{{ $itemSrcs[$i] }}" alt="{{ $item->Product }}"
                                              width="70" height="70"
                                              style="width:70px; height:70px; object-fit:cover; border-radius:4px;
                                                     border:1px solid #dee2e6; display:block; margin:0 auto;">
@@ -218,7 +225,7 @@
                                 </td>
                                 <td style="padding:8px 6px; text-align:center; border:1px solid #e8eaf0;
                                            color:#37474f; font-size:13px; font-weight:600; vertical-align:middle;">
-                                    {{ $item->Qty ?? '-' }}
+                                    {{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}
                                 </td>
                                 <td style="padding:8px 6px; text-align:center; border:1px solid #e8eaf0;
                                            color:#37474f; font-size:13px; vertical-align:middle;">
@@ -232,6 +239,61 @@
                             @endforeach
 
                         </table>
+
+                        {{-- ══════════ MOBILE: KARTU BERTUMPUK (≤600px) ══════════ --}}
+                        <div class="mb-only" style="display:none; padding:12px 14px;">
+                            @foreach($data['items'] as $i => $item)
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="border:1px solid #e3e8f0; border-radius:8px; margin-bottom:10px;
+                                          background:{{ $i % 2 === 0 ? '#ffffff' : '#f5f8ff' }};">
+                                <tr>
+                                    {{-- Foto --}}
+                                    <td width="86" valign="top" style="padding:12px 8px 12px 12px;">
+                                        @if($itemSrcs[$i])
+                                            <img src="{{ $itemSrcs[$i] }}" alt="{{ $item->Product }}"
+                                                 width="74" height="74"
+                                                 style="width:74px; height:74px; object-fit:cover; border-radius:6px;
+                                                        border:1px solid #dee2e6; display:block;">
+                                        @else
+                                            <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                                                   width="74" style="width:74px;">
+                                                <tr>
+                                                    <td align="center" valign="middle"
+                                                        style="width:74px; height:74px; background:#f0f0f0;
+                                                               border:1px dashed #ccc; border-radius:6px;
+                                                               font-size:9px; color:#aaa;">
+                                                        No Image
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        @endif
+                                    </td>
+                                    {{-- Detail --}}
+                                    <td valign="top" style="padding:12px 12px 12px 2px;">
+                                        <p style="margin:0 0 7px 0; font-size:14px; font-weight:700;
+                                                  color:#1a3c5e; line-height:1.4;">
+                                            <span style="display:inline-block; background:#1a3c5e; color:#ffffff;
+                                                         border-radius:4px; padding:1px 7px; font-size:11px;
+                                                         margin-right:6px;">{{ $item->Ordinal }}</span>
+                                            {{ $item->Product ?? '-' }}
+                                        </p>
+                                        <p style="margin:0 0 5px 0; font-size:12px; color:#37474f; line-height:1.6;">
+                                            <span style="color:#8a97b1; font-weight:600;">Qty &middot; 数量:</span>
+                                            <strong>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</strong>
+                                            @if(!empty($item->UOM)) {{ $item->UOM }} @endif
+                                        </p>
+                                        @if(!empty($item->Note) && $item->Note !== '-')
+                                        <p style="margin:0; font-size:12px; color:#37474f; line-height:1.6;">
+                                            <span style="color:#8a97b1; font-weight:600;">Note &middot; 说明:</span>
+                                            {{ $item->Note }}
+                                        </p>
+                                        @endif
+                                    </td>
+                                </tr>
+                            </table>
+                            @endforeach
+                        </div>
+
                     </td>
                 </tr>
 

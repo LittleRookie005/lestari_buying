@@ -76,7 +76,7 @@ class DashboardController extends Controller{
                 COUNT(DISTINCT CASE WHEN B.Status = 'Active' THEN A.ID END) as pi_active,
                 COUNT(DISTINCT CASE WHEN B.ID IS NOT NULL THEN A.ID END) as pi_has_offer
             FROM purchaseinquiry A
-            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
+            LEFT JOIN supplieroffer B ON B.ID = (SELECT MAX(ID) FROM supplieroffer WHERE RefNo = A.SW)
             WHERE 1=1
         ");
 
@@ -155,6 +155,16 @@ class DashboardController extends Controller{
             WHERE 1=1 {$supWherePlain}
         ");
 
+        // Request Teknisi (Technician Request)
+        $trqCounts = DB::selectOne("
+            SELECT
+                COUNT(*) as trq_total,
+                SUM(CASE WHEN Status = 'Draft'     THEN 1 ELSE 0 END) as trq_draft,
+                SUM(CASE WHEN Status = 'Submitted' THEN 1 ELSE 0 END) as trq_submitted
+            FROM technicianrequest
+            WHERE Active <> 'C' {$supWherePlain}
+        ");
+
         $pipeline = (object) [
             'pi_total'       => $piCounts->pi_total ?? 0,
             'pi_active'      => $piCounts->pi_active ?? 0,
@@ -188,6 +198,10 @@ class DashboardController extends Controller{
             'sj_draft'       => $sjCounts->sj_draft ?? 0,
             'sj_submitted'   => $sjCounts->sj_submitted ?? 0,
             'sj_received'    => $sjCounts->sj_received ?? 0,
+
+            'trq_total'      => $trqCounts->trq_total ?? 0,
+            'trq_draft'      => $trqCounts->trq_draft ?? 0,
+            'trq_submitted'  => $trqCounts->trq_submitted ?? 0,
         ];
 
         // ══════════════════════════════════════════════════════════
@@ -222,13 +236,14 @@ class DashboardController extends Controller{
         // ══════════════════════════════════════════════════════════
 
         // Recent Purchase Info + Supplier Offer (joined)
+        // Partial offer: 1 PI bisa punya banyak SO → ambil SO terakhir saja supaya PI tidak dobel
         $recentPI = collect(DB::select("
             SELECT
                 A.ID, A.SW, A.TransDate, A.Remarks, A.Status,
                 CONCAT('RPI ', LPAD(DAY(A.TransDate), 2, '0'),'/' , LPAD(A.SWMonth, 2, '0'), '/', A.SWYear, '/', LPAD(A.SWOrdinal, 3, '0')) Code,
                 B.ID as OfferID, B.Status as OfferStatus, B.TransDate as OfferDate, A.last_step
             FROM purchaseinquiry A
-            LEFT JOIN supplieroffer B ON A.SW = B.RefNo
+            LEFT JOIN supplieroffer B ON B.ID = (SELECT MAX(ID) FROM supplieroffer WHERE RefNo = A.SW)
             WHERE 1=1 {$actPI}
             ORDER BY A.ID DESC
             LIMIT 10
@@ -236,8 +251,8 @@ class DashboardController extends Controller{
 
         // Recent Supplier Offers (superuser gets all, supplier gets own)
         $recentSO = collect(DB::select("
-            SELECT A.ID, A.RefNo, A.TransDate, A.Status, A.Remarks, A.last_step,
-            CONCAT('RPI ', LPAD(DAY(B.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0')) Code
+            SELECT A.ID, A.RefNo, A.Seq, A.TransDate, A.Status, A.Remarks, A.last_step,
+            CONCAT('RPI ', LPAD(DAY(B.TransDate), 2, '0'),'/' , LPAD(B.SWMonth, 2, '0'), '/', B.SWYear, '/', LPAD(B.SWOrdinal, 3, '0'), ' - ', A.Seq) Code
             FROM supplieroffer A
             JOIN purchaseinquiry B ON A.RefNo = B.SW
             WHERE 1=1 {$supWherePlain} {$actSO}
@@ -246,18 +261,17 @@ class DashboardController extends Controller{
         "));
 
         // Recent RPI Final (supplier & superuser only)
-        // ⚠️  Sesuaikan nama tabel & kolom jika berbeda
         $recentRPIF = collect(DB::select("
-            SELECT A.ID, A.RefNo, A.TransDate, A.Status, A.Remarks, CONCAT(
+            SELECT A.ID, A.RefNo, A.LinkSO, A.TransDate, A.Status, A.Remarks, CONCAT(
                     'RPI ',
                     DAY ( A.TransDate ),
                     '/',
                     LPAD( MONTH ( A.TransDate ), 2, '0' ),
                     '/',
-                LPAD( C.SWOrdinal, 3, '0' ), ' - F') AS Code, A.last_step
+                LPAD( C.SWOrdinal, 3, '0' ), ' - F', IFNULL(B.Seq, 1)) AS Code, A.last_step
             FROM rpifinal A
-                            JOIN supplieroffer B ON A.RefNo = B.RefNo
-                            JOIN purchaseinquiry C ON B.RefNo = C.SW
+                            JOIN purchaseinquiry C ON A.RefNo = C.SW
+                            LEFT JOIN supplieroffer B ON B.ID = A.LinkSO
             WHERE 1=1 {$supWherePlain} {$actRPIF}
             ORDER BY A.ID DESC
             LIMIT 10
@@ -265,7 +279,7 @@ class DashboardController extends Controller{
 
         // Recent RFQ
         $recentRFQ = collect(DB::select("
-            SELECT ID, RefNo, TransDate, Status, Remarks, CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/' ,LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
+            SELECT ID, RefNo, LinkPIF, TransDate, Status, Remarks, CONCAT('RFQ ',LPAD(DAY(TransDate),2,'0'),'/' ,LPAD(SWMonth,2,'0'),'/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
             FROM requestquotation
             WHERE 1=1 {$supWherePlain} {$actRFQ}
             ORDER BY ID DESC
@@ -274,7 +288,7 @@ class DashboardController extends Controller{
 
         // Recent Quotation
         $recentQuo = collect(DB::select("
-            SELECT ID, RefNo, TransDate, Status, Remarks, CONCAT('QUO ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'), '/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
+            SELECT ID, RefNo, LinkID, TransDate, Status, Remarks, CONCAT('QUO ',LPAD(DAY(TransDate),2,'0'),'/',LPAD(SWMonth,2,'0'), '/',SWYear,'/',LPAD(SWOrdinal,3,'0')) Code, last_step
             FROM quotation
             WHERE 1=1 {$supWherePlain} {$actQTN}
             ORDER BY ID DESC
@@ -317,6 +331,37 @@ class DashboardController extends Controller{
             ) d ON d.IDM = sj.ID
             WHERE 1=1 {$supWhereSJ} {$actSJ}
             ORDER BY sj.ID DESC
+            LIMIT 10
+        "));
+
+        // ══════════════════════════════════════════════════════════
+        //  REQUEST TEKNISI (Technician Request)
+        // ══════════════════════════════════════════════════════════
+
+        // Dokumen Request Teknisi terbaru
+        $recentTRQ = collect(DB::select("
+            SELECT
+                T.ID, T.SW, T.CodePO, T.LinkPO, T.TransDate, T.Supplier, T.Status,
+                (SELECT COUNT(*) FROM technicianrequestitem I WHERE I.IDM = T.ID) TotalTech
+            FROM technicianrequest T
+            WHERE T.Active <> 'C' {$supWherePlain}
+            ORDER BY T.ID DESC
+            LIMIT 10
+        "));
+
+        // PO yang minta teknisi & sudah dikirim, tapi belum dibuatkan dokumennya.
+        $pendingTechnicianPO = collect(DB::select("
+            SELECT
+                A.ID, A.SW, A.Supplier, A.TransDate, A.DeliveryDate,
+                (SELECT COUNT(*) FROM purchaseorderitem X WHERE X.IDM = A.ID) TotalItem
+            FROM purchaseorder A
+            WHERE A.ReqTechnician = 'Y'
+              AND A.Status <> 'Draft'
+              AND A.Active <> 'C'
+              AND NOT EXISTS (SELECT 1 FROM technicianrequest T
+                              WHERE T.LinkPO = A.ID AND T.Active <> 'C')
+              {$supWhere}
+            ORDER BY A.ID DESC
             LIMIT 10
         "));
 
@@ -450,6 +495,7 @@ class DashboardController extends Controller{
             'recentRFQ', 'recentQuo',
             'monthlyPO', 'level',
             'pendingConfirmSJ',
+            'recentTRQ', 'pendingTechnicianPO',
             'pendingPOtoInvoice','recentPOReceived','deliveryData'
         ))->render();
 

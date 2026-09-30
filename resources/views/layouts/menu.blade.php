@@ -50,17 +50,23 @@
                             </a>
                         </li>   
                         <li class="menu-item">
+                            <a href="/Buying/TechnicianRequest" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-user-cog"></i>
+                                <div>{{ __('labels.technician_request') }}</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
                             <a href="/Buying/DeliveryNote" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
                                 <div>{{ __('labels.delivery_note') }}</div>
                             </a>
-                        </li>                            
+                        </li>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInvoice" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-dollar"></i>
                                 <div>{{ __('labels.purchase_invoice') }}</div>
                             </a>
-                        </li>                                               
+                        </li>
                     @elseif(session('LevelUser') == 'Admin Pembelian')
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInquiry" class="menu-link">
@@ -78,6 +84,12 @@
                             <a href="/Buying/PurchaseOrder" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
                                 <div>{{ __('labels.purchase_order') }}</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Buying/TechnicianRequest" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-user-cog"></i>
+                                <div>{{ __('labels.technician_request') }}</div>
                             </a>
                         </li>
                     @elseif(in_array(session('LevelUser'), ['Manager Akunting','Admin Akunting 1','Admin Akunting 2','Admin Akunting 3']))
@@ -137,17 +149,23 @@
                             </a>
                         </li>
                         <li class="menu-item">
+                            <a href="/Buying/TechnicianRequest" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-user-cog"></i>
+                                <div>{{ __('labels.technician_request') }}</div>
+                            </a>
+                        </li>
+                        <li class="menu-item">
                             <a href="/Buying/DeliveryNote" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
                                 <div>{{ __('labels.delivery_note') }}</div>
                             </a>
-                        </li>                         
+                        </li>
                         <li class="menu-item">
                             <a href="/Buying/PurchaseInvoice" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-file-dollar"></i>
                                 <div>{{ __('labels.purchase_invoice') }}</div>
                             </a>
-                        </li>                                                             
+                        </li>
                     @endif
                 </ul>
             </li>

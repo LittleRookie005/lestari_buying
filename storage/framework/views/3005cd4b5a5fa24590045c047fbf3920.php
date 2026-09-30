@@ -53,6 +53,7 @@
     .sup-pill { font-size: .8rem; font-weight: 600; color: var(--po-text); }
     .item-count { background: var(--po-purple-l); color: var(--po-purple-d); padding: 2px 8px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
     .po-chip { font-size: .72rem; color: #1e40af; background: #dbeafe; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+    .tech-chip { display: inline-flex; align-items: center; gap: .25rem; font-size: .66rem; color: #c76e00; background: #fff4e5; border: 1px solid #ffd8a8; padding: 1px 7px; border-radius: 4px; font-weight: 700; margin-left: 4px; white-space: nowrap; }
     .total-val { font-weight: 700; color: var(--po-purple-d); font-size: .82rem; }
 
     /* ── Buttons ── */
@@ -140,6 +141,12 @@
                         <td style="color:var(--po-muted);font-size:.78rem;"><?php echo e($loop->iteration); ?></td>
                         <td style="text-align:center;">
                             <span class="po-chip"><?php echo e($q->CodePO ?: __('labels.badge_draft')); ?></span>
+                            <?php if(($q->ReqTechnician ?? '') === 'Y'): ?>
+                                <span class="tech-chip" title="<?php echo e(__('labels.request_technician')); ?>">
+                                    <i class="fa-solid fa-user-gear fa-2xs"></i> <?php echo e(__('labels.request_technician')); ?>
+
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td style="font-size:.78rem;"><?php echo e($q->TransDate); ?></td>
                         <td>
@@ -149,7 +156,7 @@
                             <span class="item-count"><?php echo e($q->TotalItem); ?> <?php echo e(__('labels.item')); ?></span>
                         </td>
                         <td style="text-align:right;">
-                            <span class="total-val"><?php echo e(number_format($q->GrandTotal, 2, '.', ',')); ?></span>
+                            <span class="total-val"><?php echo e(\App\Helpers\NumberParser::fmt($q->GrandTotal)); ?></span>
                         </td>
                         <td style="text-align:center;">
                             <?php

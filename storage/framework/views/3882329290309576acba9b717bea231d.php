@@ -256,11 +256,11 @@
                         <?php if($di === 0): ?>
                         <td class="td-left" rowspan="<?php echo e($span); ?>"><?php echo e($item->Product ?? '-'); ?></td>
                         <td class="td-left" rowspan="<?php echo e($span); ?>"><?php echo e($item->ProdChinese ?? '-'); ?></td>
-                        <td rowspan="<?php echo e($span); ?>"><?php echo e($item->Qty ?? '-'); ?></td>
+                        <td rowspan="<?php echo e($span); ?>"><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty ?? null)); ?></td>
                         <td rowspan="<?php echo e($span); ?>"><?php echo e($item->UOM ?? '-'); ?></td>
                         <?php endif; ?>
                         <td><span class="badge-currency"><?php echo e($detail->Kurs ?? '-'); ?></span></td>
-                        <td><span class="price-val"><?php echo e(isset($detail->Price) ? number_format($detail->Price, 2) : '-'); ?></span></td>
+                        <td><span class="price-val"><?php echo e(\App\Helpers\NumberParser::fmt($detail->Price ?? null)); ?></span></td>
                         <td class="td-left"><?php echo e($detail->Supplier ?? '-'); ?></td>
                         <td class="td-left"><?php echo e($detail->Note ?? '-'); ?></td>
                     </tr>
@@ -278,7 +278,7 @@
                         <td class="photo-cell"><div class="no-photo-box">No<br>Photo</div></td>
                         <td class="td-left"><?php echo e($item->Product ?? '-'); ?></td>
                         <td class="td-left"><?php echo e($item->ProdChinese ?? '-'); ?></td>
-                        <td><?php echo e($item->Qty ?? '-'); ?></td>
+                        <td><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty ?? null)); ?></td>
                         <td><?php echo e($item->UOM ?? '-'); ?></td>
                         <td>-</td><td>-</td><td>-</td><td>-</td>
                     </tr>

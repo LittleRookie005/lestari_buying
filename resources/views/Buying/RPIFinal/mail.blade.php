@@ -214,7 +214,7 @@
                         <td style="padding:10px;text-align:right;vertical-align:middle;
                                    font-family:Arial,Helvetica,sans-serif;
                                    font-size:13px;color:#555555;">
-                            {{ number_format($item['qty'], 2) }}
+                            {{ \App\Helpers\NumberParser::fmt($item['qty']) }}
                         </td>
                         {{-- Unit --}}
                         <td class="mobile-hide"
@@ -227,7 +227,7 @@
                         <td style="padding:10px;text-align:right;vertical-align:middle;
                                    font-family:Arial,Helvetica,sans-serif;
                                    font-size:13px;font-weight:700;color:#2c2738;">
-                            {{ number_format($item['price'], 2) }}
+                            {{ \App\Helpers\NumberParser::fmt($item['price']) }}
                         </td>
                         {{-- Currency --}}
                         <td style="padding:10px;text-align:center;vertical-align:middle;">

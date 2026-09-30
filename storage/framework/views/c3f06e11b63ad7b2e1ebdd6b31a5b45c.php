@@ -350,8 +350,16 @@ function escHtml(str) {
     div.appendChild(document.createTextNode(str));
     return div.innerHTML;
 }
+// Format angka standar internasional: koma ribuan, titik desimal; bulat tanpa desimal, ada desimal min 2 maks 4 digit
+// (sama dengan NumFmt.format / NumberParser::fmt; ditulis mandiri karena halaman ini tanpa layouts.javascript).
 function formatNum(n, dec) {
-    return parseFloat(n || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const v = parseFloat(n || 0);
+    if (isNaN(v)) return '0';
+    let [i, d] = v.toFixed(4).split('.');
+    d = d.replace(/0+$/, '');
+    if (d) d = d.padEnd(2, '0');
+    i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return i + (d ? '.' + d : '');
 }
 </script>
 <?php endif; ?><?php /**PATH /var/www/lestari_buying/resources/views/layouts/InformasiPurchaseInformation/po_detail_modal.blade.php ENDPATH**/ ?>

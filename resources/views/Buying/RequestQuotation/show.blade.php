@@ -114,7 +114,7 @@
 {{-- ══════════════════════════════════════════════════════
      TOP BAR — button visibility per mode
 ══════════════════════════════════════════════════════ --}}
-<div class="rfq-ph">
+<div class="rfq-ph js-sticky-toolbar">
     <div class="rfq-ph-left">
         {{-- Back — always visible --}}
         <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
@@ -287,10 +287,10 @@
                     </td>
                     <td class="td-l" style="font-weight:600;">{{ $item->Product }}</td>
                     <td class="td-l" style="color:#888;">{{ $item->ProductChinese }}</td>
-                    <td>{{ number_format($item->Qty, 2) }}</td>
+                    <td>{{ \App\Helpers\NumberParser::fmt($item->Qty) }}</td>
                     <td>{{ $item->UnitSW }}</td>
                     <td><span class="badge-cur {{ $kursCls }}">{{ $item->CurrencySW }}</span></td>
-                    <td><span class="price-val">{{ number_format($item->Price, 2) }}</span></td>
+                    <td><span class="price-val">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</span></td>
                     @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
                         <td class="td-l">{{ $item->Supplier }}</td>
                     @endif
@@ -319,12 +319,12 @@
                     <div style="font-size:.72rem;color:#999;">{{ $item->ProductChinese }}</div>
                 </div>
                 <div style="text-align:right;">
-                    <div class="price-val" style="font-size:.9rem;">{{ number_format($item->Price, 2) }}</div>
+                    <div class="price-val" style="font-size:.9rem;">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</div>
                     <span class="badge-cur {{ $kursCls }}">{{ $item->CurrencySW }}</span>
                 </div>
             </div>
             <div class="rfq-card-body">
-                <div class="oc-field"><label>{{ __('labels.qty') }}</label><div class="oc-val">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</div></div>
+                <div class="oc-field"><label>{{ __('labels.qty') }}</label><div class="oc-val">{{ \App\Helpers\NumberParser::fmt($item->Qty) }} {{ $item->UnitSW }}</div></div>
                 @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))
                 <div class="oc-field">
                     <label>{{ __('labels.supplier') }}</label>
@@ -377,8 +377,8 @@
                                     <td>{{ $item->Supplier }}</td>
                                 @endif
                                 <td><span class="badge-cur {{ $kursCls }}">{{ $item->CurrencySW }}</span></td>
-                                <td style="text-align:right;">{{ number_format($item->Qty, 2) }} {{ $item->UnitSW }}</td>
-                                <td style="text-align:right;font-weight:700;">{{ number_format($item->Price, 2) }}</td>
+                                <td style="text-align:right;">{{ \App\Helpers\NumberParser::fmt($item->Qty) }} {{ $item->UnitSW }}</td>
+                                <td style="text-align:right;font-weight:700;">{{ \App\Helpers\NumberParser::fmt($item->Price) }}</td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -431,8 +431,9 @@
 (function () {
 'use strict';
 
-var ID_RFQ = {{ $Header->idRFQ ?? 'null' }};
-var ID_PI  = '{{ $Header->SW }}';
+var ID_RFQ  = {{ $Header->idRFQ ?? 'null' }};
+var ID_PI   = '{{ $Header->SW }}';
+var ID_RPIF = {{ $Header->idRPIF }};   // partial offer: form dibuka per RPI Final
 var MODE   = '{{ $mode }}';
 var savedRemarks = (document.getElementById('rfqRemarks')||{}).value||'';
 
@@ -465,6 +466,7 @@ function doSave() {
         contentType:'application/json',
         data:JSON.stringify({
             id_purchaseinquiry: ID_PI,
+            id_rpif: ID_RPIF,
             remarks: (document.getElementById('rfqRemarks')||{}).value||''
         }),
         headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
@@ -472,7 +474,7 @@ function doSave() {
         success:function(res){
             hideBlockUI();
             Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_saved')):@json(__('messages.title_failed')), text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });
@@ -485,6 +487,7 @@ function doUpdate() {
         contentType:'application/json',
         data:JSON.stringify({
             id_purchaseinquiry: ID_PI,
+            id_rpif: ID_RPIF,
             remarks: (document.getElementById('rfqRemarks')||{}).value||''
         }),
         headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content')},
@@ -492,7 +495,7 @@ function doUpdate() {
         success:function(res){
             hideBlockUI();
             Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_updated')):@json(__('messages.title_failed')), text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });
@@ -516,7 +519,7 @@ function doSubmit() {
             hideBlockUI();
             bootstrap.Modal.getInstance(document.getElementById('rfqModal'))?.hide();
             Swal.fire({icon:res.success?'success':'error', title:res.success?@json(__('messages.title_rfq_sent')):@json(__('messages.title_failed')), text:res.message})
-                .then(function(){ if(res.success) klikProses(ID_PI); });
+                .then(function(){ if(res.success) klikProses(ID_RPIF); });
         },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:@json(__('messages.title_error')),text:xhr?.responseJSON?.message??@json(__('messages.server_error'))}); }
     });

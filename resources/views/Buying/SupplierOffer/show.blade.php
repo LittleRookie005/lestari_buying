@@ -37,12 +37,31 @@
                 </tr> --}}
             </thead>
             <tbody>
+                @php
+                    // Lebar kolom Product Name / Chinese Name / Note SERAGAM untuk semua baris,
+                    // mengikuti data terpanjang. mb_strwidth: huruf China dihitung lebar 2 kolom,
+                    // dipakai dengan satuan CSS "ch" supaya akurat untuk teks campuran.
+                    $maxProduct = 0; $maxProdChinese = 0; $maxNote = 0;
+                    foreach ($items as $it) {
+                        $maxProduct     = max($maxProduct,     mb_strwidth($it->Product ?? ''));
+                        $maxProdChinese = max($maxProdChinese, mb_strwidth($it->ProdChinese ?? ''));
+                        foreach ($it->Detail ?? [] as $d) {
+                            $maxNote = max($maxNote, mb_strwidth($d->Note ?? ''));
+                        }
+                    }
+                    $productSize     = max(18, $maxProduct + 3);
+                    $prodChineseSize = max(14, $maxProdChinese + 3);
+                    $noteSize        = max(14, $maxNote + 3);
+                    $productStyle    = "width:{$productSize}ch;min-width:{$productSize}ch;display:inline-block;";
+                    $chineseStyle    = "width:{$prodChineseSize}ch;min-width:{$prodChineseSize}ch;display:inline-block;";
+                    $noteStyle       = "width:{$noteSize}ch;min-width:{$noteSize}ch;display:inline-block;";
+                @endphp
                 @foreach ($items as $item)
-                    @php 
+                    @php
                         $details = $item->Detail ?? [];
-                        $detailCount = count($details) > 0 ? count($details) : 1; 
+                        $detailCount = count($details) > 0 ? count($details) : 1;
                     @endphp
-                    
+
                     @if(count($details) > 0)
                         @foreach ($details as $di => $detail)
                         <tr class="baris" data-group="{{ $item->IDM }}-{{ $item->Ordinal }}">
@@ -50,6 +69,11 @@
                             @if($di === 0)
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="no">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" name="no[]" disabled value="{{ $loop->parent->iteration }}">
+                                <label class="offer-toggle d-none">
+                                    <input type="checkbox" class="offer-check" data-linkid="{{ $item->IDM }}-{{ $item->Ordinal }}" checked onchange="toggleOfferItem(this)">
+                                    <span class="offer-toggle-track"><span class="offer-toggle-thumb"></span></span>
+                                    <span class="offer-toggle-text" data-on="{{ __('labels.include') }}" data-off="{{ __('labels.skip') }}"></span>
+                                </label>
                             </td>
                             <td class="m-0 p-0 photo-cell text-center align-middle" rowspan="{{ $detailCount }}" data-col="photo">
                                 @if($item->Photo)
@@ -87,14 +111,29 @@
                             </td>
 
                             @if($di === 0)
-                            <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="product-name">
+                            {{-- <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="product-name">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" disabled>
+                            </td> --}}
+                            <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="product-name">
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start product_name"
+                                    name="product_name[]"
+                                    value="{{ $item->Product }}"
+                                    title="{{ $item->Product }}"
+                                    style="{{ $productStyle }}"
+                                    disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="product-chinese-name">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}" disabled>
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                    name="prodchinesename[]"
+                                    value="{{ $item->ProdChinese }}"
+                                    title="{{ $item->ProdChinese }}"
+                                    style="{{ $chineseStyle }}"
+                                    disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="qty">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="{{ $item->Qty }}" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="{{ $item->Qty }}" disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}" data-col="uom">
                                 <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -115,13 +154,21 @@
                                 </select>
                             </td>
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="{{ $detail->Price }}" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="{{ $detail->Price }}" disabled>
                             </td>
                             <td class="m-0 p-0 text-center align-middle">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="{{ $detail->Supplier }}" disabled>
                             </td>
-                            <td class="m-0 p-0 align-middle">
+                            {{-- <td class="m-0 p-0 align-middle">
                                 <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $detail->Note }}">
+                            </td> --}}
+                            <td class="m-0 p-1 align-middle">
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start note"
+                                    name="note[]"
+                                    value="{{ $detail->Note }}"
+                                    title="{{ $detail->Note }}"
+                                    style="{{ $noteStyle }}">
                             </td>
 
                             @if($di === 0)
@@ -218,6 +265,11 @@
                     <tr class="baris" data-group="{{ $item->IDM }}-{{ $item->Ordinal }}">
                         <td class="m-0 p-0 text-center align-middle" data-col="no">
                             <input type="text" class="form-control form-control-sm fs-6 w-100 text-center no" name="no[]" disabled value="{{ $loop->iteration }}">
+                            <label class="offer-toggle d-none">
+                                <input type="checkbox" class="offer-check" data-linkid="{{ $item->IDM }}-{{ $item->Ordinal }}" checked onchange="toggleOfferItem(this)">
+                                <span class="offer-toggle-track"><span class="offer-toggle-thumb"></span></span>
+                                <span class="offer-toggle-text" data-on="{{ __('labels.include') }}" data-off="{{ __('labels.skip') }}"></span>
+                            </label>
                         </td>
                         <td class="m-0 p-0 photo-cell text-center align-middle" data-col="photo">
                             @if($item->Photo)
@@ -237,13 +289,24 @@
                             <input type="hidden" name="existing_photo_chinese[]" value=''>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="product-name">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" disabled>
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start product_name"
+                                name="product_name[]"
+                                value="{{ $item->Product }}"
+                                title="{{ $item->Product }}"
+                                style="{{ $productStyle }}"
+                                disabled>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="product-chinese-name">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}">
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                name="prodchinesename[]"
+                                value="{{ $item->ProdChinese }}"
+                                title="{{ $item->ProdChinese }}"
+                                style="{{ $chineseStyle }}">
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="qty">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="{{ $item->Qty }}" disabled>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="{{ $item->Qty }}" disabled>
                         </td>
                         <td class="m-0 p-0 text-center align-middle" data-col="uom">
                             <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -262,14 +325,21 @@
                             </select>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="">
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="">
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
                             <input type="text" class="form-control form-control-sm fs-6 w-100 text-center supplier" name="supplier[]" value="">
                         </td>
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start note"
+                                name="note[]"
+                                value=""
+                                style="{{ $noteStyle }}">
                         </td>
+                        {{-- <td class="m-0 p-0 align-middle">
+                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="">
+                        </td> --}}
                         <td class="m-0 p-0 align-middle data-cell" data-col="attachment">
                             @php $files = json_decode($item->Data ?? '[]', true) ?? []; @endphp
                             <div class="d-flex flex-wrap gap-1 p-1 justify-content-center">

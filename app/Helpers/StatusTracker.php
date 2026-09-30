@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
  * StatusTracker — Update status & last_step di semua tabel procurement
  *
  * FK chain:
- *   SO.RefNo = PIF.RefNo = RFQ.RefNo = QTN.RefNo = PI.SW
+ *   SO.RefNo = PIF.RefNo = RFQ.RefNo = QTN.RefNo = PI.SW   (RefNo = PI, TIDAK unik lagi)
+ *   PIF.LinkSO        = SO.ID     (1 PI bisa punya banyak SO — partial offer)
+ *   RFQ.LinkPIF       = PIF.ID
  *   QTN.LinkID        = RFQ.ID
  *   POItem.LinkID     = QTN.ID
  *   INVItem.LinkID    = PO.ID
@@ -57,9 +59,11 @@ class StatusTracker
     ];
 
     // ── Saat SUBMIT — barulah modul sebelumnya ditutup/difinalkan.
+    //    Status PI TIDAK di sini: dihitung ulang lewat recalcPIStatus()
+    //    karena 1 PI bisa punya banyak SO (partial offer).
     private static $parentOnSubmit = [
-        'SO'  => ['PI'  => 'Offered'],
-        'PIF' => ['PI'  => 'Closed', 'SO' => 'Closed'],
+        'SO'  => [],
+        'PIF' => ['SO' => 'Closed'],
         'RFQ' => ['PIF' => 'On RFQ'],
         'QTN' => ['RFQ' => 'Replied', 'PIF' => 'Closed'],
     ];
@@ -74,6 +78,13 @@ class StatusTracker
         self::setStatus($module, $id, 'save');
         self::updateParentStatus($module, $id, 'save');
         self::cascadeLastStep($module, $id);
+
+        // Partial offer: draft SO/PIF baru tidak boleh memundurkan status PI
+        // yang sudah Partial Offered/Offered (recalc hanya bekerja bila sudah ada SO submit)
+        if (in_array($module, ['SO', 'PIF'])) {
+            $piId = self::resolveToPI($module, $id);
+            if ($piId) self::recalcPIStatus($piId);
+        }
     }
 
     public static function onSubmit($module, $id)
@@ -82,6 +93,12 @@ class StatusTracker
         self::setStatus($module, $id, 'submit');
         self::updateParentStatus($module, $id, 'submit');
         self::cascadeLastStep($module, $id);
+
+        // Partial offer: status PI bergantung pada SEMUA SO/PIF miliknya
+        if (in_array($module, ['SO', 'PIF'])) {
+            $piId = self::resolveToPI($module, $id);
+            if ($piId) self::recalcPIStatus($piId);
+        }
 
         if ($module === 'PO')  self::recalcQTNstatus($id);
 
@@ -140,6 +157,63 @@ class StatusTracker
     }
 
     // ═══════════════════════════════════════════════════════════
+    //  PARTIAL OFFER — item PI yang belum masuk SO manapun
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Jumlah item PI yang belum ada di Supplier Offer manapun.
+     *   $submittedOnly = true  -> Draft SO tidak dihitung (untuk status PI)
+     *   $submittedOnly = false -> Draft SO ikut "memesan" item (untuk form SO baru)
+     */
+    public static function countRemainingPIItems($piId, bool $submittedOnly = false): int
+    {
+        $soFilter = $submittedOnly ? "AND S.Active = 'P'" : "";
+        $row = DB::selectOne("
+            SELECT COUNT(*) AS cnt
+            FROM purchaseinquiryitem A
+            WHERE A.IDM = ?
+              AND NOT EXISTS (
+                    SELECT 1
+                    FROM supplierofferitem C
+                    JOIN supplieroffer S ON S.ID = C.IDM
+                    WHERE C.LinkID = A.IDM AND C.LinkOrd = A.Ordinal {$soFilter}
+              )
+        ", [$piId]);
+        return (int) ($row->cnt ?? 0);
+    }
+
+    /**
+     * Status PI berdasarkan gabungan semua SO/PIF miliknya:
+     *   - ada SO submit tapi masih ada item belum di-offer -> Partial Offered
+     *   - semua item sudah di-offer, PIF belum semua submit -> Offered
+     *   - semua item di-offer & semua SO sudah punya PIF submit -> Closed
+     */
+    public static function recalcPIStatus($piId): void
+    {
+        $pi = DB::table('purchaseinquiry')->where('ID', $piId)->first();
+        if (!$pi) return;
+
+        $submittedSO = DB::table('supplieroffer')->where('RefNo', $pi->SW)->where('Active', 'P')->count();
+        if ($submittedSO === 0) return;   // belum ada SO submit — biarkan status PI apa adanya
+
+        $remaining = self::countRemainingPIItems($piId, true);
+        if ($remaining > 0) {
+            self::setField('PI', $piId, 'Status', 'Partial Offered');
+            return;
+        }
+
+        $soWithoutPIF = DB::table('supplieroffer AS S')
+            ->leftJoin('rpifinal AS F', function ($j) {
+                $j->on('F.LinkSO', '=', 'S.ID')->where('F.Active', '=', 'P');
+            })
+            ->where('S.RefNo', $pi->SW)->where('S.Active', 'P')
+            ->whereNull('F.ID')
+            ->count();
+
+        self::setField('PI', $piId, 'Status', $soWithoutPIF === 0 ? 'Closed' : 'Offered');
+    }
+
+    // ═══════════════════════════════════════════════════════════
     //  TIMELINE
     // ═══════════════════════════════════════════════════════════
 
@@ -156,13 +230,40 @@ class StatusTracker
         $piSW = $pi->SW;
 
         $tl[] = self::tlItem('PI',  __('labels.purchase_information'),     $pi);
-        $tl[] = self::tlItem('SO',  __('labels.purchase_info_supplier'),  DB::table('supplieroffer')->where('RefNo', $piSW)->first());
-        $tl[] = self::tlItem('PIF', __('labels.rpi_final'),               DB::table('rpifinal')->where('RefNo', $piSW)->first());
 
-        $rfq  = DB::table('requestquotation')->where('RefNo', $piSW)->first();
+        // Partial offer: 1 PI bisa punya banyak SO — tiap SO punya cabang PIF→RFQ→QTN→PO sendiri
+        $sos = DB::table('supplieroffer')->where('RefNo', $piSW)->orderBy('Seq')->orderBy('ID')->get();
+        if ($sos->isEmpty()) {
+            $tl[] = self::tlItem('SO',  __('labels.purchase_info_supplier'), null);
+            $tl[] = self::tlItem('PIF', __('labels.rpi_final'),              null);
+            $tl[] = self::tlItem('RFQ', __('labels.request_for_quotation'),  null);
+            $tl[] = self::tlItem('QTN', __('labels.quotation'),              null);
+            $tl[] = self::tlItem('PO',  __('labels.purchase_order'),         null);
+            $tl[] = self::tlItem('INV', __('labels.purchase_invoice'),       null);
+            $tl[] = self::tlItem('SJ',  __('labels.delivery_note'),          null);
+            return $tl;
+        }
+
+        foreach ($sos as $so) {
+            $tl = array_merge($tl, self::timelineBranchFromSO($so));
+        }
+
+        return $tl;
+    }
+
+    /** Cabang timeline satu SO: SO → PIF → RFQ → QTN → PO → INV/SJ */
+    private static function timelineBranchFromSO($so)
+    {
+        $tl = [];
+        $tl[] = self::tlItem('SO',  __('labels.purchase_info_supplier'), $so);
+
+        $pif = DB::table('rpifinal')->where('LinkSO', $so->ID)->first();
+        $tl[] = self::tlItem('PIF', __('labels.rpi_final'), $pif);
+
+        $rfq = $pif ? DB::table('requestquotation')->where('LinkPIF', $pif->ID)->first() : null;
         $tl[] = self::tlItem('RFQ', __('labels.request_for_quotation'), $rfq);
 
-        $qtn  = $rfq ? DB::table('quotation')->where('LinkID', $rfq->ID)->first() : null;
+        $qtn = $rfq ? DB::table('quotation')->where('LinkID', $rfq->ID)->first() : null;
         $tl[] = self::tlItem('QTN', __('labels.quotation'), $qtn);
 
         if ($qtn) {
@@ -218,18 +319,6 @@ class StatusTracker
         return count($qtnIds) > 0 ? self::resolveToPI('QTN', $qtnIds[0]) : null;
     }
 
-    private static function getPISW($module, $id)
-    {
-        $map = [
-            'PI'  => ['purchaseinquiry',  'SW'],    'SO'  => ['supplieroffer',    'RefNo'],
-            'PIF' => ['rpifinal',         'RefNo'], 'RFQ' => ['requestquotation', 'RefNo'],
-            'QTN' => ['quotation',        'RefNo'],
-        ];
-        if (!isset($map[$module])) return null;
-        [$table, $col] = $map[$module];
-        return DB::table($table)->where('ID', $id)->value($col);
-    }
-
     private static function resolveToQTN($module, $id)
     {
         if ($module === 'PO') {
@@ -267,16 +356,47 @@ class StatusTracker
         return [];
     }
 
-    private static function resolveIdBySW($module, $piSW)
+    /**
+     * ID semua dokumen hulu dari sebuah dokumen, mengikuti rantai ID
+     * (QTN.LinkID → RFQ, RFQ.LinkPIF → PIF, PIF.LinkSO → SO, SO.RefNo → PI).
+     * Data lama yang Link-nya masih NULL jatuh ke pencarian RefNo (dokumen pertama).
+     *
+     * @return array  mis. ['RFQ' => 3, 'PIF' => 7, 'SO' => 5, 'PI' => 12]
+     */
+    private static function ancestorIds($module, $id)
     {
-        return match($module) {
-            'PI'  => DB::table('purchaseinquiry') ->where('SW',    $piSW)->value('ID'),
-            'SO'  => DB::table('supplieroffer')   ->where('RefNo', $piSW)->value('ID'),
-            'PIF' => DB::table('rpifinal')        ->where('RefNo', $piSW)->value('ID'),
-            'RFQ' => DB::table('requestquotation')->where('RefNo', $piSW)->value('ID'),
-            'QTN' => DB::table('quotation')       ->where('RefNo', $piSW)->value('ID'),
-            default => null,
-        };
+        $ids = [];
+        $cur = $module; $curId = $id;
+
+        while ($curId) {
+            switch ($cur) {
+                case 'QTN':
+                    $next   = 'RFQ';
+                    $nextId = DB::table('quotation')->where('ID', $curId)->value('LinkID');
+                    break;
+                case 'RFQ':
+                    $next   = 'PIF';
+                    $row    = DB::table('requestquotation')->where('ID', $curId)->first(['LinkPIF', 'RefNo']);
+                    $nextId = $row ? ($row->LinkPIF ?: DB::table('rpifinal')->where('RefNo', $row->RefNo)->orderBy('ID')->value('ID')) : null;
+                    break;
+                case 'PIF':
+                    $next   = 'SO';
+                    $row    = DB::table('rpifinal')->where('ID', $curId)->first(['LinkSO', 'RefNo']);
+                    $nextId = $row ? ($row->LinkSO ?: DB::table('supplieroffer')->where('RefNo', $row->RefNo)->orderBy('ID')->value('ID')) : null;
+                    break;
+                case 'SO':
+                    $next   = 'PI';
+                    $sw     = DB::table('supplieroffer')->where('ID', $curId)->value('RefNo');
+                    $nextId = $sw ? DB::table('purchaseinquiry')->where('SW', $sw)->value('ID') : null;
+                    break;
+                default:
+                    return $ids;
+            }
+            if (!$nextId) return $ids;
+            $ids[$next] = $nextId;
+            $cur = $next; $curId = $nextId;
+        }
+        return $ids;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -287,10 +407,9 @@ class StatusTracker
     {
         $step = $module;
 
-        // Zona 1:1 — SO/PIF/RFQ/QTN
+        // SO/PIF/RFQ/QTN → cascade ke dokumen hulu lewat rantai ID
         if (in_array($module, ['SO', 'PIF', 'RFQ', 'QTN'])) {
-            $sw = self::getPISW($module, $id);
-            if ($sw) self::cascadeUpBySW($sw, $step, $module);
+            self::cascadeUp($module, $id, $step);
         }
 
         // PO → cascade ke QTN dan atasnya
@@ -298,8 +417,7 @@ class StatusTracker
             $qtnIds = self::resolveToQTN('PO', $id);
             foreach ($qtnIds as $qtnId) {
                 self::setLastStepIfForward('QTN', $qtnId, $step);
-                $sw = self::getPISW('QTN', $qtnId);
-                if ($sw) self::cascadeUpBySW($sw, $step, 'QTN');
+                self::cascadeUp('QTN', $qtnId, $step);
             }
         }
 
@@ -330,8 +448,7 @@ class StatusTracker
         $qtnIds = self::resolveToQTN('PO', $poId);
         foreach ($qtnIds as $qtnId) {
             self::setLastStepIfForward('QTN', $qtnId, $step);
-            $sw = self::getPISW('QTN', $qtnId);
-            if ($sw) self::cascadeUpBySW($sw, $step, 'QTN');
+            self::cascadeUp('QTN', $qtnId, $step);
         }
     }
 
@@ -366,19 +483,11 @@ class StatusTracker
         self::cascadeAncestorsFromPO($poId, 'DONE');
     }
 
-    private static function cascadeUpBySW($piSW, $step, $callerModule)
+    /** Naikkan last_step semua dokumen hulu dari ($callerModule, $callerId). */
+    private static function cascadeUp($callerModule, $callerId, $step)
     {
-        $ancestorChain = [
-            'SO'  => ['PI'],
-            'PIF' => ['SO', 'PI'],
-            'RFQ' => ['PIF', 'SO', 'PI'],
-            'QTN' => ['RFQ', 'PIF', 'SO', 'PI'],
-        ];
-
-        $toUpdate = $ancestorChain[$callerModule] ?? [];
-        foreach ($toUpdate as $mod) {
-            $modId = self::resolveIdBySW($mod, $piSW);
-            if ($modId) self::setLastStepIfForward($mod, $modId, $step);
+        foreach (self::ancestorIds($callerModule, $callerId) as $mod => $modId) {
+            self::setLastStepIfForward($mod, $modId, $step);
         }
     }
 
@@ -389,13 +498,11 @@ class StatusTracker
     private static function updateParentStatus($module, $id, $action)
     {
         $map = $action === 'save' ? self::$parentOnSave : self::$parentOnSubmit;
-        if (!isset($map[$module])) return;
+        if (empty($map[$module])) return;
 
-        $sw = self::getPISW($module, $id);
-        if (!$sw) return;
-
+        $ancestors = self::ancestorIds($module, $id);
         foreach ($map[$module] as $parentMod => $newStatus) {
-            $parentId = self::resolveIdBySW($parentMod, $sw);
+            $parentId = $ancestors[$parentMod] ?? null;
             if ($parentId) self::setField($parentMod, $parentId, 'Status', $newStatus);
         }
     }
@@ -536,8 +643,7 @@ class StatusTracker
 
         // Semua item PO milik PI ini tuntas → tandai DONE untuk rantai PI ini saja
         self::setLastStepIfForward('QTN', $qtnId, 'DONE');
-        $sw = self::getPISW('QTN', $qtnId);
-        if ($sw) self::cascadeUpBySW($sw, 'DONE', 'QTN');
+        self::cascadeUp('QTN', $qtnId, 'DONE');
     }
 
     /**
@@ -604,9 +710,11 @@ class StatusTracker
             'amount' => null, 'exists' => false,
         ];
         $status = $row->Status ?? 'Draft';
+        $code   = $row->SW ?? $row->RefNo ?? $row->ID;
+        if ($module === 'SO' && !empty($row->Seq)) $code .= ' - ' . $row->Seq;   // partial offer: bedakan SO #1, #2, ...
         return [
             'module' => $module, 'label' => $label,
-            'code'   => $row->SW ?? $row->RefNo ?? $row->ID,
+            'code'   => $code,
             'date'   => $row->TransDate ?? null,
             'status' => $status,
             'status_label' => self::statusLabel($status),
@@ -641,6 +749,8 @@ class StatusTracker
             'approved'         => 'approved',
             'completed'        => 'completed',
             'on process'       => 'on_process',
+            'offered'          => 'badge_offered',
+            'partial offered'  => 'partial_offered',
             'on rfq'           => 'on_rfq',
             'fully ordered'    => 'fully_ordered',
             'partial order'    => 'partial_order',

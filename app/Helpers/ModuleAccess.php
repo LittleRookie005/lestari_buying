@@ -15,7 +15,7 @@ class ModuleAccess
 {
     private static array $owned = [
         'admin pembelian' => ['PI', 'RFQ', 'PO'],
-        'supplier'        => ['SO', 'RPIF', 'QTN', 'SJ', 'INV'],
+        'supplier'        => ['SO', 'RPIF', 'QTN', 'SJ', 'INV', 'TRQ'],
         // superuser = owner semua (ditangani di isViewOnly)
     ];
 
@@ -58,7 +58,7 @@ class ModuleAccess
     {
         $level = strtolower(trim($level));
         if ($level === 'superuser') {
-            return ['PI', 'SO', 'RPIF', 'RFQ', 'QTN', 'PO', 'INV', 'SJ', 'ALLOC'];
+            return ['PI', 'SO', 'RPIF', 'RFQ', 'QTN', 'PO', 'INV', 'SJ', 'ALLOC', 'TRQ'];
         }
         return self::$owned[$level] ?? [];
     }

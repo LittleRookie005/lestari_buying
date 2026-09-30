@@ -150,7 +150,7 @@
 <div class="po-wrap">
 
 {{-- ── Page Header ── --}}
-<div class="po-ph">
+<div class="po-ph js-sticky-toolbar">
     <div class="po-ph-left">
         <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -348,7 +348,7 @@
                     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
 
                     <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
+                        <input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                                value="{{ $item->Qty }}" oninput="recalcTotal(this)" readonly>
                     </td>
                     <td>
@@ -366,10 +366,10 @@
                         </select>
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
+                        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                                value="{{ $item->Price }}" oninput="recalcTotal(this)" readonly>
                     </td>
-                        {{-- <input type="number" style="text-align:center" class="tbl-inp item-qty"
+                        {{-- <input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                                value="{{ $item->Qty }}" oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td>
@@ -388,17 +388,17 @@
                         </select>
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-price"
+                        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                                value="{{ $item->Price }}" oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }}>
                     </td> --}}
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-discount"
+                        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-discount js-num"
                                value="{{ $item->Discount ?? 0 }}" oninput="recalcTotal(this)"
                                {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="0">
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+                        <input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
                                readonly value="{{ number_format($item->Total, 2, '.', '') }}">
                     </td>
                     <td class="td-l">
@@ -454,7 +454,7 @@
                                placeholder="{{ __('labels.ph_eg_shipping') }}">
                     </td>
                     <td>
-                        <input type="number" style="text-align:right" class="tbl-inp ch-amount"
+                        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp ch-amount js-num"
                                value="{{ $charge->Amount }}" oninput="recalcSummary()"
                                {{ $mode === 'sent' ? 'readonly' : '' }} placeholder="0">
                     </td>
@@ -485,19 +485,19 @@
     <div class="po-summary-grid">
         <div class="po-summary-item">
             <label>SubTotal 小计</label>
-            <div class="val" id="summarySubTotal">{{ number_format($Header->SubTotal ?? 0, 2) }}</div>
+            <div class="val" id="summarySubTotal">{{ \App\Helpers\NumberParser::fmt($Header->SubTotal ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>Discount 折扣</label>
-            <div class="val" id="summaryDiscount" style="color:#dc2626;">-{{ number_format($Header->DiscountAmount ?? 0, 2) }}</div>
+            <div class="val" id="summaryDiscount" style="color:#dc2626;">-{{ \App\Helpers\NumberParser::fmt($Header->DiscountAmount ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>Charges 附加费</label>
-            <div class="val" id="summaryCharges" style="color:#f97316;">+{{ number_format($Header->ChargesTotal ?? 0, 2) }}</div>
+            <div class="val" id="summaryCharges" style="color:#f97316;">+{{ \App\Helpers\NumberParser::fmt($Header->ChargesTotal ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>Grand Total 总计</label>
-            <div class="val grand" id="summaryGrandTotal">{{ number_format($Header->GrandTotal ?? 0, 2) }}</div>
+            <div class="val grand" id="summaryGrandTotal">{{ \App\Helpers\NumberParser::fmt($Header->GrandTotal ?? 0) }}</div>
         </div>
     </div>
 </div> --}}
@@ -507,20 +507,20 @@
     <div class="po-summary-grid">
         <div class="po-summary-item">
             <label>{{ __('labels.subtotal') }}</label>
-            <div class="val" id="summarySubTotal">{{ number_format($Header->SubTotal ?? 0, 2) }}</div>
+            <div class="val" id="summarySubTotal">{{ \App\Helpers\NumberParser::fmt($Header->SubTotal ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>{{ __('labels.item_discount') }}</label>
-            <div class="val" id="summaryDiscount" style="color:#dc2626;">-{{ number_format($Header->DiscountAmount ?? 0, 2) }}</div>
+            <div class="val" id="summaryDiscount" style="color:#dc2626;">-{{ \App\Helpers\NumberParser::fmt($Header->DiscountAmount ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>{{ __('labels.net_total') }}</label>
-            <div class="val" id="summaryNetTotal" style="color:#2c2738;">{{ number_format(($Header->SubTotal ?? 0) - ($Header->DiscountAmount ?? 0), 2) }}</div>
+            <div class="val" id="summaryNetTotal" style="color:#2c2738;">{{ \App\Helpers\NumberParser::fmt(($Header->SubTotal ?? 0) - ($Header->DiscountAmount ?? 0)) }}</div>
         </div>
         <div class="po-summary-item">
             <label>{{ __('labels.addtl_discount') }}</label>
             <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
-                <input type="number" id="discountGlobal"
+                <input type="text" inputmode="decimal" class="js-num" id="discountGlobal"
                        value="{{ $Header->DiscountGlobal ?? 0 }}"
                        oninput="recalcSummary()"
                        {{ $mode === 'sent' ? 'readonly' : '' }}
@@ -532,11 +532,11 @@
         </div>
         <div class="po-summary-item">
             <label>{{ __('labels.charges') }}</label>
-            <div class="val" id="summaryCharges" style="color:#f97316;">+{{ number_format($Header->ChargesTotal ?? 0, 2) }}</div>
+            <div class="val" id="summaryCharges" style="color:#f97316;">+{{ \App\Helpers\NumberParser::fmt($Header->ChargesTotal ?? 0) }}</div>
         </div>
         <div class="po-summary-item">
             <label>{{ __('labels.grand_total') }}</label>
-            <div class="val grand" id="summaryGrandTotal">{{ number_format($Header->GrandTotal ?? 0, 2) }}</div>
+            <div class="val grand" id="summaryGrandTotal">{{ \App\Helpers\NumberParser::fmt($Header->GrandTotal ?? 0) }}</div>
         </div>
     </div>
 </div>
@@ -716,12 +716,12 @@
     // ── Hitung ulang total per baris + summary ───────────────────
     function recalcTotal(el) {
         const tr       = el.closest('tr');
-        const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
-        const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
-        const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+        const qty      = NumFmt.parse(tr.querySelector('.item-qty')?.value      ||  0);
+        const price    = NumFmt.parse(tr.querySelector('.item-price')?.value    ||  0);
+        const discount = NumFmt.parse(tr.querySelector('.item-discount')?.value ||  0);
         const total    = Math.max((qty * price) - discount, 0);
         const tot      = tr.querySelector('.item-total');
-        if (tot) tot.value = total.toFixed(2);
+        if (tot) { tot.value = NumFmt.format(total); tot.dataset.numfmt = '1'; }
         recalcSummary();
     }
 
@@ -729,50 +729,50 @@
     // function recalcSummary() {
     //     let subTotal = 0, totalDiscount = 0;
     //     document.querySelectorAll('#poItemsBody tr').forEach(tr => {
-    //         const qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
-    //         const price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
-    //         const discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+    //         const qty      = NumFmt.parse(tr.querySelector('.item-qty')?.value      ||  0);
+    //         const price    = NumFmt.parse(tr.querySelector('.item-price')?.value    ||  0);
+    //         const discount = NumFmt.parse(tr.querySelector('.item-discount')?.value ||  0);
     //         subTotal      += qty * price;
     //         totalDiscount += discount;
     //     });
 
     //     let totalCharges = 0;
     //     document.querySelectorAll('#chargesBody tr').forEach(tr => {
-    //         totalCharges += parseFloat(tr.querySelector('.ch-amount')?.value || 0);
+    //         totalCharges += NumFmt.parse(tr.querySelector('.ch-amount')?.value || 0);
     //     });
 
     //     const grand = Math.max(subTotal - totalDiscount + totalCharges, 0);
-    //     document.getElementById('summarySubTotal').textContent   = subTotal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-    //     document.getElementById('summaryDiscount').textContent   = '-' + totalDiscount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-    //     document.getElementById('summaryCharges').textContent    = '+' + totalCharges.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-    //     document.getElementById('summaryGrandTotal').textContent = grand.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    //     document.getElementById('summarySubTotal').textContent   = NumFmt.format(subTotal);
+    //     document.getElementById('summaryDiscount').textContent   = '-' + NumFmt.format(totalDiscount);
+    //     document.getElementById('summaryCharges').textContent    = '+' + NumFmt.format(totalCharges);
+    //     document.getElementById('summaryGrandTotal').textContent = NumFmt.format(grand);
     // }
 
     function recalcSummary() {
         var subTotal = 0, totalDiscount = 0;
         document.querySelectorAll('#poItemsBody tr').forEach(function(tr) {
-            var qty      = parseFloat(tr.querySelector('.item-qty')?.value      || 0);
-            var price    = parseFloat(tr.querySelector('.item-price')?.value    || 0);
-            var discount = parseFloat(tr.querySelector('.item-discount')?.value || 0);
+            var qty      = NumFmt.parse(tr.querySelector('.item-qty')?.value      ||  0);
+            var price    = NumFmt.parse(tr.querySelector('.item-price')?.value    ||  0);
+            var discount = NumFmt.parse(tr.querySelector('.item-discount')?.value ||  0);
             subTotal      += qty * price;
             totalDiscount += discount;
         });
 
         var totalCharges = 0;
         document.querySelectorAll('#chargesBody tr').forEach(function(tr) {
-            totalCharges += parseFloat(tr.querySelector('.ch-amount')?.value || 0);
+            totalCharges += NumFmt.parse(tr.querySelector('.ch-amount')?.value || 0);
         });
 
         var netTotal     = subTotal - totalDiscount;
-        var discGlobal   = parseFloat(document.getElementById('discountGlobal')?.value || 0);
+        var discGlobal   = NumFmt.parse(document.getElementById('discountGlobal')?.value || 0);
         var grand        = Math.max(netTotal - discGlobal + totalCharges, 0);
 
         var fmt = {minimumFractionDigits:2, maximumFractionDigits:2};
-        document.getElementById('summarySubTotal').textContent    = subTotal.toLocaleString('en-US', fmt);
-        document.getElementById('summaryDiscount').textContent    = '-' + totalDiscount.toLocaleString('en-US', fmt);
-        document.getElementById('summaryNetTotal').textContent    = netTotal.toLocaleString('en-US', fmt);
-        document.getElementById('summaryCharges').textContent     = '+' + totalCharges.toLocaleString('en-US', fmt);
-        document.getElementById('summaryGrandTotal').textContent  = grand.toLocaleString('en-US', fmt);
+        document.getElementById('summarySubTotal').textContent    = NumFmt.format(subTotal);
+        document.getElementById('summaryDiscount').textContent    = '-' + NumFmt.format(totalDiscount);
+        document.getElementById('summaryNetTotal').textContent    = NumFmt.format(netTotal);
+        document.getElementById('summaryCharges').textContent     = '+' + NumFmt.format(totalCharges);
+        document.getElementById('summaryGrandTotal').textContent  = NumFmt.format(grand);
     }
 
     // ── Renumber baris + update counter ───────────────────────────
@@ -804,7 +804,7 @@
             <td><span class="ch-no-badge">0</span></td>
             <td class="td-l"><input class="tbl-inp ch-desc" value="" ${ro}
                        placeholder="{{ __('labels.ph_eg_shipping') }}"></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp ch-amount"
+            <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp ch-amount js-num"
                        value="0" oninput="recalcSummary()" ${ro} placeholder="0"></td>
             <td class="td-l"><input class="tbl-inp ch-note" value="" ${ro}
                        placeholder="{{ __('labels.ph_optional') }}"></td>
@@ -838,7 +838,7 @@
             rows.push({
                 ordinal     : i + 1,
                 description : tr.querySelector('.ch-desc')?.value   ?? '',
-                amount      : parseFloat(tr.querySelector('.ch-amount')?.value ?? 0),
+                amount      : NumFmt.parse(tr.querySelector('.ch-amount')?.value ?? 0),
                 note        : tr.querySelector('.ch-note')?.value   ?? '',
             });
         });
@@ -894,7 +894,7 @@
         const qty      = it.Qty ?? 0;
         const price    = it.Price ?? 0;
         const discount = it.Discount ?? 0;
-        const total    = Math.max((parseFloat(qty) * parseFloat(price)) - parseFloat(discount), 0).toFixed(2);
+        const total    = Math.max((NumFmt.parse(qty) * NumFmt.parse(price)) - NumFmt.parse(discount), 0).toFixed(2);
 
         const tr = document.createElement('tr');
         tr.dataset.linkId  = it.IDQuot ?? it.LinkID ?? '';
@@ -905,15 +905,15 @@
         //     <td><span class="quo-tag">{{ __('labels.po') }} #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
         //     <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
         //     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-        //     <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
+        //     <td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
         //                value="${qty}" oninput="recalcTotal(this)" ${ro}></td>
         //     <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW ?? it.Unit)}</select></td>
         //     <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW ?? it.Currency)}</select></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-price"
+        //     <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
         //                value="${price}" oninput="recalcTotal(this)" ${ro}></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-discount"
+        //     <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-discount js-num"
         //                value="${discount}" oninput="recalcTotal(this)" ${ro} placeholder="0"></td>
-        //     <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+        //     <td><input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
         //                readonly value="${total}"></td>
         //     <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}"
         //                placeholder="Optional..."></td>
@@ -925,15 +925,15 @@
             <td><span class="quo-tag">{{ __('labels.po') }} #${tr.dataset.linkId}-${tr.dataset.linkOrd}</span></td>
             <td class="td-l"><input class="tbl-inp item-product" readonly value="${escAttr(it.Product)}"></td>
             <td class="td-l"><input class="tbl-inp item-chinese" readonly value="${escAttr(it.ProductChinese)}"></td>
-            <td><input type="number" style="text-align:center" class="tbl-inp item-qty"
+            <td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                        value="${qty}" oninput="recalcTotal(this)" ${ro}></td>
             <td><select class="tbl-sel item-uom" ${disabled}>${optionsHtml(UOM_LIST, it.UnitSW ?? it.Unit)}</select></td>
             <td><select class="tbl-sel item-currency" ${disabled}>${optionsHtml(CUR_LIST, it.CurrencySW ?? it.Currency)}</select></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp item-price"
+            <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                        value="${price}" oninput="recalcTotal(this)" ${ro}></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp item-discount"
+            <td><input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-discount js-num"
                        value="${discount}" oninput="recalcTotal(this)" ${ro} placeholder="0"></td>
-            <td><input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+            <td><input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
                        readonly value="${total}"></td>
             <td class="td-l"><input class="tbl-inp item-note" value="${escAttr(it.Note || '')}" ${ro}
                        placeholder="{{ __('labels.ph_optional') }}"></td>
@@ -1000,9 +1000,9 @@
     //                 <span style="font-size:.66rem;color:#a8aaae;">item ${it.OrdQuot}</span></td>
     //             <td>${escAttr(it.Product)}</td>
     //             <td>${escAttr(it.ProductChinese)}</td>
-    //             <td style="text-align:right;">${Number(it.Qty).toLocaleString('id-ID')}</td>
+    //             <td style="text-align:right;">${NumFmt.format(it.Qty)}</td>
     //             <td>${escAttr(it.UnitSW)}</td>
-    //             <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+    //             <td style="text-align:right;">${NumFmt.format(it.Price)}</td>
     //             <td>${escAttr(it.Supplier)}</td>
     //         `;
     //         body.appendChild(tr);
@@ -1055,16 +1055,16 @@
                 <td>${escAttr(it.Product)}</td>
                 <td>${escAttr(it.ProductChinese)}</td>
                 <td style="text-align:right;">
-                    ${Number(it.Qty).toLocaleString('id-ID')}
+                    ${NumFmt.format(it.Qty)}
                     <br><span style="font-size:.64rem;color:#a8aaae;">
-                        {{ __('labels.po') }}: ${Number(it.QtyPO).toLocaleString('id-ID')}
+                        {{ __('labels.po') }}: ${NumFmt.format(it.QtyPO)}
                         ${it.QtyPending != it.QtyPO
-                            ? ' · {{ __('labels.remaining') }}: ' + Number(it.QtyPending).toLocaleString('id-ID')
+                            ? ' · {{ __('labels.remaining') }}: ' + NumFmt.format(it.QtyPending)
                             : ''}
                     </span>
                 </td>
                 <td>${escAttr(it.UnitSW)}</td>
-                <td style="text-align:right;">${Number(it.Price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td style="text-align:right;">${NumFmt.format(it.Price)}</td>
                 <td>${escAttr(it.Supplier)}</td>
             `;
             // Klik di mana saja pada baris = toggle checkbox (tanpa harus centang kotaknya)
@@ -1189,11 +1189,11 @@
                 ordinal         : parseInt(tr.dataset.ordinal),
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
-                qty             : parseFloat(tr.querySelector('.item-qty')?.value       ?? 0),
+                qty             : NumFmt.parse(tr.querySelector('.item-qty')?.value       ??  0),
                 uom             : tr.querySelector('.item-uom')?.value      ?? '',
                 currency        : tr.querySelector('.item-currency')?.value ?? '',
-                price           : parseFloat(tr.querySelector('.item-price')?.value     ?? 0),
-                discount        : parseFloat(tr.querySelector('.item-discount')?.value  ?? 0),
+                price           : NumFmt.parse(tr.querySelector('.item-price')?.value     ??  0),
+                discount        : NumFmt.parse(tr.querySelector('.item-discount')?.value  ??  0),
                 note            : tr.querySelector('.item-note')?.value     ?? '',
                 link_id         : parseInt(tr.dataset.linkId  ?? 0),
                 link_ord        : parseInt(tr.dataset.linkOrd ?? 0),
@@ -1222,7 +1222,7 @@
             exchangerate   : document.getElementById('exchangerate')?.value    ?? '',
             payment_terms  : document.getElementById('paymentTerms')?.value    ?? '',
             remarks        : document.getElementById('remarksInput')?.value    ?? '',
-            discount_global : parseFloat(document.getElementById('discountGlobal')?.value || 0),
+            discount_global : NumFmt.parse(document.getElementById('discountGlobal')?.value || 0),
             items          : collectItems(),
             charges        : collectCharges(),
         };
@@ -1310,10 +1310,10 @@
                 <td><div style="font-weight:500;">${item.product}</div>
                     <div style="font-size:.75rem;color:#aaa;">${item.product_chinese}</div></td>
                 <td>${item.currency}</td>
-                <td class="text-end">${parseFloat(item.qty).toLocaleString('id-ID',{minimumFractionDigits:2})} ${item.uom}</td>
-                <td class="text-end">${parseFloat(item.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end">${parseFloat(item.discount).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end fw-bold" style="color:#7367f0">${lineTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end">${NumFmt.format(item.qty)} ${item.uom}</td>
+                <td class="text-end">${NumFmt.format(item.price)}</td>
+                <td class="text-end">${NumFmt.format(item.discount)}</td>
+                <td class="text-end fw-bold" style="color:#7367f0">${NumFmt.format(lineTotal)}</td>
             </tr>`;
         });
 
@@ -1321,9 +1321,9 @@
             <tr class="table-light">
                 <td colspan="3"></td>
                 <td class="text-end fw-bold" style="font-size:.75rem;">{{ __('labels.subtotal') }}</td>
-                <td class="text-end">${sumSub.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end" style="color:#dc2626;">-${sumDisc.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-                <td class="text-end fw-bold" style="color:#7367f0">${sumTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end">${NumFmt.format(sumSub)}</td>
+                <td class="text-end" style="color:#dc2626;">-${NumFmt.format(sumDisc)}</td>
+                <td class="text-end fw-bold" style="color:#7367f0">${NumFmt.format(sumTotal)}</td>
             </tr>`;
 
         // Charges in modal
@@ -1340,12 +1340,12 @@
                 <thead class="table-light"><tr><th>{{ __('labels.no') }}</th><th>{{ __('labels.description') }}</th><th class="text-end">{{ __('labels.amount') }}</th><th>{{ __('labels.note') }}</th></tr></thead><tbody>`;
             charges.forEach((ch, ci) => {
                 chargesHtml += `<tr><td>${ci+1}</td><td>${ch.description}</td>
-                    <td class="text-end">${ch.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                    <td class="text-end">${NumFmt.format(ch.amount)}</td>
                     <td>${ch.note}</td></tr>`;
             });
             chargesHtml += `</tbody><tfoot><tr class="table-light">
                 <td colspan="2" class="text-end fw-bold" style="font-size:.75rem;">{{ __('labels.charges') }} {{ __('labels.total') }}</td>
-                <td class="text-end fw-bold" style="color:#f97316;">+${chargesTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end fw-bold" style="color:#f97316;">+${NumFmt.format(chargesTotal)}</td>
                 <td></td></tr></tfoot></table></div>`;
             chDiv.innerHTML = chargesHtml;
         }
@@ -1354,28 +1354,28 @@
         // const modalGrand = Math.max(sumTotal + chargesTotal, 0);
         // document.getElementById('poModalGrandTotal').innerHTML = `
         //     <div style="margin-top:.75rem;text-align:right;font-size:1rem;font-weight:700;color:#7367f0;">
-        //     Grand Total: ${modalGrand.toLocaleString('en-US',{minimumFractionDigits:2})}</div>`;
+        //     Grand Total: ${NumFmt.format(modalGrand)}</div>`;
 
-        var discGlobal = parseFloat(document.getElementById('discountGlobal')?.value || 0);
+        var discGlobal = NumFmt.parse(document.getElementById('discountGlobal')?.value || 0);
         var netTotal   = sumTotal;
         var modalGrand = Math.max(netTotal - discGlobal + chargesTotal, 0);
         var fmt        = {minimumFractionDigits:2};
 
         var grandHtml = `<div style="margin-top:.75rem;text-align:right;font-size:.82rem;color:#555;">
-            {{ __('labels.net_total') }}: ${netTotal.toLocaleString('en-US', fmt)}</div>`;
+            {{ __('labels.net_total') }}: ${NumFmt.format(netTotal)}</div>`;
 
         if (discGlobal > 0) {
             grandHtml += `<div style="text-align:right;font-size:.82rem;color:#dc2626;">
                 <i class="fa-solid fa-tag fa-xs"></i>
-                {{ __('labels.addtl_discount') }}: -${discGlobal.toLocaleString('en-US', fmt)}</div>`;
+                {{ __('labels.addtl_discount') }}: -${NumFmt.format(discGlobal)}</div>`;
         }
         if (chargesTotal > 0) {
             grandHtml += `<div style="text-align:right;font-size:.82rem;color:#f97316;">
-                {{ __('labels.charges') }}: +${chargesTotal.toLocaleString('en-US', fmt)}</div>`;
+                {{ __('labels.charges') }}: +${NumFmt.format(chargesTotal)}</div>`;
         }
         grandHtml += `<div style="text-align:right;font-size:1.1rem;font-weight:700;color:#7367f0;margin-top:4px;
             padding-top:6px;border-top:2px solid #e5e1fd;">
-            {{ __('labels.grand_total') }}: ${modalGrand.toLocaleString('en-US', fmt)}</div>`;
+            {{ __('labels.grand_total') }}: ${NumFmt.format(modalGrand)}</div>`;
 
         document.getElementById('poModalGrandTotal').innerHTML = grandHtml;        
 

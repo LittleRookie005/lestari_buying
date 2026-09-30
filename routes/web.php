@@ -13,6 +13,7 @@ use App\Http\Controllers\Buying\RequestQuotationController;
 use App\Http\Controllers\Buying\QuotationController;
 use App\Http\Controllers\Buying\PurchaseOrderController;
 use App\Http\Controllers\Buying\AccountingAllocationController;
+use App\Http\Controllers\Buying\TechnicianRequestController;
 use App\Http\Controllers\Buying\PurchaseInvoiceController;
 use App\Http\Controllers\Buying\DeliveryNoteController;
 use App\Http\Controllers\Buying\RPIFinalController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\GeneralAffair\AssetManagementController;
 use App\Http\Controllers\Admin\Setting\UsersController;
 
 use App\Http\Controllers\Api\TimelineController;
+use App\Http\Controllers\DocumentationController;
 
 use App\Http\Controllers\NotificationController;
 
@@ -41,6 +43,13 @@ Route::get('/printPI', 'DashboardController@printPI')->name('dashboard.printPI')
 Route::get('/infodetailPO', 'DashboardController@infodetailPO')->name('dashboard.infodetailPO');
 
 Route::get('/api/timeline/{module}/{id}', [TimelineController::class, 'show']);
+
+// Documentation: tampilkan data dari API order eksternal (tanpa login)
+Route::get('/documentation',              [DocumentationController::class, 'index'])->name('documentation.index');
+Route::get('/documentation/orders',       [DocumentationController::class, 'orders']);
+Route::get('/documentation/orders/{id}',  [DocumentationController::class, 'order']);
+Route::get('/documentation/token',        [DocumentationController::class, 'token']);
+Route::post('/documentation/token/forget',[DocumentationController::class, 'forgetToken']);
 
 Route::get('/welcome', function () {
     return view('welcome');
@@ -141,6 +150,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/Buying/PurchaseOrder/activity', [PurchaseOrderController::class, 'activity']);
     Route::post('/Buying/PurchaseOrder/assignment-add', [PurchaseOrderController::class, 'assignmentAdd']);
 
+
+    // ================== Request Teknisi (Technician Request) ==================
+    Route::prefix('Buying/TechnicianRequest')->controller(TechnicianRequestController::class)->group(function () {
+        Route::get('/',        'index');
+        Route::get('/create',  'create');
+        Route::get('/show',    'show');
+        Route::get('/print',   'print');
+        Route::post('/save',   'store');
+        Route::post('/submit', 'submit');
+    });
 
     // ================== Purchase Invoice  ==================
     Route::get('/Buying/PurchaseInvoice', [PurchaseInvoiceController::class, 'index']);

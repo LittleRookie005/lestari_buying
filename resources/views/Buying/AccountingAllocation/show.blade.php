@@ -52,7 +52,7 @@
 @endphp
 
 {{-- ── Header ── --}}
-<div class="al-ph">
+<div class="al-ph js-sticky-toolbar">
     <div class="al-ph-left">
         <button class="btn-vx-out" onclick="klikBack()">
             <i class="fa-solid fa-arrow-left fa-sm"></i>

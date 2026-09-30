@@ -511,7 +511,7 @@
                         <td><span class="badge-currency">{{ $detail['currency_label'] ?? '-' }}</span></td>
 
                         {{-- Price --}}
-                        <td><span class="price-val">{{ isset($detail['price']) ? number_format($detail['price'], 2) : '-' }}</span></td>
+                        <td><span class="price-val">{{ isset($detail['price']) ? \App\Helpers\NumberParser::fmt($detail['price']) : '-' }}</span></td>
 
                         {{-- Supplier --}}
                         <td style="min-width:90px;">{{ $detail['supplier'] ?? '-' }}</td>
@@ -641,7 +641,7 @@
                         </div>
                         <div class="card-field">
                             <span class="card-field-label">Price</span>
-                            <span class="card-field-value price-val">{{ isset($detail['price']) ? number_format($detail['price'], 2) : '-' }}</span>
+                            <span class="card-field-value price-val">{{ isset($detail['price']) ? \App\Helpers\NumberParser::fmt($detail['price']) : '-' }}</span>
                         </div>
                         <div class="card-field">
                             <span class="card-field-label">Supplier</span>

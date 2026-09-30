@@ -292,11 +292,11 @@
 
                 <td class="tdl">{{ $item->Product ?? '-' }}</td>
                 <td class="tdl">{{ $item->ProductChinese ?? '-' }}</td>
-                <td>{{ $item->Qty ?? '-' }}</td>
+                <td>{{ \App\Helpers\NumberParser::fmt($item->Qty ?? null) }}</td>
                 <td>{{ $item->UnitSW ?? '-' }}</td>
                 <td><span class="bc {{ $curCls }}">{{ strtoupper($item->CurrencySW ?? '-') }}</span></td>
-                <td><span class="price-val">{{ number_format($item->Price ?? 0, 2) }}</span></td>
-                <td><span class="total-val">{{ number_format($total, 2) }}</span></td>
+                <td><span class="price-val">{{ \App\Helpers\NumberParser::fmt($item->Price ?? 0) }}</span></td>
+                <td><span class="total-val">{{ \App\Helpers\NumberParser::fmt($total) }}</span></td>
                 <td class="tdl" style="font-size:7.5pt;">{{ $item->Supplier ?? '-' }}</td>
                 <td style="font-size:7.5pt;white-space:nowrap;">
                     {{ !empty($item->DeliveryDate) ? \Carbon\Carbon::parse($item->DeliveryDate)->format('d M Y') : '-' }}
@@ -310,7 +310,7 @@
                 <td colspan="9" style="text-align:right;color:#7c3aed;">Grand Total</td>
                 <td colspan="4" style="color:#5b21b6;">
                     @foreach($grandTotal as $cur => $amt)
-                        <div>{{ $cur }} {{ number_format($amt, 2) }}</div>
+                        <div>{{ $cur }} {{ \App\Helpers\NumberParser::fmt($amt) }}</div>
                     @endforeach
                 </td>
             </tr>

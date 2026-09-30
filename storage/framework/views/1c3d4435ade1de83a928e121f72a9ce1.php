@@ -156,7 +156,7 @@
 
     #cardForm { border: none; border-radius: var(--radius); box-shadow: var(--shadow); }
 
-    .po-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:#fff;border-bottom:1px solid #dbdade;flex-wrap:wrap;gap:.5rem; }
+    .po-ph { display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.25rem;background:#fff;border-bottom:1px solid #dbdade;flex-wrap:wrap;gap:.5rem;border-radius:var(--radius) var(--radius) 0 0; }
     .po-ph-left { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
     .btn-vx { display:inline-flex;align-items:center;gap:.375rem;padding:.4rem .875rem;border-radius:6px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s; }
     .btn-vx-out { background:transparent;color:black;border:1px solid #dbdade;border-radius:6px;padding:.4rem .875rem;font-size:.8125rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;transition:all .15s; }
@@ -224,6 +224,43 @@
     #tabel1 tbody {
         border-collapse: separate;
     }
+
+    /* ── Partial offer: toggle "Ikut / Lewati" per item & baris yang tidak ikut ── */
+    #tabel1 td[data-col="no"] { padding: .35rem .4rem !important; min-width: 64px; }
+    #tabel1 td[data-col="no"] .no { margin-bottom: .35rem; }
+    .offer-toggle {
+        display: inline-flex; flex-direction: column; align-items: center; gap: .2rem;
+        cursor: pointer; user-select: none; margin: 0;
+    }
+    .offer-toggle input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+    .offer-toggle-track {
+        position: relative; width: 34px; height: 18px; border-radius: 999px;
+        background: #d1d5db; transition: background .15s;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.08);
+    }
+    .offer-toggle-thumb {
+        position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s;
+    }
+    .offer-toggle input:checked ~ .offer-toggle-track { background: var(--success); }
+    .offer-toggle input:checked ~ .offer-toggle-track .offer-toggle-thumb { transform: translateX(16px); }
+    .offer-toggle input:focus-visible ~ .offer-toggle-track { outline: 2px solid var(--p); outline-offset: 2px; }
+    .offer-toggle-text {
+        font-size: .62rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+        color: var(--muted); line-height: 1;
+    }
+    .offer-toggle-text::after { content: attr(data-off); }
+    .offer-toggle input:checked ~ .offer-toggle-text { color: var(--success); }
+    .offer-toggle input:checked ~ .offer-toggle-text::after { content: attr(data-on); }
+
+    /* Baris item yang dilewati: pudar + abu-abu, sel No. tetap jelas supaya toggle mudah dibaca */
+    #tabel1 tbody tr.row-excluded td { opacity: .45; filter: grayscale(.6); }
+    #tabel1 tbody tr.row-excluded td[data-col="no"] { opacity: 1; filter: none; }
+    #tabel1 tbody tr.row-excluded td[data-col="no"] .no { text-decoration: line-through; color: var(--muted); }
+    .badge-partial  { background: #ffedd5; color: #9a3412; padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+    .so-seq { font-size: .65rem; color: var(--muted); margin-left: .35rem; }
+    .so-items-info { font-size: .75rem; color: var(--muted); }
+    .so-items-info strong { color: var(--text); }
 
     @media (max-width:640px) {
         .so-wrap { padding: 1rem; }
@@ -326,41 +363,54 @@
                                     <th><?php echo e(__('labels.ref_no')); ?></th>
                                     <th><?php echo e(__('labels.transdate_rpi')); ?></th>
                                     <th><?php echo e(__('labels.remarks')); ?></th>
+                                    <th style="text-align:center;"><?php echo e(__('labels.item_count')); ?></th>
                                     <th style="text-align:center;"><?php echo e(__('labels.status_offer')); ?></th>
                                     <th style="text-align:center;"><?php echo e(__('labels.action')); ?></th>
                                 </tr>
-                                
                             </thead>
                             <tbody>
                                 <?php $__empty_1 = true; $__currentLoopData = $dataRFI; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                                <?php $sts = strtolower($item->Status ?? 'new'); ?>
+                                <?php
+                                    $sts    = strtolower($item->Status ?? 'new');
+                                    $isNew  = ($sts === '' || $sts === 'null' || $sts === 'new');
+                                    // Baris SO yang sudah ada → buka by ID; baris "baru" → form SO baru untuk PI ini
+                                    $onclick = $item->idSO ? "klikProses({$item->idSO}, null)" : "klikProses(null, '{$item->SW}')";
+                                ?>
                                 <tr data-sw="<?php echo e($item->SW); ?>"
-                                    data-status="<?php echo e($sts === '' || $sts === 'null' ? 'new' : $sts); ?>"
-                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->SW); ?>')">
+                                    data-status="<?php echo e($isNew ? 'new' : $sts); ?>"
+                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->Remarks??'').' '.($item->SW??''))); ?>" onclick="<?php echo e($onclick); ?>">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
-                                    <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
+                                    <td>
+                                        <span class="so-code"><?php echo e($item->Code); ?></span>
+                                        <?php if($isNew && (int)$item->Seq > 1): ?><span class="so-seq"><?php echo e(__('labels.offer_no')); ?><?php echo e($item->Seq); ?></span><?php endif; ?>
+                                    </td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
                                     <td><div class="so-remarks-text" title="<?php echo e($item->Remarks); ?>"><?php echo e($item->Remarks ?: '-'); ?></div></td>
                                     <td style="text-align:center;">
-                                        <?php if($sts === 'submitted'): ?><span class="badge-sent"><?php echo e(__('labels.badge_submitted')); ?></span>
-                                        <?php elseif($sts === 'draft'): ?><span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
-                                        <?php elseif($sts === 'new'): ?><span class="badge-null"><?php echo e(__('labels.badge_not_created')); ?></span>
-                                        <?php elseif($sts === 'rejected'): ?><span class="badge-rejected"><?php echo e(__('labels.badge_rejected')); ?></span>
-                                        <?php elseif($sts === 'closed'): ?><span class="badge-sent"><?php echo e(__('labels.badge_closed')); ?></span>
-                                        <?php else: ?><span class="badge-sent"><?php echo e($item->Status); ?></span>
+                                        <?php if($isNew): ?>
+                                            <span class="so-items-info"><strong><?php echo e($item->RemainingCount); ?></strong> / <?php echo e($item->ItemCount); ?> <?php echo e(__('labels.items_not_offered')); ?></span>
+                                        <?php else: ?>
+                                            <span class="so-items-info"><strong><?php echo e($item->ItemCount); ?></strong></span>
                                         <?php endif; ?>
-                                        
                                     </td>
                                     <td style="text-align:center;">
-                                        <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
-                                            
+                                        <?php if($sts === 'submitted'): ?><span class="badge-sent"><?php echo e(__('labels.badge_submitted')); ?></span>
+                                        <?php elseif($sts === 'draft'): ?><span class="badge-draft"><?php echo e(__('labels.badge_draft')); ?></span>
+                                        <?php elseif($isNew): ?><span class="badge-null"><?php echo e(__('labels.badge_not_created')); ?></span>
+                                        <?php elseif($sts === 'rejected'): ?><span class="badge-rejected"><?php echo e(__('labels.badge_rejected')); ?></span>
+                                        <?php elseif($sts === 'closed'): ?><span class="badge-sent"><?php echo e(__('labels.badge_closed')); ?></span>
+                                        <?php else: ?><span class="badge-sent"><?php echo e(\App\Helpers\StatusTracker::statusLabel($item->Status)); ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn-proses" onclick="event.stopPropagation(); <?php echo e($onclick); ?>">
                                             <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
 
                                         </button>
                                     </td>
                                 </tr>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                                <tr><td colspan="6">
+                                <tr><td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon"><i class="fa-solid fa-handshake"></i></div>
                                         <p>No Purchase Information has been submitted.</p>
@@ -451,7 +501,43 @@ function klikBack() {
     showIndex();
 }
 
-function klikProses(id_purchaseinquiry) {
+/* ── Partial offer: checkbox "Ikut" per item ──
+   Item yang tidak dicentang tidak dikirim ke server (tetap tersisa untuk SO berikutnya). */
+function setOfferChecksVisible(visible) {
+    $('#tabel1 .offer-toggle').toggleClass('d-none', !visible);
+}
+function toggleOfferItem(cb) {
+    const linkid = String($(cb).data('linkid'));
+    const on = cb.checked;
+    const $rows = $('#tabel1 tbody tr.baris').filter(function() {
+        return String($(this).find('input[name="linkid[]"]').val()) === linkid;
+    });
+    $rows.toggleClass('row-excluded', !on);
+
+    // Kunci field baris yang dilewati: isiannya TIDAK dikirim saat simpan, jadi dikunci
+    // supaya jelas secara visual. Nilai tidak dihapus — kalau toggle dinyalakan lagi, isian kembali aktif.
+    $rows.find("input[name='prodchinesename[]'], input[name='price[]'], input[name='supplier[]'], input[name='note[]'], input[name='gambarchinese[]'], input[name='data_chinese[]'], .btn-addrow, .btn-delrow")
+         .prop('disabled', !on);
+    // Currency memakai bootstrap-select: kunci <select> asli + tombol dropdown-nya tanpa refresh
+    // (refresh dengan data-container="body" bisa membuat menu dobel — lihat catatan di klikProses).
+    $rows.find('select.currency').each(function() {
+        $(this).prop('disabled', !on);
+        $(this).closest('.bootstrap-select').toggleClass('disabled', !on)
+               .find('.dropdown-toggle').prop('disabled', !on);
+    });
+
+    if (on) updateGroupButtons(linkid);   // pulihkan aturan min 1 / maks 3 baris detail
+}
+function isOfferIncluded(linkid) {
+    const $cb = $('#tabel1 .offer-check[data-linkid="' + linkid + '"]');
+    return $cb.length ? $cb.prop('checked') : true;
+}
+
+/* Lebar kolom Product Chinese Name / Note / Qty / Price ikut isian terpanjang dan seragam
+   untuk semua baris — ditangani helper global AutoWidth (lihat layouts/javascript.blade.php). */
+
+/* ── klikProses: idSO = buka SO yang sudah ada; sw = form SO baru (item sisa) untuk PI ── */
+function klikProses(idSO, sw) {
     showForm();
 
     // Reset all buttons to hidden first
@@ -463,7 +549,7 @@ function klikProses(id_purchaseinquiry) {
     $.ajax({
         type: 'GET',
         url: "/Buying/SupplierOffer/show",
-        data: { id_purchaseinquiry },
+        data: idSO ? { id_supplier_offer: idSO } : { id_purchaseinquiry: sw },
         dataType: 'JSON',
         beforeSend: () => showBlockUI(),
         complete: () => hideBlockUI(),
@@ -475,6 +561,7 @@ function klikProses(id_purchaseinquiry) {
             $('body > .bs-container').remove();
 
             $('#tampil').html(data.data.html);
+            NumFmt.apply('#tampil');   // qty/price mentah dari server -> 1,000.50
 
             // Cache bust: update src DAN href lightbox
             $('#tampil').find('img').each(function() {
@@ -497,6 +584,7 @@ function klikProses(id_purchaseinquiry) {
 
             $('#refno').val(data.data.header.Code);
             $("#id_purchaseinquiry").val(data.data.header.SW);
+            $('#id_supplier_offer').val(data.data.header.ID ?? '');
 
             let status = data.data.header.StatusOffer;
 
@@ -519,10 +607,10 @@ function klikProses(id_purchaseinquiry) {
                 $('#catatan').prop('disabled', false);
                 $('#catatan').val('');
                 $('#status').val('');
-                $('#id_supplier_offer').val('');
 
-                // Show Save button
+                // Show Save button + checkbox "Ikut" (partial offer)
                 document.getElementById('btnSimpan')?.classList.remove('d-none');
+                setOfferChecksVisible(true);
 
                 // Enable supplier fields — set nilai default (RMB) ke <select> native SEBELUM init,
                 // supaya tidak perlu selectpicker('refresh') (refresh+data-container=body bikin menu dobel).
@@ -550,7 +638,6 @@ function klikProses(id_purchaseinquiry) {
                 // ══════════════════════════════════════════════
                 $('#status').val(status);
                 $('#catatan').val(data.data.header.Remarks);
-                $('#id_supplier_offer').val(data.data.header.ID);
                 $('#tanggal').val(data.data.header.TransDate);
                 $('#tanggal').prop('disabled', true);
                 $('#catatan').prop('disabled', true);
@@ -579,7 +666,6 @@ function klikProses(id_purchaseinquiry) {
                 // ══════════════════════════════════════════════
                 $('#status').val(status);
                 $('#catatan').val(data.data.header.Remarks);
-                $('#id_supplier_offer').val(data.data.header.ID);
                 $('#tanggal').val(data.data.header.TransDate);
                 $('#tanggal').prop('disabled', true);
                 $('#catatan').prop('disabled', true);
@@ -589,7 +675,7 @@ function klikProses(id_purchaseinquiry) {
 
                 // Assign To: tampil saat dokumen sudah submit (Sent/final)
                 document.getElementById('assignSection')?.classList.remove('d-none');
-                loadAssignments($('#id_purchaseinquiry').val());
+                loadAssignments(assignDocId());
 
                 // Disable everything
                 $('.currency').attr("disabled", true).selectpicker();
@@ -612,6 +698,9 @@ function klikProses(id_purchaseinquiry) {
                     'color': 'black', 'opacity': '1', 'background-color': 'white', '-webkit-text-fill-color': 'black'
                 });
             });
+
+            // Samakan lebar kolom (chinese name / note / qty / price) mengikuti isian terpanjang
+            AutoWidth.apply('#tabel1');
         },
         error: function(xhr) {
             
@@ -732,14 +821,22 @@ function klikSimpan() {
     const action = $('#action').val();
     const url = action === 'update' ? '/Buying/SupplierOffer/update' : '/Buying/SupplierOffer/save';
 
-    // Temporarily enable disabled fields to read values
-    const $disabledFields = $('#tabel1 :disabled').not('input[name="no[]"], input[name="product_name[]"], input[name="qty[]"], select[name="unit[]"]');
+    // Partial offer: hanya baris (grup item) yang dicentang "Ikut" yang dikirim.
+    // Field per-item (product/qty/unit/prodchinesename) ada di baris pertama grup (rowspan),
+    // field per-detail (currency/price/supplier/note/file) ada di tiap baris.
+    const $rows = $('#tabel1 tbody tr.baris').filter(function() {
+        return isOfferIncluded(String($(this).find('input[name="linkid[]"]').val()));
+    });
+
+    if ($rows.length === 0) {
+        return Swal.fire({ icon: 'error', title: lang.oops, text: <?php echo json_encode(__('messages.select_at_least_one_item'), 15, 512) ?> });
+    }
 
     const errors = [];
-    $("input[name='prodchinesename[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.chinese_name_req); });
-    $("select[name='currency[]']").each(function() { if (!$(this).val()) errors.push(lang.currency_req); });
-    $("input[name='price[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.price_req); });
-    $("input[name='supplier[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.supplier_req); });
+    $rows.find("input[name='prodchinesename[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.chinese_name_req); });
+    $rows.find("select[name='currency[]']").each(function() { if (!$(this).val()) errors.push(lang.currency_req); });
+    $rows.find("input[name='price[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.price_req); });
+    $rows.find("input[name='supplier[]']").each(function() { if (!$(this).val()?.trim()) errors.push(lang.supplier_req); });
 
     if (errors.length > 0) {
         const unique = [...new Set(errors)];
@@ -758,30 +855,33 @@ function klikSimpan() {
     formData.append('id_purchaseinquiry', $('#id_purchaseinquiry').val());
     formData.append('id_supplier_offer', $('#id_supplier_offer').val());
 
-    // Read values even from disabled fields
-    $("input[name='no[]']").each(function()             { formData.append('no[]', $(this).val()); });
-    $("input[name='product_name[]']").each(function()   { formData.append('product_name[]', $(this).val()); });
-    $("input[name='qty[]']").each(function()            { formData.append('qty[]', $(this).val()); });
-    $("select[name='unit[]']").each(function()          { formData.append('unit[]', $(this).val()); });
-    $("input[name='prodchinesename[]']").each(function(){ formData.append('prodchinesename[]', $(this).val()); });
-    $("input[name='linkid[]']").each(function()         { formData.append('linkid[]', $(this).val()); });
-    $("select[name='currency[]']").each(function()      { formData.append('currency[]', $(this).val()); });
-    $("input[name='price[]']").each(function()          { formData.append('price[]', $(this).val()); });
-    $("input[name='supplier[]']").each(function()       { formData.append('supplier[]', $(this).val()); });
-    $("input[name='note[]']").each(function()           { formData.append('note[]', $(this).val()); });
+    // Read values even from disabled fields; index file = urutan baris yang DIKIRIM
+    let rowIdx = 0;
+    $rows.each(function() {
+        const $r = $(this);
+        $r.find("input[name='no[]']").each(function()             { formData.append('no[]', $(this).val()); });
+        $r.find("input[name='product_name[]']").each(function()   { formData.append('product_name[]', $(this).val()); });
+        $r.find("input[name='qty[]']").each(function()            { formData.append('qty[]', String(NumFmt.parse($(this).val()))); });
+        $r.find("select[name='unit[]']").each(function()          { formData.append('unit[]', $(this).val()); });
+        $r.find("input[name='prodchinesename[]']").each(function(){ formData.append('prodchinesename[]', $(this).val()); });
 
-    $("input[name='existing_photo_chinese[]']").each(function() { formData.append('existing_photo_chinese[]', $(this).val()); });
-    $("input[name='existing_data_chinese_json[]']").each(function() { formData.append('existing_data_chinese_json[]', $(this).val()); });
+        formData.append('linkid[]',   $r.find("input[name='linkid[]']").val());
+        formData.append('currency[]', $r.find("select[name='currency[]']").val() ?? '');
+        formData.append('price[]',    String(NumFmt.parse($r.find("input[name='price[]']").val() ?? '')));
+        formData.append('supplier[]', $r.find("input[name='supplier[]']").val() ?? '');
+        formData.append('note[]',     $r.find("input[name='note[]']").val() ?? '');
+        formData.append('existing_photo_chinese[]',     $r.find("input[name='existing_photo_chinese[]']").val() ?? '');
+        formData.append('existing_data_chinese_json[]', $r.find("input[name='existing_data_chinese_json[]']").val() ?? '');
 
-    $("input[name='gambarchinese[]']").each(function(i) {
-        if (this.files && this.files.length > 0) {
-            for (let j = 0; j < this.files.length; j++) formData.append('gambarchinese[' + i + '][]', this.files[j]);
+        const photoEl = $r.find("input[name='gambarchinese[]']")[0];
+        if (photoEl && photoEl.files && photoEl.files.length > 0) {
+            for (let j = 0; j < photoEl.files.length; j++) formData.append('gambarchinese[' + rowIdx + '][]', photoEl.files[j]);
         }
-    });
-    $("input[name='data_chinese[]']").each(function(i) {
-        if (this.files && this.files.length > 0) {
-            for (let j = 0; j < this.files.length; j++) formData.append('data_chinese_files[' + i + '][]', this.files[j]);
+        const dataEl = $r.find("input[name='data_chinese[]']")[0];
+        if (dataEl && dataEl.files && dataEl.files.length > 0) {
+            for (let j = 0; j < dataEl.files.length; j++) formData.append('data_chinese_files[' + rowIdx + '][]', dataEl.files[j]);
         }
+        rowIdx++;
     });
 
     $.ajax({
@@ -789,8 +889,8 @@ function klikSimpan() {
         beforeSend: () => showBlockUI(),
         complete: () => hideBlockUI(),
         success: function(res) {
-            let id = $('#id_purchaseinquiry').val();
-            Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(id));
+            let idSO = res.id_supplier_offer || $('#id_supplier_offer').val();
+            Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(idSO, null));
         },
         error: function(xhr) {
             Swal.fire({ icon: 'error', title: lang.oops, text: xhr.responseJSON?.message ?? lang.server_error });
@@ -807,6 +907,9 @@ function klikUbah() {
     document.getElementById('btnCetak')?.classList.add('d-none');
 
     $('#tanggal,#catatan').prop('disabled', false);
+
+    // Partial offer: saat edit draft boleh mengeluarkan item (kembali ke pool item sisa)
+    setOfferChecksVisible(true);
 
     // let rowIndex = 1;
     // $('#tabel1 tbody tr').each(function() {
@@ -993,7 +1096,7 @@ function addDetailRow(btn) {
             <input type="hidden" name="existing_photo_chinese[]" value=''>
         </td>
         <td class="m-0 p-1 text-center align-middle"><select class="selectpicker w-100 currency" name="currency[]" data-container="body" data-style="btn-default">${currencyOptions}</select></td>
-        <td class="m-0 p-1 text-center align-middle"><input type="number" class="form-control form-control-sm text-center price" name="price[]" value=""></td>
+        <td class="m-0 p-1 text-center align-middle"><input type="text" inputmode="decimal" class="form-control form-control-sm text-center price js-num" name="price[]" value=""></td>
         <td class="m-0 p-1 text-center align-middle"><input type="text" class="form-control form-control-sm text-center supplier" name="supplier[]" value=""></td>
         <td class="m-0 p-1 align-middle"><input type="text" class="form-control form-control-sm text-center note" name="note[]" value=""></td>
         <td class="m-0 p-1 align-middle data-cell-chinese" style="text-align:center;">
@@ -1034,9 +1137,10 @@ function updateGroupButtons(linkid) {
         return String($(this).find('input[name="linkid[]"]').val()) === linkid;
     });
     const count = $rows.length;
+    const excluded = !isOfferIncluded(linkid);   // item yang dilewati: semua tombol tetap terkunci
     $rows.each(function() {
-        $(this).find('.btn-delrow').prop('disabled', count <= 1);
-        $(this).find('.btn-addrow').prop('disabled', count >= 3);
+        $(this).find('.btn-delrow').prop('disabled', excluded || count <= 1);
+        $(this).find('.btn-addrow').prop('disabled', excluded || count >= 3);
     });
 }
 
@@ -1096,7 +1200,7 @@ function deleteDetailRow(btn) {
 
 /* ── klikPosting ── */
 function klikPosting() {
-    let id = $('#id_purchaseinquiry').val();
+    let id = $('#id_supplier_offer').val();
     if (!id) return Swal.fire({ icon: 'error', title: lang.oops, text: lang.data_not_found });
 
     Swal.fire({
@@ -1125,10 +1229,10 @@ function klikPosting() {
         if (!result.isConfirmed) return;
         $.ajax({
             type: 'POST', url: '/Buying/SupplierOffer/submit',
-            data: { id_purchaseinquiry: id, email_tujuan: result.value.email.trim(), _token: $('meta[name="csrf-token"]').attr('content') },
+            data: { id_supplier_offer: id, email_tujuan: result.value.email.trim(), _token: $('meta[name="csrf-token"]').attr('content') },
             beforeSend: () => showBlockUI(),
             complete: () => hideBlockUI(),
-            success(res) { Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(id)); },
+            success(res) { Swal.fire({ icon: 'success', title: lang.success, text: res.message }).then(() => klikProses(id, null)); },
             error(xhr) { Swal.fire({ icon: 'error', title: lang.oops, text: xhr.responseJSON?.message }); }
         });
     });
@@ -1136,13 +1240,16 @@ function klikPosting() {
 
 /* ── klikCetak ── */
 function klikCetak() {
-    let id = $('#id_purchaseinquiry').val();
-    window.open(`/Buying/SupplierOffer/print?id_purchaseinquiry=${id}`, '_blank');
+    let id = $('#id_supplier_offer').val();
+    window.open(`/Buying/SupplierOffer/print?id_supplier_offer=${id}`, '_blank');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const openSW = new URLSearchParams(window.location.search).get('open');
-    if (openSW) klikProses(openSW);  // atau nama fungsi detail-nya
+    // ?open_id=<SO ID> (baru) atau ?open=<PI SW> (legacy) — server sudah me-resolve ke SO terakhir PI itu
+    const openId = <?php echo json_encode($openId ?? null, 15, 512) ?>;
+    const openSW = <?php echo json_encode($openSW ?? null, 15, 512) ?>;
+    if (openId) klikProses(openId, null);
+    else if (openSW) klikProses(null, openSW);
 });
 
 <?php if($viewOnly ?? false): ?>
@@ -1177,12 +1284,12 @@ function emailStatusFor(email){
     let log=currentEmailLogs.find(e => (e.Recipient||'').toLowerCase() === lc);
     return log ? log.Status : null;
 }
-function assignDocId(){ return $('#id_purchaseinquiry').val(); }
+function assignDocId(){ return $('#id_supplier_offer').val(); }
 
 function loadAssignments(id){
     if(!id) return;
     $.ajax({
-        type:'GET', url:'/Buying/SupplierOffer/activity', data:{ id_purchaseinquiry:id }, dataType:'JSON',
+        type:'GET', url:'/Buying/SupplierOffer/activity', data:{ id_supplier_offer:id }, dataType:'JSON',
         success(res){
             currentAssignments = (res.data && res.data.assignments) || [];
             currentEmailLogs   = (res.data && res.data.emails) || [];
@@ -1235,7 +1342,7 @@ function submitAssign(){
     $('#assignModal .assign-modal').block({ baseZ:25000, message:'<div class="spinner-border text-primary" role="status"></div>', css:{backgroundColor:'transparent',border:'0'}, overlayCSS:{backgroundColor:'#fff',opacity:.6} });
     $.ajax({
         type:'POST', url:'/Buying/SupplierOffer/assignment-add',
-        data:{ id_purchaseinquiry:id, emails, _token:$('meta[name="csrf-token"]').attr('content') },
+        data:{ id_supplier_offer:id, emails, _token:$('meta[name="csrf-token"]').attr('content') },
         success(res){
             let d=res.data||{};
             currentAssignments=d.assignments||currentAssignments;

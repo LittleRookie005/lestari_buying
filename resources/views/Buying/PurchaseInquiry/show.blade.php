@@ -28,6 +28,20 @@
                         $details = $item->Detail ?? [];
                         $detailCount = count($details) > 0 ? count($details) : 1; 
                     @endphp
+
+                    @php
+                        $maxProduct = 0;
+                        $maxProdChinese = 0;
+                        $maxNote = 0;
+                        foreach ($items as $it) {
+                            $maxProduct     = max($maxProduct, mb_strlen($it->Product ?? ''));
+                            $maxProdChinese = max($maxProdChinese, mb_strlen($it->ProdChinese ?? ''));
+                            $maxNote        = max($maxNote, mb_strlen($it->NotePI ?? ''));
+                        }
+                        $productSize     = max(18, $maxProduct + 2);
+                        $prodChineseSize = max(12, (int) ceil($maxProdChinese * 1.8) + 2);
+                        $noteSize        = max(12, (int) ceil($maxNote * 1.8) + 2);
+                    @endphp                    
                     
                     @if(count($details) > 0)
                         @foreach ($details as $di => $detail)
@@ -78,17 +92,33 @@
                             {{-- Product Name - rowspan --}}
                             @if($di === 0)
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" readonly>
+                                {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" readonly> --}}
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start product_name"
+                                    name="product_name[]"
+                                    value="{{ $item->Product }}"
+                                    title="{{ $item->Product }}"
+                                    size="{{ $productSize }}"
+                                    style="width:auto; display:inline-block;"
+                                    readonly>
                             </td>
 
                             {{-- Product Chinese Name - rowspan --}}
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}" readonly>
+                                {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}" readonly> --}}
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                    name="prodchinesename[]"
+                                    value="{{ $item->ProdChinese }}"
+                                    title="{{ $item->ProdChinese }}"
+                                    size="{{ $prodChineseSize }}"
+                                    style="width:auto; display:inline-block;"
+                                    readonly>
                             </td>
 
                             {{-- Qty - rowspan --}}
                             <td class="m-0 p-0 text-center align-middle" rowspan="{{ $detailCount }}">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="{{ $item->Qty }}" readonly>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="{{ $item->Qty }}" readonly>
                             </td>
 
                             {{-- UOM - rowspan --}}
@@ -113,7 +143,7 @@
 
                             {{-- Price - per detail --}}
                             <td class="m-0 p-0 text-center align-middle">
-                                <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="{{ $detail->Price }}" disabled>
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="{{ $detail->Price }}" disabled>
                             </td>
 
                             @if (session('LevelUser') == "Superuser")
@@ -125,7 +155,14 @@
 
                             {{-- Note - per detail --}}
                             <td class="m-0 p-0 align-middle">
-                                <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}">
+                                {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}"> --}}
+                                <input type="text"
+                                    class="form-control form-control-sm fs-6 text-start note"
+                                    name="note[]"
+                                    value="{{ $item->NotePI }}"
+                                    title="{{ $item->NotePI }}"
+                                    size="{{ $noteSize }}"
+                                    style="width:auto; display:inline-block;">
                             </td>
 
                             {{-- Attachment PI - rowspan --}}
@@ -247,13 +284,29 @@
                             </div>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" readonly>
+                            {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center product_name" name="product_name[]" value="{{ $item->Product }}" readonly> --}}
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start product_name"
+                                name="product_name[]"
+                                value="{{ $item->Product }}"
+                                title="{{ $item->Product }}"
+                                size="{{ $productSize }}"
+                                style="width:auto; display:inline-block;"
+                                readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}" readonly>
+                            {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center prodchinesename" name="prodchinesename[]" value="{{ $item->ProdChinese }}" readonly> --}}
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start prodchinesename"
+                                name="prodchinesename[]"
+                                value="{{ $item->ProdChinese }}"
+                                title="{{ $item->ProdChinese }}"
+                                size="{{ $prodChineseSize }}"
+                                style="width:auto; display:inline-block;"
+                                readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center qty" name="qty[]" value="{{ $item->Qty }}" readonly>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center qty js-num" name="qty[]" value="{{ $item->Qty }}" readonly>
                         </td>
                         <td class="m-0 p-0 text-center align-middle">
                             <select class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" disabled>
@@ -272,7 +325,7 @@
 
                         {{-- Price - per detail --}}
                         <td class="m-0 p-0 text-center align-middle">
-                            <input type="number" class="form-control form-control-sm fs-6 w-100 text-center price" name="price[]" value="" disabled>
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm fs-6 w-100 text-center price js-num" name="price[]" value="" disabled>
                         </td>
                         
                         @if (session('LevelUser') == "Superuser")
@@ -284,7 +337,14 @@
 
                         {{-- Note - per detail --}}
                         <td class="m-0 p-0 align-middle">
-                            <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}">
+                            {{-- <input type="text" class="form-control form-control-sm fs-6 w-100 text-center note" name="note[]" value="{{ $item->NotePI }}"> --}}
+                            <input type="text"
+                                class="form-control form-control-sm fs-6 text-start note"
+                                name="note[]"
+                                value="{{ $item->NotePI }}"
+                                title="{{ $item->NotePI }}"
+                                size="{{ $noteSize }}"
+                                style="width:auto; display:inline-block;">
                         </td>
 
                         {{-- Attachment PI - rowspan --}}

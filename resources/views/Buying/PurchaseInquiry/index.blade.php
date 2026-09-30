@@ -499,22 +499,15 @@ function klikProses(sw) {
     klikLihat();
 }
 
-/* ── Auto-resize inputs ── */
-$(document).on('input', '#tabel1 input.product_name, #tabel1 input.product_chinese_name', function() {
-    autoResizeInput(this);
-});
+/* ── Auto-resize inputs ──
+   Ditangani helper global AutoWidth (layouts/javascript.blade.php): lebar ikut isian TERPANJANG
+   dan SERAGAM untuk semua baris pada kolom yang sama (dulu tiap field melar sendiri-sendiri).
+   Wrapper ini dipertahankan supaya pemanggilan yang sudah ada tetap jalan. */
 function autoResizeInput(el) {
-    let tmp = document.createElement('span');
-    tmp.style.cssText = 'visibility:hidden;position:absolute;white-space:nowrap;font-size:'
-        + getComputedStyle(el).fontSize + ';font-family:' + getComputedStyle(el).fontFamily;
-    tmp.innerText = el.value || ' ';
-    document.body.appendChild(tmp);
-    el.style.minWidth = (tmp.offsetWidth + 24) + 'px';
-    document.body.removeChild(tmp);
+    AutoWidth.apply(el);
 }
 function autoResizeAllInputs() {
-    document.querySelectorAll('#tabel1 input.product_name, #tabel1 input.product_chinese_name')
-        .forEach(el => autoResizeInput(el));
+    AutoWidth.apply('#tabel1');
 }
 
 // $(document).on('change', '.gambar', function() {
@@ -762,7 +755,7 @@ function newRow() {
             <input type="text" class="form-control form-control-sm text-center product_chinese_name" name="product_chinese_name[]" id="product_chinese_name_${rowCount}" value="" disabled>
         </td>
         <td class="m-0 p-1 align-middle">
-            <input type="number" class="form-control form-control-sm text-center qty" name="qty[]" id="qty_${rowCount}" value="">
+            <input type="text" inputmode="decimal" class="form-control form-control-sm text-center qty js-num" name="qty[]" id="qty_${rowCount}" value="">
         </td>
         <td class="m-0 p-1 align-middle">
             <select id="unit_${rowCount}" class="selectpicker w-100 unit" name="unit[]" data-container="body" data-style="btn-default" data-live-search="true">
@@ -863,6 +856,7 @@ function klikLihat() {
 
             // Render items from show.blade
             $('#tampil').html(res.data.html);
+            NumFmt.apply('#tampil');   // qty mentah dari server -> 1,000.50
 
             // Cache bust: update src DAN href lightbox
             $('#tampil').find('img').each(function() {
@@ -1151,14 +1145,17 @@ function klikSimpan() {
     }
 
     let emptyName = $activeForm.find('[name="product_name[]"]').filter(function() { return !$(this).val(); }).length;
-    let emptyQty  = $activeForm.find('[name="qty[]"]').filter(function() { return !$(this).val() || $(this).val()==0; }).length;
+    let emptyQty  = $activeForm.find('[name="qty[]"]').filter(function() { return NumFmt.parse($(this).val()) <= 0; }).length;
     let emptyUnit = $activeForm.find('[name="unit[]"]').filter(function() { return !$(this).val(); }).length;
 
     if (emptyName || emptyQty || emptyUnit) {
         return Swal.fire({ icon:'error', title:@json(__('messages.title_oops')), text:@json(__('messages.items_incomplete')) });
     }
 
+    // Qty berformat (1,000.50) -> angka polos (1000.5) saat dikirim, lalu tampilan diformat lagi
+    NumFmt.unformat($activeForm);
     let formData = new FormData($activeForm[0]);
+    NumFmt.apply($activeForm);
     formData.delete('gambar[]');
     formData.delete('data[]');
     formData.append('tanggal', $('#tanggal').val());

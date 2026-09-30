@@ -158,7 +158,7 @@
                                 @php $sts = strtolower($item->RFQStatus ?? 'new'); @endphp
                                 <tr data-sw="{{ $item->SW }}"
                                     data-status="{{ $sts === '' || $sts === 'null' ? 'new' : $sts }}"
-                                    data-search="{{ strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->SW }}')">
+                                    data-search="{{ strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??'')) }}" onclick="klikProses('{{ $item->idRPIF }}')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;">{{ $loop->iteration }}</td>
                                     <td><span class="so-code">{{ $item->Code }}</span></td>
                                     <td><span class="so-date">{{ $item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-' }}</span></td>
@@ -185,7 +185,7 @@
                                         <span class="{{ $stClass }}">{{ $stText }}</span>
                                     </td>
                                     <td style="text-align:center;">
-                                        <button class="btn-proses" onclick="klikProses('{{ $item->SW }}')">
+                                        <button class="btn-proses" onclick="klikProses('{{ $item->idRPIF }}')">
                                             <i class="fa-solid fa-arrow-right fa-xs"></i> {{ __('labels.detail') }}
                                         </button>
                                     </td>
@@ -281,12 +281,13 @@ function klikBack() {
     showIndex();
 }
 
-function klikProses(id_purchaseinquiry) {
+// Partial offer: 1 RFQ per RPI Final → dibuka berdasarkan ID RPI Final
+function klikProses(id_rpif) {
     showForm();
     $.ajax({
         type: 'GET',
         url: "/Buying/RequestQuotation/show",
-        data: { id_purchaseinquiry: id_purchaseinquiry },
+        data: { id_rpif: id_rpif },
         dataType: 'JSON',
         beforeSend: function() { showBlockUI(); },
         complete: function() { hideBlockUI(); },
@@ -300,8 +301,9 @@ function klikProses(id_purchaseinquiry) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const openSW = new URLSearchParams(window.location.search).get('open');
-    if (openSW) klikProses(openSW);
+    // ?open_id=<RPI Final ID> atau ?open=<PI SW> (legacy) — server sudah me-resolve
+    const openId = @json($openId ?? null);
+    if (openId) klikProses(openId);
 });
 
 </script>

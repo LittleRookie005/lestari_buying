@@ -95,23 +95,15 @@
 @section('script')
 <script>
 
-    $(document).on('input', '#tabel1 input.product_name, #tabel1 input.product_chinese_name', function() {
-        autoResizeInput(this);
-    });    
-
+    /* Auto-resize input: ditangani helper global AutoWidth (layouts/javascript.blade.php) —
+       lebar ikut isian TERPANJANG dan SERAGAM untuk semua baris pada kolom yang sama.
+       Wrapper dipertahankan supaya pemanggilan yang sudah ada tetap jalan. */
     function autoResizeInput(el) {
-        let tmp = document.createElement('span');
-        tmp.style.cssText = 'visibility:hidden; position:absolute; white-space:nowrap; font-size:' + window.getComputedStyle(el).fontSize + '; font-family:' + window.getComputedStyle(el).fontFamily + '; padding:' + window.getComputedStyle(el).padding;
-        tmp.innerText = el.value || ' ';
-        document.body.appendChild(tmp);
-        el.style.minWidth = (tmp.offsetWidth + 24) + 'px';
-        document.body.removeChild(tmp);
+        AutoWidth.apply(el);
     }
 
     function autoResizeAllInputs() {
-        document.querySelectorAll('#tabel1 input.product_name, #tabel1 input.product_chinese_name').forEach(function(el) {
-            autoResizeInput(el);
-        });
+        AutoWidth.apply('#tabel1');
     }
 
     $(document).on('change', '.gambar', function (e) {

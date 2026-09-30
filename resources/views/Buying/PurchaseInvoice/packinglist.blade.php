@@ -297,6 +297,7 @@
     </head>
     <body>
         @include('components._print_actions')
+@include('components._print_orientation')
         <div class="page">
             {{-- Header --}}
             <div class="hdr">
@@ -357,24 +358,24 @@
                         <td>
                             <div class="pname">{{ $item->Product }}</div> @if($item->ProductChinese) <div class="pcn">{{ $item->ProductChinese }}</div>@endif
                         </td>
-                        <td class="r">{{ number_format($item->Qty, 0) }}</td>
+                        <td class="r">{{ \App\Helpers\NumberParser::fmt($item->Qty) }}</td>
                         <td class="c">{{ $item->UnitSW ?? '-' }}</td>
                         <td class="c">{{ $item->CartonQty ?? '-' }}</td>
                         <td class="c" style="font-size:9.5px;">{{ $item->CartonSize ?? '-' }}</td>
-                        <td class="r">{{ $item->GrossWeight ? number_format($item->GrossWeight, 2) : '-' }}</td>
-                        <td class="r">{{ $item->NetWeight ? number_format($item->NetWeight, 2) : '-' }}</td>
-                        <td class="r">{{ $item->CBM ? number_format($item->CBM, 4) : '-' }}</td>
+                        <td class="r">{{ $item->GrossWeight ? \App\Helpers\NumberParser::fmt($item->GrossWeight) : '-' }}</td>
+                        <td class="r">{{ $item->NetWeight ? \App\Helpers\NumberParser::fmt($item->NetWeight) : '-' }}</td>
+                        <td class="r">{{ $item->CBM ? \App\Helpers\NumberParser::fmt($item->CBM) : '-' }}</td>
                     </tr> @endforeach </tbody>
                 <tfoot>
                     <tr>
                         <td class="c" colspan="2" style="text-align:right;">TOTAL :</td>
-                        <td class="r">{{ number_format($tQ, 0) }}</td>
+                        <td class="r">{{ \App\Helpers\NumberParser::fmt($tQ) }}</td>
                         <td></td>
                         <td class="c">{{ $tC ?: '-' }}</td>
                         <td></td>
-                        <td class="r">{{ $tGW ? number_format($tGW, 2) : '-' }}</td>
-                        <td class="r">{{ $tNW ? number_format($tNW, 2) : '-' }}</td>
-                        <td class="r">{{ $tCBM ? number_format($tCBM, 4) : '-' }}</td>
+                        <td class="r">{{ $tGW ? \App\Helpers\NumberParser::fmt($tGW) : '-' }}</td>
+                        <td class="r">{{ $tNW ? \App\Helpers\NumberParser::fmt($tNW) : '-' }}</td>
+                        <td class="r">{{ $tCBM ? \App\Helpers\NumberParser::fmt($tCBM) : '-' }}</td>
                     </tr>
                 </tfoot>
             </table>

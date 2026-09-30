@@ -158,7 +158,7 @@
                                 <?php $sts = strtolower($item->RFQStatus ?? 'new'); ?>
                                 <tr data-sw="<?php echo e($item->SW); ?>"
                                     data-status="<?php echo e($sts === '' || $sts === 'null' ? 'new' : $sts); ?>"
-                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->SW); ?>')">
+                                    data-search="<?php echo e(strtolower($item->Code.' '.($item->RFQRemarks ?? $item->RPIFRemarks ?? '').' '.($item->SW??''))); ?>" onclick="klikProses('<?php echo e($item->idRPIF); ?>')">
                                     <td style="color:var(--muted);font-size:.75rem;font-weight:600;"><?php echo e($loop->iteration); ?></td>
                                     <td><span class="so-code"><?php echo e($item->Code); ?></span></td>
                                     <td><span class="so-date"><?php echo e($item->TransDate ? date('d M Y', strtotime($item->TransDate)) : '-'); ?></span></td>
@@ -182,7 +182,7 @@
                                         <span class="<?php echo e($stClass); ?>"><?php echo e($stText); ?></span>
                                     </td>
                                     <td style="text-align:center;">
-                                        <button class="btn-proses" onclick="klikProses('<?php echo e($item->SW); ?>')">
+                                        <button class="btn-proses" onclick="klikProses('<?php echo e($item->idRPIF); ?>')">
                                             <i class="fa-solid fa-arrow-right fa-xs"></i> <?php echo e(__('labels.detail')); ?>
 
                                         </button>
@@ -279,12 +279,13 @@ function klikBack() {
     showIndex();
 }
 
-function klikProses(id_purchaseinquiry) {
+// Partial offer: 1 RFQ per RPI Final → dibuka berdasarkan ID RPI Final
+function klikProses(id_rpif) {
     showForm();
     $.ajax({
         type: 'GET',
         url: "/Buying/RequestQuotation/show",
-        data: { id_purchaseinquiry: id_purchaseinquiry },
+        data: { id_rpif: id_rpif },
         dataType: 'JSON',
         beforeSend: function() { showBlockUI(); },
         complete: function() { hideBlockUI(); },
@@ -298,8 +299,9 @@ function klikProses(id_purchaseinquiry) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const openSW = new URLSearchParams(window.location.search).get('open');
-    if (openSW) klikProses(openSW);
+    // ?open_id=<RPI Final ID> atau ?open=<PI SW> (legacy) — server sudah me-resolve
+    const openId = <?php echo json_encode($openId ?? null, 15, 512) ?>;
+    if (openId) klikProses(openId);
 });
 
 </script>

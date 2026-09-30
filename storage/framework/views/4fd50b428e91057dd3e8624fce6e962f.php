@@ -57,6 +57,24 @@
             max-height: none;
         }
 
+        /* ── Sticky toolbar form (semua modul) ──
+           Bar tombol (Back/Save/Submit/Print) menempel di atas saat form panjang di-scroll,
+           jadi tidak perlu scroll balik ke atas hanya untuk Save. `--sticky-top` diisi JS
+           (layouts/javascript.blade.php) mengikuti tinggi navbar/menu yang fixed. */
+        .js-sticky-toolbar {
+            position: sticky;
+            top: var(--sticky-top, 0px);
+            z-index: 5;                      /* cukup di atas isi kartu; tetap di BAWAH dropdown menu navigasi */
+            background-color: #fff;          /* solid: isi tabel di bawahnya tidak tembus */
+        }
+        .js-sticky-toolbar.is-stuck {
+            /* Hanya garis pemisah tipis — tanpa bayangan supaya tidak ada "smudge" di belakang tombol */
+            border-bottom: 1px solid #dbdade !important;
+        }
+        /* Card pembungkus tidak boleh overflow hidden, kalau tidak sticky mati */
+        #cardForm,
+        .card:has(.js-sticky-toolbar) { overflow: visible !important; }
+
     </style>
     <?php echo $__env->yieldContent('css'); ?>
 </head>

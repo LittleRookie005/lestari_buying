@@ -37,7 +37,7 @@
     <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
     <td>
-        <input type="number" style="text-align:center" class="tbl-inp item-qty"
+        <input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                value="{{ $item->Qty }}" oninput="recalcTotal(this)" readonly>
     </td>
     <td>
@@ -55,11 +55,11 @@
         </select>
     </td>
     <td>
-        <input type="number" style="text-align:right" class="tbl-inp item-price"
+        <input type="text" inputmode="decimal" style="text-align:right" class="tbl-inp item-price js-num"
                value="{{ $item->Price }}" oninput="recalcTotal(this)" readonly>
     </td>
     <td>
-        <input type="number" style="text-align:right" class="tbl-inp item-total total-cell"
+        <input type="text" style="text-align:right" class="tbl-inp item-total total-cell js-num"
                readonly value="{{ number_format($item->Total, 2, '.', '') }}">
     </td>
     @if (in_array(session('LevelUser'), ['Superuser', 'Supplier']))

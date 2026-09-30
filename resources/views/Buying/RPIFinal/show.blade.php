@@ -171,7 +171,7 @@
 {{-- ══════════════════════════════════════════════════════
      TOP BAR
 ══════════════════════════════════════════════════════ --}}
-<div class="rpif-ph">
+<div class="rpif-ph js-sticky-toolbar">
     <div class="rpif-ph-left">
         <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -429,12 +429,12 @@
                         </td>
                         <td class="td-l">{{ $item->Product }}</td>
                         <td class="td-l">{{ $item->ProdChinese }}</td>
-                        <td><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></td>
+                        <td><input type="text" inputmode="decimal" class="input-edit qty-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></td>
                         <td>{{ $item->UOM }}</td>
                         <td><span class="badge-cur {{ $kursCls }}">{{ $detail->Kurs }}</span></td>
                         <td>
                             <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
-                                <input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)">
+                                <input type="text" inputmode="decimal" class="input-edit price-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" style="width:80px;flex-shrink:0;" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)">
                                 {{-- <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">Cheapest</span>@endif</span> --}}
                                 <span style="width:52px;flex-shrink:0;">@if($detail->IsCheapest)<span class="tag-cheap">{{ __('labels.cheapest') }}</span>@endif</span>
                             </div>
@@ -476,20 +476,20 @@
                         @forelse($chinesePhotos as $photo)<img class="photo-thumb lg" src="{{ asset('upload/SupplierOffer/Photo/' . $photo) }}" onclick="event.stopPropagation();openLb(this.src)" onerror="this.src='{{ asset('assets/images/no-photos.jpg') }}'">@empty<div class="no-photo lg">No<br>Photo</div>@endforelse
                     </div>
                     <div style="flex:1;min-width:0;"><div class="supplier-pill">{{ $detail->Supplier }}</div><div style="margin-top:3px;"><span class="badge-cur {{ $kursCls }}">{{ $detail->Kurs }}</span></div></div>
-                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ number_format($detail->Price, 2) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">{{ __('labels.cheapest') }}</span></div>@endif</div>
+                    <div style="text-align:right;"><div class="price-val {{ $detail->IsCheapest ? 'cheap' : '' }}">{{ \App\Helpers\NumberParser::fmt($detail->Price) }}</div>@if($detail->IsCheapest)<div><span class="tag-cheap">{{ __('labels.cheapest') }}</span></div>@endif</div>
                 </div>
                 <div class="offer-card-body">
                     <div class="oc-field"><label>{{ __('labels.no') }}</label><div class="oc-val text-muted">{{ $item->Ordinal }}.{{ $detail->Ordinal }}</div></div>
                     <div class="oc-field"><label>{{ __('labels.product') }}</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
-                    <div class="oc-field"><label>{{ __('labels.qty') }}</label><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
-                    <div class="oc-field"><label>{{ __('labels.price') }} ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
+                    <div class="oc-field"><label>{{ __('labels.qty') }}</label><input type="text" inputmode="decimal" class="input-edit qty-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
+                    <div class="oc-field"><label>{{ __('labels.price') }} ({{ $detail->Kurs }})</label><input type="text" inputmode="decimal" class="input-edit price-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
                     @if($detail->Note)<div class="oc-field full"><label>{{ __('labels.note') }}</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
                 </div>
                 {{-- <div class="offer-card-body">
                     <div class="oc-field"><label>No</label><div class="oc-val text-muted">{{ $item->Ordinal }}.{{ $detail->Ordinal }}</div></div>
                     <div class="oc-field"><label>Product</label><div class="oc-val">{{ $item->ProdChinese }}</div></div>
-                    <div class="oc-field"><label>Qty</label><input type="number" class="input-edit qty-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
-                    <div class="oc-field"><label>Price ({{ $detail->Kurs }})</label><input type="number" class="input-edit price-input" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
+                    <div class="oc-field"><label>Qty</label><input type="text" inputmode="decimal" class="input-edit qty-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $item->Qty }}" min="0.01" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','qty',this.value)"></div>
+                    <div class="oc-field"><label>Price ({{ $detail->Kurs }})</label><input type="text" inputmode="decimal" class="input-edit price-input js-num" data-row="{{ $item->Ordinal }}-{{ $detail->Ordinal }}" value="{{ $detail->Price }}" min="0" step="0.01" onclick="event.stopPropagation()" oninput="updateSel('{{ $item->Ordinal }}-{{ $detail->Ordinal }}','price',this.value)"></div>
                     @if($detail->Note)<div class="oc-field full"><label>Note</label><div class="oc-val text-muted">{{ $detail->Note }}</div></div>@endif
                 </div> --}}
             </div>
@@ -563,6 +563,7 @@
 var TOTAL     = {{ $countItems }};
 var ID_RPIF   = {{ $Header->idRPIF ?? 'null' }};
 var ID_PI     = '{{ $Header->SW }}';
+var ID_SO     = {{ $Header->idSO }};   // partial offer: form dibuka per Supplier Offer
 var INIT_MODE = '{{ $mode }}';
 
 var sel  = {};
@@ -675,10 +676,10 @@ function restoreSaved() {
         var s = saved[rowKey];
         if (!data[rowKey]) return;
         var d = data[rowKey];
-        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Qty; });
-        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = s.Price; });
-        data[rowKey].qty = parseFloat(s.Qty);
-        data[rowKey].price_raw = parseFloat(s.Price);
+        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = NumFmt.format(s.Qty); el.dataset.numfmt = '1'; });
+        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = NumFmt.format(s.Price); el.dataset.numfmt = '1'; });
+        data[rowKey].qty = NumFmt.parse(s.Qty);
+        data[rowKey].price_raw = NumFmt.parse(s.Price);
         sel[d.item] = Object.assign({}, data[rowKey], { key: rowKey });
         highlightRow(rowKey, true);
     });
@@ -747,8 +748,8 @@ function hardReset() {
     document.querySelectorAll('.offer-card').forEach(function(c) { c.classList.remove('sel-card'); });
     Object.keys(data).forEach(function(rowKey) {
         var d = data[rowKey];
-        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.qty_original; });
-        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = d.price_original; });
+        document.querySelectorAll('.qty-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = NumFmt.format(d.qty_original); el.dataset.numfmt = '1'; });
+        document.querySelectorAll('.price-input[data-row="'+rowKey+'"]').forEach(function(el) { el.value = NumFmt.format(d.price_original); el.dataset.numfmt = '1'; });
         data[rowKey].qty = d.qty_original; data[rowKey].price_raw = d.price_original;
     });
     for (var k in sel) delete sel[k];
@@ -767,23 +768,24 @@ function updateUI() {
 
 function updateSel(rowKey, field, value) {
     var d = data[rowKey]; if (!d) return;
-    if (field === 'qty') data[rowKey].qty = parseFloat(value) || 0;
-    if (field === 'price') data[rowKey].price_raw = parseFloat(value) || 0;
+    if (field === 'qty') data[rowKey].qty = NumFmt.parse(value) || 0;
+    if (field === 'price') data[rowKey].price_raw = NumFmt.parse(value) || 0;
     if (sel[d.item] && sel[d.item].key === rowKey) {
-        if (field === 'qty') sel[d.item].qty = parseFloat(value) || 0;
-        if (field === 'price') sel[d.item].price_raw = parseFloat(value) || 0;
+        if (field === 'qty') sel[d.item].qty = NumFmt.parse(value) || 0;
+        if (field === 'price') sel[d.item].price_raw = NumFmt.parse(value) || 0;
     }
 }
 
 function buildPayload() {
     return {
         id_purchaseinquiry: ID_PI,
+        id_supplier_offer: ID_SO,
         remarks: (document.getElementById('rpifRemarks') || {}).value || '',
         selections: Object.keys(sel).sort(function(a,b){return a-b;}).map(function(itemNo) {
             var d = sel[itemNo];
             var qtyEl = document.querySelector('.qty-input[data-row="'+d.key+'"]');
             var prEl  = document.querySelector('.price-input[data-row="'+d.key+'"]');
-            return { item_ordinal:d.item, link_id:d.linkID, link_ord:d.linkOrd, detail_ordinal:d.detailOrd, supplier:d.supplier, currency:d.cur, qty:qtyEl?parseFloat(qtyEl.value):d.qty, price:prEl?parseFloat(prEl.value):d.price_raw, product:d.product_name, product_chinese:d.chinese_name, uom:d.uom };
+            return { item_ordinal:d.item, link_id:d.linkID, link_ord:d.linkOrd, detail_ordinal:d.detailOrd, supplier:d.supplier, currency:d.cur, qty:qtyEl?NumFmt.parse(qtyEl.value):d.qty, price:prEl?NumFmt.parse(prEl.value):d.price_raw, product:d.product_name, product_chinese:d.chinese_name, uom:d.uom };
         })
     };
 }
@@ -823,9 +825,9 @@ function openConfirmModal(mode) {
         var sup = d.supplier || d.Supplier || '';
         var cur = d.cur || d.Currency || '';
         var uom = d.uom || d.UOM || '';
-        var qty = rowKey ? parseFloat((document.querySelector('.qty-input[data-row="'+rowKey+'"]')||{}).value || d.qty || d.Qty || 0) : parseFloat(d.Qty || d.qty || 0);
-        var price = rowKey ? parseFloat((document.querySelector('.price-input[data-row="'+rowKey+'"]')||{}).value || d.price_raw || d.Price || 0) : parseFloat(d.Price || d.price_raw || 0);
-        tbody.innerHTML += '<tr><td>'+(i+1)+'</td><td><div style="font-weight:500;">'+produk+'</div><div style="font-size:.75rem;color:var(--vx-muted);">'+chinese+'</div></td><td>'+sup+'</td><td><span class="badge-cur '+cur.toLowerCase()+'">'+cur+'</span></td><td style="text-align:right;">'+qty.toLocaleString('id-ID',{minimumFractionDigits:2})+' '+uom+'</td><td style="text-align:right;font-weight:700;">'+price.toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>';
+        var qty = rowKey ? NumFmt.parse((document.querySelector('.qty-input[data-row="'+rowKey+'"]')||{}).value || d.qty || d.Qty || 0) : NumFmt.parse(d.Qty || d.qty || 0);
+        var price = rowKey ? NumFmt.parse((document.querySelector('.price-input[data-row="'+rowKey+'"]')||{}).value || d.price_raw || d.Price || 0) : NumFmt.parse(d.Price || d.price_raw || 0);
+        tbody.innerHTML += '<tr><td>'+(i+1)+'</td><td><div style="font-weight:500;">'+produk+'</div><div style="font-size:.75rem;color:var(--vx-muted);">'+chinese+'</div></td><td>'+sup+'</td><td><span class="badge-cur '+cur.toLowerCase()+'">'+cur+'</span></td><td style="text-align:right;">'+NumFmt.format(qty)+' '+uom+'</td><td style="text-align:right;font-weight:700;">'+NumFmt.format(price)+'</td></tr>';
     });
 
     var emailSection = document.getElementById('emailSection');
@@ -860,8 +862,8 @@ function doSave() {
                 title:res.success?lang.success:lang.failed,
                 text:res.message
             }).then(
-                function(){if(res.success) klikProses(ID_PI);
-            }); 
+                function(){if(res.success) klikProses(ID_SO);
+            });
         },
         // error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:'Error',text:xhr?.responseJSON?.message??'Server error'}); }
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
@@ -887,8 +889,8 @@ function doFinalize() {
                 // title:res.success?'RPI Finalized!':'Failed',
                 title:res.success?lang.finalize:lang.failed,
                 text:res.message}).then(function(){
-                    if(res.success) klikProses(ID_PI);
-                }); 
+                    if(res.success) klikProses(ID_SO);
+                });
             },
         error:function(xhr){ hideBlockUI(); Swal.fire({icon:'error',title:lang.error,text:xhr?.responseJSON?.message??lang.server_error}); }
     });

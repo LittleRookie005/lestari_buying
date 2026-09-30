@@ -129,7 +129,7 @@
 <div class="po-wrap">
 
 {{-- ── Page Header ── --}}
-<div class="po-ph">
+<div class="po-ph js-sticky-toolbar">
     <div class="po-ph-left">
         <button class="btn-vx-out" onclick="{{ ($viewOnly ?? false) ? "window.location='/'" : 'klikBack()' }}">
             <i class="fa-solid fa-arrow-left fa-sm"></i>
@@ -369,7 +369,7 @@
                     <td class="td-l"><input class="tbl-inp item-product" readonly value="{{ $item->Product }}"></td>
                     <td class="td-l"><input class="tbl-inp item-chinese" readonly value="{{ $item->ProductChinese }}"></td>
                     <td>
-                        <input type="number" style="text-align:center" class="tbl-inp item-qty"
+                        <input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num"
                                value="{{ $item->Qty }}" readonly>
                     </td>
                     <td>
@@ -723,10 +723,10 @@
         var totalQty = 0;
         var rows = document.querySelectorAll('#sjItemsBody tr');
         rows.forEach(function(tr) {
-            totalQty += parseFloat(tr.querySelector('.item-qty')?.value || 0);
+            totalQty += NumFmt.parse(tr.querySelector('.item-qty')?.value ||  0);
         });
         document.getElementById('summaryTotalItems').textContent = rows.length;
-        document.getElementById('summaryTotalQty').textContent   = totalQty.toLocaleString('id-ID');
+        document.getElementById('summaryTotalQty').textContent   = NumFmt.format(totalQty);
     }
 
     function renumberRows() {
@@ -814,7 +814,7 @@
             '<td><span class="pi-tag">PI #' + piId + '-' + piOrd + '</span>' + poRef + '</td>' +
             '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
             '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
-            '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
+            '<td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num" value="' + (it.Qty ?? 0) + '" readonly></td>' +
             '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? it.Unit ?? '') + '"></td>' +
             `<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="${lang.ph_optional}"></td>` +
             '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
@@ -841,7 +841,7 @@
             '<td><span class="po-tag">PO #' + poId + '-' + poOrd + '</span></td>' +
             '<td class="td-l"><input class="tbl-inp item-product" readonly value="' + escAttr(it.Product) + '"></td>' +
             '<td class="td-l"><input class="tbl-inp item-chinese" readonly value="' + escAttr(it.ProductChinese) + '"></td>' +
-            '<td><input type="number" style="text-align:center" class="tbl-inp item-qty" value="' + (it.Qty ?? 0) + '" readonly></td>' +
+            '<td><input type="text" inputmode="decimal" style="text-align:center" class="tbl-inp item-qty js-num" value="' + (it.Qty ?? 0) + '" readonly></td>' +
             '<td><input class="tbl-inp item-uom" readonly value="' + escAttr(it.UnitSW ?? '') + '"></td>' +
             `<td class="td-l"><input class="tbl-inp item-note" value="" placeholder="${lang.ph_optional}"></td>` +
             '<td><button type="button" class="btn-del-row" onclick="removeItemRow(this)"><i class="fa-solid fa-trash"></i></button></td>';
@@ -927,7 +927,7 @@
                 '<td>' + poRef + '</td>' +
                 '<td>' + escAttr(it.Product) + '</td>' +
                 '<td>' + escAttr(it.ProductChinese) + '</td>' +
-                '<td style="text-align:right;">' + Number(it.Qty).toLocaleString('id-ID') + '</td>' +
+                '<td style="text-align:right;">' + NumFmt.format(it.Qty) + '</td>' +
                 '<td>' + escAttr(it.UnitSW) + '</td>' +
                 '<td>' + escAttr(it.Supplier) + '</td>';
             body.appendChild(tr);
@@ -1040,7 +1040,7 @@
                     '<span style="font-size:.66rem;color:#a8aaae;">item ' + it.OrdPO + '</span></td>' +
                 '<td>' + escAttr(it.Product) + '</td>' +
                 '<td>' + escAttr(it.ProductChinese) + '</td>' +
-                '<td style="text-align:right;">' + Number(it.Qty).toLocaleString('id-ID') + '</td>' +
+                '<td style="text-align:right;">' + NumFmt.format(it.Qty) + '</td>' +
                 '<td>' + escAttr(it.UnitSW) + '</td>' +
                 '<td>' + escAttr(it.Supplier) + '</td>';
             body.appendChild(tr);
@@ -1114,7 +1114,7 @@
                 source_type     : srcType,
                 product         : tr.querySelector('.item-product')?.value  ?? '',
                 product_chinese : tr.querySelector('.item-chinese')?.value  ?? '',
-                qty             : parseFloat(tr.querySelector('.item-qty')?.value ?? 0),
+                qty             : NumFmt.parse(tr.querySelector('.item-qty')?.value ??  0),
                 uom             : tr.querySelector('.item-uom')?.value      ?? '',
                 note            : tr.querySelector('.item-note')?.value     ?? '',
                 link_id         : parseInt(tr.dataset.linkId   ?? 0),
@@ -1225,7 +1225,7 @@
                 '<td><div style="font-weight:500;">' + item.product + '</div>' +
                     '<div style="font-size:.75rem;color:#aaa;">' + item.product_chinese + '</div></td>' +
                 '<td>' + refLabel + '</td>' +
-                '<td class="text-end">' + parseFloat(item.qty).toLocaleString('id-ID') + '</td>' +
+                '<td class="text-end">' + NumFmt.format(item.qty) + '</td>' +
                 '<td>' + item.uom + '</td>' +
                 '<td>' + (item.note || '-') + '</td>' +
             '</tr>';
@@ -1234,7 +1234,7 @@
         document.getElementById('sjModalFoot').innerHTML =
             '<tr class="table-light">' +
                 `<td colspan="4" class="text-end fw-bold" style="font-size:.75rem;">${lang.total}</td>` +
-                '<td class="text-end fw-bold" style="color:#7367f0;">' + sumQty.toLocaleString('id-ID') + '</td>' +
+                '<td class="text-end fw-bold" style="color:#7367f0;">' + NumFmt.format(sumQty) + '</td>' +
                 '<td colspan="2"></td>' +
             '</tr>';
 

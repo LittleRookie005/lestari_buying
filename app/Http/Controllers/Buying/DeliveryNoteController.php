@@ -442,8 +442,11 @@ class DeliveryNoteController extends Controller{
 
         $verifyUrl = url('/scan/find/' . $Header->SW);
 
-        return view('Buying.DeliveryNote.print', compact('Header', 'items', 'verifyUrl'));
-    }    
+        // Surat jalan Internal (semua sumber PO/INV-nya Internal) dicetak tanpa kop perusahaan.
+        $isInternal = \App\Helpers\DocType::isInternalDeliveryNote($id);
+
+        return view('Buying.DeliveryNote.print', compact('Header', 'items', 'verifyUrl', 'isInternal'));
+    }
 
     public function packing(Request $request){
         $id = $request->get('id_sj');
@@ -461,9 +464,11 @@ class DeliveryNoteController extends Controller{
             ->get();
  
         $verifyUrl = url('/scan/find/' . $Header->SW);
- 
-        return view('Buying.DeliveryNote.packing', compact('Header', 'items', 'verifyUrl'));
-    }   
+
+        $isInternal = \App\Helpers\DocType::isInternalDeliveryNote($id);
+
+        return view('Buying.DeliveryNote.packing', compact('Header', 'items', 'verifyUrl', 'isInternal'));
+    }
     
     public function scanIndex(){
         return view('Buying.DeliveryNote.scan');

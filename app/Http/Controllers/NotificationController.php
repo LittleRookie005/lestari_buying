@@ -21,6 +21,7 @@ class NotificationController extends Controller
         'PO'  => ['icon' => 'ti ti-shopping-cart',   'color' => 'success'],
         'INV' => ['icon' => 'ti ti-file-invoice',    'color' => 'danger'],
         'SJ'  => ['icon' => 'ti ti-truck-delivery',  'color' => 'info'],
+        'TRQ' => ['icon' => 'ti ti-user-cog',        'color' => 'warning'],
     ];
 
     /** Daftar notifikasi + jumlah belum dibaca untuk user saat ini. */
@@ -97,14 +98,16 @@ class NotificationController extends Controller
         $module = strtoupper($n->Module);
         $event  = $n->Event ?: 'submitted';
         $key    = match (true) {
-            $event === 'received'                      => 'SJ_received',
-            $module === 'PO' && $event === 'approval'  => 'PO_approval',
-            default                                    => $module,
+            $event === 'received'                       => 'SJ_received',
+            $module === 'PO' && $event === 'approval'   => 'PO_approval',
+            $module === 'PO' && $event === 'technician' => 'PO_technician',
+            default                                     => $module,
         };
 
         $meta = self::$meta[$module] ?? ['icon' => 'ti ti-bell', 'color' => 'secondary'];
         if ($event === 'received') $meta = ['icon' => 'ti ti-package-import', 'color' => 'success'];
         if ($module === 'PO' && $event === 'approval') $meta = ['icon' => 'ti ti-checkup-list', 'color' => 'warning'];
+        if ($module === 'PO' && $event === 'technician') $meta = ['icon' => 'ti ti-user-cog', 'color' => 'warning'];
 
         $title   = Lang::has("notif.title.$key") ? __("notif.title.$key") : ($n->DocCode ?? $module);
         $message = Lang::has("notif.message.$key")
