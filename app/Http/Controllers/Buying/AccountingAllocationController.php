@@ -79,7 +79,6 @@ class AccountingAllocationController extends Controller
                 Q.RefNo,
                 DATE_FORMAT(Q.TransDate, '%Y-%m-%d')    TransDate,
                 IFNULL(Q.Remarks, '')                   Remarks,
-                Q.UserName,
                 CONCAT('QUO ', LPAD(DAY(Q.TransDate),2,'0'), '/', LPAD(Q.SWMonth,2,'0'),
                        '/', Q.SWYear, '/', LPAD(Q.SWOrdinal,3,'0'))  Code
             FROM quotation Q
@@ -121,6 +120,55 @@ class AccountingAllocationController extends Controller
         $returnHTML = view('Buying.AccountingAllocation.show', compact('Header', 'items', 'mode'))->render();
 
         return response()->json($this->SetReturn(true, __('messages.success'), ['html' => $returnHTML], null));
+    }
+
+    // ── Print: cetak hasil alokasi 1 quotation (gaya sama dgn modul lain) ──
+    public function print(Request $request){
+        if (!$this->guard()) {
+            return redirect('/');
+        }
+
+        $idQuo = $request->id_quotation;
+
+        $Header = FacadesDB::selectOne("
+            SELECT
+                Q.ID        idQuotation,
+                Q.RefNo,
+                Q.TransDate,
+                IFNULL(Q.Remarks, '')                   Remarks,
+                CONCAT('QUO ', LPAD(DAY(Q.TransDate),2,'0'), '/', LPAD(Q.SWMonth,2,'0'),
+                       '/', Q.SWYear, '/', LPAD(Q.SWOrdinal,3,'0'))  Code,
+                (SELECT COUNT(*) FROM quotationallocation A WHERE A.QuotID = Q.ID)                          AllocRows,
+                (SELECT COUNT(*) FROM quotationallocation A WHERE A.QuotID = Q.ID AND A.Status='Submitted') AllocSubmitted
+            FROM quotation Q
+            WHERE Q.ID = ?
+        ", [$idQuo]);
+
+        if (!$Header) abort(404);
+
+        $Header->AllocStatus = (int) $Header->AllocRows === 0
+            ? 'Belum'
+            : ((int) $Header->AllocSubmitted > 0 ? 'Submitted' : 'Draft');
+
+        $items = FacadesDB::select("
+            SELECT
+                QI.Ordinal,
+                QI.Product,
+                QI.ProductChinese,
+                QI.Qty,
+                QI.Price,
+                UU.SW  UnitSW,
+                IFNULL((SELECT A.Qty FROM quotationallocation A
+                        WHERE A.QuotID = QI.IDM AND A.QuotOrd = QI.Ordinal AND A.Type = 'Y'), 0) QtyInternal,
+                IFNULL((SELECT A.Qty FROM quotationallocation A
+                        WHERE A.QuotID = QI.IDM AND A.QuotOrd = QI.Ordinal AND A.Type = 'N'), 0) QtyExternal
+            FROM quotationitem QI
+            JOIN unit UU ON QI.Unit = UU.ID
+            WHERE QI.IDM = ?
+            ORDER BY QI.Ordinal
+        ", [$idQuo]);
+
+        return view('Buying.AccountingAllocation.print', compact('Header', 'items'));
     }
 
     // ── Save draft: boleh sebagian (belum wajib habis) ────────────────

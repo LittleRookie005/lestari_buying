@@ -73,6 +73,7 @@
 <body>
 
 <?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+<?php echo $__env->make('components._print_orientation', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
 <div class="page">
 
@@ -80,7 +81,10 @@
     <div class="hdr">
         <div class="hdr-row">
             <div style="flex:1;">
+                
+                <?php if (! ($isInternal ?? false)): ?>
                 <div class="hdr-company"><?php echo e(config('app.company_name', 'PT. Cinyie Jewellry Equipment Indonesia')); ?></div>
+                <?php endif; ?>
                 
             </div>
             
@@ -142,7 +146,7 @@
                     <div class="pname"><?php echo e($item->Product); ?></div>
                     <?php if($item->ProductChinese): ?><div class="pcn"><?php echo e($item->ProductChinese); ?></div><?php endif; ?>
                 </td>
-                <td class="r"><?php echo e(number_format($item->Qty, 0)); ?></td>
+                <td class="r"><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?></td>
                 <td class="c"><?php echo e($item->UnitSW ?? '-'); ?></td>
                 
                 
@@ -152,7 +156,7 @@
         <tfoot>
             <tr>
                 <td class="c" colspan="2" style="text-align:right;"><?php echo e(__('labels.total')); ?> :</td>
-                <td class="r"><?php echo e(number_format($tQ, 0)); ?></td>
+                <td class="r"><?php echo e(\App\Helpers\NumberParser::fmt($tQ)); ?></td>
                 
             </tr>
         </tfoot>

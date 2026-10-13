@@ -645,12 +645,28 @@ function setCamStatus(text, cls) {
 // ─────────────────────────────────────────
 function doSearch(code) {
     code = (code || '').trim();
-    // Ambil bagian setelah /scan/find/
-    const match = code.match(/\/scan\/find\/([^\/\?\#]+)/i);
-    if (match) {
-        code = match[1];
+
+    // QR bisa berisi URL. Ekstrak kode dokumennya:
+    //  - format baru : /scan?code=SJ-XXX
+    //  - format lama  : /scan/find/SJ-XXX
+    try {
+        if (/^https?:\/\//i.test(code) || code.indexOf('/scan') !== -1) {
+            const u = new URL(code, window.location.origin);
+            const q = u.searchParams.get('code');
+            if (q) {
+                code = q;
+            } else {
+                const m = u.pathname.match(/\/scan\/find\/([^\/\?\#]+)/i);
+                if (m) code = decodeURIComponent(m[1]);
+            }
+        }
+    } catch (e) {
+        // Fallback regex jika bukan URL valid
+        const m = code.match(/\/scan\/find\/([^\/\?\#]+)/i);
+        if (m) code = m[1];
     }
 
+    code = code.trim();
     if (!code) return;
 
     showState('stateLoading');
@@ -941,5 +957,14 @@ function clearHistory() {
 
 // Init
 showState('stateIdle');
+
+// Auto-cari jika halaman dibuka via QR/scanner eksternal: /scan?code=SJ-XXX
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+        doSearch(code);
+    }
+})();
 </script>
 @endsection

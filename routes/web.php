@@ -136,6 +136,7 @@ Route::middleware(['auth'])->group(function () {
     // ================== Alokasi Akunting (Internal/Eksternal) ==================
     Route::get('/Buying/AccountingAllocation', [AccountingAllocationController::class, 'index']);
     Route::get('/Buying/AccountingAllocation/show', [AccountingAllocationController::class, 'show']);
+    Route::get('/Buying/AccountingAllocation/print', [AccountingAllocationController::class, 'print']);
     Route::post('/Buying/AccountingAllocation/save', [AccountingAllocationController::class, 'store']);
     Route::post('/Buying/AccountingAllocation/submit', [AccountingAllocationController::class, 'submit']);
 
@@ -186,6 +187,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/scan',[DeliveryNoteController::class, 'scanIndex']);
     Route::get('/scan/find',    [DeliveryNoteController::class, 'scanFind']);
+    // Kompatibilitas QR lama (/scan/find/{code}) → arahkan ke halaman /scan
+    Route::get('/scan/find/{code}', [DeliveryNoteController::class, 'scanRedirect'])->where('code', '.*');
     Route::post('/scan/receive',[DeliveryNoteController::class, 'scanReceive']);
 
 });

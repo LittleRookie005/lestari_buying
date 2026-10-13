@@ -13,7 +13,7 @@
     .btn-vx-update { background:#ff9f43;color:#fff; }
     .btn-vx-update:hover { background:#f08c2e; }
     .al-doc { background:#fff;border-bottom:1px solid #dbdade;padding:.875rem 1.25rem; }
-    .al-field-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:.625rem; }
+    .al-field-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem; }
     .al-fld label { display:block;font-size:.67rem;font-weight:700;color:#000;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px; }
     .al-fld input { width:100%;padding:.3rem .6rem;font-size:.8rem;border:1px solid #dbdade;border-radius:6px;color:#2c2738;background:#f8f7fa; }
     .al-section-title { font-size:.7rem;font-weight:700;color:#000;text-transform:uppercase;letter-spacing:.5px;padding:.75rem 1.25rem .375rem;border-top:1px solid #dbdade;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap; }
@@ -60,6 +60,13 @@
         </button>
     </div>
     <div class="al-ph-left">
+        @if($mode !== 'create')
+            <a href="/Buying/AccountingAllocation/print?id_quotation={{ $Header->idQuotation }}"
+               target="_blank" class="btn-vx-out" id="btnAllocPrint" style="text-decoration:none;">
+                <i class="fa-solid fa-print fa-sm"></i>
+                <span class="d-none d-sm-inline">{{ __('labels.print') }}</span>
+            </a>
+        @endif
         @if($mode === 'view')
             <span class="badge-full"><i class="fa-solid fa-lock fa-xs"></i> {{ __('labels.badge_submitted') }}</span>
         @elseif($mode === 'create')
@@ -90,7 +97,6 @@
     <div class="al-field-grid">
         <div class="al-fld"><label>{{ __('labels.ref_quo') }}</label><input readonly value="{{ $Header->Code }}"></div>
         <div class="al-fld"><label>{{ __('labels.transdate_quot') }}</label><input readonly value="{{ $Header->TransDate }}"></div>
-        <div class="al-fld"><label>{{ __('labels.entry_by') }}</label><input readonly value="{{ $Header->UserName }}"></div>
         <div class="al-fld"><label>{{ __('labels.remarks') }}</label><input readonly value="{{ $Header->Remarks }}"></div>
     </div>
 </div>
@@ -229,6 +235,7 @@
         document.querySelectorAll('#allocBody .al-take').forEach(el => el.style.display = '');
         document.getElementById('btnAllocEdit')?.classList.add('d-none');
         document.getElementById('btnAllocSubmit')?.classList.add('d-none');
+        document.getElementById('btnAllocPrint')?.classList.add('d-none');
         document.getElementById('btnAllocUpdate')?.classList.remove('d-none');
         document.getElementById('btnAllocCancel')?.classList.remove('d-none');
     }

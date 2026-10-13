@@ -53,7 +53,7 @@ class PurchaseInvoiceController extends Controller{
 
     // ── Create: form Invoice kosong ───────────────────────────────
     public function create(){
-        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 
@@ -97,7 +97,7 @@ class PurchaseInvoiceController extends Controller{
     public function show(Request $request){
         $id_inv = $request->id_inv;
 
-        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 

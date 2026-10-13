@@ -648,12 +648,28 @@ function setCamStatus(text, cls) {
 // ─────────────────────────────────────────
 function doSearch(code) {
     code = (code || '').trim();
-    // Ambil bagian setelah /scan/find/
-    const match = code.match(/\/scan\/find\/([^\/\?\#]+)/i);
-    if (match) {
-        code = match[1];
+
+    // QR bisa berisi URL. Ekstrak kode dokumennya:
+    //  - format baru : /scan?code=SJ-XXX
+    //  - format lama  : /scan/find/SJ-XXX
+    try {
+        if (/^https?:\/\//i.test(code) || code.indexOf('/scan') !== -1) {
+            const u = new URL(code, window.location.origin);
+            const q = u.searchParams.get('code');
+            if (q) {
+                code = q;
+            } else {
+                const m = u.pathname.match(/\/scan\/find\/([^\/\?\#]+)/i);
+                if (m) code = decodeURIComponent(m[1]);
+            }
+        }
+    } catch (e) {
+        // Fallback regex jika bukan URL valid
+        const m = code.match(/\/scan\/find\/([^\/\?\#]+)/i);
+        if (m) code = m[1];
     }
 
+    code = code.trim();
     if (!code) return;
 
     showState('stateLoading');
@@ -730,7 +746,7 @@ function renderResult(data) {
     const chipRow = document.getElementById('chipRow');
     chipRow.innerHTML  = '';
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-cube"></i>${data.total_items} <?php echo e(__('labels.item')); ?></span>`;
-    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${Number(data.total_qty).toLocaleString()} <?php echo e(__('labels.qty')); ?></span>`;
+    chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-layer-group"></i>${NumFmt.format(data.total_qty)} <?php echo e(__('labels.qty')); ?></span>`;
     chipRow.innerHTML += `<span class="chip"><i class="fa-solid fa-tag"></i>${data.status}</span>`;
 
     // Items table
@@ -745,7 +761,7 @@ function renderResult(data) {
                     ${item.product_chinese ? `<div class="item-cn">${item.product_chinese}</div>` : ''}
                 </td>
                 <td style="text-align:right;font-weight:700;font-family:'Courier New',monospace;">
-                    ${Number(item.qty).toLocaleString()}
+                    ${NumFmt.format(item.qty)}
                 </td>
                 <td style="text-align:center;color:var(--pi-muted);font-size:.72rem;">${item.uom}</td>
                 <td style="font-size:.72rem;color:var(--pi-muted);">${item.note || '-'}</td>
@@ -944,6 +960,15 @@ function clearHistory() {
 
 // Init
 showState('stateIdle');
+
+// Auto-cari jika halaman dibuka via QR/scanner eksternal: /scan?code=SJ-XXX
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+        doSearch(code);
+    }
+})();
 </script>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH /var/www/lestari_buying/resources/views/Buying/DeliveryNote/scan.blade.php ENDPATH**/ ?>

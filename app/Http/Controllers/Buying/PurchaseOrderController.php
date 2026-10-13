@@ -55,7 +55,7 @@ class PurchaseOrderController extends Controller
         if (\App\Helpers\ModuleAccess::isApprover(strtolower(session('LevelUser') ?? ''), 'PO')) {
             return response()->json($this->SetReturn(false, __('messages.no_permission'), null, null), 403);
         }
-        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency    = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = FacadesDB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 
@@ -97,7 +97,7 @@ class PurchaseOrderController extends Controller
     public function show(Request $request){
         $id_po = $request->id_po;
 
-        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom         = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency    = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = FacadesDB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 

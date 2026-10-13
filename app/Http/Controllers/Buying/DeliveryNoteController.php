@@ -34,7 +34,7 @@ class DeliveryNoteController extends Controller{
 
     // ── Create: form Invoice kosong ───────────────────────────────
     public function create(){
-        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom         = DB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency    = DB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
         $listpaymentterm = DB::select("SELECT ID, DescriptionEN FROM paymenttermm");
 
@@ -440,7 +440,7 @@ class DeliveryNoteController extends Controller{
             )
             ->get();
 
-        $verifyUrl = url('/scan/find/' . $Header->SW);
+        $verifyUrl = url('/scan?code=' . urlencode($Header->SW));
 
         // Surat jalan Internal (semua sumber PO/INV-nya Internal) dicetak tanpa kop perusahaan.
         $isInternal = \App\Helpers\DocType::isInternalDeliveryNote($id);
@@ -463,7 +463,7 @@ class DeliveryNoteController extends Controller{
             )
             ->get();
  
-        $verifyUrl = url('/scan/find/' . $Header->SW);
+        $verifyUrl = url('/scan?code=' . urlencode($Header->SW));
 
         $isInternal = \App\Helpers\DocType::isInternalDeliveryNote($id);
 
@@ -472,6 +472,12 @@ class DeliveryNoteController extends Controller{
     
     public function scanIndex(){
         return view('Buying.DeliveryNote.scan');
+    }
+
+    // Kompatibilitas QR lama yang menyimpan URL /scan/find/{code}.
+    // Aplikasi scanner eksternal yang membuka URL ini diarahkan ke halaman /scan.
+    public function scanRedirect($code){
+        return redirect('/scan?code=' . urlencode($code));
     }
 
     public function scanFind(Request $request){

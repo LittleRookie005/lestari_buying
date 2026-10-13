@@ -307,13 +307,17 @@
 <body>
 
 <?php echo $__env->make('components._print_actions', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+<?php echo $__env->make('components._print_orientation', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
 <div class="page">
 
     
     <div class="doc-header">
         <div class="doc-header-left">
+            
+            <?php if (! ($isInternal ?? false)): ?>
             <div class="company-name"><?php echo e(config('app.company_name', 'PT. Cinyie Jewellry Equipment Indonesia')); ?></div>
+            <?php endif; ?>
             
         </div>
         <div class="doc-header-right">
@@ -399,7 +403,7 @@
                     <?php endif; ?>
                 </td>
                 <td class="td-r">
-                    <span class="qty-val"><?php echo e(number_format($item->Qty, 0, '.', ',')); ?></span>
+                    <span class="qty-val"><?php echo e(\App\Helpers\NumberParser::fmt($item->Qty)); ?></span>
                 </td>
                 <td class="td-c"><?php echo e($item->UnitSW ?? '-'); ?></td>
                 <td><?php echo e($item->Note ?? '-'); ?></td>
@@ -413,7 +417,7 @@
 
                 </td>
                 <td class="td-r" style="font-size:12px; color:#2c2738;">
-                    <?php echo e(number_format($totalQty, 0, '.', ',')); ?>
+                    <?php echo e(\App\Helpers\NumberParser::fmt($totalQty)); ?>
 
                 </td>
                 <td colspan="2">

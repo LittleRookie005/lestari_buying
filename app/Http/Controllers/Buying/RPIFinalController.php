@@ -38,7 +38,7 @@ class RPIFinalController extends Controller{
         $today = date('Y-m-d');
 
         // Partial offer: 1 baris per Supplier Offer yang sudah submit (tiap SO → RPI Final sendiri)
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $dataRFI = FacadesDB::select("
             SELECT
                 A.SW,
@@ -83,7 +83,7 @@ class RPIFinalController extends Controller{
     public function show(Request $request){
         $idSO = $request->id_supplier_offer;
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getHeader = FacadesDB::select("

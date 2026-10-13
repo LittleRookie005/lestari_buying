@@ -104,7 +104,7 @@
                         </td>
 
                         <td style="text-align:right;" data-label="Total Qty">
-                            <span class="qty-val"><?php echo e(number_format($q->TotalQty ?? 0, 0, '.', ',')); ?></span>
+                            <span class="qty-val"><?php echo e(\App\Helpers\NumberParser::fmt($q->TotalQty ?? 0)); ?></span>
                         </td>
 
                         <td style="text-align:center;" data-label="Status">

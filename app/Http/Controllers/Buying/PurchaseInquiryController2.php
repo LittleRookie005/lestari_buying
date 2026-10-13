@@ -41,7 +41,7 @@ class PurchaseInquiryController extends Controller{
     public function index(){
         $tanggal = date('Y-m-d');
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getData = FacadesDB::select("SELECT SW FROM purchaseinquiry WHERE Status <> 'Rejected' ORDER BY SW DESC");
@@ -281,7 +281,7 @@ class PurchaseInquiryController extends Controller{
     public function show(Request $request){
         $idcari = $request->idcari;
 
-        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getHeader = FacadesDB::select("SELECT * FROM `purchaseinquiry` WHERE SW = ?",[$idcari]);

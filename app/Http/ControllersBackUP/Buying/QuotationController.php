@@ -65,7 +65,7 @@ class QuotationController extends Controller{
     public function show(Request $request){
         $id_purchaseinquiry = $request->id_purchaseinquiry;
 
-        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'U'");
+        $listuom      = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type IN ('U','V','W')");
         $listcurrency = FacadesDB::select("SELECT ID, SW, Description FROM unit WHERE Type = 'C'");
 
         $getHeader = FacadesDB::select("
